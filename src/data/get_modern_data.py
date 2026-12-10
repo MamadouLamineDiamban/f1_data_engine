@@ -4,6 +4,7 @@ import os
 import pandas as pd
 from pathlib import Path
 from src.config import RAW_DATA_DIR, CACHE_DIR
+from src.data.get_historical_data import save_raw_json
 
 # FastF1 Cache Configuration
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -18,6 +19,10 @@ def get_session_results(year, round_num, session_type='R'):
         print(f"FastF1 Fetch: {year} Round {round_num} ({session_type})...")
         session = fastf1.get_session(year, round_num, session_type)
         session.load(laps=False, telemetry=False, weather=False, messages=False)
+        results_df = session.results
+        if results_df is None or results_df.empty:
+            print(f"FastF1 : aucun resultat pour {year} Rd {round_num}")
+            return None
         
         # Data transformation to reflect Jolpica-like structure for downstream compatibility
         # Note: Minimal structure to avoid breaking process_historical_data.py
@@ -34,27 +39,31 @@ def get_session_results(year, round_num, session_type='R'):
         }
         
         for _, row in results_df.iterrows():
+            # DriverId et TeamId sont les identifiants Ergast/Jolpica : on garde
+            # les memes cles que l'ingestion historique pour eviter les doublons.
+            time_value = row['Time']
             result_item = {
-                "number": str(row['ResultNumber']),
-                "position": str(row['ClassifiedPosition']) if row['ClassifiedPosition'] else "R",
+                "number": str(row['DriverNumber']),
+                "position": str(int(row['Position'])) if pd.notna(row['Position']) else "",
+                "positionText": str(row['ClassifiedPosition']),
                 "points": str(row['Points']),
+                "grid": str(int(row['GridPosition'])) if pd.notna(row['GridPosition']) else "",
+                "laps": str(int(row['Laps'])) if pd.notna(row['Laps']) else "",
                 "Driver": {
-                    "driverId": row['Abbreviation'].lower(),
+                    "driverId": row['DriverId'],
                     "permanentNumber": str(row['DriverNumber']),
                     "code": row['Abbreviation'],
                     "givenName": row['FirstName'],
                     "familyName": row['LastName'],
-                    "dateOfBirth": "1900-01-01", # Birthdays not readily available in session results
-                    "nationality": "Unknown"
                 },
                 "Constructor": {
-                    "constructorId": row['TeamName'].lower().replace(' ', '_'),
+                    "constructorId": row['TeamId'],
                     "name": row['TeamName'],
-                    "nationality": "Unknown"
                 },
                 "status": row['Status'],
-                "Time": {"millis": "0", "time": row['Time'].total_seconds() if hasattr(row['Time'], 'total_seconds') else "0"}
             }
+            if pd.notna(time_value):
+                result_item["Time"] = {"millis": str(int(time_value.total_seconds() * 1000))}
             race_data["Results"].append(result_item)
             
         return [race_data] # Returns list for loop compatibility
@@ -92,8 +101,7 @@ def update_modern_results(year):
                 existing_rounds = [r['round'] for r in existing_data]
                 if str(round_num) not in existing_rounds:
                     existing_data.extend(data)
-                    with open(output_file, "w", encoding='utf-8') as f:
-                        json.dump(existing_data, f, indent=4)
+                    save_raw_json(existing_data, f"results/results_{year}")
                     print(f"Season {year} Rd {round_num} added.")
 
 if __name__ == "__main__":
