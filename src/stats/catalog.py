@@ -11,8 +11,8 @@ y ajoute les indicateurs de base, puis chaque fonction *_table() produit une tab
     circuits        une ligne par circuit (rois du circuit, poids de la pole...)
     nationalities   pilotes et victoires par nationalite
     decades         domination par decennie
-    qualifying      stats de qualification par pilote (1994+)
-    pitstops        arrets au stand par equipe et par saison (2011+)
+    qualifying      stats de qualification par pilote (saisons completes : 2003+)
+    pitstops        arrets au stand par equipe et par saison (2012+)
     records         top 10 de chaque record
 
 Definitions (choisies pour coller aux decomptes officiels de la FIA) :
@@ -20,7 +20,9 @@ Definitions (choisies pour coller aux decomptes officiels de la FIA) :
                 ni F (non qualifie), et le statut n'indique pas une non-qualification
     classe      positionText numerique
     victoire    classe 1er ; podium : classe dans les 3 premiers
-    pole        1er des qualifications quand elles sont connues (1994+), sinon 1er sur la grille
+    pole        1er sur la grille de depart, comme dans les statistiques officielles (un pilote
+                penalise apres les qualifications perd la pole) ; exception : les week-ends sprint
+                de 2022, ou la pole revenait au plus rapide des qualifications et non au vainqueur du sprint
     meilleur tour  rang 1 du meilleur tour : l'API ne le donne qu'a partir de 2004
     abandon     depart, non classe ; cause deduite du statut (accident, mecanique, autre)
 """
@@ -59,18 +61,43 @@ NATIONALITY_COUNTRY = {
 }
 
 
+# Avant 1980, l'API nomme une equipe par son chassis et son moteur (lotus-climax, cooper-maserati...).
+# Les statistiques officielles comptent par constructeur (le chassis) : on regroupe sous le chassis.
+CHASSIS_ALIASES = {"lotus": "team_lotus"}
+
+
+def constructor_family(constructor_id):
+    """'lotus-climax' -> 'team_lotus', 'cooper-maserati' -> 'cooper', 'ferrari' -> 'ferrari'."""
+    base = str(constructor_id).split("-")[0]
+    return CHASSIS_ALIASES.get(base, base) if "-" in str(constructor_id) else constructor_id
+
+
+def group_constructors(frame, name_col=None):
+    """Remplace constructorId par le constructeur (chassis) ; garde l'entree d'origine dans constructor_entry."""
+    if frame is None or "constructorId" not in frame:
+        return frame
+    out = frame.copy()
+    out["constructor_entry"] = out["constructorId"]
+    out["constructorId"] = out["constructorId"].map(constructor_family)
+    if name_col and name_col in out:
+        # Nom du chassis : celui de l'entree sans moteur si elle existe, sinon la partie avant le tiret
+        plain = out.loc[out["constructor_entry"] == out["constructorId"]].groupby("constructorId")[name_col].last()
+        fallback = out[name_col].astype(str).str.split("-").str[0]
+        out[name_col] = out["constructorId"].map(plain).fillna(fallback)
+    return out
+
+
 # --- preparation ---------------------------------------------------------------------------------
 
-def prepare(results, drivers=None, qualifying=None):
+def prepare(results, drivers=None, qualifying=None, sprints=None):
     """
     Ajoute a results les indicateurs de base. Ne garde que les departs (voir definitions).
-    drivers (optionnel) apporte la date de naissance et la nationalite ; qualifying la vraie pole.
+    drivers (optionnel) apporte la date de naissance et la nationalite ; qualifying et sprints
+    servent a la pole des week-ends sprint 2022.
     """
     df = results.copy()
     df["date"] = pd.to_datetime(df["date"])
-    pos_text = df["positionText"].astype(str)
-    status = df["status"].fillna("").astype(str)
-    df["started"] = ~pos_text.isin(NON_STARTER_CODES) & ~status.str.contains(NON_STARTER_STATUS)
+    df["started"] = started_mask(df)
     df = df[df["started"]].copy()
     pos_text = df["positionText"].astype(str)
     status = df["status"].fillna("").astype(str)
@@ -96,12 +123,14 @@ def prepare(results, drivers=None, qualifying=None):
     df["modern_points"] = df["finish"].map(MODERN_POINTS).fillna(0.0)
 
     df["pole"] = df["grid"] == 1
-    if qualifying is not None and len(qualifying):
+    if qualifying is not None and len(qualifying) and sprints is not None and len(sprints):
+        sprint_2022 = sprints.loc[sprints["season"] == 2022, ["season", "round"]].drop_duplicates()
         q = qualifying[["season", "round", "driverId", "position"]].rename(columns={"position": "qual_pos"})
+        q = q.merge(sprint_2022, on=["season", "round"])
         df = df.merge(q, on=["season", "round", "driverId"], how="left")
-        has_quali = df.groupby(["season", "round"])["qual_pos"].transform(lambda s: s.notna().any())
-        df["pole"] = np.where(has_quali, df["qual_pos"] == 1, df["grid"] == 1)
-        df["pole"] = df["pole"].astype(bool)
+        in_sprint_2022 = df.set_index(["season", "round"]).index.isin(sprint_2022.set_index(["season", "round"]).index)
+        df["pole"] = np.where(in_sprint_2022, df["qual_pos"] == 1, df["pole"]).astype(bool)
+        df = df.drop(columns="qual_pos")
     df["hat_trick"] = df["pole"] & df["win"] & df["fastest_lap"]
 
     if drivers is not None:
@@ -159,10 +188,58 @@ def _add_sprints(t, sprints, key):
     t["points"] = t["points"] + t["sprint_points"]
 
 
+def started_mask(results):
+    """
+    Vrai pour chaque pilote qui a pris le depart. L'API marque W (forfait) ou F (non qualifie)
+    ceux qui ne l'ont pas pris, mais aussi parfois un pilote qui a abandonne en course
+    (Lauda, Japon 1976, 2 tours) : un W avec des tours parcourus compte comme un depart.
+    Un statut "Withdrew" peut aussi accompagner un pilote classe (Frentzen, Monaco 1996).
+    """
+    pos_text = results["positionText"].astype(str)
+    status = results["status"].fillna("").astype(str)
+    laps = pd.to_numeric(results.get("laps"), errors="coerce").fillna(0)
+    classified = pos_text.str.fullmatch(r"\d+")
+    flagged = pos_text.isin(NON_STARTER_CODES) | (~classified & status.str.contains(NON_STARTER_STATUS))
+    return ~flagged | (laps > 0)
+
+
+def non_starter_poles(results):
+    """
+    Poles des pilotes qui n'ont pas pris le depart. La pole se gagne en qualifications : un poleman
+    qui ne prend pas le depart la garde (Schumacher, France 1996, moteur casse au tour de formation).
+    """
+    started = started_mask(results)
+    out = results.loc[~started & (results["grid"] == 1), ["season", "round", "driverId", "constructorId"]].copy()
+    out["race_key"] = out["season"] * 100 + out["round"]
+    return out
+
+
+def driver_races(df):
+    """
+    Une ligne par pilote et par course. Dans les annees 1950, un pilote pouvait courir dans deux
+    voitures (la sienne, puis celle d'un coequipier) : il ne compte qu'un depart, ses points
+    s'additionnent, et une victoire ou un podium dans l'une des voitures compte une fois.
+    """
+    if not df.duplicated(["driverId", "race_key"]).any():
+        return df
+    any_cols = [c for c in ["win", "podium", "points_finish", "pole", "fastest_lap", "hat_trick", "front_row",
+                            "classified", "finished", "dsq", "dnf_accident", "dnf_mechanical"] if c in df]
+    sum_cols = [c for c in ["points", "modern_points", "laps"] if c in df]
+    min_cols = [c for c in ["finish", "grid_pos"] if c in df]
+    first_cols = [c for c in df.columns if c not in any_cols + sum_cols + min_cols + ["driverId", "race_key"]]
+    g = df.groupby(["driverId", "race_key"], sort=False)
+    out = pd.concat([g[any_cols].any(), g[sum_cols].sum(min_count=1), g[min_cols].min(), g[first_cols].first()],
+                    axis=1).reset_index()
+    out["dnf"] = ~out["classified"]
+    out["gained"] = out["grid_pos"] - out["finish"]
+    return out.sort_values(["date", "race_key", "finish"], kind="stable").reset_index(drop=True)
+
+
 # --- pilotes -------------------------------------------------------------------------------------
 
-def driver_table(df, driver_standings=None, elo=None, sprints=None):
+def driver_table(df, driver_standings=None, elo=None, sprints=None, extra_poles=None):
     """Carriere de chaque pilote. df : sortie de prepare(). Les points incluent les sprints (2021+)."""
+    df = driver_races(df)
     g = df.groupby("driverId")
     t = pd.DataFrame({
         "name": g["driver_fullname"].last(),
@@ -194,6 +271,9 @@ def driver_table(df, driver_standings=None, elo=None, sprints=None):
         "teams_won_with": df[df["win"]].groupby("driverId")["constructorId"].nunique(),
         "lowest_grid_win": df[df["win"]].groupby("driverId")["grid_pos"].max(),
     })
+    if extra_poles is not None and len(extra_poles):
+        extra = extra_poles
+        t["poles"] = t["poles"].add(extra.groupby("driverId").size(), fill_value=0)
     count_cols = ["wins", "poles", "podiums", "points_finishes", "fastest_laps", "hat_tricks", "front_rows",
                   "dnfs", "dnf_mechanical", "dnf_accident", "dsq", "wins_from_pole", "circuits_won",
                   "teams_won_with"]
@@ -268,7 +348,7 @@ def teammate_table(df):
     Grille : le mieux place sur la grille (depart des stands = dernier).
     """
     cols = ["season", "race_key", "constructorId", "driverId", "driver_fullname", "finish", "grid_pos", "points"]
-    a = df[cols]
+    a = driver_races(df)[cols]
     pairs = a.merge(a, on=["season", "race_key", "constructorId"], suffixes=("_a", "_b"))
     pairs = pairs[pairs["driverId_a"] < pairs["driverId_b"]].copy()
     fa, fb = pairs["finish_a"].fillna(np.inf), pairs["finish_b"].fillna(np.inf)
@@ -308,7 +388,7 @@ def teammate_career(duels):
 
 # --- equipes -------------------------------------------------------------------------------------
 
-def constructor_table(df, constructor_standings=None, sprints=None):
+def constructor_table(df, constructor_standings=None, sprints=None, extra_poles=None):
     g = df.groupby("constructorId")
     per_race = df.groupby(["constructorId", "race_key"])
     one_two = per_race["finish"].agg(lambda s: {1.0, 2.0} <= set(s.dropna())).groupby("constructorId").sum()
@@ -317,12 +397,18 @@ def constructor_table(df, constructor_standings=None, sprints=None):
         "name": g["constructor_name"].last(),
         "races": g["race_key"].nunique(),
         "entries": g.size(),
-        "wins": g["win"].sum(),
+        # Par course : une voiture partagee qui gagne ne compte qu'une victoire
+        "wins": per_race["win"].any().groupby("constructorId").sum(),
         "one_twos": one_two,
-        "podiums": g["podium"].sum(),
-        "poles": g["pole"].sum(),
+        # Un podium = une marche occupee (deux pilotes d'une meme voiture partagee = une marche)
+        "podiums": df[df["podium"]].drop_duplicates(["constructorId", "race_key", "finish"]).groupby(
+            "constructorId").size(),
+        "poles": pd.concat([per_race["pole"].any().reset_index().query("pole")[["constructorId", "race_key"]],
+                            (extra_poles if extra_poles is not None else df.iloc[0:0])[["constructorId", "race_key"]]])
+        .drop_duplicates()
+        .groupby("constructorId").size(),
         "front_row_lockouts": lockout,
-        "fastest_laps": g["fastest_lap"].sum(),
+        "fastest_laps": per_race["fastest_lap"].any().groupby("constructorId").sum(),
         "points": g["points"].sum(),
         "modern_points": g["modern_points"].sum(),
         "dnfs": g["dnf"].sum(),
@@ -333,7 +419,7 @@ def constructor_table(df, constructor_standings=None, sprints=None):
         "drivers": g["driverId"].nunique(),
         "winning_drivers": df[df["win"]].groupby("constructorId")["driverId"].nunique(),
     })
-    t = t.fillna({"winning_drivers": 0})
+    t = t.fillna({"winning_drivers": 0, "podiums": 0, "poles": 0})
     for c in ["wins", "one_twos", "podiums", "poles", "front_row_lockouts", "fastest_laps", "dnfs",
               "dnf_mechanical", "winning_drivers"]:
         t[c] = t[c].astype(int)
@@ -369,7 +455,7 @@ def clinch_round(season_df, season_sprints=None):
     """
     Manche apres laquelle le titre pilotes est mathematiquement acquis, en cumulant les points
     (courses + sprints). Valable seulement quand tous les resultats comptent (1991+).
-    Points encore en jeu par manche restante : le maximum observe sur une course de la saison
+    Points encore en jeu par manche restante : le maximum marque sur une course de la saison
     (ou plus si la manche en a distribue davantage, comme les points doubles de 2014), plus le sprint.
     """
     pts = season_df[["round", "driverId", "points"]]
@@ -381,7 +467,9 @@ def clinch_round(season_df, season_sprints=None):
     rounds = sorted(season_df["round"].unique())
     cum = pts.groupby(["round", "driverId"])["points"].sum().unstack(fill_value=0).reindex(rounds).fillna(0).cumsum()
     race_max = season_df.groupby(["round", "driverId"])["points"].sum().groupby("round").max()
-    typical = race_max.mode().max()
+    # Le maximum par course de la saison (vainqueur + point du meilleur tour quand il existe),
+    # sans les manches a points doubles (Abu Dhabi 2014)
+    typical = race_max[race_max <= 1.5 * race_max.median()].max()
     at_stake = np.maximum(race_max, typical) + sprint_max.reindex(race_max.index).fillna(0)
     for i, rnd in enumerate(rounds):
         remaining = at_stake.loc[rounds[i + 1:]].sum()
@@ -406,7 +494,7 @@ def season_table(df, driver_standings=None, constructor_standings=None, sprints=
             "winning_teams": winners["constructorId"].nunique(),
             "dnf_rate": s["dnf"].mean(),
             "mechanical_rate": s["dnf_mechanical"].mean(),
-            "pole_win_rate": (s["win"] & s["pole"]).sum() / max(n, 1),
+            "pole_win_rate": s[s["win"] & s["pole"]]["race_key"].nunique() / max(n, 1),
             "lowest_grid_win": winners["grid_pos"].max(),
             "avg_gained": s["gained"].mean(),
         }
@@ -451,7 +539,8 @@ def circuit_table(df, circuits=None):
     winners = df[df["win"]]
     king = winners.groupby(["circuitId", "driverId"]).size().reset_index(name="n")
     king = king.sort_values("n", ascending=False).groupby("circuitId").first()
-    king_team = winners.groupby(["circuitId", "constructorId"]).size().reset_index(name="n")
+    team_wins = winners.drop_duplicates(["race_key", "constructorId"])
+    king_team = team_wins.groupby(["circuitId", "constructorId"]).size().reset_index(name="n")
     king_team = king_team.sort_values("n", ascending=False).groupby("circuitId").first()
     t = pd.DataFrame({
         "races": g["race_key"].nunique(),
@@ -462,7 +551,8 @@ def circuit_table(df, circuits=None):
         "top_driver_wins": king["n"],
         "top_team": king_team["constructorId"],
         "top_team_wins": king_team["n"],
-        "pole_win_rate": (df["win"] & df["pole"]).groupby(df["circuitId"]).sum() / g["race_key"].nunique(),
+        "pole_win_rate": df[df["win"] & df["pole"]].groupby("circuitId")["race_key"].nunique()
+        / g["race_key"].nunique(),
         "lowest_grid_win": winners.groupby("circuitId")["grid_pos"].max(),
         "dnf_rate": g["dnf"].mean(),
         "avg_gained": g["gained"].mean(),
@@ -494,7 +584,7 @@ def decade_table(df):
     for decade, d in df.groupby("decade"):
         races = d["race_key"].nunique()
         wins_d = d[d["win"]]["driverId"].value_counts()
-        wins_c = d[d["win"]]["constructorId"].value_counts()
+        wins_c = d[d["win"]].drop_duplicates(["race_key", "constructorId"])["constructorId"].value_counts()
         rows.append({
             "decade": int(decade),
             "races": races,
@@ -512,6 +602,14 @@ def decade_table(df):
 
 
 # --- qualifications, arrets ----------------------------------------------------------------------
+
+def complete_seasons(qualifying, results):
+    """Ne garde que les saisons ou chaque Grand Prix a ses qualifications (l'API a des trous en 1996-2002)."""
+    have = qualifying.groupby("season")["round"].nunique()
+    races = results.groupby("season")["round"].nunique()
+    full = [y for y in have.index if have[y] >= races.get(y, 0)]
+    return qualifying[qualifying["season"].isin(full)]
+
 
 def qualifying_table(qualifying):
     """Par pilote : qualifs disputees, poles, Q3 atteintes, ecart moyen a la pole en %, duel qualif coequipier."""
@@ -631,17 +729,26 @@ def _plain(v):
 def compute_all(results, drivers=None, constructors=None, circuits=None, driver_standings=None,
                 constructor_standings=None, qualifying=None, pitstops=None, elo=None, sprints=None):
     """Calcule toutes les tables. Les entrees optionnelles absentes donnent des tables en moins."""
+    results = group_constructors(results, "constructor_name")
+    constructor_standings = group_constructors(constructor_standings, "constructor_name")
+    qualifying = group_constructors(qualifying)
+    sprints = group_constructors(sprints)
+    if pitstops is not None and "constructorId" in pitstops:
+        pitstops = group_constructors(pitstops)
     if circuits is not None:
         results = results.merge(circuits[["circuitId", "country"]], on="circuitId", how="left")
-    df = prepare(results, drivers, qualifying)
+    df = prepare(results, drivers, qualifying, sprints)
     tables = {}
-    drivers_t = driver_table(df, driver_standings, elo, sprints)
+    extra_poles = non_starter_poles(results)
+    drivers_t = driver_table(df, driver_standings, elo, sprints, extra_poles)
     duels = teammate_table(df)
     tables["drivers"] = drivers_t.merge(teammate_career(duels), on="driverId", how="left")
     tables["teammates"] = duels
-    tables["constructors"] = constructor_table(df, constructor_standings, sprints)
+    tables["constructors"] = constructor_table(df, constructor_standings, sprints, extra_poles)
     if constructors is not None:
-        nat = constructors.set_index("constructorId")["nationality"]
+        fam = constructors.assign(family=constructors["constructorId"].map(constructor_family))
+        nat = fam.sort_values("family").drop_duplicates("family").set_index("family")["nationality"]
+        nat.update(constructors.set_index("constructorId")["nationality"])
         tables["constructors"]["nationality"] = tables["constructors"]["constructorId"].map(nat)
     tables["seasons"] = season_table(df, driver_standings, constructor_standings, sprints)
     tables["circuits"] = circuit_table(df, circuits)
@@ -649,7 +756,7 @@ def compute_all(results, drivers=None, constructors=None, circuits=None, driver_
         tables["nationalities"] = nationality_table(tables["drivers"])
     tables["decades"] = decade_table(df)
     if qualifying is not None and len(qualifying):
-        tables["qualifying"] = qualifying_table(qualifying)
+        tables["qualifying"] = qualifying_table(complete_seasons(qualifying, results))
     if pitstops is not None and len(pitstops):
         tables["pitstops"], tables["pitstops_per_race"] = pitstop_table(pitstops, results)
     return tables

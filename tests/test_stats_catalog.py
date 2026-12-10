@@ -22,7 +22,9 @@ RACES = [
     (3, "dan", "blue", 2, "2", 18, "Finished", "2"),
     (3, "bob", "red", 1, "R", 0, "Gearbox", "3"),
     (3, "ana", "red", 0, "D", 0, "Disqualified", "4"),
-    # Forfait : ne compte pas comme depart
+    # Classe malgre un statut "Withdrew" (cas reel : Frentzen, Monaco 1996) : c'est un depart
+    (3, "fay", "blue", 9, "3", 15, "Withdrew", "5"),
+    # Forfait sans un tour : ne compte pas comme depart
     (3, "eve", "red", 0, "W", 0, "Withdrew", None),
 ]
 
@@ -35,7 +37,7 @@ def make_results():
             "circuitId": "alpha" if rnd < 3 else "beta", "driverId": d, "driver_fullname": d.title(),
             "constructorId": c, "constructor_name": c.title(), "grid": float(grid),
             "position": float(ptext) if ptext.isdigit() else np.nan, "positionText": ptext,
-            "points": float(pts), "status": status, "laps": 50, "fastest_lap_rank": fl,
+            "points": float(pts), "status": status, "laps": 0 if ptext == "W" else 50, "fastest_lap_rank": fl,
         })
     return pd.DataFrame(rows)
 
@@ -76,7 +78,8 @@ def test_longest_run():
 def test_prepare_exclut_les_forfaits_et_classe_les_abandons():
     df = catalog.prepare(make_results())
     assert "eve" not in set(df["driverId"])
-    assert len(df) == 12
+    assert "fay" in set(df["driverId"])
+    assert len(df) == 13
     dan = df[df["driverId"] == "dan"].set_index("round")
     assert dan.loc[1, "dnf_mechanical"] and not dan.loc[1, "dnf_accident"]
     assert dan.loc[2, "dnf_accident"] and not dan.loc[2, "dnf_mechanical"]
@@ -130,17 +133,17 @@ def test_equipes(tables):
     assert red.podiums == 4 and red.winning_drivers == 1
     blue = row(tables["constructors"], "constructorId", "blue")
     assert blue.one_twos == 1 and blue.wins == 1 and blue.longest_drought == 2
-    assert blue.mechanical_rate == pytest.approx(1 / 6)
+    assert blue.mechanical_rate == pytest.approx(1 / 7)
 
 
 def test_saison(tables):
     s = tables["seasons"].iloc[0]
-    assert (s.races, s.drivers, s.different_winners, s.different_polesitters) == (3, 4, 2, 2)
+    assert (s.races, s.drivers, s.different_winners, s.different_polesitters) == (3, 5, 2, 2)
     assert s.champion == "cid" and s.margin == 8 and s.champion_win_share == pytest.approx(1 / 3)
     assert s.constructor_champion == "red"
-    assert s.lowest_grid_win == 6 and s.rookies == 4
-    # 4 non classes (dont la disqualification) sur 12 departs
-    assert s.dnf_rate == pytest.approx(4 / 12)
+    assert s.lowest_grid_win == 6 and s.rookies == 5
+    # 4 non classes (dont la disqualification) sur 13 departs
+    assert s.dnf_rate == pytest.approx(4 / 13)
 
 
 def test_circuits_nationalites_decennies(tables):
@@ -192,6 +195,54 @@ def test_qualifications():
     assert t.loc["ana", "q_poles"] == 1 and t.loc["ana", "q3_appearances"] == 1
     assert t.loc["bob", "median_gap_to_pole_pct"] == pytest.approx(1.0)
     assert t.loc["cid", "q_h2h_rate"] == 1.0 and t.loc["dan", "q_h2h_rate"] == 0.0
-    # Avec les qualifs, la pole vient d'elles et non plus de la grille
-    df = catalog.prepare(make_results(), qualifying=q)
+    # Pole officielle = 1er sur la grille, meme si un autre a ete plus rapide en qualifs
+    res = make_results()
+    res.loc[(res["round"] == 1) & (res["driverId"] == "ana"), "grid"] = 5.0
+    res.loc[(res["round"] == 1) & (res["driverId"] == "bob"), "grid"] = 1.0
+    df = catalog.prepare(res, qualifying=q)
+    assert df[(df["round"] == 1) & df["pole"]]["driverId"].tolist() == ["bob"]
+    # Week-end sprint 2022 : la pole revient au plus rapide des qualifications
+    res22, q22 = res.assign(season=2022), q.assign(season=2022)
+    sprints = pd.DataFrame({"season": [2022], "round": [1], "driverId": ["bob"], "points": [8.0]})
+    df = catalog.prepare(res22, qualifying=q22, sprints=sprints)
     assert df[(df["round"] == 1) & df["pole"]]["driverId"].tolist() == ["ana"]
+
+
+def test_forfait_apres_quelques_tours_compte_comme_depart():
+    # Cas reel : Lauda, Japon 1976, marque W par l'API apres 2 tours
+    res = make_results()
+    res.loc[res["driverId"] == "eve", "laps"] = 2
+    assert "eve" in set(catalog.prepare(res)["driverId"])
+
+
+def test_pole_gardee_sans_prendre_le_depart():
+    # Le poleman casse au tour de formation (forfait W) : pas de depart, mais la pole compte
+    res = make_results()
+    res.loc[res["driverId"] == "eve", "grid"] = 1.0
+    res.loc[(res["round"] == 3) & (res["driverId"] == "bob"), "grid"] = 2.0
+    t = catalog.compute_all(res, drivers=DRIVERS)
+    eve = row(t["drivers"], "driverId", "eve") if "eve" in set(t["drivers"]["driverId"]) else None
+    assert eve is None  # aucun depart : pas de fiche
+    assert row(t["constructors"], "constructorId", "red").poles == 3
+
+
+def test_victoire_partagee_compte_une_fois_pour_l_equipe():
+    res = make_results()
+    shared = res[(res["round"] == 1) & (res["driverId"] == "ana")].assign(driverId="gus", driver_fullname="Gus")
+    res = pd.concat([res, shared], ignore_index=True)
+    t = catalog.compute_all(res, drivers=DRIVERS)
+    assert row(t["constructors"], "constructorId", "red").wins == 2
+    assert row(t["drivers"], "driverId", "gus").wins == 1
+
+
+def test_equipes_regroupees_par_chassis():
+    assert catalog.constructor_family("lotus-climax") == "team_lotus"
+    assert catalog.constructor_family("cooper-maserati") == "cooper"
+    assert catalog.constructor_family("red_bull") == "red_bull"
+    res = make_results()
+    reds = res.index[res["constructorId"] == "red"]
+    res.loc[reds, "constructorId"] = ["red-alpha" if i % 2 else "red-beta" for i in range(len(reds))]
+    res.loc[res["constructorId"].str.startswith("red"), "constructor_name"] = "Red-Alpha"
+    t = catalog.compute_all(res, drivers=DRIVERS)
+    red = row(t["constructors"], "constructorId", "red")
+    assert red.wins == 2 and red["name"] == "Red"

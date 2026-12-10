@@ -142,6 +142,19 @@ def test_process_results_refuse_une_place_en_double(data_dirs):
     assert not (processed / "results.parquet").exists()
 
 
+def test_process_results_accepte_une_voiture_partagee(data_dirs):
+    raw, _ = data_dirs
+    path = raw / "results" / "results_1950.json"
+    races = json.loads(path.read_text(encoding="utf-8"))
+    first = races[0]["Results"][0]
+    # Deuxieme pilote dans la meme voiture : meme numero, meme place, points partages
+    races[0]["Results"].append({**first, "Driver": {**first["Driver"], "driverId": "fagioli"}})
+    path.write_text(json.dumps(races), encoding="utf-8")
+
+    df = p.process_results()
+    assert len(df[(df.season == 1950) & (df.position == 1)]) == 2
+
+
 def test_process_results_refuse_des_points_negatifs(data_dirs):
     raw, _ = data_dirs
     path = raw / "results" / "results_1950.json"

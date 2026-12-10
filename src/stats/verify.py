@@ -26,7 +26,7 @@ from src.stats import catalog
 from src.stats.export_stats import load_inputs
 
 # Bilans de carriere arretes a la fin de la saison REFERENCE_CUTOFF (sources : formula1.com, FIA,
-# fiches Wikipedia des pilotes). Les poles sont les poles officielles (qualifications).
+# fiches Wikipedia des pilotes). Les poles sont les poles officielles.
 REFERENCE_CUTOFF = 2025
 DRIVER_CAREERS = {
     # driverId: {colonne: valeur}
@@ -48,6 +48,32 @@ DRIVER_CAREERS = {
     "raikkonen": {"wins": 21, "poles": 18, "podiums": 103, "titles": 1},
     "hakkinen": {"wins": 20, "poles": 26, "podiums": 51, "titles": 2},
     "button": {"wins": 15, "poles": 8, "podiums": 50, "titles": 1},
+}
+
+# Departs (courses reellement disputees, sans les forfaits ni les non-qualifications) de pilotes retraites
+DRIVER_STARTS = {
+    "michael_schumacher": 306, "raikkonen": 349, "button": 306, "vettel": 299, "rosberg": 206,
+    "prost": 199, "senna": 161, "piquet": 204, "mansell": 187, "lauda": 171, "hakkinen": 161,
+    "damon_hill": 115, "stewart": 99, "clark": 72, "fangio": 51,
+}
+
+# Bilans des constructeurs a la fin de REFERENCE_CUTOFF (equipes regroupees par chassis : Lotus-Climax et
+# Lotus-Ford comptent pour Team Lotus)
+CONSTRUCTOR_CAREERS = {
+    "ferrari": {"wins": 248, "titles": 16}, "mclaren": {"wins": 203, "titles": 10},
+    "williams": {"wins": 114, "titles": 9}, "mercedes": {"wins": 131, "titles": 8},
+    "red_bull": {"wins": 130, "titles": 6}, "team_lotus": {"wins": 79, "titles": 7},
+    "brabham": {"wins": 35, "titles": 2}, "renault": {"wins": 35, "titles": 2},
+    "benetton": {"wins": 27, "titles": 1}, "tyrrell": {"wins": 23, "titles": 1},
+    "brm": {"wins": 17, "titles": 1}, "cooper": {"wins": 16, "titles": 2},
+    "matra": {"wins": 9, "titles": 1},
+}
+
+# Victoires officiellement partagees entre deux pilotes d'une meme voiture
+SHARED_WINS = {
+    195104: "France 1951, Fangio et Fagioli",
+    195601: "Argentine 1956, Fangio et Musso",
+    195705: "Grande-Bretagne 1957, Moss et Brooks",
 }
 
 # Champions du monde pilotes (nom complet) et constructeurs (mot du nom de l'equipe)
@@ -134,11 +160,23 @@ def check_references(tables, tables_cutoff, constructor_names):
             out.append(("ok" if got == expected else "ecart", f"Titre joue a la manche ({year})", expected,
                         None if pd.isna(got) else int(got)))
     careers = tables_cutoff["drivers"].set_index("driverId")
+    for did, expected in DRIVER_STARTS.items():
+        got = careers.loc[did, "starts"] if did in careers.index else None
+        # Les departs dependent de la source : l'API ne distingue pas toujours un abandon avant le
+        # depart d'un abandon au 1er tour (Schumacher, Belgique 1991 ; Prost, Australie 1989)
+        status = "ok" if got == expected else ("proche" if got is not None and abs(got - expected) <= 2 else "ecart")
+        out.append((status, f"{did} : starts (fin {REFERENCE_CUTOFF})", expected, None if got is None else int(got)))
     for did, values in DRIVER_CAREERS.items():
         for col, expected in values.items():
             got = careers.loc[did, col] if did in careers.index else None
             label = f"{did} : {col} (fin {REFERENCE_CUTOFF})"
             out.append(("ok" if got == expected else "ecart", label, expected,
+                        None if got is None else int(got)))
+    teams = tables_cutoff["constructors"].set_index("constructorId")
+    for cid, values in CONSTRUCTOR_CAREERS.items():
+        for col, expected in values.items():
+            got = teams.loc[cid, col] if cid in teams.index else None
+            out.append(("ok" if got == expected else "ecart", f"{cid} : {col} (fin {REFERENCE_CUTOFF})", expected,
                         None if got is None else int(got)))
     return out
 
@@ -166,10 +204,14 @@ def check_consistency(df, driver_standings, sprints):
     winners = df[df["win"]].groupby("race_key").size()
     races = df["race_key"].nunique()
     multi = winners[winners > 1]
+    unexplained = [k for k in multi.index if k not in SHARED_WINS]
     missing = races - len(winners)
-    out.append(("ok" if multi.empty and missing == 0 else "ecart", "Un vainqueur par course", races,
-                f"{len(multi)} course(s) a plusieurs vainqueurs, {missing} sans vainqueur"
-                + (f" : {list(multi.index[:10])}" if len(multi) else "")))
+    detail = f"{len(unexplained)} course(s) a plusieurs vainqueurs, {missing} sans vainqueur"
+    if len(multi) and not unexplained:
+        detail += f" (hors {len(multi)} victoires partagees officielles : {'; '.join(SHARED_WINS.values())})"
+    elif unexplained:
+        detail += f" : {unexplained[:10]}"
+    out.append(("ok" if not unexplained and missing == 0 else "ecart", "Un vainqueur par course", races, detail))
     return out
 
 
@@ -193,26 +235,35 @@ def run(processed_dir=None, report_path=None):
            for k, v in kwargs.items()}
     tables_cutoff = catalog.compute_all(upto(inputs["results"]), **cut)
 
-    constructor_names = inputs["results"].drop_duplicates("constructorId").set_index("constructorId")[
-        "constructor_name"].to_dict()
+    constructor_names = tables["constructors"].set_index("constructorId")["name"].to_dict()
     checks = check_references(tables, tables_cutoff, constructor_names)
-    df = catalog.prepare(inputs["results"], inputs["drivers"], inputs["qualifying"])
+    df = catalog.prepare(inputs["results"], inputs["drivers"], inputs["qualifying"], inputs["sprints"])
     if inputs["driver_standings"] is not None:
         checks += check_consistency(df, inputs["driver_standings"], inputs["sprints"])
 
-    n_bad = sum(1 for c in checks if c[0] != "ok")
+    n_bad = sum(1 for c in checks if c[0] not in ("ok", "proche"))
+    n_close = sum(1 for c in checks if c[0] == "proche")
     lines = [
         "# Vérification des statistiques",
         "",
-        f"{len(checks) - n_bad} contrôles conformes sur {len(checks)}. Saisons {inputs['results']['season'].min()}"
+        f"{len(checks) - n_bad - n_close} contrôles conformes sur {len(checks)}, {n_close} à 2 près (départs, "
+        f"voir la note), {n_bad} écart(s). Saisons {inputs['results']['season'].min()}"
         f"-{inputs['results']['season'].max()}.",
+        "",
+        "Note sur les départs : les sources officielles ne s'accordent pas toujours, et l'API ne distingue pas "
+        "toujours un abandon avant le départ d'un abandon au premier tour. Un écart d'un ou deux départs "
+        "est classé « à 2 près ».",
+        "",
+        "Références : listes officielles des champions et bilans de carrière (formula1.com, fiches Wikipedia "
+        "des pilotes et des écuries), titre pilotes 2026 (Al Jazeera, 02/11/2026), titre constructeurs 2026 "
+        "(formula1.com). Données calculées : API Jolpica.",
         "",
         "| Statut | Contrôle | Attendu | Calculé |",
         "|---|---|---|---|",
     ]
-    order = {"ecart": 0, "absent": 1, "ok": 2}
+    order = {"ecart": 0, "absent": 1, "proche": 2, "ok": 3}
     for status, label, expected, got in sorted(checks, key=lambda c: order[c[0]]):
-        mark = {"ok": "OK", "ecart": "ÉCART", "absent": "ABSENT"}[status]
+        mark = {"ok": "OK", "ecart": "ÉCART", "absent": "ABSENT", "proche": "À 2 PRÈS"}[status]
         lines.append(f"| {mark} | {label} | {expected} | {got} |")
     text = "\n".join(lines) + "\n"
     report_path = report_path or config.EXPORT_DIR / "stats" / "verification.md"

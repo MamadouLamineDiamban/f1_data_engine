@@ -37,6 +37,12 @@ CIRCUITS_SCHEMA = DataFrameSchema(
     name="circuits",
 )
 
+def _one_car_per_position(df):
+    """Vrai pour chaque ligne dont la place n'est occupee que par une seule voiture dans sa course."""
+    cars = df.groupby(["season", "round", "position"])["number"].transform("nunique")
+    return cars.isna() | (cars == 1)
+
+
 RESULTS_SCHEMA = DataFrameSchema(
     {
         "season": Column(int, Check.ge(FIRST_SEASON), nullable=False),
@@ -51,10 +57,13 @@ RESULTS_SCHEMA = DataFrameSchema(
         "grid": Column(float, Check.ge(0), nullable=True),
         "position": Column(float, Check.ge(1), nullable=True),
         "positionText": Column(str, nullable=False),
+        "number": Column(str, nullable=False),
         "status": Column(str, nullable=False),
     },
-    # Une meme course ne peut pas avoir deux fois la meme place
-    unique=["season", "round", "position"],
+    # Une meme course ne peut pas avoir deux fois la meme place, sauf pour une voiture partagee
+    # (annees 1950 : deux pilotes, un meme numero, une meme place, comme Fangio et Fagioli en 1951)
+    checks=[Check(_one_car_per_position, error="position en double dans une course (voitures differentes)")],
+    unique=["season", "round", "driverId", "number"],
     strict=False,
     name="results",
 )

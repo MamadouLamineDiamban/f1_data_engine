@@ -136,8 +136,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--glass)}
     <p class="answer" id="ea"></p>
     <div class="pick"><select id="es" aria-label="Équipe"></select></div>
     <div class="cols" id="ef"></div>
+    <div id="ep"></div>
     <h2>Toutes les équipes</h2>
-    <p class="sub">Les noms suivent l'API : avant 1980, un châssis et son moteur forment souvent deux entrées (Lotus-Climax, Lotus-Ford...).</p>
+    <p class="sub">Équipes regroupées par châssis : Lotus-Climax et Lotus-Ford comptent pour Team Lotus, comme dans les statistiques officielles.</p>
     <div class="scroll"><table id="et"></table></div>
   </section>
 
@@ -182,7 +183,7 @@ if (!S) { document.querySelector('.wrap').insertAdjacentHTML('afterbegin', '<p c
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T = name => { const t = S.tables[name]; return t ? t.rows.map(r => Object.fromEntries(t.columns.map((c, i) => [c, r[i]]))) : []; };
 const DR = T('drivers'), CO = T('constructors'), SE = T('seasons'), CI = T('circuits'), NA = T('nationalities'),
-  DE = T('decades'), TM = T('teammates'), QU = T('qualifying');
+  DE = T('decades'), TM = T('teammates'), QU = T('qualifying'), PS = T('pitstops'), PR = T('pitstops_per_race');
 const dById = Object.fromEntries(DR.map(d => [d.driverId, d])), cById = Object.fromEntries(CO.map(c => [c.constructorId, c]));
 const qById = Object.fromEntries(QU.map(q => [q.driverId, q]));
 const dn = id => dById[id]?.name || id, cn = id => cById[id]?.name || id;
@@ -195,10 +196,10 @@ const FMT = {win_rate: pct, pole_rate: pct, podium_rate: pct, finish_rate: pct, 
   age_last_race: age, age_first_pole: age, age_first_podium: age, age_first_points: age, points: v => num(v, v % 1 ? 1 : 0),
   modern_points: v => num(v), avg_grid: v => num(v, 1), avg_finish: v => num(v, 1), avg_gained: v => (v > 0 ? '+' : '') + num(v, 2),
   elo_peak: v => num(v), elo_final: v => num(v), margin: v => num(v, v % 1 ? 1 : 0), median_gap_to_pole_pct: v => num(v, 2) + ' %',
-  avg_qual_pos: v => num(v, 1)};
+  avg_qual_pos: v => num(v, 1), first_season: v => v ?? 'n.d.', last_season: v => v ?? 'n.d.', season: v => v};
 const fmt = (k, v) => (FMT[k] || (x => typeof x === 'number' ? num(x) : esc(x ?? 'n.d.')))(v);
 $('meta').textContent = `${S.first_season}-${S.last_season}, ${num(S.races)} Grands Prix, calculé le ${new Date(S.generated).toLocaleDateString('fr-FR')}`;
-$('note').textContent = 'Source : API Jolpica (ex-Ergast). Pole = 1er des qualifications depuis 1994, 1er sur la grille avant. Meilleurs tours et hat-tricks : données depuis 2004 seulement. Les points de carrière incluent les sprints. Chiffres recoupés avec les références officielles par python -m src.stats.verify.';
+$('note').textContent = 'Source : API Jolpica (ex-Ergast). Pole = 1re place sur la grille, comme dans les statistiques officielles. Meilleurs tours et hat-tricks : données depuis 2004 seulement ; qualifications complètes depuis 2003 ; arrêts au stand depuis 2012. Les points de carrière incluent les sprints. Chiffres recoupés avec les références officielles par python -m src.stats.verify.';
 
 /* ---------- Tableaux triables ---------- */
 function table(el, rows, cols, onPick, sortKey, limit = 60) {
@@ -338,6 +339,12 @@ function showTeam(c) {
       ['Nationalité', c.nationality]]],
     ['Fiabilité', [['Taux d\'abandon', pct(c.dnf_rate)], ['Casses mécaniques', `${num(c.dnf_mechanical)} (${pct(c.mechanical_rate)})`]]],
   ]);
+  const ps = PS.filter(p => p.constructorId === c.constructorId).sort((a, b) => b.season - a.season);
+  $('ep').innerHTML = ps.length ? `<h2>Arrêts au stand, saison par saison</h2><p class="sub">Temps passé dans la voie des stands, arrêt compris (hors arrêts sous drapeau rouge ou réparations). Il dépend aussi de la longueur des voies des stands du calendrier.</p>`
+    + `<div class="scroll"><table><thead><tr><th>Saison</th><th>Arrêts</th><th>Le plus rapide</th><th>Médiane</th><th>Rang (médiane)</th></tr></thead><tbody>`
+    + ps.map(p => { const rank = PS.filter(x => x.season === p.season).sort((a, b) => a.median_s - b.median_s).findIndex(x => x === p) + 1;
+      return `<tr><td>${p.season}</td><td>${num(p.stops)}</td><td>${num(p.fastest_s, 2)} s</td><td>${num(p.median_s, 2)} s</td><td>${rank}e</td></tr>`; }).join('')
+    + '</tbody></table></div>' : '';
 }
 $('es').onchange = () => showTeam(cById[$('es').value]);
 table($('et'), CO, [['name', 'Équipe', r => esc(r.name)], ['races', 'GP'], ['wins', 'Victoires'], ['one_twos', 'Doublés'], ['poles', 'Poles'],
@@ -365,6 +372,7 @@ function showSeason(y) {
       ['Vainqueurs différents', num(s.different_winners)], ['Poleman différents', num(s.different_polesitters)], ['Équipes victorieuses', num(s.winning_teams)]]],
     ['La course', [['Victoires depuis la pole', pct(s.pole_win_rate, 0)], ['Victoire partie de plus loin', s.lowest_grid_win ? `${num(s.lowest_grid_win)}e` : null],
       ['Taux d\'abandon', pct(s.dnf_rate)], ['Casses mécaniques', pct(s.mechanical_rate)],
+      ['Arrêts au stand par course', PR.find(p => p.season === y) ? num(PR.find(p => p.season === y).stops_per_race, 1) : null],
       ['Plus jeune vainqueur', age(s.youngest_winner_age)], ['Plus vieux vainqueur', age(s.oldest_winner_age)]]],
   ]);
 }
