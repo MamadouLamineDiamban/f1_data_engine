@@ -1,0 +1,32 @@
+[
+ {
+  "season": "2023",
+  "round": "22",
+  "ConstructorStandings": [
+   {
+    "position": "1",
+    "positionText": "1",
+    "points": "860",
+    "wins": "21",
+    "Constructor": {
+     "constructorId": "red_bull",
+     "url": "https://en.wikipedia.org/wiki/Red_Bull_Racing",
+     "name": "Red Bull",
+     "nationality": "Austrian"
+    }
+   },
+   {
+    "position": "3",
+    "positionText": "3",
+    "points": "406",
+    "wins": "1",
+    "Constructor": {
+     "constructorId": "ferrari",
+     "url": "https://en.wikipedia.org/wiki/Scuderia_Ferrari",
+     "name": "Ferrari",
+     "nationality": "Italian"
+    }
+   }
+  ]
+ }
+]

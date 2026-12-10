@@ -7,9 +7,10 @@ Point d'entree unique de la pipeline f1_data_engine.
     python -m src.pipeline --from-scratch       # efface aussi data/raw et cache/ : tout est retelecharge
 
 Etapes, dans l'ordre :
-    ingest   historique Jolpica (resultats, classements, referentiels) et arrets au stand -> data/raw
+    ingest   historique Jolpica (resultats, sprints, qualifs, classements, referentiels), arrets -> data/raw
     process  nettoyage, validation pandera, Parquet -> data/processed
     export   jeu consolide pour Power BI (avec Elo) -> exports/f1_master_dataset.csv
+    stats    catalogue de statistiques -> exports/stats/*.parquet, stats.json et web/data/stats.js
     report   regenere puis execute le notebook d'analyse -> exports/f1_statistical_analysis.ipynb
 """
 import argparse
@@ -17,7 +18,7 @@ import shutil
 
 from src import config
 
-STEPS = ("ingest", "process", "export", "report")
+STEPS = ("ingest", "process", "export", "stats", "report")
 
 
 def clean(include_raw=False):
@@ -47,6 +48,10 @@ def step_process():
     p.process_constructors()
     p.process_circuits()
     p.process_results()
+    p.process_driver_standings()
+    p.process_constructor_standings()
+    p.process_qualifying()
+    p.process_sprints()
     # Apres les pilotes : process_pitstops leur emprunte les noms complets
     pitstops = load_raw_pitstops()
     if pitstops:
@@ -61,6 +66,12 @@ def step_export():
     export_master_dataset()
 
 
+def step_stats():
+    from src.stats.export_stats import run as export_stats
+
+    export_stats()
+
+
 def step_report():
     from src.stats.generate_statistical_report import generate_f1_statistical_report
     from src.stats.run_report import run_report
@@ -73,6 +84,7 @@ STEP_FUNCTIONS = {
     "ingest": step_ingest,
     "process": step_process,
     "export": step_export,
+    "stats": step_stats,
     "report": step_report,
 }
 

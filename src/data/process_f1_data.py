@@ -6,8 +6,12 @@ import pandas as pd
 from src.config import PROCESSED_DATA_DIR, RAW_DATA_DIR
 from src.data.schemas import (
     CIRCUITS_SCHEMA,
+    CONSTRUCTOR_STANDINGS_SCHEMA,
+    DRIVER_STANDINGS_SCHEMA,
     DRIVERS_SCHEMA,
+    QUALIFYING_SCHEMA,
     RESULTS_SCHEMA,
+    SPRINTS_SCHEMA,
     validate,
 )
 
@@ -168,8 +172,169 @@ def process_constructors():
     print(f"Success: {len(df)} constructors saved.")
     return df
 
+
+def _raw_files(pattern):
+    return sorted(glob.glob(str(RAW_DATA_DIR / pattern)))
+
+
+def _write(df, name):
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    output_path = PROCESSED_DATA_DIR / f"{name}.parquet"
+    df.to_parquet(output_path, index=False)
+    print(f"Success: {len(df)} rows saved to {output_path}")
+    return df
+
+
+def process_driver_standings():
+    """
+    Classement pilotes de fin de saison (un fichier standings/drivers_<annee>.json par saison).
+    Renvoie None si aucun fichier brut n'est present.
+    """
+    print("Processing driver standings...")
+    rows = []
+    for file_path in _raw_files("standings/drivers_*.json"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            lists = json.load(f)
+        for block in lists:
+            for st in block.get("DriverStandings", []):
+                constructors = st.get("Constructors", [])
+                rows.append({
+                    "season": block.get("season"),
+                    "round": block.get("round"),
+                    "position": st.get("position"),
+                    "positionText": st.get("positionText"),
+                    "points": st.get("points"),
+                    "wins": st.get("wins"),
+                    "driverId": st["Driver"]["driverId"],
+                    "constructorIds": ",".join(c.get("constructorId", "") for c in constructors),
+                })
+    if not rows:
+        print("Aucun classement pilotes dans data/raw/standings, etape ignoree.")
+        return None
+    df = _standings_types(pd.DataFrame(rows))
+    df = validate(df, DRIVER_STANDINGS_SCHEMA)
+    return _write(df, "driver_standings")
+
+
+def process_constructor_standings():
+    """Classement constructeurs de fin de saison (depuis 1958). None si aucun fichier brut."""
+    print("Processing constructor standings...")
+    rows = []
+    for file_path in _raw_files("standings/constructors_*.json"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            lists = json.load(f)
+        for block in lists:
+            for st in block.get("ConstructorStandings", []):
+                rows.append({
+                    "season": block.get("season"),
+                    "round": block.get("round"),
+                    "position": st.get("position"),
+                    "positionText": st.get("positionText"),
+                    "points": st.get("points"),
+                    "wins": st.get("wins"),
+                    "constructorId": st["Constructor"]["constructorId"],
+                    "constructor_name": st["Constructor"].get("name"),
+                })
+    if not rows:
+        print("Aucun classement constructeurs dans data/raw/standings, etape ignoree.")
+        return None
+    df = _standings_types(pd.DataFrame(rows))
+    df = validate(df, CONSTRUCTOR_STANDINGS_SCHEMA)
+    return _write(df, "constructor_standings")
+
+
+def _standings_types(df):
+    df["season"] = df["season"].astype(int)
+    df["round"] = df["round"].astype(int)
+    # Un pilote exclu du championnat (Schumacher 1997) n'a pas de position
+    df["position"] = pd.to_numeric(df["position"], errors="coerce").astype(float)
+    df["points"] = df["points"].astype(float)
+    df["wins"] = df["wins"].astype(int)
+    return df.sort_values(["season", "position"], kind="stable").reset_index(drop=True)
+
+
+def lap_time_seconds(text):
+    """'1:29.708' -> 89.708 ; None, vide ou illisible -> NaN."""
+    if not isinstance(text, str) or not text.strip():
+        return float("nan")
+    try:
+        minutes, _, seconds = text.strip().rpartition(":")
+        return (int(minutes) * 60 if minutes else 0) + float(seconds)
+    except ValueError:
+        return float("nan")
+
+
+def process_qualifying():
+    """Qualifications (1994+) : position et temps Q1/Q2/Q3 en secondes. None si aucun fichier brut."""
+    print("Processing qualifying...")
+    rows = []
+    for file_path in _raw_files("qualifying/qualifying_*.json"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            races = json.load(f)
+        for race in races:
+            for q in race.get("QualifyingResults", []):
+                rows.append({
+                    "season": race.get("season"),
+                    "round": race.get("round"),
+                    "driverId": q["Driver"]["driverId"],
+                    "constructorId": q["Constructor"]["constructorId"],
+                    "position": q.get("position"),
+                    "q1_s": lap_time_seconds(q.get("Q1")),
+                    "q2_s": lap_time_seconds(q.get("Q2")),
+                    "q3_s": lap_time_seconds(q.get("Q3")),
+                })
+    if not rows:
+        print("Aucune qualification dans data/raw/qualifying, etape ignoree.")
+        return None
+    df = pd.DataFrame(rows)
+    df["season"] = df["season"].astype(int)
+    df["round"] = df["round"].astype(int)
+    df["position"] = pd.to_numeric(df["position"], errors="coerce").astype(float)
+    df = df.sort_values(["season", "round", "position"], kind="stable").reset_index(drop=True)
+    df = validate(df, QUALIFYING_SCHEMA)
+    return _write(df, "qualifying")
+
+
+def process_sprints():
+    """Courses sprint (2021+) : points et place de chaque pilote. None si aucun fichier brut."""
+    print("Processing sprints...")
+    rows = []
+    for file_path in _raw_files("sprint/sprint_*.json"):
+        with open(file_path, "r", encoding="utf-8") as f:
+            races = json.load(f)
+        for race in races:
+            for r in race.get("SprintResults", []):
+                rows.append({
+                    "season": race.get("season"),
+                    "round": race.get("round"),
+                    "driverId": r["Driver"]["driverId"],
+                    "constructorId": r["Constructor"]["constructorId"],
+                    "position": r.get("position"),
+                    "positionText": r.get("positionText"),
+                    "grid": r.get("grid"),
+                    "points": r.get("points"),
+                    "status": r.get("status"),
+                })
+    if not rows:
+        print("Aucun sprint dans data/raw/sprint, etape ignoree.")
+        return None
+    df = pd.DataFrame(rows)
+    df["season"] = df["season"].astype(int)
+    df["round"] = df["round"].astype(int)
+    df["position"] = pd.to_numeric(df["position"], errors="coerce").astype(float)
+    df["grid"] = pd.to_numeric(df["grid"], errors="coerce").astype(float)
+    df["points"] = df["points"].astype(float)
+    df = df.sort_values(["season", "round", "position"], kind="stable").reset_index(drop=True)
+    df = validate(df, SPRINTS_SCHEMA)
+    return _write(df, "sprints")
+
+
 if __name__ == "__main__":
     process_drivers()
     process_constructors()
     process_circuits()
     process_results()
+    process_driver_standings()
+    process_constructor_standings()
+    process_qualifying()
+    process_sprints()

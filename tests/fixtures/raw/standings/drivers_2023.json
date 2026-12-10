@@ -1,0 +1,80 @@
+[
+ {
+  "season": "2023",
+  "round": "22",
+  "DriverStandings": [
+   {
+    "position": "1",
+    "positionText": "1",
+    "points": "575",
+    "wins": "19",
+    "Driver": {
+     "driverId": "max_verstappen",
+     "permanentNumber": "3",
+     "code": "VER",
+     "url": "http://en.wikipedia.org/wiki/Max_Verstappen",
+     "givenName": "Max",
+     "familyName": "Verstappen",
+     "dateOfBirth": "1997-09-30",
+     "nationality": "Dutch"
+    },
+    "Constructors": [
+     {
+      "constructorId": "red_bull",
+      "url": "https://en.wikipedia.org/wiki/Red_Bull_Racing",
+      "name": "Red Bull",
+      "nationality": "Austrian"
+     }
+    ]
+   },
+   {
+    "position": "2",
+    "positionText": "2",
+    "points": "285",
+    "wins": "2",
+    "Driver": {
+     "driverId": "perez",
+     "permanentNumber": "11",
+     "code": "PER",
+     "url": "http://en.wikipedia.org/wiki/Sergio_P%C3%A9rez",
+     "givenName": "Sergio",
+     "familyName": "Pérez",
+     "dateOfBirth": "1990-01-26",
+     "nationality": "Mexican"
+    },
+    "Constructors": [
+     {
+      "constructorId": "red_bull",
+      "url": "https://en.wikipedia.org/wiki/Red_Bull_Racing",
+      "name": "Red Bull",
+      "nationality": "Austrian"
+     }
+    ]
+   },
+   {
+    "position": "5",
+    "positionText": "5",
+    "points": "206",
+    "wins": "0",
+    "Driver": {
+     "driverId": "leclerc",
+     "permanentNumber": "16",
+     "code": "LEC",
+     "url": "http://en.wikipedia.org/wiki/Charles_Leclerc",
+     "givenName": "Charles",
+     "familyName": "Leclerc",
+     "dateOfBirth": "1997-10-16",
+     "nationality": "Monegasque"
+    },
+    "Constructors": [
+     {
+      "constructorId": "ferrari",
+      "url": "https://en.wikipedia.org/wiki/Scuderia_Ferrari",
+      "name": "Ferrari",
+      "nationality": "Italian"
+     }
+    ]
+   }
+  ]
+ }
+]

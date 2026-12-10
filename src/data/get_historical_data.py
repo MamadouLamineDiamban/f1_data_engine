@@ -46,6 +46,8 @@ NESTED_KEYS = {
     "results": "Results",
     "driverstandings": "DriverStandings",
     "constructorstandings": "ConstructorStandings",
+    "qualifying": "QualifyingResults",
+    "sprint": "SprintResults",
 }
 
 
@@ -94,6 +96,8 @@ def get_all(endpoint):
         "circuits": ("CircuitTable", "Circuits"),
         "constructors": ("ConstructorTable", "Constructors"),
         "results": ("RaceTable", "Races"),
+        "qualifying": ("RaceTable", "Races"),
+        "sprint": ("RaceTable", "Races"),
         "seasons": ("SeasonTable", "Seasons"),
         "driverstandings": ("StandingsTable", "StandingsLists"),
         "constructorstandings": ("StandingsTable", "StandingsLists")
@@ -154,6 +158,28 @@ def save_raw_json(data, resource_path):
     print(f"Sauvegarde : {file_path}")
     return file_path
 
+# Premieres saisons couvertes par l'API pour ces ressources
+FIRST_CONSTRUCTOR_STANDINGS = 1958
+FIRST_QUALIFYING = 1994
+FIRST_SPRINT = 2021
+
+
+def season_targets(year):
+    """Fichiers bruts attendus pour une saison : chemin (sans .json) -> endpoint Jolpica."""
+    y = int(year)
+    targets = {
+        f"results/results_{year}": f"{year}/results",
+        f"standings/drivers_{year}": f"{year}/driverstandings",
+    }
+    if y >= FIRST_CONSTRUCTOR_STANDINGS:
+        targets[f"standings/constructors_{year}"] = f"{year}/constructorstandings"
+    if y >= FIRST_QUALIFYING:
+        targets[f"qualifying/qualifying_{year}"] = f"{year}/qualifying"
+    if y >= FIRST_SPRINT:
+        targets[f"sprint/sprint_{year}"] = f"{year}/sprint"
+    return targets
+
+
 def run_main_ingestion(refresh_years=None):
     """
     Executes the full historical ingestion pipeline.
@@ -187,24 +213,23 @@ def run_main_ingestion(refresh_years=None):
 
     failed = []
     for year in sorted(years, reverse=True):
-        res_path = f"results/results_{year}"
-        std_path = f"standings/drivers_{year}"
-        archived = (RAW_DATA_DIR / f"{res_path}.json").exists() and (RAW_DATA_DIR / f"{std_path}.json").exists()
-        if archived and year not in refresh_years:
+        targets = season_targets(year)
+        missing = {path: ep for path, ep in targets.items() if not (RAW_DATA_DIR / f"{path}.json").exists()}
+        if not missing and year not in refresh_years:
             print(f"Season {year} already archived.")
             continue
+        todo = targets if year in refresh_years else missing
 
-        print(f"\nSeason {year}{' (refresh)' if archived else ''}...")
+        print(f"\nSeason {year}{' (refresh)' if year in refresh_years else ''} : {', '.join(todo)}")
         try:
             # On collecte tout avant d'ecrire quoi que ce soit pour la saison
-            results = get_all(f"{year}/results")
-            standings = get_all(f"{year}/driverstandings")
+            collected = {path: get_all(endpoint) for path, endpoint in todo.items()}
         except IngestionError as e:
             print(f"[ECHEC] Season {year} : {e}. Aucun fichier ecrit.")
             failed.append(year)
             continue
-        save_raw_json(results, res_path)
-        save_raw_json(standings, std_path)
+        for path, data in collected.items():
+            save_raw_json(data, path)
 
         # Cooldown between seasons
         time.sleep(2)

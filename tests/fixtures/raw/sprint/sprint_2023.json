@@ -1,0 +1,76 @@
+[
+ {
+  "season": "2023",
+  "round": "4",
+  "raceName": "Azerbaijan Grand Prix",
+  "date": "2023-04-30",
+  "Circuit": {
+   "circuitId": "baku"
+  },
+  "SprintResults": [
+   {
+    "number": "11",
+    "position": "1",
+    "positionText": "1",
+    "points": "8",
+    "Driver": {
+     "driverId": "perez",
+     "givenName": "Sergio",
+     "familyName": "Pérez",
+     "dateOfBirth": "1990-01-26",
+     "nationality": "Mexican"
+    },
+    "Constructor": {
+     "constructorId": "red_bull",
+     "name": "Red Bull",
+     "nationality": "Austrian"
+    },
+    "grid": "3",
+    "laps": "17",
+    "status": "Finished"
+   },
+   {
+    "number": "16",
+    "position": "2",
+    "positionText": "2",
+    "points": "7",
+    "Driver": {
+     "driverId": "leclerc",
+     "givenName": "Charles",
+     "familyName": "Leclerc",
+     "dateOfBirth": "1997-10-16",
+     "nationality": "Monegasque"
+    },
+    "Constructor": {
+     "constructorId": "ferrari",
+     "name": "Ferrari",
+     "nationality": "Italian"
+    },
+    "grid": "1",
+    "laps": "17",
+    "status": "Finished"
+   },
+   {
+    "number": "1",
+    "position": "3",
+    "positionText": "3",
+    "points": "6",
+    "Driver": {
+     "driverId": "max_verstappen",
+     "givenName": "Max",
+     "familyName": "Verstappen",
+     "dateOfBirth": "1997-09-30",
+     "nationality": "Dutch"
+    },
+    "Constructor": {
+     "constructorId": "red_bull",
+     "name": "Red Bull",
+     "nationality": "Austrian"
+    },
+    "grid": "2",
+    "laps": "17",
+    "status": "Finished"
+   }
+  ]
+ }
+]

@@ -35,6 +35,30 @@ Ou `make dashboard` et `make dashboard-race YEAR=2024 ROUND=1`.
 
 La course de démonstration est synthétique (pilotes et équipes fictifs, générés par `src/dashboard/data.py`) : elle sert quand le réseau est coupé et dans les tests. Les calculs (écarts, relais, arrêts) sont en Python dans `src/dashboard/data.py` et testés ; la page ne fait que les afficher.
 
+## Statistiques
+
+`web/stats.html` est le livre des records de la F1, de 1950 à la dernière saison collectée : records, fiche de carrière de chaque pilote, duels entre coéquipiers, équipes, saisons, circuits, nationalités et décennies. La page lit `web/data/stats.js`, produit par la pipeline :
+
+```bash
+python -m src.stats.export_stats   # ou make stats ; aussi l'étape stats de python -m src.pipeline
+python -m src.stats.verify         # ou make verify : recoupe les chiffres avec les références officielles
+```
+
+Les tables sont aussi écrites dans `exports/stats/` (un Parquet par catégorie et `stats.json`). Les calculs sont dans `src/stats/catalog.py`.
+
+| Catégorie | Statistiques |
+|---|---|
+| Pilotes | départs, victoires, poles, podiums, points (sprints inclus), points recalculés au barème actuel, meilleurs tours, hat-tricks, premières lignes, titres et vice-titres, taux de victoire, de pole, de podium, conversion pole en victoire, grille et arrivée moyennes, places gagnées, victoire partie de plus loin, victoires à domicile, abandons (casse, accident), disqualifications, tours parcourus, séries (victoires, podiums, points, arrivées), âges (débuts, 1er podium, 1re pole, 1re victoire, 1er titre, dernière course), longévité, équipes, circuits gagnés, Elo final et record |
+| Coéquipiers | par saison et sur la carrière : devant en course, devant sur la grille, points, devant en qualifications (1994+) |
+| Équipes | Grands Prix, victoires, doublés, podiums, poles, premières lignes monopolisées, meilleurs tours, points, titres constructeurs, pilotes employés et vainqueurs, séries de victoires, plus longue disette, meilleure saison, taux d'abandon et de casse |
+| Saisons | champion, marge, manche où le titre est joué (1991+), part des victoires du champion, vainqueurs et poleman différents, débutants, plus jeune et plus vieux vainqueur, efficacité de la pole, abandons |
+| Circuits | éditions, roi du circuit (pilote et équipe), victoires depuis la pole, victoire partie de plus loin, abandons |
+| Nationalités, décennies | pilotes, vainqueurs, victoires, titres par nationalité ; pilote et équipe dominants par décennie |
+| Qualifications (1994+) | poles en qualifications, Q3 atteintes, écart médian à la pole, duel de qualifs avec le coéquipier |
+| Arrêts au stand (2011+) | arrêt le plus rapide et médian par équipe et par saison, arrêts par course |
+
+Définitions : un départ exclut les forfaits et les non-qualifiés ; la pole est la 1re place des qualifications quand elles sont connues (1994+), la 1re place sur la grille avant ; l'API ne donne le meilleur tour qu'à partir de 2004, donc meilleurs tours et hat-tricks ne comptent que depuis 2004 ; la cause d'un abandon est déduite du statut de l'API. Les noms d'équipes suivent l'API : avant 1980, châssis et moteur forment souvent deux entrées (Lotus-Climax, Lotus-Ford).
+
 ## Structure
 
 ```
@@ -45,7 +69,7 @@ src/
 │   ├── get_historical_data.py  # historique via Jolpica
 │   ├── get_modern_data.py      # données récentes via FastF1
 │   ├── ingest_pitstops.py      # arrêts au stand (2012 à aujourd'hui)
-│   ├── process_f1_data.py      # nettoyage et format Parquet
+│   ├── process_f1_data.py      # nettoyage et format Parquet (résultats, sprints, qualifs, classements)
 │   ├── schemas.py              # schémas pandera des tables traitées
 │   └── export_for_powerbi.py   # export tabulaire et Elo
 ├── features/
@@ -54,13 +78,19 @@ src/
 │   ├── data.py                 # écarts, relais, arrêts, course de démonstration
 │   └── export.py               # écrit web/data/race.js pour le tableau de bord
 └── stats/
+    ├── catalog.py                      # catalogue de statistiques (pilotes, équipes, saisons, records...)
+    ├── export_stats.py                 # écrit exports/stats/ et web/data/stats.js
+    ├── verify.py                       # recoupe les statistiques avec les références officielles
     ├── generate_statistical_report.py  # génère le notebook d'analyse
     └── run_report.py                   # exécute le notebook et enregistre ses sorties dans exports/
 notebooks/
 └── f1_statistical_analysis.ipynb  # notebook de référence, versionné sans sorties
 web/
-├── index.html                  # tableau de bord (page statique)
-└── data/race.js                # course affichée, générée par src.dashboard.export
+├── index.html                  # tableau de bord d'une course (page statique)
+├── stats.html                  # livre des records
+└── data/
+    ├── race.js                 # course affichée, générée par src.dashboard.export
+    └── stats.js                # statistiques affichées, générées par src.stats.export_stats
 tests/                          # tests pytest et jeu de données réduit (tests/fixtures/raw)
 Makefile                        # raccourcis vers src.pipeline
 ```
@@ -72,14 +102,15 @@ Tout passe par un seul point d'entrée, à lancer depuis la racine du projet :
 ```bash
 python -m src.pipeline                   # toutes les étapes, en réutilisant data/raw
 python -m src.pipeline --from-scratch    # efface data/ (brut compris), cache/ et exports/, puis retélécharge tout
-python -m src.pipeline --clean --steps process,export,report   # sans réseau, à partir de data/raw
+python -m src.pipeline --clean --steps process,export,stats,report   # sans réseau, à partir de data/raw
 ```
 
 | Étape | Ce qu'elle fait | Sortie |
 |---|---|---|
-| `ingest` | historique Jolpica (référentiels, résultats, classements) et arrêts au stand | `data/raw/` |
+| `ingest` | historique Jolpica (référentiels, résultats, sprints, qualifications, classements pilotes et constructeurs) et arrêts au stand | `data/raw/` |
 | `process` | nettoyage, validation pandera, Parquet | `data/processed/` |
 | `export` | jeu consolidé pour Power BI, avec Elo et durée moyenne des arrêts | `exports/f1_master_dataset.csv` |
+| `stats` | catalogue de statistiques | `exports/stats/`, `web/data/stats.js` |
 | `report` | régénère puis exécute le notebook d'analyse | `exports/f1_statistical_analysis.ipynb` |
 
 Les étapes s'exécutent toujours dans cet ordre, quel que soit l'ordre donné à `--steps`. Avec `make` : `make pipeline`, `make offline`, `make rebuild`, `make test`, `make lint`, `make clean`.

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F1 data engine, le livre des records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700;900&display=swap">
+<style>
+/* Même direction que web/index.html (mur des stands) : Titillium Web, rouge F1 en accent,
+   violet chrono pour les records. Une seule audace par vue : le chiffre record géant. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F3F5,#0E0E14);--bg2:light-dark(#FFFFFF,#1A1A24);
+--ink:light-dark(#15151E,#F2F2F5);--mut:light-dark(#62626F,#9C9CAB);--hair:light-dark(rgba(21,21,30,.09),rgba(255,255,255,.09));
+--glass:light-dark(rgba(255,255,255,.68),rgba(255,255,255,.055));--glass2:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09));
+--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));--sh:light-dark(rgba(21,21,30,.12),rgba(0,0,0,.5));
+--lapis:#E10600;--lapis2:light-dark(#FF3B30,#FF4D44);--lapisSoft:light-dark(rgba(225,6,0,.06),rgba(225,6,0,.12));--purple:#9B2FE0;
+--green:#1FA35B;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 85% -10%,var(--lapisSoft),transparent 60%),radial-gradient(900px 500px at -10% 110%,var(--lapisSoft),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 'Titillium Web',system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--lapis2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 130px}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border-radius:26px;box-shadow:0 1px 0 var(--hi) inset,0 18px 40px -18px var(--sh),0 2px 6px -2px var(--sh)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.brand{font:600 15px 'Titillium Web',sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto;color:inherit;text-decoration:none}
+.flag{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 45deg,var(--ink) 0 25%,var(--bg2) 0 50%,var(--ink) 0 75%,var(--bg2) 0);background-size:10px 10px;box-shadow:0 1px 0 var(--hi) inset,0 4px 10px -4px var(--sh)}
+.meta{font:500 13px 'Titillium Web',sans-serif;color:var(--mut)}
+.tabs{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:999px;z-index:20;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+.tab{font:600 14px 'Titillium Web',sans-serif;padding:12px 16px;border-radius:999px;color:var(--mut);white-space:nowrap;text-decoration:none;transition:color .2s,background .3s var(--ease)}
+.tab[aria-current=page]{background:var(--lapis);color:#fff;box-shadow:0 8px 18px -8px rgba(225,6,0,.7),0 1px 0 rgba(255,255,255,.35) inset}
+.tab:active{transform:scale(.97)}
+h1{font-weight:700;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:600;font-size:18px;letter-spacing:-.01em;margin:0 0 4px}
+.answer{font-size:clamp(18px,2vw,22px);line-height:1.4;margin:0 0 22px;max-width:62ch}
+.answer b{font-weight:700;font-variant-numeric:tabular-nums}
+.sub{font:500 13px 'Titillium Web',sans-serif;color:var(--mut);margin:0 0 10px}
+.view{display:none}.view.on{display:block;animation:in 260ms var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.chip{font:600 13px 'Titillium Web',sans-serif;padding:7px 12px;border-radius:999px;background:var(--glass);box-shadow:0 0 0 1px var(--hair) inset;color:var(--mut);transition:background .2s,color .2s}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* Le chiffre record : violet chrono, comme un meilleur tour */
+.record{padding:4px 0 18px}
+.record .big{font-weight:200;font-size:clamp(84px,15vw,190px);line-height:.95;letter-spacing:-.05em;color:var(--purple);font-variant-numeric:tabular-nums}
+.record .big small{font-size:.22em;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:.3em}
+.record .who{font-size:clamp(22px,2.6vw,30px);font-weight:600;margin-top:6px}
+.record .lbl{font:600 14px 'Titillium Web',sans-serif;color:var(--mut)}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rank li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(60px,38%) 72px;align-items:center;gap:12px;padding:9px 4px;border-top:1px solid var(--hair)}
+.rank .p{font-weight:600;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.rank .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .n small{font:500 12px 'Titillium Web',sans-serif;color:var(--mut);margin-left:6px}
+.rank .b{height:10px;border-radius:3px;background:var(--ink);opacity:.85;transform-origin:left;animation:grow 420ms var(--ease) both}
+.rank li:first-child .b{background:var(--purple);opacity:1}
+.rank .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+@keyframes grow{from{transform:scaleX(0)}}
+.pick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+.pick input,.pick select{padding:11px 14px;border-radius:14px;border:0;background:var(--bg2);box-shadow:0 0 0 1px var(--hair) inset,0 6px 16px -12px var(--sh);min-width:min(320px,100%)}
+.facts{list-style:none;margin:0 0 22px;padding:0}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--hair);font-size:15px}
+.facts li span:first-child{color:var(--mut)}
+.facts li span:last-child{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.facts li.pb span:last-child{color:var(--purple)}
+.grp{font:700 12px 'Titillium Web',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--lapis);margin:18px 0 4px}
+.cols{columns:2 300px;column-gap:clamp(20px,4vw,56px)}
+.cols>div{break-inside:avoid}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{font:600 12px 'Titillium Web',sans-serif;color:var(--mut);text-align:right;padding:8px 6px;border-bottom:1px solid var(--hair);cursor:pointer;white-space:nowrap;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th[aria-sort]{color:var(--ink)}
+th[aria-sort=descending]::after{content:" ↓"}th[aria-sort=ascending]::after{content:" ↑"}
+td{padding:8px 6px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--glass)}
+.scroll{overflow-x:auto}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--hair)}
+.duel .l{text-align:right}.duel b{font-variant-numeric:tabular-nums}
+.duel small{display:block;color:var(--mut);font-size:12px}
+.split{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--hair)}
+.split i{display:block;height:100%}
+.split i:first-child{background:var(--lapis)}.split i:last-child{background:var(--ink);opacity:.8}
+.strip{display:flex;align-items:flex-end;gap:2px;height:170px;margin:8px 0 4px}
+.strip button{flex:1;border-radius:3px 3px 1px 1px;background:var(--ink);opacity:.8;padding:0;min-height:3px;transition:opacity .15s,transform .2s var(--ease);transform-origin:bottom;animation:rise 420ms var(--ease) both}
+.strip button:hover{opacity:1}
+.strip button.sel{background:var(--purple);opacity:1}
+@keyframes rise{from{transform:scaleY(0)}}
+.stripx{display:flex;justify-content:space-between;font:500 12px 'Titillium Web',sans-serif;color:var(--mut)}
+.note{font:500 13px 'Titillium Web',sans-serif;color:var(--mut);margin-top:22px;max-width:80ch}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.rank li{grid-template-columns:24px minmax(0,1fr) 64px}.rank .b{display:none}.tab{padding:11px 12px;font-size:13px}.duel{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="index.html"><span class="flag" aria-hidden="true"></span>F1 data engine</a>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <section class="view" id="v-records">
+    <h1>Qui détient les records de la Formule 1 ?</h1>
+    <p class="answer" id="ra"></p>
+    <div class="pick"><div class="chips" id="rc" role="group" aria-label="Records principaux" style="margin:0"></div>
+      <select id="rs" aria-label="Tous les records"></select></div>
+    <div class="two">
+      <div class="record" id="rb"></div>
+      <div><h2 id="rt"></h2><p class="sub">Top 10, toutes saisons confondues.</p><ol class="rank" id="rl"></ol></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-pilotes">
+    <h1 id="ph">Que vaut la carrière de ce pilote ?</h1>
+    <p class="answer" id="pa"></p>
+    <div class="pick"><input id="pi" list="pdl" placeholder="Chercher un pilote" aria-label="Pilote"><datalist id="pdl"></datalist></div>
+    <div class="cols" id="pf"></div>
+    <h2>Tous les pilotes</h2>
+    <p class="sub">Touchez une colonne pour trier, une ligne pour ouvrir la fiche.</p>
+    <div class="scroll"><table id="pt"></table></div>
+  </section>
+
+  <section class="view" id="v-duels">
+    <h1>Qui a battu son coéquipier ?</h1>
+    <p class="answer" id="da"></p>
+    <div class="pick"><input id="di" list="pdl" placeholder="Chercher un pilote" aria-label="Pilote"></div>
+    <p class="sub">Rouge : courses terminées devant le coéquipier (un abandon compte comme une défaite, deux abandons ne comptent pas). En dessous, le duel sur la grille de départ.</p>
+    <div id="dl"></div>
+  </section>
+
+  <section class="view" id="v-equipes">
+    <h1 id="eh">Quelles équipes ont le plus gagné ?</h1>
+    <p class="answer" id="ea"></p>
+    <div class="pick"><select id="es" aria-label="Équipe"></select></div>
+    <div class="cols" id="ef"></div>
+    <h2>Toutes les équipes</h2>
+    <p class="sub">Les noms suivent l'API : avant 1980, un châssis et son moteur forment souvent deux entrées (Lotus-Climax, Lotus-Ford...).</p>
+    <div class="scroll"><table id="et"></table></div>
+  </section>
+
+  <section class="view" id="v-saisons">
+    <h1>Quelle saison a été la plus dominée ?</h1>
+    <p class="answer" id="sa"></p>
+    <h2>Part des victoires du champion, saison par saison</h2>
+    <p class="sub">Touchez une saison pour l'ouvrir.</p>
+    <div class="strip" id="ss"></div>
+    <div class="stripx" id="sx"></div>
+    <div class="cols" id="sf" style="margin-top:22px"></div>
+  </section>
+
+  <section class="view" id="v-circuits">
+    <h1>Où la pole compte-t-elle le plus ?</h1>
+    <p class="answer" id="ca"></p>
+    <div class="scroll"><table id="ct"></table></div>
+    <h2 style="margin-top:34px">Par nationalité</h2>
+    <p class="sub">Pilotes, victoires et titres par nationalité des pilotes.</p>
+    <div class="scroll"><table id="nt"></table></div>
+    <h2 style="margin-top:34px">Par décennie</h2>
+    <div class="scroll"><table id="dt"></table></div>
+  </section>
+
+  <p class="note" id="note"></p>
+</div>
+
+<nav class="glass tabs" aria-label="Vues">
+  <a class="tab" href="index.html">Course</a>
+  <button class="tab" data-v="records">Records</button>
+  <button class="tab" data-v="pilotes">Pilotes</button>
+  <button class="tab" data-v="duels">Duels</button>
+  <button class="tab" data-v="equipes">Équipes</button>
+  <button class="tab" data-v="saisons">Saisons</button>
+  <button class="tab" data-v="circuits">Circuits</button>
+</nav>
+<script src="data/stats.js"></script>
+<script>
+{
+const S = window.STATS, $ = id => document.getElementById(id);
+if (!S) { document.querySelector('.wrap').insertAdjacentHTML('afterbegin', '<p class="answer">Aucune statistique : lancez <b>python -m src.stats.export_stats</b>.</p>'); throw new Error('web/data/stats.js manquant'); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T = name => { const t = S.tables[name]; return t ? t.rows.map(r => Object.fromEntries(t.columns.map((c, i) => [c, r[i]]))) : []; };
+const DR = T('drivers'), CO = T('constructors'), SE = T('seasons'), CI = T('circuits'), NA = T('nationalities'),
+  DE = T('decades'), TM = T('teammates'), QU = T('qualifying');
+const dById = Object.fromEntries(DR.map(d => [d.driverId, d])), cById = Object.fromEntries(CO.map(c => [c.constructorId, c]));
+const qById = Object.fromEntries(QU.map(q => [q.driverId, q]));
+const dn = id => dById[id]?.name || id, cn = id => cById[id]?.name || id;
+const num = (v, n = 0) => v == null ? 'n.d.' : Number(v).toLocaleString('fr-FR', {minimumFractionDigits: n, maximumFractionDigits: n});
+const pct = (v, n = 1) => v == null ? 'n.d.' : num(v * 100, n) + ' %';
+const age = v => { if (v == null) return 'n.d.'; const y = Math.floor(v), d = Math.round((v - y) * 365.25); return `${y} ans et ${d} jour${d > 1 ? 's' : ''}`; };
+const FMT = {win_rate: pct, pole_rate: pct, podium_rate: pct, finish_rate: pct, pole_conversion: pct, champion_win_share: pct,
+  dnf_rate: pct, mechanical_rate: pct, pole_win_rate: pct, top_driver_share: pct, top_team_share: pct, tm_race_h2h_rate: pct,
+  tm_grid_h2h_rate: pct, q_h2h_rate: pct, age_first_win: age, age_last_win: age, age_debut: age, age_first_title: age,
+  age_last_race: age, age_first_pole: age, age_first_podium: age, age_first_points: age, points: v => num(v, v % 1 ? 1 : 0),
+  modern_points: v => num(v), avg_grid: v => num(v, 1), avg_finish: v => num(v, 1), avg_gained: v => (v > 0 ? '+' : '') + num(v, 2),
+  elo_peak: v => num(v), elo_final: v => num(v), margin: v => num(v, v % 1 ? 1 : 0), median_gap_to_pole_pct: v => num(v, 2) + ' %',
+  avg_qual_pos: v => num(v, 1)};
+const fmt = (k, v) => (FMT[k] || (x => typeof x === 'number' ? num(x) : esc(x ?? 'n.d.')))(v);
+$('meta').textContent = `${S.first_season}-${S.last_season}, ${num(S.races)} Grands Prix, calculé le ${new Date(S.generated).toLocaleDateString('fr-FR')}`;
+$('note').textContent = 'Source : API Jolpica (ex-Ergast). Pole = 1er des qualifications depuis 1994, 1er sur la grille avant. Meilleurs tours et hat-tricks : données depuis 2004 seulement. Les points de carrière incluent les sprints. Chiffres recoupés avec les références officielles par python -m src.stats.verify.';
+
+/* ---------- Tableaux triables ---------- */
+function table(el, rows, cols, onPick, sortKey, limit = 60) {
+  let key = sortKey, asc = false;
+  const draw = () => {
+    const sorted = [...rows].sort((a, b) => ((a[key] ?? -Infinity) > (b[key] ?? -Infinity) ? 1 : -1) * (asc ? 1 : -1)).slice(0, limit);
+    el.innerHTML = '<thead><tr>' + cols.map(([k, l]) => `<th data-k="${k}"${k === key ? ` aria-sort="${asc ? 'ascending' : 'descending'}"` : ''}>${l}</th>`).join('') + '</tr></thead><tbody>'
+      + sorted.map((r, i) => `<tr${onPick ? ` class="click" data-i="${rows.indexOf(r)}"` : ''}>` + cols.map(([k, , f]) => `<td>${f ? f(r) : fmt(k, r[k])}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  };
+  el.onclick = e => { const th = e.target.closest('th'); if (th) { asc = th.dataset.k === key ? !asc : false; key = th.dataset.k; draw(); return; }
+    const tr = e.target.closest('tr.click'); if (tr && onPick) onPick(rows[+tr.dataset.i]); };
+  draw();
+}
+const factList = (groups) => groups.map(([title, items]) => `<div><div class="grp">${title}</div><ul class="facts">`
+  + items.filter(([, v]) => v != null && v !== 'n.d.').map(([l, v, pb]) => `<li${pb ? ' class="pb"' : ''}><span>${l}</span><span>${v}</span></li>`).join('') + '</ul></div>').join('');
+
+/* ---------- Records ---------- */
+const recs = S.records.filter(r => r.rows.length);
+let rk = recs[0]?.key;
+const unit = {wins: 'victoires', poles: 'poles', podiums: 'podiums', titles: 'titres', starts: 'départs', points: 'points',
+  modern_points: 'points', fastest_laps: 'meilleurs tours', hat_tricks: 'hat-tricks', streak_win: 'd\'affilée', streak_podium: 'd\'affilée',
+  streak_points_finish: 'd\'affilée', seasons: 'saisons', circuits_won: 'circuits', starts_before_first_win: 'départs',
+  team_wins: 'victoires', team_titles: 'titres', team_one_twos: 'doublés', team_poles: 'poles', team_streak: 'd\'affilée',
+  season_margin: 'points', season_close: 'points', season_winners: 'vainqueurs'};
+const recVal = (r, v) => ({win_rate: pct, pole_rate: pct, season_dominance: pct, age_first_win: age, age_last_win: age,
+  age_debut: age, age_first_title: age}[r.key] || (x => num(x, x % 1 ? 1 : 0)))(v);
+const recName = (r, row) => r.table === 'seasons' ? `${row.id}, ${dn(row.name)}` : row.name;
+function showRecord() {
+  const r = recs.find(x => x.key === rk), top = r.rows[0];
+  $('rc').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === rk));
+  $('rs').value = MAIN.includes(rk) ? '' : rk;
+  const isAge = /age/.test(r.key), big = isAge ? Math.floor(top.value) : top.value;
+  const bigTxt = isAge ? `${big}<small>ans</small>` : (/rate|dominance/.test(r.key) ? `${num(top.value * 100, 1)}<small>%</small>` : `${num(big, big % 1 ? 1 : 0)}<small>${unit[r.key] || ''}</small>`);
+  $('rb').innerHTML = `<div class="lbl">${esc(r.label)}</div><div class="big">${bigTxt}</div><div class="who">${esc(recName(r, top))}</div>`
+    + (isAge ? `<div class="lbl">${age(top.value)}</div>` : '');
+  $('rt').textContent = r.label;
+  const vals = r.rows.map(x => Math.abs(x.value)), max = Math.max(...vals), min = Math.min(...vals);
+  const rel = v => /age|close/.test(r.key) ? (min / Math.abs(v)) : Math.abs(v) / max;
+  $('rl').innerHTML = r.rows.map((x, i) => `<li><span class="p">${i + 1}</span><span class="n">${esc(recName(r, x))}</span>`
+    + `<span class="b" style="width:${(rel(x.value) * 100).toFixed(1)}%;animation-delay:${i * 25}ms"></span><span class="v">${recVal(r, x.value)}</span></li>`).join('');
+}
+const MAIN = ['wins', 'poles', 'podiums', 'titles', 'starts', 'team_wins'];
+$('rc').innerHTML = recs.filter(r => MAIN.includes(r.key)).map(r => `<button class="chip" data-k="${r.key}" aria-pressed="false">${esc(r.label)}</button>`).join('');
+const GROUPS = {drivers: 'Pilotes', constructors: 'Équipes', seasons: 'Saisons'};
+$('rs').innerHTML = '<option value="">Tous les records</option>' + Object.entries(GROUPS).map(([t, l]) => `<optgroup label="${l}">`
+  + recs.filter(r => r.table === t).map(r => `<option value="${r.key}">${esc(r.label)}</option>`).join('') + '</optgroup>').join('');
+$('rc').onclick = e => { const c = e.target.closest('.chip'); if (c) { rk = c.dataset.k; showRecord(); } };
+$('rs').onchange = () => { if ($('rs').value) { rk = $('rs').value; showRecord(); } };
+{
+  const holders = {}; recs.filter(r => r.table === 'drivers').forEach(r => { const id = r.rows[0].id; holders[id] = (holders[id] || 0) + 1; });
+  const [hid, hn] = Object.entries(holders).sort((a, b) => b[1] - a[1])[0] || [];
+  const nDr = recs.filter(r => r.table === 'drivers').length;
+  if (hid) $('ra').innerHTML = `<b>${esc(dn(hid))}</b> tient <b>${hn}</b> des ${nDr} records pilotes suivis ici, de ${S.first_season} à ${S.last_season}.`;
+}
+
+/* ---------- Pilotes ---------- */
+$('pdl').innerHTML = DR.map(d => `<option value="${esc(d.name)}">`).join('');
+const findDriver = v => DR.find(d => d.name.toLowerCase() === v.trim().toLowerCase());
+function showDriver(d) {
+  if (!d) return;
+  const q = qById[d.driverId] || {};
+  $('ph').textContent = `Que vaut la carrière de ${d.name} ?`;
+  const titles = d.titles ? `, <b>${d.titles}</b> titre${d.titles > 1 ? 's' : ''} (${esc(d.title_years).replaceAll(',', ', ')})` : '';
+  $('pa').innerHTML = `<b>${num(d.wins)}</b> victoire${d.wins > 1 ? 's' : ''} en <b>${num(d.starts)}</b> départs, soit ${pct(d.win_rate)}${titles}. `
+    + (d.tm_race_h2h_rate != null ? `Il a fini devant ses coéquipiers dans <b>${pct(d.tm_race_h2h_rate, 0)}</b> des duels.` : '');
+  $('pi').value = d.name;
+  $('pf').innerHTML = factList([
+    ['Palmarès', [['Départs', num(d.starts)], ['Victoires', num(d.wins)], ['Poles', num(d.poles)], ['Podiums', num(d.podiums)],
+      ['Arrivées dans les points', num(d.points_finishes)], ['Meilleurs tours (2004+)', num(d.fastest_laps)], ['Hat-tricks', num(d.hat_tricks)],
+      ['Titres', num(d.titles || 0)], ['Vice-champion', num(d.runner_up || 0)], ['Points (sprints inclus)', fmt('points', d.points)],
+      ['Points au barème actuel', num(d.modern_points)], ['Victoires en sprint', num(d.sprint_wins || 0)]]],
+    ['Efficacité', [['Taux de victoire', pct(d.win_rate)], ['Taux de pole', pct(d.pole_rate)], ['Taux de podium', pct(d.podium_rate)],
+      ['Poles transformées en victoire', pct(d.pole_conversion)], ['Grille moyenne', fmt('avg_grid', d.avg_grid)],
+      ['Arrivée moyenne', fmt('avg_finish', d.avg_finish)], ['Places gagnées par course', fmt('avg_gained', d.avg_gained)],
+      ['Victoire partie de plus loin', d.lowest_grid_win != null ? `${num(d.lowest_grid_win)}e sur la grille` : null],
+      ['Victoires à domicile', d.home_wins != null ? num(d.home_wins) : null]]],
+    ['Séries', [['Victoires d\'affilée', num(d.streak_win)], ['Podiums d\'affilée', num(d.streak_podium)],
+      ['Courses dans les points d\'affilée', num(d.streak_points_finish)], ['Courses classé d\'affilée', num(d.streak_classified)]]],
+    ['Âges et longévité', [['Âge aux débuts', age(d.age_debut)], ['1er podium', age(d.age_first_podium)], ['1re pole', age(d.age_first_pole)],
+      ['1re victoire', age(d.age_first_win)], ['1er titre', age(d.age_first_title)], ['Dernière course', age(d.age_last_race)],
+      ['Saisons', `${num(d.seasons)} (${d.first_season}-${d.last_season})`], ['Équipes', num(d.teams)],
+      ['1re victoire', d.first_win_race], ['Départs avant la 1re victoire', d.starts_before_first_win != null ? num(d.starts_before_first_win) : null]]],
+    ['Fiabilité', [['Abandons', num(d.dnfs)], ['dont casse mécanique', num(d.dnf_mechanical)], ['dont accident', num(d.dnf_accident)],
+      ['Disqualifications', num(d.dsq)], ['Taux de courses classées', pct(d.finish_rate)], ['Tours parcourus', num(d.laps)]]],
+    ['Coéquipiers et qualifs', [['Devant le coéquipier en course', d.tm_race_h2h_rate != null ? `${pct(d.tm_race_h2h_rate, 0)} (${num(d.tm_won)}-${num(d.tm_lost)})` : null],
+      ['Devant le coéquipier sur la grille', d.tm_grid_h2h_rate != null ? `${pct(d.tm_grid_h2h_rate, 0)} (${num(d.tm_grid_won)}-${num(d.tm_grid_lost)})` : null],
+      ['Qualifs devant le coéquipier (1994+)', q.q_h2h_rate != null ? pct(q.q_h2h_rate, 0) : null],
+      ['Écart médian à la pole', q.median_gap_to_pole_pct != null ? fmt('median_gap_to_pole_pct', q.median_gap_to_pole_pct) : null],
+      ['Q3 atteintes (2006+)', q.q3_appearances ? num(q.q3_appearances) : null],
+      ['Elo final', d.elo_final != null ? num(d.elo_final) : null], ['Elo le plus haut', d.elo_peak != null ? num(d.elo_peak) : null, true]]],
+  ]);
+}
+$('pi').onchange = () => showDriver(findDriver($('pi').value));
+table($('pt'), DR, [['name', 'Pilote', r => esc(r.name)], ['starts', 'Départs'], ['wins', 'Victoires'], ['poles', 'Poles'],
+  ['podiums', 'Podiums'], ['titles', 'Titres'], ['points', 'Points'], ['win_rate', 'Victoires %'], ['tm_race_h2h_rate', 'Duels %'],
+  ['elo_peak', 'Elo max'], ['first_season', 'Débuts']], d => { showDriver(d); scrollTo({top: 0, behavior: 'smooth'}); }, 'wins');
+showDriver(DR[0]);
+
+/* ---------- Duels ---------- */
+function showDuels(d) {
+  if (!d) return;
+  const mine = TM.filter(t => t.driverId_a === d.driverId || t.driverId_b === d.driverId).sort((a, b) => b.season - a.season);
+  $('di').value = d.name;
+  const won = mine.reduce((s, t) => s + (t.driverId_a === d.driverId ? t.race_a : t.race_b), 0);
+  const lost = mine.reduce((s, t) => s + (t.driverId_a === d.driverId ? t.race_b : t.race_a), 0);
+  $('da').innerHTML = mine.length ? `<b>${esc(d.name)}</b> a fini devant son coéquipier <b>${won}</b> fois et derrière <b>${lost}</b> fois, sur ${mine.length} saison${mine.length > 1 ? 's' : ''} d'équipe.` : `Pas de duel d'au moins 3 courses pour ${esc(d.name)}.`;
+  $('dl').innerHTML = mine.map(t => {
+    const me = t.driverId_a === d.driverId, mw = me ? t.race_a : t.race_b, ow = me ? t.race_b : t.race_a;
+    const mg = me ? t.grid_a : t.grid_b, og = me ? t.grid_b : t.grid_a, other = me ? t.name_b : t.name_a;
+    const w = (a, b) => a + b ? (a / (a + b) * 100).toFixed(1) : 50;
+    return `<div class="duel"><div class="l"><b>${mw}</b> ${esc(d.name)}<small>${t.season}, ${esc(cn(t.constructorId))}</small></div>`
+      + `<div><div class="split"><i style="width:${w(mw, ow)}%"></i><i style="width:${100 - w(mw, ow)}%"></i></div>`
+      + `<div class="split" style="height:5px;margin-top:4px;opacity:.6"><i style="width:${w(mg, og)}%"></i><i style="width:${100 - w(mg, og)}%"></i></div></div>`
+      + `<div><b>${ow}</b> ${esc(other)}<small>grille ${mg}-${og}, ${num(t.races)} courses</small></div></div>`;
+  }).join('');
+}
+$('di').onchange = () => showDuels(findDriver($('di').value));
+showDuels(DR[0]);
+
+/* ---------- Équipes ---------- */
+const COs = [...CO].sort((a, b) => b.wins - a.wins || b.podiums - a.podiums);
+$('es').innerHTML = COs.map(c => `<option value="${esc(c.constructorId)}">${esc(c.name)}</option>`).join('');
+function showTeam(c) {
+  if (!c) return;
+  $('es').value = c.constructorId;
+  $('eh').textContent = c === COs[0] ? 'Quelles équipes ont le plus gagné ?' : `Que pèse ${c.name} dans l'histoire ?`;
+  $('ea').innerHTML = `<b>${esc(c.name)}</b> compte <b>${num(c.wins)}</b> victoires en ${num(c.races)} Grands Prix (${pct(c.win_rate)})`
+    + (c.titles ? ` et <b>${c.titles}</b> titre${c.titles > 1 ? 's' : ''} constructeurs.` : '.');
+  $('ef').innerHTML = factList([
+    ['Palmarès', [['Grands Prix', num(c.races)], ['Voitures engagées', num(c.entries)], ['Victoires', num(c.wins)], ['Doublés', num(c.one_twos)],
+      ['Podiums', num(c.podiums)], ['Poles', num(c.poles)], ['1re ligne monopolisée', num(c.front_row_lockouts)],
+      ['Meilleurs tours (2004+)', num(c.fastest_laps)], ['Points (sprints inclus)', fmt('points', c.points)],
+      ['Titres constructeurs', c.titles ? `${c.titles} (${esc(c.title_years).replaceAll(',', ', ')})` : '0']]],
+    ['Histoire', [['Saisons', `${num(c.seasons)} (${c.first_season}-${c.last_season})`], ['Pilotes employés', num(c.drivers)],
+      ['Pilotes vainqueurs', num(c.winning_drivers)], ['Meilleure saison', c.best_season ? `${c.best_season} (${c.best_season_wins} victoires)` : null],
+      ['Victoires d\'affilée', num(c.streak_win), true], ['Plus longue disette', c.longest_drought != null ? `${num(c.longest_drought)} GP` : 'jamais gagné'],
+      ['Nationalité', c.nationality]]],
+    ['Fiabilité', [['Taux d\'abandon', pct(c.dnf_rate)], ['Casses mécaniques', `${num(c.dnf_mechanical)} (${pct(c.mechanical_rate)})`]]],
+  ]);
+}
+$('es').onchange = () => showTeam(cById[$('es').value]);
+table($('et'), CO, [['name', 'Équipe', r => esc(r.name)], ['races', 'GP'], ['wins', 'Victoires'], ['one_twos', 'Doublés'], ['poles', 'Poles'],
+  ['titles', 'Titres'], ['win_rate', 'Victoires %'], ['mechanical_rate', 'Casse %'], ['first_season', 'Débuts'], ['last_season', 'Dernière']],
+  c => { showTeam(c); scrollTo({top: 0, behavior: 'smooth'}); }, 'wins');
+showTeam(COs[0]);
+
+/* ---------- Saisons ---------- */
+const SEs = SE.filter(s => s.champion_win_share != null);
+const dom = [...SEs].sort((a, b) => b.champion_win_share - a.champion_win_share)[0];
+if (dom) $('sa').innerHTML = `<b>${dom.season}</b> : ${esc(dn(dom.champion))} remporte <b>${dom.champion_wins}</b> des ${dom.races} Grands Prix (${pct(dom.champion_win_share)}). La saison la plus serrée se joue à <b>${fmt('margin', [...SEs].sort((a, b) => a.margin - b.margin)[0].margin)}</b> point${[...SEs].sort((a, b) => a.margin - b.margin)[0].margin > 1 ? 's' : ''}.`;
+$('ss').innerHTML = SEs.map((s, i) => `<button data-s="${s.season}" title="${s.season}, ${esc(dn(s.champion))} : ${pct(s.champion_win_share, 0)}" aria-label="Saison ${s.season}" style="height:${Math.max(2, s.champion_win_share * 100)}%;animation-delay:${i * 6}ms"></button>`).join('');
+$('sx').innerHTML = SEs.length ? `<span>${SEs[0].season}</span><span>${SEs[Math.floor(SEs.length / 2)].season}</span><span>${SEs.at(-1).season}</span>` : '';
+function showSeason(y) {
+  const s = SE.find(x => x.season === y); if (!s) return;
+  $('ss').querySelectorAll('button').forEach(b => b.classList.toggle('sel', +b.dataset.s === y));
+  $('sf').innerHTML = factList([
+    [`Saison ${y}`, [['Champion', s.champion ? `${esc(dn(s.champion))}, ${fmt('points', s.champion_points)} pts` : null],
+      ['Marge sur le 2e', s.margin != null ? `${fmt('margin', s.margin)} pts` : null],
+      ['Titre joué', s.clinched_round ? (s.races_to_spare ? `manche ${s.clinched_round}, ${s.races_to_spare} course${s.races_to_spare > 1 ? 's' : ''} avant la fin` : 'à la dernière manche') : null],
+      ['Champion constructeurs', s.constructor_champion ? esc(cn(s.constructor_champion)) : null],
+      ['Victoires du champion', s.champion_wins != null ? `${s.champion_wins} sur ${s.races} (${pct(s.champion_win_share, 0)})` : null, true],
+      ['Plus de victoires', s.most_wins_driver ? `${esc(dn(s.most_wins_driver))} (${s.most_wins})` : null]]],
+    ['Le plateau', [['Grands Prix', num(s.races)], ['Pilotes au départ', num(s.drivers)], ['Équipes', num(s.teams)], ['Débutants', num(s.rookies)],
+      ['Vainqueurs différents', num(s.different_winners)], ['Poleman différents', num(s.different_polesitters)], ['Équipes victorieuses', num(s.winning_teams)]]],
+    ['La course', [['Victoires depuis la pole', pct(s.pole_win_rate, 0)], ['Victoire partie de plus loin', s.lowest_grid_win ? `${num(s.lowest_grid_win)}e` : null],
+      ['Taux d\'abandon', pct(s.dnf_rate)], ['Casses mécaniques', pct(s.mechanical_rate)],
+      ['Plus jeune vainqueur', age(s.youngest_winner_age)], ['Plus vieux vainqueur', age(s.oldest_winner_age)]]],
+  ]);
+}
+$('ss').onclick = e => { const b = e.target.closest('button'); if (b) showSeason(+b.dataset.s); };
+showSeason(S.last_season);
+
+/* ---------- Circuits, nationalités, décennies ---------- */
+const CIs = CI.filter(c => c.races >= 10);
+const pw = [...CIs].sort((a, b) => b.pole_win_rate - a.pole_win_rate);
+if (pw.length) $('ca').innerHTML = `À <b>${esc(pw[0].circuitName)}</b>, ${pct(pw[0].pole_win_rate, 0)} des Grands Prix ont été gagnés depuis la pole ; à ${esc(pw.at(-1).circuitName)}, seulement ${pct(pw.at(-1).pole_win_rate, 0)} (circuits d'au moins 10 éditions).`;
+table($('ct'), CI, [['circuitName', 'Circuit', r => esc(r.circuitName || r.circuitId)], ['country', 'Pays', r => esc(r.country)], ['races', 'GP'],
+  ['first_season', 'Depuis'], ['top_driver', 'Roi du circuit', r => r.top_driver ? `${esc(dn(r.top_driver))} (${r.top_driver_wins})` : ''],
+  ['top_team', 'Équipe', r => r.top_team ? `${esc(cn(r.top_team))} (${r.top_team_wins})` : ''], ['pole_win_rate', 'Depuis la pole'],
+  ['lowest_grid_win', 'Victoire de plus loin'], ['dnf_rate', 'Abandons']], null, 'races', 90);
+table($('nt'), NA, [['nationality', 'Nationalité'], ['drivers', 'Pilotes'], ['winners', 'Vainqueurs'], ['wins', 'Victoires'], ['poles', 'Poles'],
+  ['podiums', 'Podiums'], ['champions', 'Champions'], ['titles', 'Titres']], null, 'wins', 60);
+table($('dt'), DE, [['decade', 'Décennie', r => `${r.decade}s`], ['races', 'GP'], ['top_driver', 'Pilote dominant', r => `${esc(dn(r.top_driver))} (${r.top_driver_wins})`],
+  ['top_driver_share', 'Part'], ['top_team', 'Équipe dominante', r => `${esc(cn(r.top_team))} (${r.top_team_wins})`], ['top_team_share', 'Part'],
+  ['different_winners', 'Vainqueurs'], ['mechanical_rate', 'Casse']], null, 'decade');
+
+/* ---------- Navigation ---------- */
+const views = ['records', 'pilotes', 'duels', 'equipes', 'saisons', 'circuits'];
+function show() {
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'records';
+  views.forEach(n => $('v-' + n).classList.toggle('on', n === v));
+  document.querySelectorAll('.tab[data-v]').forEach(t => t.dataset.v === v ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+  if (v === 'records') showRecord();
+}
+document.querySelector('.tabs').addEventListener('click', e => { const t = e.target.closest('.tab[data-v]'); if (t) location.hash = t.dataset.v; });
+addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>

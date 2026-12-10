@@ -1,7 +1,7 @@
 # Raccourcis pour la pipeline. Tout passe par python -m src.pipeline.
 PYTHON ?= python
 
-.PHONY: install install-dev test lint pipeline offline rebuild clean dashboard dashboard-race
+.PHONY: install install-dev test lint pipeline offline rebuild clean dashboard dashboard-race stats verify
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -21,7 +21,7 @@ pipeline:
 
 # Sans reseau : retraitement, export et notebook a partir de data/raw
 offline:
-	$(PYTHON) -m src.pipeline --clean --steps process,export,report
+	$(PYTHON) -m src.pipeline --clean --steps process,export,stats,report
 
 # Reconstruction complete depuis zero (retelecharge tout l'historique)
 rebuild:
@@ -38,3 +38,11 @@ dashboard:
 # Une vraie course via FastF1 (reseau requis) : make dashboard-race YEAR=2024 ROUND=1
 dashboard-race:
 	$(PYTHON) -m src.dashboard.export --year $(YEAR) --round $(ROUND)
+
+# Catalogue de statistiques depuis data/processed -> exports/stats/ et web/data/stats.js (ouvrir web/stats.html)
+stats:
+	$(PYTHON) -m src.stats.export_stats
+
+# Recoupe les statistiques calculees avec les chiffres officiels de reference (records, titres...)
+verify:
+	$(PYTHON) -m src.stats.verify

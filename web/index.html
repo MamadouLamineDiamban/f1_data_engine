@@ -203,6 +203,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <button class="tab" data-v="ecarts">Écarts</button>
   <button class="tab" data-v="pneus">Pneus</button>
   <button class="tab" data-v="arrets">Arrêts</button>
+  <a class="tab" href="stats.html" style="text-decoration:none">Records</a>
 </nav>
 <script src="data/race.js"></script>
 <script>
@@ -376,7 +377,7 @@ function show() {
   if (v === 'arrets') countUp();
   if (v === 'ecarts') drawGaps();
 }
-document.querySelector('.tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) { location.hash = t.dataset.v; } });
+document.querySelector('.tabs').addEventListener('click', e => { const t = e.target.closest('.tab[data-v]'); if (t) { location.hash = t.dataset.v; } });
 addEventListener('hashchange', show);
 setLap(N); show();
 }

@@ -15,7 +15,8 @@ DRIVERS_SCHEMA = DataFrameSchema(
         "permanentNumber": Column(str, nullable=True, required=False),
         "code": Column(str, Check.str_length(3, 3), nullable=True, required=False),
         "dateOfBirth": Column("datetime64[ns]", nullable=True),
-        "nationality": Column(str, nullable=False),
+        # Pilotes d'essais libres seulement (Drugovich, O'Ward...) : l'API ne donne pas leur nationalite
+        "nationality": Column(str, nullable=True),
         "full_name": Column(str, Check.str_length(min_value=3), nullable=False),
     },
     strict=False,
@@ -56,6 +57,59 @@ RESULTS_SCHEMA = DataFrameSchema(
     unique=["season", "round", "position"],
     strict=False,
     name="results",
+)
+
+_STANDINGS_COLUMNS = {
+    "season": Column(int, Check.ge(FIRST_SEASON), nullable=False),
+    "round": Column(int, Check.ge(1), nullable=False),
+    # NaN : pilote exclu du classement (Schumacher 1997)
+    "position": Column(float, Check.ge(1), nullable=True),
+    "points": Column(float, Check.ge(0), nullable=False),
+    "wins": Column(int, Check.ge(0), nullable=False),
+}
+
+DRIVER_STANDINGS_SCHEMA = DataFrameSchema(
+    {**_STANDINGS_COLUMNS, "driverId": Column(str, nullable=False)},
+    unique=["season", "driverId"],
+    strict=False,
+    name="driver_standings",
+)
+
+CONSTRUCTOR_STANDINGS_SCHEMA = DataFrameSchema(
+    {**_STANDINGS_COLUMNS, "constructorId": Column(str, nullable=False)},
+    unique=["season", "constructorId"],
+    strict=False,
+    name="constructor_standings",
+)
+
+QUALIFYING_SCHEMA = DataFrameSchema(
+    {
+        "season": Column(int, Check.ge(FIRST_SEASON), nullable=False),
+        "round": Column(int, Check.ge(1), nullable=False),
+        "driverId": Column(str, nullable=False),
+        "constructorId": Column(str, nullable=False),
+        "position": Column(float, Check.ge(1), nullable=True),
+        "q1_s": Column(float, Check.gt(0), nullable=True),
+        "q2_s": Column(float, Check.gt(0), nullable=True),
+        "q3_s": Column(float, Check.gt(0), nullable=True),
+    },
+    unique=["season", "round", "driverId"],
+    strict=False,
+    name="qualifying",
+)
+
+SPRINTS_SCHEMA = DataFrameSchema(
+    {
+        "season": Column(int, Check.ge(2021), nullable=False),
+        "round": Column(int, Check.ge(1), nullable=False),
+        "driverId": Column(str, nullable=False),
+        "constructorId": Column(str, nullable=False),
+        "position": Column(float, Check.ge(1), nullable=True),
+        "points": Column(float, Check.ge(0), nullable=False),
+    },
+    unique=["season", "round", "driverId"],
+    strict=False,
+    name="sprints",
 )
 
 
