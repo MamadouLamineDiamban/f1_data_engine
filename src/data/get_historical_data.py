@@ -2,7 +2,12 @@ import requests
 import json
 import time
 import os
+from datetime import date
 from src.config import JOLPICA_BASE_URL, RAW_DATA_DIR
+
+
+class IngestionError(Exception):
+    """Collecte incomplete ou invalide : rien ne doit etre ecrit sur disque."""
 
 def fetch_page(endpoint, limit=100, offset=0, retries=5):
     """
@@ -31,11 +36,51 @@ def fetch_page(endpoint, limit=100, offset=0, retries=5):
             print(f"Attempt {attempt + 1}/{retries} failed ({e}). Waiting {wait}s...")
             time.sleep(wait)
             
-    return None
+    raise IngestionError(f"Echec definitif apres {retries} tentatives : {url}")
+
+
+# Cle de la liste d'elements comptes par l'API dans chaque bloc (course ou classement)
+NESTED_KEYS = {
+    "results": "Results",
+    "driverstandings": "DriverStandings",
+    "constructorstandings": "ConstructorStandings",
+}
+
+
+def count_items(items, resource_type):
+    """
+    Compte les elements comme l'API compte son champ 'total'.
+    Pour results et standings, 'total' compte les lignes imbriquees
+    (resultats, positions au classement), pas les courses.
+    """
+    nested_key = NESTED_KEYS.get(resource_type)
+    if nested_key is None:
+        return len(items)
+    return sum(len(block.get(nested_key, [])) for block in items)
+
+
+def merge_split_blocks(items, resource_type):
+    """
+    La pagination de l'API decoupe par ligne imbriquee : une meme course peut
+    donc arriver en deux morceaux sur deux pages. On regroupe par (season, round).
+    """
+    nested_key = NESTED_KEYS.get(resource_type)
+    if nested_key is None:
+        return items
+    merged = {}
+    for block in items:
+        key = (block.get("season"), block.get("round"))
+        if key in merged:
+            merged[key][nested_key].extend(block.get(nested_key, []))
+        else:
+            merged[key] = {**block, nested_key: list(block.get(nested_key, []))}
+    return list(merged.values())
 
 def get_all(endpoint):
     """
     Recupere l'integralite des donnees d'un endpoint via pagination.
+    Leve IngestionError si une page echoue ou si le nombre d'elements
+    collectes ne correspond pas au total annonce par l'API.
     """
     all_results = []
     limit = 100
@@ -56,37 +101,36 @@ def get_all(endpoint):
     resource_type = endpoint.split('/')[-1]
     table_key, list_key = mapping.get(resource_type, (f"{resource_type.capitalize()}Table", resource_type.capitalize()))
     
+    total = None
     while True:
         data = fetch_page(endpoint, limit, offset)
-        if not data:
-            print(f"Critical error during collection of {endpoint}")
-            break
-            
-        mr_data = data['MRData']
-        new_items = mr_data[table_key][list_key]
+        try:
+            mr_data = data['MRData']
+            new_items = mr_data[table_key][list_key]
+            page_total = int(mr_data['total'])
+        except (KeyError, TypeError, ValueError) as e:
+            raise IngestionError(f"Reponse inattendue pour {endpoint} (offset {offset}) : {e}")
+        
+        # Le total ne doit pas changer pendant la pagination
+        if total is None:
+            total = page_total
+        elif page_total != total:
+            raise IngestionError(f"{endpoint} : total modifie en cours de collecte ({total} -> {page_total})")
+        
         all_results.extend(new_items)
+        current_count = count_items(all_results, resource_type)
+        print(f"{endpoint} : {current_count} / {total}")
         
-        # Identification du nombre reel d'items collectes (ex: resultats dans les courses)
-        total = int(mr_data['total'])
-        if resource_type == "results":
-            # On compte les resultats individuels dans chaque Grand Prix
-            current_count = sum(len(race.get('Results', [])) for race in all_results)
-        elif "standings" in resource_type:
-            # On compte les pilotes/ecuries dans les listes de classement
-            current_count = sum(len(s_list.get('DriverStandings', s_list.get('ConstructorStandings', []))) 
-                               for s_list in all_results)
-        else:
-            current_count = len(all_results)
-            
-        if total > 0:
-            print(f"{endpoint} : {current_count} / {total}")
-        
-        # Condition d'arret basee sur le compte reel ou la fin des donnees
+        # La pagination porte sur les memes lignes que 'total'
         if current_count >= total or not new_items:
             break
         offset += limit
-        
-    return all_results
+    
+    # Controle du nombre de lignes avant toute ecriture
+    if current_count != total:
+        raise IngestionError(f"{endpoint} : {current_count} elements collectes pour {total} attendus")
+    
+    return merge_split_blocks(all_results, resource_type)
 
 def save_raw_json(data, resource_path):
     """
@@ -98,21 +142,31 @@ def save_raw_json(data, resource_path):
     # Creation automatique des sous-dossiers
     file_path.parent.mkdir(parents=True, exist_ok=True)
     
-    with open(file_path, "w", encoding='utf-8') as f:
+    # Ecriture atomique : fichier temporaire puis renommage.
+    # Un arret en cours d'ecriture ne laisse jamais de JSON tronque.
+    tmp_path = file_path.with_name(file_path.name + ".tmp")
+    with open(tmp_path, "w", encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=4)
+    os.replace(tmp_path, file_path)
     
     print(f"Sauvegarde : {file_path}")
     return file_path
 
-def run_main_ingestion():
+def run_main_ingestion(refresh_years=None):
     """
     Executes the full historical ingestion pipeline.
+
+    refresh_years : saisons a re-telecharger meme si deja archivees.
+    Par defaut, la derniere saison connue de l'API et l'annee civile en cours,
+    pour ne pas figer une saison inachevee.
     """
     # 1. Global reference data
     print("=== Phase 1: Reference Data ===")
+    # 'seasons' est toujours rafraichi : c'est lui qui fait apparaitre une nouvelle saison
+    always_refresh = {"seasons"}
     global_targets = ["drivers", "constructors", "circuits", "seasons"]
     for target in global_targets:
-        if not (RAW_DATA_DIR / f"{target}.json").exists():
+        if target in always_refresh or not (RAW_DATA_DIR / f"{target}.json").exists():
             data = get_all(target)
             save_raw_json(data, target)
         else:
@@ -125,21 +179,36 @@ def run_main_ingestion():
         seasons = json.load(f)
         years = [s['season'] for s in seasons]
 
+    if refresh_years is None:
+        refresh_years = {max(years, key=int), str(date.today().year)}
+    refresh_years = {str(y) for y in refresh_years}
+
+    failed = []
     for year in sorted(years, reverse=True):
         res_path = f"results/results_{year}"
-        if not (RAW_DATA_DIR / f"{res_path}.json").exists():
-            print(f"\nSeason {year}...")
-            # Results
-            results = get_all(f"{year}/results")
-            save_raw_json(results, res_path)
-            # Driver Standings
-            standings = get_all(f"{year}/driverstandings")
-            save_raw_json(standings, f"standings/drivers_{year}")
-            
-            # Cooldown between seasons
-            time.sleep(2)
-        else:
+        std_path = f"standings/drivers_{year}"
+        archived = (RAW_DATA_DIR / f"{res_path}.json").exists() and (RAW_DATA_DIR / f"{std_path}.json").exists()
+        if archived and year not in refresh_years:
             print(f"Season {year} already archived.")
+            continue
+
+        print(f"\nSeason {year}{' (refresh)' if archived else ''}...")
+        try:
+            # On collecte tout avant d'ecrire quoi que ce soit pour la saison
+            results = get_all(f"{year}/results")
+            standings = get_all(f"{year}/driverstandings")
+        except IngestionError as e:
+            print(f"[ECHEC] Season {year} : {e}. Aucun fichier ecrit.")
+            failed.append(year)
+            continue
+        save_raw_json(results, res_path)
+        save_raw_json(standings, std_path)
+        
+        # Cooldown between seasons
+        time.sleep(2)
+
+    if failed:
+        raise IngestionError(f"Saisons non collectees : {', '.join(failed)}. Relancer l'ingestion.")
 
 if __name__ == "__main__":
     run_main_ingestion()
