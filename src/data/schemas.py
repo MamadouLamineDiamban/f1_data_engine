@@ -1,0 +1,65 @@
+"""
+Schemas des tables de la couche processed.
+
+Chaque table est validee juste avant l'ecriture du Parquet : si un controle
+echoue, rien n'est ecrit et l'erreur liste toutes les lignes fautives
+(validation "lazy").
+"""
+import pandera.pandas as pa
+from pandera.pandas import Check, Column, DataFrameSchema
+
+FIRST_SEASON = 1950
+
+DRIVERS_SCHEMA = DataFrameSchema(
+    {
+        "driverId": Column(str, unique=True, nullable=False),
+        "permanentNumber": Column(str, nullable=True, required=False),
+        "code": Column(str, Check.str_length(3, 3), nullable=True, required=False),
+        "dateOfBirth": Column("datetime64[ns]", nullable=True),
+        "nationality": Column(str, nullable=False),
+        "full_name": Column(str, Check.str_length(min_value=3), nullable=False),
+    },
+    strict=False,
+    coerce=False,
+    name="drivers",
+)
+
+CIRCUITS_SCHEMA = DataFrameSchema(
+    {
+        "circuitId": Column(str, unique=True, nullable=False),
+        "circuitName": Column(str, nullable=False),
+        "latitude": Column(float, Check.in_range(-90, 90), nullable=False),
+        "longitude": Column(float, Check.in_range(-180, 180), nullable=False),
+        "city": Column(str, nullable=False),
+        "country": Column(str, nullable=False),
+    },
+    strict=False,
+    name="circuits",
+)
+
+RESULTS_SCHEMA = DataFrameSchema(
+    {
+        "season": Column(int, Check.ge(FIRST_SEASON), nullable=False),
+        "round": Column(int, Check.ge(1), nullable=False),
+        "raceName": Column(str, nullable=False),
+        "date": Column("datetime64[ns]", nullable=False),
+        "circuitId": Column(str, nullable=False),
+        "driverId": Column(str, nullable=False),
+        "constructorId": Column(str, nullable=False),
+        "points": Column(float, Check.ge(0), nullable=False),
+        # grid = 0 : depart depuis la voie des stands
+        "grid": Column(float, Check.ge(0), nullable=True),
+        "position": Column(float, Check.ge(1), nullable=True),
+        "positionText": Column(str, nullable=False),
+        "status": Column(str, nullable=False),
+    },
+    # Une meme course ne peut pas avoir deux fois la meme place
+    unique=["season", "round", "position"],
+    strict=False,
+    name="results",
+)
+
+
+def validate(df, schema):
+    """Valide df contre schema ; leve pa.errors.SchemaErrors avec toutes les erreurs."""
+    return schema.validate(df, lazy=True)

@@ -21,12 +21,14 @@ src/
 │   ├── get_modern_data.py      # données récentes via FastF1
 │   ├── ingest_pitstops.py      # arrêts au stand (2012 à aujourd'hui)
 │   ├── process_f1_data.py      # nettoyage et format Parquet
+│   ├── schemas.py              # schémas pandera des tables traitées
 │   └── export_for_powerbi.py   # export tabulaire et Elo
 ├── features/
 │   └── telemetry.py            # comparaison de tours pilote contre pilote (FastF1)
 └── stats/
     └── generate_statistical_report.py  # génère le notebook d'analyse
 notebooks/                      # notebooks d'ingestion, de traitement et d'analyse
+tests/                          # tests pytest et jeu de données réduit (tests/fixtures/raw)
 execute_and_save_notebook.py    # exécute le notebook d'analyse et enregistre les sorties
 ```
 
@@ -40,13 +42,22 @@ source .venv/bin/activate        # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+Les tests lancent `process_drivers`, `process_circuits` et `process_results` sur un jeu de données réduit versionné dans `tests/fixtures/raw` (deux courses, 1950 et 2023, au format brut de Jolpica). Chaque table est validée par un schéma pandera (`src/data/schemas.py`) avant l'écriture du Parquet : si un contrôle échoue, aucun fichier n'est écrit.
+
 ## Données et cache
 
 Les données brutes, traitées et exportées ne sont pas versionnées (dossiers `data/`, `cache/` et `exports/` dans `.gitignore`). Elles se régénèrent avec les scripts de `src/data/`. Le cache FastF1 est stocké dans `cache/` pour éviter de retélécharger les sessions déjà chargées.
 
 ## Limites connues
 
-- Le projet n'a pas de tests automatisés.
+- Les tests ne couvrent que la couche de traitement (drivers, circuits, résultats). Les valeurs du jeu réduit sont simplifiées et ne font pas référence historique.
 - Certaines fonctions d'analyse de télémétrie dépendent de la disponibilité des sessions dans FastF1.
 
 ## Licence

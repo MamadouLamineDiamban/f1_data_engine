@@ -7,3 +7,4 @@ plotly
 nbformat
 nbconvert
 jupyter
+pandera

@@ -2,6 +2,12 @@ import pandas as pd
 import json
 import glob
 from src.config import RAW_DATA_DIR, PROCESSED_DATA_DIR
+from src.data.schemas import (
+    CIRCUITS_SCHEMA,
+    DRIVERS_SCHEMA,
+    RESULTS_SCHEMA,
+    validate,
+)
 
 def process_drivers():
     """
@@ -21,6 +27,9 @@ def process_drivers():
     
     # Typing: Date conversion
     df['dateOfBirth'] = pd.to_datetime(df['dateOfBirth'])
+    
+    # Validation avant ecriture : un echec n'ecrit rien
+    df = validate(df, DRIVERS_SCHEMA)
     
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     output_path = PROCESSED_DATA_DIR / "drivers.parquet"
@@ -51,6 +60,13 @@ def process_circuits():
     # Nettoyage
     df = df.drop(columns=['url'], errors='ignore')
     
+    # Typing: coordonnees en nombres (l'API les renvoie en texte)
+    df['latitude'] = pd.to_numeric(df['latitude'], errors='coerce')
+    df['longitude'] = pd.to_numeric(df['longitude'], errors='coerce')
+    
+    df = validate(df, CIRCUITS_SCHEMA)
+    
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     output_path = PROCESSED_DATA_DIR / "circuits.parquet"
     df.to_parquet(output_path, index=False)
     print(f"Success: {len(df)} circuits saved to {output_path}")
@@ -62,7 +78,10 @@ def process_results():
     This is the core analytical table.
     """
     print("Processing results (Batch merging)...")
-    all_files = glob.glob(str(RAW_DATA_DIR / "results" / "results_*.json"))
+    # Tri : ordre de lecture deterministe quel que soit le systeme de fichiers
+    all_files = sorted(glob.glob(str(RAW_DATA_DIR / "results" / "results_*.json")))
+    if not all_files:
+        raise FileNotFoundError(f"Aucun fichier results_*.json dans {RAW_DATA_DIR / 'results'}")
     
     all_rows = []
     
@@ -117,10 +136,14 @@ def process_results():
     df['season'] = df['season'].astype(int)
     df['round'] = df['round'].astype(int)
     df['points'] = df['points'].astype(float)
-    df['grid'] = pd.to_numeric(df['grid'], errors='coerce')
-    df['position'] = pd.to_numeric(df['position'], errors='coerce')
+    df['grid'] = pd.to_numeric(df['grid'], errors='coerce').astype(float)
+    df['position'] = pd.to_numeric(df['position'], errors='coerce').astype(float)
     df['date'] = pd.to_datetime(df['date'])
     
+    df = df.sort_values(['season', 'round', 'position'], kind='stable').reset_index(drop=True)
+    df = validate(df, RESULTS_SCHEMA)
+    
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     output_path = PROCESSED_DATA_DIR / "results.parquet"
     df.to_parquet(output_path, index=False)
     print(f"Success: {len(df)} result rows merged into {output_path}")
