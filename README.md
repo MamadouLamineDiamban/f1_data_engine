@@ -1,57 +1,54 @@
-f1_data_engine
-==============================
+# f1_data_engine
 
-A short description of the project.
+Pipeline de données sur la Formule 1, de 1950 à 2025 : collecte, nettoyage, export pour Power BI, analyses statistiques dans un notebook, et analyse de télémétrie.
 
-Project Organization
-------------
+## Ce que le projet produit
 
-    ├── LICENSE
-    ├── Makefile           <- Makefile with commands like `make data` or `make train`
-    ├── README.md          <- The top-level README for developers using this project.
-    ├── data
-    │   ├── external       <- Data from third party sources.
-    │   ├── interim        <- Intermediate data that has been transformed.
-    │   ├── processed      <- The final, canonical data sets for modeling.
-    │   └── raw            <- The original, immutable data dump.
-    │
-    ├── docs               <- A default Sphinx project; see sphinx-doc.org for details
-    │
-    ├── models             <- Trained and serialized models, model predictions, or model summaries
-    │
-    ├── notebooks          <- Jupyter notebooks. Naming convention is a number (for ordering),
-    │                         the creator's initials, and a short `-` delimited description, e.g.
-    │                         `1.0-jqp-initial-data-exploration`.
-    │
-    ├── references         <- Data dictionaries, manuals, and all other explanatory materials.
-    │
-    ├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-    │   └── figures        <- Generated graphics and figures to be used in reporting
-    │
-    ├── requirements.txt   <- The requirements file for reproducing the analysis environment, e.g.
-    │                         generated with `pip freeze > requirements.txt`
-    │
-    ├── setup.py           <- makes project pip installable (pip install -e .) so src can be imported
-    ├── src                <- Source code for use in this project.
-    │   ├── __init__.py    <- Makes src a Python module
-    │   │
-    │   ├── data           <- Scripts to download or generate data
-    │   │   └── make_dataset.py
-    │   │
-    │   ├── features       <- Scripts to turn raw data into features for modeling
-    │   │   └── build_features.py
-    │   │
-    │   ├── models         <- Scripts to train models and then use trained models to make
-    │   │   │                 predictions
-    │   │   ├── predict_model.py
-    │   │   └── train_model.py
-    │   │
-    │   └── visualization  <- Scripts to create exploratory and results oriented visualizations
-    │       └── visualize.py
-    │
-    └── tox.ini            <- tox file with settings for running tox; see tox.readthedocs.io
+- **Historique complet** des courses de 1950 à 2025 (résultats, pilotes, constructeurs, circuits, arrêts au stand), récupéré depuis l'API Jolpica (miroir de l'API Ergast).
+- **Données modernes** récupérées avec la bibliothèque [FastF1](https://github.com/theOehrly/Fast-F1) : résultats, arrêts au stand et télémétrie.
+- **Un export tabulaire** pour Power BI, qui regroupe les résultats par pilote, constructeur et course, avec notamment un classement Elo des pilotes.
+- **Un notebook d'analyse** de 21 sections : records, efficacité rapportée à l'époque, dominance des constructeurs, circuits, tendances de fiabilité, météo, stratégies d'arrêts au stand, évolution de la sécurité, classement Elo et analyse de télémétrie.
 
+Le jeu de données couvre 1 149 courses et 817 pilotes distincts.
 
---------
+## Structure
 
-<p><small>Project based on the <a target="_blank" href="https://drivendata.github.io/cookiecutter-data-science/">cookiecutter data science project template</a>. #cookiecutterdatascience</small></p>
+```
+src/
+├── config.py                   # chemins et URL de l'API
+├── data/
+│   ├── get_historical_data.py  # historique via Jolpica
+│   ├── get_modern_data.py      # données récentes via FastF1
+│   ├── ingest_pitstops.py      # arrêts au stand (2012 à aujourd'hui)
+│   ├── process_f1_data.py      # nettoyage et format Parquet
+│   └── export_for_powerbi.py   # export tabulaire et Elo
+├── features/
+│   └── telemetry.py            # comparaison de tours pilote contre pilote (FastF1)
+└── stats/
+    └── generate_statistical_report.py  # génère le notebook d'analyse
+notebooks/                      # notebooks d'ingestion, de traitement et d'analyse
+execute_and_save_notebook.py    # exécute le notebook d'analyse et enregistre les sorties
+```
+
+Il n'y a pas de point d'entrée unique : chaque script se lance depuis la racine du projet, par exemple `python -m src.data.export_for_powerbi`.
+
+## Installation
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Données et cache
+
+Les données brutes, traitées et exportées ne sont pas versionnées (dossiers `data/`, `cache/` et `exports/` dans `.gitignore`). Elles se régénèrent avec les scripts de `src/data/`. Le cache FastF1 est stocké dans `cache/` pour éviter de retélécharger les sessions déjà chargées.
+
+## Limites connues
+
+- Le projet n'a pas de tests automatisés.
+- Certaines fonctions d'analyse de télémétrie dépendent de la disponibilité des sessions dans FastF1.
+
+## Licence
+
+MIT. Voir [LICENSE](LICENSE).

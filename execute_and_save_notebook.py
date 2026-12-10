@@ -2,11 +2,13 @@
 Executes the F1 statistical notebook and saves the output (with all cell outputs embedded).
 Run from the project root: python execute_and_save_notebook.py
 """
+from pathlib import Path
+
 import nbformat
 from nbconvert.preprocessors import ExecutePreprocessor, CellExecutionError
 
 NOTEBOOK_PATH = "notebooks/f1_statistical_analysis.ipynb"
-PROJECT_ROOT  = r"c:\Users\mdiam\Documents\f1_data_engine"
+PROJECT_ROOT  = str(Path(__file__).resolve().parent)
 
 with open(NOTEBOOK_PATH, encoding='utf-8') as f:
     nb = nbformat.read(f, as_version=4)
