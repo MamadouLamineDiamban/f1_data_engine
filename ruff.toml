@@ -1,5 +1,5 @@
 # Configuration du lint (ruff). Lancé en CI par `make lint`.
-target-version = "py311"
+target-version = "py312"
 line-length = 120
 extend-exclude = ["notebooks"]
 

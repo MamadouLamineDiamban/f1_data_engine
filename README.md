@@ -60,7 +60,7 @@ Une reconstruction complète retélécharge environ 75 saisons depuis Jolpica, a
 
 ## Installation
 
-Python 3.11 ou plus récent (testé avec 3.13).
+Python 3.12 ou plus récent (testé en CI avec 3.12 et 3.13 ; les versions épinglées, numpy 2.5 notamment, ne s'installent pas sous 3.11).
 
 ```bash
 python -m venv .venv
@@ -79,7 +79,7 @@ pytest
 
 Lint : `make lint` (ruff, configuré dans `ruff.toml`).
 
-L'intégration continue (GitHub Actions, `.github/workflows/ci.yml`) lance le lint et les tests à chaque push et à chaque pull request, sous Python 3.11 et 3.13. Les tests n'ont pas besoin du réseau : ils tournent sur le jeu réduit de `tests/fixtures`.
+L'intégration continue (GitHub Actions, `.github/workflows/ci.yml`) lance le lint et les tests à chaque push et à chaque pull request, sous Python 3.12 et 3.13. Les tests n'ont pas besoin du réseau : ils tournent sur le jeu réduit de `tests/fixtures`.
 
 Les tests lancent la couche de traitement (`process_drivers`, `process_circuits`, `process_results`) puis les étapes `process` et `export` de la pipeline de bout en bout, sur un jeu de données réduit versionné dans `tests/fixtures/raw` (deux courses, 1950 et 2023, au format brut de Jolpica). Chaque table est validée par un schéma pandera (`src/data/schemas.py`) avant l'écriture du Parquet : si un contrôle échoue, aucun fichier n'est écrit.
 
