@@ -9,9 +9,31 @@ Pipeline de données sur la Formule 1, de 1950 à 2025 : collecte, nettoyage, ex
 - **Historique complet** des courses de 1950 à 2025 (résultats, pilotes, constructeurs, circuits, arrêts au stand), récupéré depuis l'API Jolpica (miroir de l'API Ergast).
 - **Données modernes** récupérées avec la bibliothèque [FastF1](https://github.com/theOehrly/Fast-F1) : résultats, arrêts au stand et télémétrie.
 - **Un export tabulaire** pour Power BI, qui regroupe les résultats par pilote, constructeur et course, avec notamment un classement Elo des pilotes.
+- **Un tableau de bord web** qui répond à trois questions sur une course : comment les écarts ont évolué (avec un replay animé), quelles stratégies de pneus ont été choisies, quelle équipe a été la plus rapide aux stands.
 - **Un notebook d'analyse de référence** de 21 sections : records, efficacité rapportée à l'époque, dominance des constructeurs, circuits, tendances de fiabilité, météo, stratégies d'arrêts au stand, évolution de la sécurité, classement Elo et analyse de télémétrie.
 
 Le jeu de données couvre 1 149 courses et 817 pilotes distincts.
+
+## Tableau de bord
+
+![Démonstration du tableau de bord : replay de la course, stratégies de pneus, arrêts au stand](docs/dashboard_demo.gif)
+
+Une page web statique, sans serveur ni dépendance : ouvrez `web/index.html` dans un navigateur. Elle lit la course dans `web/data/race.js`, produit par la pipeline Python.
+
+```bash
+python -m src.dashboard.export                         # course de démonstration (hors ligne), déjà fournie dans le dépôt
+python -m src.dashboard.export --year 2024 --round 1   # vraie course, via FastF1 (réseau requis)
+```
+
+Ou `make dashboard` et `make dashboard-race YEAR=2024 ROUND=1`.
+
+| Vue | Question | Ce qu'on y voit |
+|---|---|---|
+| Écarts | Comment les écarts ont-ils évolué au fil de la course ? | tour de chronométrage qui se reclasse tour par tour, courbes d'écart au leader, replay |
+| Pneus | Quelles stratégies de pneus ont été choisies ? | un relais par capsule, rythme médian de chaque relais, meilleur relais par gomme |
+| Arrêts | Quelle équipe a été la plus rapide aux stands ? | passage le plus court, chaque arrêt par équipe, tours des arrêts, et la saison si `data/processed` contient les Parquet de la pipeline |
+
+La course de démonstration est synthétique (pilotes et équipes fictifs, générés par `src/dashboard/data.py`) : elle sert quand le réseau est coupé et dans les tests. Les calculs (écarts, relais, arrêts) sont en Python dans `src/dashboard/data.py` et testés ; la page ne fait que les afficher.
 
 ## Structure
 
@@ -28,11 +50,17 @@ src/
 │   └── export_for_powerbi.py   # export tabulaire et Elo
 ├── features/
 │   └── telemetry.py            # comparaison de tours pilote contre pilote (FastF1)
+├── dashboard/
+│   ├── data.py                 # écarts, relais, arrêts, course de démonstration
+│   └── export.py               # écrit web/data/race.js pour le tableau de bord
 └── stats/
     ├── generate_statistical_report.py  # génère le notebook d'analyse
     └── run_report.py                   # exécute le notebook et enregistre ses sorties dans exports/
 notebooks/
 └── f1_statistical_analysis.ipynb  # notebook de référence, versionné sans sorties
+web/
+├── index.html                  # tableau de bord (page statique)
+└── data/race.js                # course affichée, générée par src.dashboard.export
 tests/                          # tests pytest et jeu de données réduit (tests/fixtures/raw)
 Makefile                        # raccourcis vers src.pipeline
 ```
@@ -95,6 +123,7 @@ Les données brutes, traitées et exportées ne sont pas versionnées (dossiers 
 
 - Les tests ne couvrent ni l'ingestion (API Jolpica) ni l'étape `report`. Les valeurs du jeu réduit sont simplifiées et ne font pas référence historique.
 - Certaines fonctions d'analyse de télémétrie dépendent de la disponibilité des sessions dans FastF1.
+- L'export d'une vraie course pour le tableau de bord (`--year`) n'a été vérifié que sur des données de test au format FastF1 : à confirmer sur une première session réelle.
 
 ## Licence
 

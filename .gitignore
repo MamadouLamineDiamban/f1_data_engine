@@ -91,3 +91,4 @@ target/
 # Donnees generees (non versionnees)
 cache/
 exports/
+web/data/*.tmp

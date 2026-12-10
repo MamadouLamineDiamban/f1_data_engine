@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F1 data engine, mur des stands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700;900&display=swap">
+<style>
+/* VOICE work, au niveau d'un habillage TV de Grand Prix : précis, vivant, aéré
+   IDEA le mur des stands : tour de chronométrage, écrans d'ingénieurs, chronomètre ; code couleur du chrono (violet = meilleur, vert = record perso)
+   PICTURE replay de la course : la tour se reclasse en ressort pendant que les courbes d'écart se dessinent
+   COLOUR paddock blanc / carbone de nuit, rouge F1 #E10600 en accent, violet chrono #9B2FE0, couleurs de gommes
+   TYPE Titillium Web (l'écriture historique des écrans F1), chiffres tabulaires
+   LAYOUT barre d'onglets en verre flottante ; tour à gauche, graphe à droite ; une colonne sous 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F3F5,#0E0E14);--bg2:light-dark(#FFFFFF,#1A1A24);
+--ink:light-dark(#15151E,#F2F2F5);--mut:light-dark(#62626F,#9C9CAB);--hair:light-dark(rgba(21,21,30,.09),rgba(255,255,255,.09));
+--glass:light-dark(rgba(255,255,255,.68),rgba(255,255,255,.055));--glass2:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09));
+--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));--sh:light-dark(rgba(21,21,30,.12),rgba(0,0,0,.5));
+--lapis:#E10600;--lapis2:light-dark(#FF3B30,#FF4D44);--lapisSoft:light-dark(rgba(225,6,0,.06),rgba(225,6,0,.12));--purple:#9B2FE0;
+--soft:#E8423F;--med:#F2B705;--inter:#2E9E44;--wet:#2F6FD6;--hard:light-dark(#A4ABBA,#C9CEDA);--green:#1FA35B;
+--t1:#257de0;--t2:#f47230;--t3:#00b894;--t4:#ee7fac;--t5:#6a4ce2;--t6:#f2a600;--t7:#008a17;--t8:#ec4647;--t9:#8a5a2b;--t10:#7d8798;
+--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 85% -10%,var(--lapisSoft),transparent 60%),radial-gradient(900px 500px at -10% 110%,var(--lapisSoft),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 'Titillium Web',system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lapis2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 120px}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border-radius:26px;box-shadow:0 1px 0 var(--hi) inset,0 18px 40px -18px var(--sh),0 2px 6px -2px var(--sh)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.brand{font:600 15px 'Titillium Web',sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto}
+.flag{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 45deg,var(--ink) 0 25%,var(--bg2) 0 50%,var(--ink) 0 75%,var(--bg2) 0);background-size:10px 10px;box-shadow:0 1px 0 var(--hi) inset,0 4px 10px -4px var(--sh)}
+.race{font:500 13px 'Titillium Web',sans-serif;color:var(--mut)}
+.tabs{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;z-index:20}
+.tab{font:600 14px 'Titillium Web',sans-serif;padding:12px 18px;border-radius:999px;color:var(--mut);white-space:nowrap;transition:color .25s,background .35s var(--spring),transform .35s var(--spring)}
+.tab[aria-current=page]{background:var(--lapis);color:#fff;box-shadow:0 8px 18px -8px rgba(225,6,0,.7),0 1px 0 rgba(255,255,255,.35) inset}
+.tab:active,.play:active,.cap:active{transform:scale(.97)}
+h1{font-weight:700;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px;text-wrap:balance}
+.lede{color:var(--mut);margin:0 0 22px;max-width:62ch}
+.view{display:none}.view.on{display:block}
+.answer{font-size:clamp(18px,2vw,22px);line-height:1.4;margin:0 0 22px;max-width:60ch}
+.answer b{font-weight:700;font-variant-numeric:tabular-nums}
+.how{font:400 14px 'Titillium Web',sans-serif;color:var(--mut);margin:14px 2px 0}
+.sheet{padding:22px 0;border-top:1px solid var(--hair)}
+/* Écarts */
+.replay{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:0;border-radius:28px;overflow:hidden;color-scheme:dark;color:#F2F2F5;--ink:#F2F2F5;--mut:#9C9CAB;--hair:rgba(255,255,255,.09);--bg2:#1A1A24;--glass2:rgba(255,255,255,.06);background:radial-gradient(700px 380px at 80% 0%,rgba(225,6,0,.16),transparent 65%),linear-gradient(180deg,#1B1B26,#101018);box-shadow:0 30px 60px -30px rgba(21,21,30,.55),0 1px 0 rgba(255,255,255,.08) inset}
+.tower{padding:18px 8px 18px 14px;background:rgba(255,255,255,.03);border-right:1px solid rgba(255,255,255,.06)}
+.tw{position:relative}
+.row{position:absolute;left:0;right:0;height:44px;display:grid;grid-template-columns:26px 6px 1fr auto 30px;align-items:center;gap:10px;padding:0 10px 0 6px;border-radius:12px;transition:transform 320ms cubic-bezier(.77,0,.175,1),background 160ms,opacity 200ms}
+.row:hover{background:var(--glass2)}
+.row.off{opacity:.42}
+.row .p{font:600 15px 'Titillium Web',sans-serif;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.row .bar{width:6px;height:24px;border-radius:3px}
+.row .n{font-weight:600;letter-spacing:.02em}
+.row .n small{font:500 12px 'Titillium Web',sans-serif;color:var(--mut);margin-left:6px}
+.row .g{font:500 14px 'Titillium Web',sans-serif;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.row .g.lead{color:var(--ink);font-weight:700}
+.tyre{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px 'Titillium Web',sans-serif;color:var(--ink);background:var(--bg2);box-shadow:0 0 0 3px var(--c) inset}
+.pit{font:700 11px 'Titillium Web',sans-serif;color:#fff;background:var(--lapis);border-radius:6px;padding:3px 7px;animation:pop 200ms cubic-bezier(.23,1,.32,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.chart{padding:20px 20px 14px;display:flex;flex-direction:column}
+.chart h2,.card h2{font-weight:600;font-size:18px;letter-spacing:-.01em;margin:0 4px 2px}
+.chart .sub,.card .sub{font:500 13px 'Titillium Web',sans-serif;color:var(--mut);margin:0 4px 6px}
+.fig{position:relative;flex:1;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:500 12px 'Titillium Web',sans-serif;fill:var(--mut)}
+svg .lbl{font:600 12px 'Titillium Web',sans-serif;paint-order:stroke;stroke:var(--bg2);stroke-width:4px}
+.ctl{display:flex;align-items:center;gap:14px;margin-top:8px;padding:0 4px}
+.play{width:46px;height:46px;border-radius:50%;background:var(--lapis);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 10px 20px -10px rgba(225,6,0,.8),0 1px 0 rgba(255,255,255,.35) inset;transition:transform .4s var(--spring)}
+.play svg{width:18px;height:18px;fill:currentColor}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:2px;background:linear-gradient(90deg,transparent var(--p,0%),rgba(255,255,255,.1) 0),repeating-linear-gradient(90deg,#E10600 0 14px,#fff 14px 28px)}
+input[type=range]::-moz-range-track{height:8px;border-radius:2px;background:linear-gradient(90deg,transparent var(--p,0%),rgba(255,255,255,.1) 0),repeating-linear-gradient(90deg,#E10600 0 14px,#fff 14px 28px)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 4px #15151E inset}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 4px #15151E inset}
+.lap{font:600 15px 'Titillium Web',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:6.5em;text-align:right}
+/* Pneus */
+.card{padding:0}
+.strat{display:grid;gap:10px;margin-top:12px}
+.sr{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:12px}
+.sr .who{font-weight:600}
+.sr .who small{display:block;font:500 12px 'Titillium Web',sans-serif;color:var(--mut)}
+.track{position:relative;height:34px}
+.cap{position:absolute;top:0;bottom:0;border-radius:12px;display:flex;align-items:center;padding:0 10px;font:700 12px 'Titillium Web',sans-serif;color:#15151E;overflow:hidden;white-space:nowrap;box-shadow:0 1px 0 rgba(255,255,255,.55) inset;clip-path:inset(0 100% 0 0 round 10px);transition:clip-path 520ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1)}
+.go .cap{clip-path:inset(0 0 0 0 round 10px)}
+.cap.sel{outline:3px solid var(--ink);outline-offset:2px}
+.cap.S,.cap.I,.cap.W{color:#fff}
+.axis{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;font:500 12px 'Titillium Web',sans-serif;color:var(--mut)}
+.axis>div{position:relative;height:18px;margin-top:6px}.axis>div>span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font:500 13px 'Titillium Web',sans-serif;color:var(--mut);margin:6px 4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.detail{padding:0;display:flex;flex-direction:column;gap:10px}
+.big{font-weight:300;font-size:clamp(44px,6vw,72px);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:.4em;font-weight:500;color:var(--mut);letter-spacing:0}
+.facts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--hair);font-size:15px}
+.facts li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+/* Arrêts */
+.chrono{padding:6px 0 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end}
+.chrono .big{font-size:clamp(72px,13vw,168px);font-weight:200;color:var(--purple);letter-spacing:-.05em}
+.chrono .big small{color:var(--mut)}
+.chrono p{margin:0;font:600 14px 'Titillium Web',sans-serif;color:var(--mut)}
+.chrono .who{text-align:right;font-weight:500}
+.chrono .who b{display:block;font-size:28px;font-weight:600}
+.lanes{display:grid;gap:4px;margin-top:10px}
+.lane{display:grid;grid-template-columns:90px minmax(0,1fr) 70px;align-items:center;gap:12px;height:48px;border-radius:14px;padding:0 8px}
+.lane{border-top:1px solid var(--hair);border-radius:0}
+.lane .t{font-weight:600;display:flex;align-items:center;gap:8px}
+.lane .t i{width:8px;height:8px;border-radius:50%}
+.lane .m{font:600 14px 'Titillium Web',sans-serif;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dots{position:relative;height:100%}
+.dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--bg2),0 4px 10px -2px var(--sh);transform:translateY(-10px) scale(.9);opacity:0;transition:transform 420ms var(--spring),opacity 200ms}
+.go .dot{transform:none;opacity:1}
+.dot:hover{transform:scale(1.35)!important}
+.med{position:absolute;top:8px;bottom:8px;width:2px;border-radius:1px;background:var(--ink);opacity:.35}
+.hist{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:14px}
+.hist div{flex:1;border-radius:4px 4px 1px 1px;background:var(--ink);opacity:.85}
+.hist div.z{background:var(--hair);opacity:1}
+.histx{display:flex;justify-content:space-between;font:500 12px 'Titillium Web',sans-serif;color:var(--mut);margin-top:6px}
+.note{font:500 13px 'Titillium Web',sans-serif;color:var(--mut);margin-top:18px}
+@media(max-width:760px){.replay,.two{grid-template-columns:minmax(0,1fr)}.replay .chart{order:-1}.tower{border-right:0;border-top:1px solid rgba(255,255,255,.06)}.fig{min-height:300px}.chrono{grid-template-columns:minmax(0,1fr)}.chrono .who{text-align:left}.tab{padding:11px 13px;font-size:13px}.lane{grid-template-columns:64px minmax(0,1fr) 58px}.sr,.axis{grid-template-columns:48px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.season{margin-top:28px}
+.season[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="flag" aria-hidden="true"></span>F1 data engine</div>
+    <div class="race" id="race"></div>
+  </header>
+
+  <section class="view" id="v-ecarts">
+    <h1>Comment les écarts ont-ils évolué au fil de la course ?</h1>
+    <p class="answer" id="gk"></p>
+    <div class="replay">
+      <div class="tower"><div class="tw" id="tw"></div></div>
+      <div class="chart">
+        <h2 id="gt">Écart au leader</h2>
+        <p class="sub">En secondes à la fin de chaque tour, leader en haut. Les creux sont les passages aux stands. Lancez le replay ou touchez un pilote.</p>
+        <div class="fig"><svg id="gs" role="img" aria-label="Écart au leader par tour"></svg></div>
+        <div class="ctl">
+          <button class="play" id="pl" aria-label="Lecture"><svg viewBox="0 0 24 24"><path id="plp" d="M7 4.5v15l13-7.5z"/></svg></button>
+          <input type="range" id="lr" min="1" value="1" aria-label="Tour">
+          <span class="lap" id="ll"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-pneus">
+    <h1>Quelles stratégies de pneus ont été choisies ?</h1>
+    <p class="answer" id="sa"></p>
+    <div class="two">
+      <div class="card">
+        <h2>Relais par pilote, dans l'ordre d'arrivée</h2>
+        <div class="legend" id="lg"></div>
+        <div class="strat" id="st"></div>
+        <div class="axis"><span></span><div id="sx"></div></div>
+      </div>
+      <div class="detail" id="sd"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-arrets">
+    <h1>Quelle équipe a été la plus rapide aux stands ?</h1>
+    <p class="answer" id="pa"></p>
+    <div class="chrono">
+      <div><p>Passage le plus court</p><div class="big" id="cb">0.00<small> s</small></div></div>
+      <div class="who" id="cw"></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h2>Chaque passage, équipes de la plus rapide à la plus lente</h2>
+        <p class="sub">Temps dans la voie des stands, arrêt compris. Un point par arrêt, le trait marque la médiane.</p>
+        <div class="lanes" id="ln"></div>
+        <div class="axis" style="grid-template-columns:90px minmax(0,1fr) 70px"><span></span><div id="lx"></div><span></span></div>
+      </div>
+      <div class="card">
+        <h2>À quels tours</h2>
+        <p class="sub">Nombre d'arrêts par tour.</p>
+        <div class="hist" id="hi"></div>
+        <div class="histx" id="hx"></div>
+        <ul class="facts" id="pf" style="margin-top:14px"></ul>
+        <div class="season" id="se" hidden>
+          <h2 id="seh"></h2>
+          <p class="sub">Durée médiane d'un arrêt par équipe, d'après les données de la pipeline.</p>
+          <ul class="facts" id="sel"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="note" id="note"></p>
+</div>
+
+<nav class="glass tabs" aria-label="Vues">
+  <button class="tab" data-v="ecarts">Écarts</button>
+  <button class="tab" data-v="pneus">Pneus</button>
+  <button class="tab" data-v="arrets">Arrêts</button>
+</nav>
+<script src="data/race.js"></script>
+<script>
+{
+const D = window.RACE;
+if (!D) { document.querySelector('.wrap').insertAdjacentHTML('afterbegin', '<p class="answer">Aucune course : lancez <b>python -m src.dashboard.export</b>.</p>'); throw new Error('web/data/race.js manquant'); }
+const N = D.laps, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const teamNames = [...new Set(Object.values(D.teams))].sort();
+const tcol = t => `var(--t${(teamNames.indexOf(t) % 10) + 1})`;
+const mates = {}; teamNames.forEach(t => Object.keys(D.teams).filter(d => D.teams[d] === t).sort().forEach((d, i) => mates[d] = i));
+const CN0 = {SOFT: ['S', 'Tendre', 'var(--soft)'], MEDIUM: ['M', 'Medium', 'var(--med)'], HARD: ['H', 'Dur', 'var(--hard)'],
+  INTERMEDIATE: ['I', 'Intermédiaire', 'var(--inter)'], WET: ['W', 'Pluie', 'var(--wet)']};
+const CN = new Proxy(CN0, {get: (o, k) => o[k] || ['?', 'Inconnue', 'var(--hard)']});
+const used = Object.keys(CN0).filter(c => D.stints.some(s => s.c === c));
+$('lg').innerHTML = used.map(c => `<span><i style="background:${CN[c][2]}"></i>${CN[c][1]}</span>`).join('');
+$('race').textContent = `${D.name}, ${D.laps} tours`;
+$('note').textContent = D.demo ? 'Course de démonstration : pilotes et équipes fictifs, temps générés par src/dashboard/data.py.' : 'Données FastF1, exportées par python -m src.dashboard.export.';
+$('lr').max = N;
+$('hx').innerHTML = `<span>Tour 1</span><span>Tour ${Math.round(N / 2)}</span><span>Tour ${N}</span>`;
+const fmtLap = s => s == null ? 'n.d.' : `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`;
+const fx = (v, n = 1) => v.toFixed(n).replace('.', ',');
+const stintAt = (d, L) => D.stints.find(s => s.d === d && s.a <= L && L <= s.b);
+
+/* ---------- Écarts ---------- */
+let L = N, playing = null;
+const sel = new Set(D.order.slice(0, 5));
+const ROW = D.order.length > 12 ? 36 : 46;
+const last = d => { for (let i = N - 1; i >= 0; i--) if (D.pos[d][i] != null) return i + 1; return 1; };
+const posAt = (d, l) => { const p = D.pos[d][l - 1]; if (p != null) return p; const out = D.order.filter(x => D.pos[x][l - 1] == null); return D.order.length - out.length + out.indexOf(d) + 1; };
+$('tw').style.height = D.order.length * ROW + 'px';
+$('tw').innerHTML = D.order.map(d => `<div class="row" data-d="${esc(d)}" role="button" tabindex="0"></div>`).join('');
+const rows = [...$('tw').children];
+
+const leaderAt = l => D.order.find(d => D.pos[d][l - 1] === 1);
+let leadChanges = 0, pitChanges = 0;
+for (let l = 2; l <= N; l++) if (leaderAt(l) !== leaderAt(l - 1)) { leadChanges++; if (D.stops.some(s => s.d === leaderAt(l - 1) && Math.abs(s.lap - l) <= 1)) pitChanges++; }
+const gain = D.order.filter(d => D.pos[d][N - 1] != null).map(d => [d, D.pos[d][0] - D.pos[d][N - 1]]).sort((a, b) => b[1] - a[1])[0] || ['', 0];
+const second = D.order[1];
+const gainTxt = gain[1] > 0 ? ` La plus belle remontée est celle de <b>${esc(gain[0])}</b>, ${gain[1]} places gagnées.` : '';
+$('gk').innerHTML = `<b>${esc(D.order[0])}</b> s'impose ` + (D.gaps[second][N - 1] != null ? `avec <b>${fx(D.gaps[second][N - 1])} s</b> d'avance sur ${esc(second)}` : `devant ${esc(second)}`) + `, après <b>${leadChanges}</b> changements de leader, dont ${pitChanges} au moment où le leader s'arrêtait.` + gainTxt;
+
+function drawTower() {
+  rows.forEach(r => {
+    const d = r.dataset.d, p = posAt(d, L), g = D.gaps[d][L - 1], out = D.pos[d][L - 1] == null;
+    const st = stintAt(d, L) || {c: 'HARD'}, cn = CN[st.c] || ['?', st.c, 'var(--hard)'];
+    const pit = D.stops.some(s => s.d === d && s.lap === L);
+    r.style.transform = `translateY(${(p - 1) * ROW}px)`; r.style.height = (ROW - 2) + 'px';
+    r.classList.toggle('off', !sel.has(d));
+    r.setAttribute('aria-pressed', sel.has(d));
+    r.innerHTML = `<span class="p">${p}</span><span class="bar" style="background:${tcol(D.teams[d])}${mates[d] ? ';opacity:.55' : ''}"></span>`
+      + `<span class="n">${esc(d)}<small>${esc(D.teams[d])}</small></span>`
+      + (out ? '<span class="g">Abandon</span>' : pit ? '<span class="pit">Stand</span>' : `<span class="g${p === 1 ? ' lead' : ''}">${p === 1 ? 'Leader' : '+' + fx(g)}</span>`)
+      + `<span class="tyre" style="--c:${cn[2]}" title="${esc(cn[1])}">${cn[0]}</span>`;
+  });
+}
+
+const gs = $('gs');
+function drawGaps() {
+  const W = gs.clientWidth, H = gs.clientHeight; if (!W) return;
+  const shown = sel.size ? [...sel] : D.order;
+  const yMax = Math.max(5, Math.ceil(Math.max(...shown.flatMap(d => D.gaps[d].filter(g => g != null && g < 200))) / 5) * 5);
+  const m = {l: 34, r: W < 520 ? 40 : 52, t: 12, b: 26};
+  const x = l => m.l + (l - 1) / (N - 1) * (W - m.l - m.r), y = g => m.t + g / yMax * (H - m.t - m.b);
+  let s = '';
+  for (let g = 0; g <= yMax; g += yMax > 20 ? 10 : 5) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--hair)"/><text x="${m.l - 8}" y="${y(g) + 4}" text-anchor="end">${g}</text>`;
+  for (let l = 10; l <= N; l += W < 520 ? 20 : 10) s += `<text x="${x(l)}" y="${H - 6}" text-anchor="middle">${l}</text>`;
+  s += `<line x1="${x(L)}" x2="${x(L)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--lapis)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+  const path = d => D.gaps[d].slice(0, L).map((g, i) => g == null ? '' : 'L' + x(i + 1).toFixed(1) + ' ' + y(Math.min(g, yMax)).toFixed(1)).join('').replace(/^L/, 'M');
+  D.order.filter(d => !sel.has(d)).forEach(d => s += `<path d="${path(d)}" fill="none" stroke="var(--mut)" stroke-opacity=".22" stroke-width="1.2"/>`);
+  const heads = [];
+  D.order.filter(d => sel.has(d)).forEach(d => {
+    const c = tcol(D.teams[d]);
+    s += `<path d="${path(d)}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" ${mates[d] ? 'stroke-dasharray="7 4"' : ''}/>`;
+    const lp = Math.min(L, last(d)), g = D.gaps[d][lp - 1];
+    if (g != null) heads.push({d, c, xx: x(lp), yy: y(Math.min(g, yMax))});
+  });
+  heads.sort((a, b) => a.yy - b.yy).forEach((h, i, a) => { h.ly = i ? Math.max(h.yy, a[i - 1].ly + 15) : h.yy; });
+  heads.forEach(h => s += `<circle cx="${h.xx}" cy="${h.yy}" r="5" fill="${h.c}" stroke="var(--bg2)" stroke-width="2"/><text class="lbl" x="${h.xx + 10}" y="${h.ly + 4}" style="fill:var(--ink)">${esc(h.d)}</text>`);
+  gs.innerHTML = s;
+}
+const ro = new ResizeObserver(drawGaps); ro.observe(gs);
+
+function setLap(l) {
+  L = Math.max(1, Math.min(N, l));
+  $('lr').value = L; $('lr').style.setProperty('--p', ((L - 1) / (N - 1) * 100) + '%');
+  $('ll').textContent = `Tour ${L} / ${N}`;
+  drawTower(); drawGaps();
+}
+function stop() { clearInterval(playing); playing = null; $('plp').setAttribute('d', 'M7 4.5v15l13-7.5z'); $('pl').setAttribute('aria-label', 'Lecture'); }
+$('pl').addEventListener('click', () => {
+  if (playing) return stop();
+  if (L >= N) setLap(1);
+  $('plp').setAttribute('d', 'M6 4h4v16H6zM14 4h4v16h-4z'); $('pl').setAttribute('aria-label', 'Pause');
+  playing = setInterval(() => { if (L >= N) stop(); else setLap(L + 1); }, 260);
+});
+$('lr').addEventListener('input', e => { stop(); setLap(+e.target.value); });
+const toggle = d => { sel.has(d) ? sel.delete(d) : sel.add(d); drawTower(); drawGaps(); };
+$('tw').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) toggle(r.dataset.d); });
+$('tw').addEventListener('keydown', e => { const r = e.target.closest('.row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(r.dataset.d); } });
+
+/* ---------- Pneus ---------- */
+const bestByC = {}; D.stints.forEach(s => { if (s.m != null && (!bestByC[s.c] || s.m < bestByC[s.c].m)) bestByC[s.c] = s; });
+$('st').innerHTML = D.order.map(d => `<div class="sr"><span class="who">${esc(d)}<small>${esc(D.teams[d])}</small></span><div class="track">`
+  + D.stints.filter(s => s.d === d).map((s, i) => {
+    const cn = CN[s.c] || ['?', s.c], len = s.b - s.a + 1;
+    return `<button class="cap ${cn[0]}" data-k="${D.stints.indexOf(s)}" style="left:calc(${(s.a - 1) / N * 100}% + ${i ? 2 : 0}px);width:calc(${len / N * 100}% - ${i ? 2 : 0}px);transition-delay:${D.order.indexOf(d) * 45 + i * 120}ms;background:linear-gradient(180deg,color-mix(in srgb,${cn[2]} 80%,#fff),${cn[2]})" aria-label="${esc(d)}, relais ${i + 1}, ${esc(cn[1])}, ${len} tours">${len >= 9 ? esc(cn[0]) + ' ' + len + ' tours' : esc(cn[0])}</button>`;
+  }).join('') + '</div></div>').join('');
+$('sx').innerHTML = [1, ...[10, 20, 30, 40, 50, 60, 70].filter(l => l < N - 4), N].map(l => `<span style="left:${(l - 1) / (N - 1) * 100}%">${l}</span>`).join('');
+const strat = {}; D.order.forEach(d => { const k = D.stints.filter(s => s.d === d).map(s => CN[s.c][1]).join(' → '); strat[k] = (strat[k] || 0) + 1; });
+const topStrat = Object.entries(strat).sort((a, b) => b[1] - a[1])[0];
+const longest = D.stints.reduce((a, b) => (b.b - b.a > a.b - a.a ? b : a));
+function showStint(k) {
+  const s = D.stints[k], cn = CN[s.c], best = bestByC[s.c] || s, dl = (s.m ?? 0) - (best.m ?? 0);
+  document.querySelectorAll('.cap').forEach(c => c.classList.toggle('sel', +c.dataset.k === k));
+  $('sd').innerHTML = `<h2>${esc(s.d)} en ${esc(cn[1].toLowerCase())}, tours ${s.a} à ${s.b}</h2>
+    <div class="big" style="color:${s === best ? 'var(--purple)' : 'inherit'}">${fmtLap(s.m)}</div><p class="sub" style="margin:-4px 0 0">Rythme médian au tour, hors tours de stand</p>
+    <p class="sub" style="margin:0">${s === best ? 'Meilleur relais en ' + esc(cn[1].toLowerCase()) + ' de la course.' : '+' + fx(dl, 3) + ' s par tour sur le meilleur relais en ' + esc(cn[1].toLowerCase()) + ' (' + esc(best.d) + ').'}</p>
+    <ul class="facts">
+      <li><span>Stratégie la plus suivie</span><span>${esc(topStrat[0])} (${topStrat[1]})</span></li>
+      <li><span>Plus long relais</span><span>${esc(longest.d)}, ${longest.b - longest.a + 1} tours en ${esc(CN[longest.c][1].toLowerCase())}</span></li>
+      ${Object.values(bestByC).map(b => `<li><span>Meilleur relais ${esc(CN[b.c][1].toLowerCase())}</span><span style="color:var(--purple)">${esc(b.d)}, ${fmtLap(b.m)}</span></li>`).join('')}
+    </ul>`;
+}
+$('st').addEventListener('click', e => { const c = e.target.closest('.cap'); if (c) showStint(+c.dataset.k); });
+showStint(D.stints.indexOf(bestByC.HARD || Object.values(bestByC)[0] || D.stints[0]));
+
+/* ---------- Arrêts ---------- */
+const byTeam = {}; D.stops.forEach(s => (byTeam[s.t] = byTeam[s.t] || []).push(s.s));
+const median = a => { const b = [...a].sort((x, y) => x - y), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
+const teamsSorted = Object.keys(byTeam).sort((a, b) => median(byTeam[a]) - median(byTeam[b]));
+const all = D.stops.map(s => s.s), lo = Math.floor(Math.min(...all)), hi = Math.ceil(Math.max(...all));
+const px = v => (v - lo) / (hi - lo) * 100;
+$('ln').innerHTML = teamsSorted.map((t, i) => `<div class="lane"><span class="t"><i style="background:${tcol(t)}"></i>${esc(t)}</span><div class="dots">`
+  + `<span class="med" style="left:${px(median(byTeam[t]))}%"></span>`
+  + D.stops.filter(s => s.t === t).map((s, j) => `<span class="dot" style="--c:${tcol(t)};left:${px(s.s)}%;transition-delay:${i * 90 + j * 140}ms" title="${esc(s.d)}, tour ${s.lap}, ${fx(s.s, 2)} s"></span>`).join('')
+  + `</div><span class="m">${fx(median(byTeam[t]), 2)} s</span></div>`).join('');
+$('lx').innerHTML = Array.from({length: hi - lo + 1}, (_, i) => lo + i).filter((v, i, a) => a.length < 5 || i % 2 === 0)
+  .map(v => `<span style="left:${px(v)}%">${v} s</span>`).join('');
+const counts = Array.from({length: N}, (_, i) => D.stops.filter(s => s.lap === i + 1).length), cmax = Math.max(...counts);
+$('hi').innerHTML = counts.map((c, i) => `<div class="${c ? '' : 'z'}" style="height:${c ? c / cmax * 100 : 3}%;transition-delay:${i * 12}ms" title="Tour ${i + 1} : ${c} arrêt${c > 1 ? 's' : ''}"></div>`).join('');
+const nStops = {}; D.stops.forEach(s => nStops[s.d] = (nStops[s.d] || 0) + 1);
+const one = D.order.filter(d => (nStops[d] || 0) === 1).length, two = D.order.filter(d => (nStops[d] || 0) === 2).length;
+const slow = D.stops.reduce((a, b) => (b.s > a.s ? b : a), D.stops[0]), fast = D.stops.reduce((a, b) => (b.s < a.s ? b : a), D.stops[0]);
+$('pf').innerHTML = [['Arrêts au total', D.stops.length], ['Un arrêt / deux arrêts', `${one} / ${two} pilotes`],
+  ...(slow ? [['Médiane de la course', fx(median(all), 2) + ' s'], ['Passage le plus long', `${esc(slow.d)}, ${fx(slow.s, 2)} s`]] : [])]
+  .map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('');
+if (fast) $('cw').innerHTML = `<b>${esc(fast.d)}</b>${esc(fast.t)}, tour ${fast.lap}<br>${esc(CN[fast.f][1])} puis ${esc(CN[fast.to][1].toLowerCase())}`;
+if (teamsSorted.length) $('pa').innerHTML = `<b>${esc(teamsSorted[0])}</b> a la meilleure médiane, ${fx(median(byTeam[teamsSorted[0]]), 2)} s. <b>${esc(teamsSorted.at(-1))}</b> ferme la marche à ${fx(median(byTeam[teamsSorted.at(-1)]), 2)} s` + (Math.max(...byTeam[teamsSorted.at(-1)]) > median(all) + 2.5 ? ', plombée par un arrêt raté.' : '.');
+const nOne = D.order.filter(d => D.stints.filter(x => x.d === d).length === 2).length;
+$('sa').innerHTML = `<b>${nOne}</b> pilotes sur ${D.order.length} ont fait un seul arrêt. La stratégie la plus suivie : <b>${esc(topStrat[0].toLowerCase())}</b>.`;
+if (D.season) {
+  $('se').hidden = false; $('seh').textContent = `Sur la saison ${D.season.year}`;
+  $('sel').innerHTML = D.season.teams.map(t => `<li><span>${esc(t.t)}</span><span>${fx(t.med, 2)} s</span></li>`).join('');
+}
+function countUp() {
+  if (!fast) return;
+  const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1300;
+  const tick = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 4;
+    $('cb').innerHTML = fx(fast.s * e, 2) + '<small> s</small>'; if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- Navigation ---------- */
+const views = ['ecarts', 'pneus', 'arrets'];
+function show() {
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ecarts';
+  views.forEach(n => $('v-' + n).classList.remove('on', 'go'));
+  const el = $('v-' + v); scrollTo(0, 0); el.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')));
+  document.querySelectorAll('.tab').forEach(t => t.dataset.v === v ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+  if (v === 'arrets') countUp();
+  if (v === 'ecarts') drawGaps();
+}
+document.querySelector('.tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) { location.hash = t.dataset.v; } });
+addEventListener('hashchange', show);
+setLap(N); show();
+}
+</script>
+</body>
+</html>
