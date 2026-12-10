@@ -5,7 +5,6 @@ import pytest
 
 from src.data import process_f1_data as p
 
-
 # --- drivers -----------------------------------------------------------------
 
 def test_process_drivers_transforme_et_ecrit(data_dirs):

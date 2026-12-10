@@ -1,6 +1,7 @@
 import pandas as pd
-import numpy as np
-from src.config import PROCESSED_DATA_DIR, EXPORT_DIR
+
+from src.config import EXPORT_DIR, PROCESSED_DATA_DIR
+
 
 def calculate_elo_ratings(df):
     """
@@ -61,10 +62,10 @@ def export_master_dataset():
     drivers = pd.read_parquet(PROCESSED_DATA_DIR / "drivers.parquet")
     constructors = pd.read_parquet(PROCESSED_DATA_DIR / "constructors.parquet")
     circuits = pd.read_parquet(PROCESSED_DATA_DIR / "circuits.parquet")
-    
+
     # Standardize column names for merge if needed
     # (Assuming columns are already clean based on previous work)
-    
+
     print("Merging core datasets...")
     # Join results with drivers
     master = results.merge(drivers, on='driverId', how='left', suffixes=('', '_drv'))
@@ -91,12 +92,12 @@ def export_master_dataset():
     # Create exports directory
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     output_file = EXPORT_DIR / "f1_master_dataset.csv"
-    
+
     # Final cleanup before export
     # Convert numerical columns for Power BI
     master['season'] = master['season'].astype(int)
     master['round'] = master['round'].astype(int)
-    
+
     print(f"Exporting to {output_file}...")
     master.to_csv(output_file, index=False, encoding='utf-8-sig')
     print("Done! Total rows exported:", len(master))

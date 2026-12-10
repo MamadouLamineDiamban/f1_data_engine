@@ -5,7 +5,6 @@ Chaque table est validee juste avant l'ecriture du Parquet : si un controle
 echoue, rien n'est ecrit et l'erreur liste toutes les lignes fautives
 (validation "lazy").
 """
-import pandera.pandas as pa
 from pandera.pandas import Check, Column, DataFrameSchema
 
 FIRST_SEASON = 1950

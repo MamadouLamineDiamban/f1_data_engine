@@ -1,5 +1,7 @@
 # f1_data_engine
 
+[![CI](https://github.com/MamadouLamineDiamban/f1_data_engine/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/MamadouLamineDiamban/f1_data_engine/actions/workflows/ci.yml)
+
 Pipeline de données sur la Formule 1, de 1950 à 2025 : collecte, nettoyage, export pour Power BI, analyses statistiques dans un notebook, et analyse de télémétrie.
 
 ## Ce que le projet produit
@@ -52,7 +54,7 @@ python -m src.pipeline --clean --steps process,export,report   # sans réseau, �
 | `export` | jeu consolidé pour Power BI, avec Elo et durée moyenne des arrêts | `exports/f1_master_dataset.csv` |
 | `report` | régénère puis exécute le notebook d'analyse | `exports/f1_statistical_analysis.ipynb` |
 
-Les étapes s'exécutent toujours dans cet ordre, quel que soit l'ordre donné à `--steps`. Avec `make` : `make pipeline`, `make offline`, `make rebuild`, `make test`, `make clean`.
+Les étapes s'exécutent toujours dans cet ordre, quel que soit l'ordre donné à `--steps`. Avec `make` : `make pipeline`, `make offline`, `make rebuild`, `make test`, `make lint`, `make clean`.
 
 Une reconstruction complète retélécharge environ 75 saisons depuis Jolpica, avec des pauses entre les requêtes pour respecter la limite de l'API : compter plusieurs dizaines de minutes.
 
@@ -74,6 +76,10 @@ Les versions des dépendances sont épinglées dans `requirements.txt` : ce sont
 pip install -r requirements-dev.txt
 pytest
 ```
+
+Lint : `make lint` (ruff, configuré dans `ruff.toml`).
+
+L'intégration continue (GitHub Actions, `.github/workflows/ci.yml`) lance le lint et les tests à chaque push et à chaque pull request, sous Python 3.11 et 3.13. Les tests n'ont pas besoin du réseau : ils tournent sur le jeu réduit de `tests/fixtures`.
 
 Les tests lancent la couche de traitement (`process_drivers`, `process_circuits`, `process_results`) puis les étapes `process` et `export` de la pipeline de bout en bout, sur un jeu de données réduit versionné dans `tests/fixtures/raw` (deux courses, 1950 et 2023, au format brut de Jolpica). Chaque table est validée par un schéma pandera (`src/data/schemas.py`) avant l'écriture du Parquet : si un contrôle échoue, aucun fichier n'est écrit.
 

@@ -1,0 +1,13 @@
+# Configuration du lint (ruff). Lancé en CI par `make lint`.
+target-version = "py311"
+line-length = 120
+extend-exclude = ["notebooks"]
+
+[lint]
+# E/W : pycodestyle, F : pyflakes (imports inutiles, noms indéfinis), I : tri des imports
+select = ["E", "W", "F", "I"]
+
+[lint.per-file-ignores]
+# Le texte des cellules du notebook est écrit dans des chaînes : longueur et
+# espaces de fin (sauts de ligne Markdown) y sont voulus.
+"src/stats/generate_statistical_report.py" = ["E501", "W291", "W293"]

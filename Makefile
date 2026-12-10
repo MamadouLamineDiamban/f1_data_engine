@@ -1,7 +1,7 @@
 # Raccourcis pour la pipeline. Tout passe par python -m src.pipeline.
 PYTHON ?= python
 
-.PHONY: install install-dev test pipeline offline rebuild clean
+.PHONY: install install-dev test lint pipeline offline rebuild clean
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -11,6 +11,9 @@ install-dev:
 
 test:
 	$(PYTHON) -m pytest
+
+lint:
+	$(PYTHON) -m ruff check .
 
 # Toutes les etapes, en reutilisant les donnees brutes deja collectees
 pipeline:

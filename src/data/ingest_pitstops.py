@@ -4,11 +4,12 @@ and processes it into a Parquet file.
 """
 import json
 import time
-import pandas as pd
 from datetime import date
-from pathlib import Path
-from src.config import RAW_DATA_DIR, PROCESSED_DATA_DIR
-from src.data.get_historical_data import fetch_page, save_raw_json, IngestionError
+
+import pandas as pd
+
+from src.config import PROCESSED_DATA_DIR, RAW_DATA_DIR
+from src.data.get_historical_data import IngestionError, fetch_page, save_raw_json
 
 FIRST_PITSTOP_SEASON = 2012
 
@@ -47,7 +48,9 @@ def fetch_season_pitstops(season):
             if total is None:
                 total = page_total
             elif page_total != total:
-                raise IngestionError(f"{season} R{round_num} : total modifie en cours de collecte ({total} -> {page_total})")
+                raise IngestionError(
+                    f"{season} R{round_num} : total modifie en cours de collecte ({total} -> {page_total})"
+                )
 
             stops = race_data[0].get('PitStops', []) if race_data else []
             if not stops:
