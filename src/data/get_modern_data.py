@@ -3,18 +3,16 @@ import json
 import os
 import pandas as pd
 from pathlib import Path
-from src.config import RAW_DATA_DIR, CACHE_DIR
+from src.config import RAW_DATA_DIR, enable_fastf1_cache
 from src.data.get_historical_data import save_raw_json
 
-# FastF1 Cache Configuration
-CACHE_DIR.mkdir(parents=True, exist_ok=True)
-fastf1.Cache.enable_cache(CACHE_DIR)
 
 def get_session_results(year, round_num, session_type='R'):
     """
     Fetches results for a specific session (R=Race, Q=Qualifying, etc.)
     and saves it in a format compatible with our pipeline.
     """
+    enable_fastf1_cache()
     try:
         print(f"FastF1 Fetch: {year} Round {round_num} ({session_type})...")
         session = fastf1.get_session(year, round_num, session_type)
@@ -76,6 +74,7 @@ def update_modern_results(year):
     """
     Iterates through the season schedule and fetches available race results.
     """
+    enable_fastf1_cache()
     schedule = fastf1.get_event_schedule(year)
     # Filter for Championship Grands Prix (RoundNumber > 0)
     rounds = schedule[schedule['RoundNumber'] > 0]

@@ -123,6 +123,15 @@ def run_pitstop_ingestion(refresh_years=None):
     return all_data
 
 
+def load_raw_pitstops():
+    """Relit les saisons d'arrets deja collectees, sans appel reseau."""
+    all_data = []
+    for cache_file in sorted((RAW_DATA_DIR / "pitstops").glob("pitstops_*.json")):
+        with open(cache_file, 'r', encoding='utf-8') as f:
+            all_data.extend(json.load(f))
+    return all_data
+
+
 def process_pitstops(raw_data):
     """Convert raw pit stop data to a clean Parquet file."""
     df = pd.DataFrame(raw_data)
@@ -153,6 +162,7 @@ def process_pitstops(raw_data):
     df['driver_fullname'] = df['driverId'].map(driver_name_map)
 
     # Save
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     out_path = PROCESSED_DATA_DIR / "pitstops.parquet"
     df.to_parquet(out_path, index=False)
     print(f"\nProcessed {len(df)} pit stops -> {out_path}")

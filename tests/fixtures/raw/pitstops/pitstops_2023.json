@@ -1,0 +1,5 @@
+[
+    {"season": 2023, "round": 1, "raceName": "Bahrain Grand Prix", "date": "2023-03-05", "driverId": "max_verstappen", "stop_number": 1, "lap": 14, "time": "18:25:10", "duration": "22.481"},
+    {"season": 2023, "round": 1, "raceName": "Bahrain Grand Prix", "date": "2023-03-05", "driverId": "perez", "stop_number": 1, "lap": 15, "time": "18:27:02", "duration": "22.106"},
+    {"season": 2023, "round": 1, "raceName": "Bahrain Grand Prix", "date": "2023-03-05", "driverId": "leclerc", "stop_number": 1, "lap": 12, "time": "18:21:47", "duration": "1:02.312"}
+]

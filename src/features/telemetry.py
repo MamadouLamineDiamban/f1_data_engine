@@ -1,10 +1,7 @@
 import fastf1
 import pandas as pd
 import numpy as np
-from src.config import CACHE_DIR
-
-# Enable FastF1 cache
-fastf1.Cache.enable_cache(CACHE_DIR)
+from src.config import enable_fastf1_cache
 
 class TelemetryAnalyzer:
     """
@@ -20,6 +17,7 @@ class TelemetryAnalyzer:
     
     def load_session(self, laps=True, telemetry=True, weather=False):
         """Loads the session data."""
+        enable_fastf1_cache()
         self.session = fastf1.get_session(self.year, self.round, self.session_type)
         self.session.load(laps=laps, telemetry=telemetry, weather=weather)
         return self.session

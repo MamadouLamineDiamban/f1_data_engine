@@ -1,6 +1,10 @@
 import nbformat as nbf
 from pathlib import Path
 
+from src.config import PROJECT_ROOT
+
+NOTEBOOK_PATH = PROJECT_ROOT / "notebooks" / "f1_statistical_analysis.ipynb"
+
 
 def generate_f1_statistical_report():
     """
@@ -1172,9 +1176,8 @@ fig.show()
         "has become a performance differentiator. Sub-2-second stops are now routine for the top teams.*"
     ))
     cells.append(nbf.v4.new_code_cell(r"""
-import os
-pitstop_path = os.path.join('data', 'processed', 'pitstops.parquet')
-if os.path.exists(pitstop_path):
+pitstop_path = PROCESSED_DATA_DIR / 'pitstops.parquet'
+if pitstop_path.exists():
     ps = pd.read_parquet(pitstop_path)
     ps = ps[ps['duration_seconds'].notna() & (ps['duration_seconds'] > 0) & (ps['duration_seconds'] < 120)]
 
@@ -1496,15 +1499,19 @@ except Exception as e:
     # ---------------------------------------------------------------------------
     # WRITE NOTEBOOK
     # ---------------------------------------------------------------------------
+    # Identifiants stables : regenerer le notebook ne produit aucun diff s'il n'a pas change
+    for i, cell in enumerate(cells):
+        cell["id"] = f"cell-{i:03d}"
     nb.cells = cells
+    nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
 
-    notebook_path = Path("notebooks/f1_statistical_analysis.ipynb")
+    notebook_path = NOTEBOOK_PATH
     notebook_path.parent.mkdir(parents=True, exist_ok=True)
     with open(notebook_path, 'w', encoding='utf-8') as f:
         nbf.write(nb, f)
 
     print(f"Notebook written to: {notebook_path}")
-    print(f"Sections: 19  |  Charts: 55+  |  Tables: 20+")
+    return notebook_path
 
 
 

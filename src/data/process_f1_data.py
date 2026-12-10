@@ -159,6 +159,7 @@ def process_constructors():
     df = pd.DataFrame(data)
     df = df.drop(columns=['url'], errors='ignore')
     
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     output_path = PROCESSED_DATA_DIR / "constructors.parquet"
     df.to_parquet(output_path, index=False)
     print(f"Success: {len(df)} constructors saved.")

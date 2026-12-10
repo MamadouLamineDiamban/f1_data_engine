@@ -1,8 +1,6 @@
 import pandas as pd
 import numpy as np
-import os
-from pathlib import Path
-from src.config import PROCESSED_DATA_DIR, PROJECT_ROOT
+from src.config import PROCESSED_DATA_DIR, EXPORT_DIR
 
 def calculate_elo_ratings(df):
     """
@@ -91,10 +89,8 @@ def export_master_dataset():
         print("Warning: pitstops.parquet not found. Skipping pit stop metrics.")
 
     # Create exports directory
-    export_dir = PROJECT_ROOT / "exports"
-    export_dir.mkdir(exist_ok=True)
-    
-    output_file = export_dir / "f1_master_dataset.csv"
+    EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+    output_file = EXPORT_DIR / "f1_master_dataset.csv"
     
     # Final cleanup before export
     # Convert numerical columns for Power BI
@@ -104,6 +100,7 @@ def export_master_dataset():
     print(f"Exporting to {output_file}...")
     master.to_csv(output_file, index=False, encoding='utf-8-sig')
     print("Done! Total rows exported:", len(master))
+    return output_file
 
 if __name__ == "__main__":
     export_master_dataset()
