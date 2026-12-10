@@ -1,66 +1,60 @@
 """
-Fetches pit stop data from the Jolpica API for seasons 2012-2025
+Fetches pit stop data from the Jolpica API from 2012 to the current season
 and processes it into a Parquet file.
 """
-import requests
 import json
 import time
 import pandas as pd
+from datetime import date
 from pathlib import Path
-from src.config import JOLPICA_BASE_URL, RAW_DATA_DIR, PROCESSED_DATA_DIR
+from src.config import RAW_DATA_DIR, PROCESSED_DATA_DIR
+from src.data.get_historical_data import fetch_page, save_raw_json, IngestionError
 
-
-def fetch_page(endpoint, limit=100, offset=0, retries=5):
-    url = f"{JOLPICA_BASE_URL}/{endpoint}.json?limit={limit}&offset={offset}"
-    for attempt in range(retries):
-        try:
-            time.sleep(0.8)
-            response = requests.get(url, timeout=20)
-            if response.status_code == 429:
-                wait_time = (attempt + 1) * 10
-                print(f"[429] Rate limit. Waiting {wait_time}s...")
-                time.sleep(wait_time)
-                continue
-            response.raise_for_status()
-            return response.json()
-        except requests.exceptions.RequestException as e:
-            wait = (attempt + 1) * 2
-            print(f"Attempt {attempt+1}/{retries} failed ({e}). Waiting {wait}s...")
-            time.sleep(wait)
-    return None
+FIRST_PITSTOP_SEASON = 2012
 
 
 def fetch_season_pitstops(season):
-    """Fetch all pit stop data for a given season, round by round."""
+    """
+    Fetch all pit stop data for a given season, round by round.
+    Leve IngestionError si une requete echoue ou si le nombre d'arrets
+    collectes pour une course differe du total annonce par l'API.
+    """
     # First get the number of rounds in this season
     schedule = fetch_page(f"{season}", limit=100)
-    if not schedule:
-        return []
+    try:
+        races = schedule['MRData']['RaceTable']['Races']
+    except (KeyError, TypeError) as e:
+        raise IngestionError(f"Calendrier {season} inattendu : {e}")
 
-    races = schedule['MRData']['RaceTable']['Races']
     all_pitstops = []
 
     for race in races:
         round_num = race['round']
         race_name = race['raceName']
         race_date = race.get('date', '')
+        race_stops = []
+        total = None
         offset = 0
 
         while True:
             data = fetch_page(f"{season}/{round_num}/pitstops", limit=100, offset=offset)
-            if not data:
-                break
+            try:
+                page_total = int(data['MRData']['total'])
+                race_data = data['MRData']['RaceTable']['Races']
+            except (KeyError, TypeError, ValueError) as e:
+                raise IngestionError(f"Reponse inattendue {season} R{round_num} (offset {offset}) : {e}")
 
-            race_data = data['MRData']['RaceTable']['Races']
-            if not race_data or 'PitStops' not in race_data[0]:
-                break
+            if total is None:
+                total = page_total
+            elif page_total != total:
+                raise IngestionError(f"{season} R{round_num} : total modifie en cours de collecte ({total} -> {page_total})")
 
-            stops = race_data[0]['PitStops']
+            stops = race_data[0].get('PitStops', []) if race_data else []
             if not stops:
                 break
 
             for stop in stops:
-                all_pitstops.append({
+                race_stops.append({
                     'season': int(season),
                     'round': int(round_num),
                     'raceName': race_name,
@@ -72,38 +66,59 @@ def fetch_season_pitstops(season):
                     'duration': stop['duration'],
                 })
 
-            total = int(data['MRData']['total'])
             offset += 100
             if offset >= total:
                 break
 
-        print(f"  {season} R{round_num} {race_name}: {len([s for s in all_pitstops if s['round'] == int(round_num)])} stops")
+        # Controle du nombre de lignes avant toute ecriture
+        if len(race_stops) != total:
+            raise IngestionError(f"{season} R{round_num} : {len(race_stops)} arrets collectes pour {total} attendus")
+
+        all_pitstops.extend(race_stops)
+        print(f"  {season} R{round_num} {race_name}: {len(race_stops)} stops")
 
     return all_pitstops
 
 
-def run_pitstop_ingestion():
-    """Ingest pit stop data for seasons 2012-2025."""
-    pitstops_dir = RAW_DATA_DIR / "pitstops"
-    pitstops_dir.mkdir(parents=True, exist_ok=True)
+def run_pitstop_ingestion(refresh_years=None):
+    """
+    Ingest pit stop data from 2012 to the current season.
+
+    refresh_years : saisons a re-telecharger meme si deja en cache.
+    Par defaut l'annee en cours et la precedente, pour ne pas figer
+    une saison inachevee (ou terminee apres la derniere collecte).
+    """
+    current_year = date.today().year
+    if refresh_years is None:
+        refresh_years = {current_year, current_year - 1}
+    refresh_years = {int(y) for y in refresh_years}
 
     all_data = []
+    failed = []
 
-    for season in range(2012, 2026):
-        cache_file = pitstops_dir / f"pitstops_{season}.json"
-        if cache_file.exists():
+    for season in range(FIRST_PITSTOP_SEASON, current_year + 1):
+        cache_file = RAW_DATA_DIR / "pitstops" / f"pitstops_{season}.json"
+        if cache_file.exists() and season not in refresh_years:
             print(f"Season {season} already cached, loading...")
             with open(cache_file, 'r', encoding='utf-8') as f:
                 season_data = json.load(f)
         else:
             print(f"\n=== Fetching pit stops for {season} ===")
-            season_data = fetch_season_pitstops(season)
-            with open(cache_file, 'w', encoding='utf-8') as f:
-                json.dump(season_data, f, ensure_ascii=False, indent=2)
+            try:
+                season_data = fetch_season_pitstops(season)
+            except IngestionError as e:
+                print(f"[ECHEC] Season {season} : {e}. Aucun fichier ecrit.")
+                failed.append(str(season))
+                continue
+            # Ecriture atomique, uniquement si la saison est complete
+            save_raw_json(season_data, f"pitstops/pitstops_{season}")
             print(f"  Saved {len(season_data)} stops to {cache_file}")
             time.sleep(1)  # Cooldown between seasons
 
         all_data.extend(season_data)
+
+    if failed:
+        raise IngestionError(f"Saisons d'arrets non collectees : {', '.join(failed)}. Relancer l'ingestion.")
 
     return all_data
 
