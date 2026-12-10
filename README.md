@@ -37,9 +37,9 @@ La course de démonstration est synthétique (pilotes et équipes fictifs, gén�
 
 ## Statistiques
 
-![Le livre des records : 106 victoires de Lewis Hamilton en tête du classement](docs/stats_records.png)
+![La course de l'histoire : frise des 77 saisons aux couleurs des écuries championnes et classement recalculé en direct](docs/stats_records.png)
 
-`web/stats.html` est le livre des records de la F1, de 1950 à la dernière saison collectée : records, fiche de carrière de chaque pilote, duels entre coéquipiers, équipes, saisons, circuits, nationalités et décennies. La page lit `web/data/stats.js`, produit par la pipeline :
+`web/stats.html` est l'atlas interactif de la F1, de 1950 à la dernière saison collectée. Vue « Course de l'histoire » : une frise des saisons aux couleurs des écuries championnes, une plage d'années à glisser (ou à rejouer saison par saison) et des filtres équipe, nationalité et circuit qui recalculent en direct le classement pilotes, équipes ou nations (victoires, poles, podiums, titres, points, abandons...). Autres vues : fiche pilote (grille de carrière course par course, rang et Elo, duels avec les coéquipiers), duel libre entre deux pilotes, saisons (bataille pour le titre manche par manche), équipes, circuits et livre des records (80 records avec leur top 10). La page lit `web/data/stats.js` (tables calculées) et `web/data/f1db.js` (chaque résultat course par course, pour les recalculs dans le navigateur), produits par la pipeline :
 
 ```bash
 python -m src.stats.export_stats   # ou make stats ; aussi l'étape stats de python -m src.pipeline
@@ -91,7 +91,7 @@ notebooks/
 └── f1_statistical_analysis.ipynb  # notebook de référence, versionné sans sorties
 web/
 ├── index.html                  # tableau de bord d'une course (page statique)
-├── stats.html                  # livre des records
+├── stats.html                  # atlas interactif des stats
 └── data/
     ├── race.js                 # course affichée, générée par src.dashboard.export
     └── stats.js                # statistiques affichées, générées par src.stats.export_stats

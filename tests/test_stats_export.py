@@ -39,7 +39,8 @@ def test_export_complet_sur_fixtures(data_dirs, tmp_path):
                  p.process_sprints):
         step()
     web = tmp_path / "stats.js"
-    tables = export_stats.run(processed_dir=processed, out_dir=tmp_path / "out", web_path=web)
+    db = tmp_path / "f1db.js"
+    tables = export_stats.run(processed_dir=processed, out_dir=tmp_path / "out", web_path=web, db_path=db)
 
     d = tables["drivers"].set_index("driverId")
     # Bahrein 2023 : Verstappen gagne depuis la pole, Leclerc abandonne (moteur)
@@ -58,6 +59,17 @@ def test_export_complet_sur_fixtures(data_dirs, tmp_path):
     drivers = payload["tables"]["drivers"]
     assert len(drivers["rows"][0]) == len(drivers["columns"])
     assert {r["key"] for r in payload["records"]} >= {"wins", "poles", "titles", "team_wins"}
+
+    base = json.loads(db.read_text(encoding="utf-8").split("window.F1DB = ", 1)[1].rstrip().rstrip(";"))
+    entries = base["entries"]
+    assert len(entries["r"]) == len(entries["d"]) == 6
+    drivers = [d[0] for d in base["drivers"]]
+    ver = [i for i, d in enumerate(entries["d"]) if drivers[d] == "max_verstappen"][0]
+    assert (entries["f"][ver], entries["pl"][ver], entries["o"][ver]) == (1, 1, 0)
+    lec = [i for i, d in enumerate(entries["d"]) if drivers[d] == "leclerc"][0]
+    assert entries["o"][lec] == base["outcomes"]["mechanical"]
+    # Le sprint de Bakou n'a pas de Grand Prix dans le jeu reduit : il est ignore
+    assert base["sprints"] == []
 
 
 def test_fichiers_bruts_attendus_par_saison():

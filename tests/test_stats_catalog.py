@@ -158,7 +158,7 @@ def test_circuits_nationalites_decennies(tables):
 
 def test_records(tables):
     recs = {r["key"]: r for r in catalog.records(tables)}
-    assert recs["wins"]["rows"][0] == {"id": "ana", "name": "Ana", "value": 2}
+    assert recs["wins"]["rows"][0] == {"id": "ana", "name": "Ana", "sub": "Italian", "value": 2}
     assert recs["titles"]["rows"][0]["id"] == "cid"
     assert recs["age_first_win"]["rows"][0]["id"] == "ana"
     # Filtre de 50 departs : personne ici
@@ -246,3 +246,28 @@ def test_equipes_regroupees_par_chassis():
     t = catalog.compute_all(res, drivers=DRIVERS)
     red = row(t["constructors"], "constructorId", "red")
     assert red.wins == 2 and red["name"] == "Red"
+
+
+def test_saisons_par_pilote_courses_et_places_de_depart(tables):
+    ds = tables["driver_seasons"].set_index("driverId")
+    assert (ds.loc["ana", "wins"], ds.loc["ana", "position"], ds.loc["ana", "points"]) == (2, 2.0, 50.0)
+    cs = tables["constructor_seasons"].set_index("constructorId")
+    assert (cs.loc["red", "wins"], cs.loc["red", "one_twos"], cs.loc["red", "position"]) == (2, 1, 1.0)
+    races = tables["races"].set_index("round")
+    assert races.loc[3, "winner"] == "cid" and races.loc[3, "winner_grid"] == 6
+    assert (races.loc[3, "finished"], races.loc[3, "dnfs"], races.loc[1, "starters"]) == (2, 2, 4)
+    grid = tables["wins_by_grid"].set_index("grid")["wins"]
+    assert grid.to_dict() == {1: 2, 6: 1}
+    recs = {r["key"]: r for r in catalog.records(tables)}
+    assert recs["race_comeback"]["rows"][0]["value"] == 6
+    assert recs["season_wins"]["rows"][0]["id"] == "ana"
+
+
+def test_ecart_a_l_arrivee():
+    res = make_results()
+    res["time_millis"] = None
+    res.loc[(res["round"] == 1) & (res["driverId"] == "ana"), "time_millis"] = "5000000"
+    res.loc[(res["round"] == 1) & (res["driverId"] == "bob"), "time_millis"] = "5000250"
+    races = catalog.compute_all(res)["races"].set_index("round")
+    assert races.loc[1, "margin_s"] == pytest.approx(0.25)
+    assert np.isnan(races.loc[2, "margin_s"])

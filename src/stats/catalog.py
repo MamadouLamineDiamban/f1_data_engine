@@ -270,11 +270,14 @@ def driver_table(df, driver_standings=None, elo=None, sprints=None, extra_poles=
         "circuits_won": df[df["win"]].groupby("driverId")["circuitId"].nunique(),
         "teams_won_with": df[df["win"]].groupby("driverId")["constructorId"].nunique(),
         "lowest_grid_win": df[df["win"]].groupby("driverId")["grid_pos"].max(),
+        "second_places": (df["finish"] == 2).groupby(df["driverId"]).sum(),
+        "seasons_with_win": df[df["win"]].groupby("driverId")["season"].nunique(),
     })
     if extra_poles is not None and len(extra_poles):
         extra = extra_poles
         t["poles"] = t["poles"].add(extra.groupby("driverId").size(), fill_value=0)
-    count_cols = ["wins", "poles", "podiums", "points_finishes", "fastest_laps", "hat_tricks", "front_rows",
+    count_cols = ["second_places", "seasons_with_win",
+                  "wins", "poles", "podiums", "points_finishes", "fastest_laps", "hat_tricks", "front_rows",
                   "dnfs", "dnf_mechanical", "dnf_accident", "dsq", "wins_from_pole", "circuits_won",
                   "teams_won_with"]
     t[count_cols] = t[count_cols].fillna(0).astype(int)
@@ -305,6 +308,9 @@ def driver_table(df, driver_standings=None, elo=None, sprints=None, extra_poles=
                         axis=1) if "country" in df else pd.Series(False, index=df.index)
         t["home_wins"] = df[df["win"] & home].groupby("driverId").size().reindex(t.index).fillna(0).astype(int)
 
+    fav = df[df["win"]].groupby(["driverId", "circuitId"]).size().reset_index(name="n")
+    fav = fav.sort_values("n", ascending=False, kind="stable").groupby("driverId").first()
+    t["best_circuit"], t["best_circuit_wins"] = fav["circuitId"], fav["n"]
     t = t.join(_streaks(df, "driverId", ["win", "podium", "points_finish", "classified"]))
     _add_sprints(t, sprints, "driverId")
 
@@ -315,6 +321,7 @@ def driver_table(df, driver_standings=None, elo=None, sprints=None, extra_poles=
         t["runner_up"] = final[final["position"] == 2].groupby("driverId").size().reindex(t.index).fillna(0)
         t["runner_up"] = t["runner_up"].astype(int)
         t["title_years"] = champs.groupby("driverId")["season"].agg(lambda s: ",".join(map(str, sorted(s))))
+        t["best_championship"] = final.groupby("driverId")["position"].min()
         first_title = champs.groupby("driverId")["season"].min()
         if "dateOfBirth" in df:
             dob = df.groupby("driverId")["dateOfBirth"].first()
@@ -651,64 +658,286 @@ def pitstop_table(pitstops, results):
     return t, per_race.reset_index()
 
 
+# --- saisons par pilote et par equipe, courses ---------------------------------------------------
+
+def driver_season_table(df, driver_standings=None, elo=None, sprints=None):
+    """Une ligne par pilote et par saison : equipe, departs, victoires, poles, podiums, points, rang."""
+    d = driver_races(df)
+    g = d.groupby(["driverId", "season"])
+    t = pd.DataFrame({
+        "name": g["driver_fullname"].last(),
+        "team": g["constructor_name"].last(),
+        "constructorId": g["constructorId"].last(),
+        "starts": g.size(),
+        "wins": g["win"].sum(),
+        "poles": g["pole"].sum(),
+        "podiums": g["podium"].sum(),
+        "points": g["points"].sum(),
+        "best_finish": g["finish"].min(),
+        "dnfs": g["dnf"].sum(),
+    })
+    if sprints is not None and len(sprints):
+        sp = sprints.groupby(["driverId", "season"])["points"].sum()
+        t["points"] = t["points"].add(sp.reindex(t.index).fillna(0))
+    t["win_rate"] = t["wins"] / t["starts"]
+    if driver_standings is not None and len(driver_standings):
+        final = final_standings(driver_standings).drop_duplicates(["driverId", "season"]).set_index(
+            ["driverId", "season"])
+        t["position"] = final["position"].reindex(t.index)
+        t["official_points"] = final["points"].reindex(t.index)
+    if elo is not None and len(elo):
+        last = elo.sort_values(["season", "round"]).groupby(["driverId", "season"])["elo_rating"].last()
+        t["elo"] = last.reindex(t.index)
+    order = ["season", "position", "wins"] if "position" in t else ["season", "wins"]
+    return t.reset_index().sort_values(order, ascending=[True] + [c == "position" for c in order[1:]])
+
+
+def constructor_season_table(df, constructor_standings=None):
+    per_race = df.groupby(["constructorId", "season", "race_key"])
+    races = per_race.agg(win=("win", "any"), pole=("pole", "any"),
+                         one_two=("finish", lambda s: {1.0, 2.0} <= set(s.dropna())))
+    g = races.groupby(["constructorId", "season"])
+    t = pd.DataFrame({
+        "name": df.groupby(["constructorId", "season"])["constructor_name"].last(),
+        "races": g.size(),
+        "wins": g["win"].sum(),
+        "poles": g["pole"].sum(),
+        "one_twos": g["one_two"].sum(),
+        "podiums": df[df["podium"]].drop_duplicates(["constructorId", "race_key", "finish"])
+        .groupby(["constructorId", "season"]).size(),
+        "points": df.groupby(["constructorId", "season"])["points"].sum(),
+    }).fillna({"podiums": 0})
+    t["podiums"] = t["podiums"].astype(int)
+    t["win_rate"] = t["wins"] / t["races"]
+    if constructor_standings is not None and len(constructor_standings):
+        final = final_standings(constructor_standings).sort_values("position").drop_duplicates(
+            ["constructorId", "season"]).set_index(["constructorId", "season"])
+        t["position"] = final["position"].reindex(t.index)
+    return t.reset_index()
+
+
+def race_table(df):
+    """
+    Une ligne par Grand Prix : vainqueur, place de depart du vainqueur, ecart avec le 2e (secondes,
+    quand les deux temps sont connus), pilotes au depart, classes, arrives, abandons.
+    """
+    millis = pd.to_numeric(df.get("time_millis"), errors="coerce")
+    df = df.assign(millis=millis)
+    rows = []
+    for key, r in df.groupby("race_key", sort=True):
+        w = r[r["win"]]
+        second = r[r["finish"] == 2]
+        margin = np.nan
+        if len(w) and len(second) and w["millis"].notna().any() and second["millis"].notna().any():
+            margin = (second["millis"].min() - w["millis"].min()) / 1000
+        pole = r[r["pole"]]
+        fl = r[r["fastest_lap"]]
+        rows.append({
+            "race_key": int(key), "season": int(r["season"].iloc[0]), "round": int(r["round"].iloc[0]),
+            "raceName": r["raceName"].iloc[0], "circuitId": r["circuitId"].iloc[0],
+            "date": r["date"].iloc[0],
+            "winner": w["driverId"].iloc[0] if len(w) else None,
+            "winner_name": " / ".join(w["driver_fullname"]) if len(w) else None,
+            "winner_team": w["constructor_name"].iloc[0] if len(w) else None,
+            "winner_grid": w["grid_pos"].min() if len(w) else np.nan,
+            "pole": pole["driverId"].iloc[0] if len(pole) else None,
+            "fastest_lap": fl["driverId"].iloc[0] if len(fl) else None,
+            "margin_s": margin if margin == margin and margin >= 0 else np.nan,
+            "starters": r["driverId"].nunique(),
+            "classified": int(r["classified"].sum()),
+            "finished": int(r["finished"].sum()),
+            "dnfs": int(r["dnf"].sum()),
+            "mechanical": int(r["dnf_mechanical"].sum()),
+        })
+    return pd.DataFrame(rows)
+
+
+def wins_by_grid(races):
+    """Nombre de victoires selon la place de depart du vainqueur (toutes saisons et par decennie)."""
+    r = races.dropna(subset=["winner_grid"]).assign(decade=lambda x: (x["season"] // 10) * 10)
+    r["grid"] = r["winner_grid"].astype(int)
+    t = r.groupby("grid").size().rename("wins").to_frame()
+    by_dec = r.pivot_table(index="grid", columns="decade", values="race_key", aggfunc="count", fill_value=0)
+    by_dec.columns = [f"d{c}" for c in by_dec.columns]
+    return t.join(by_dec).reset_index()
+
+
 # --- records -------------------------------------------------------------------------------------
 
-RECORD_SPECS = [
-    # (cle, libelle, table, colonne, ordre decroissant, filtre minimal)
-    ("wins", "Victoires", "drivers", "wins", True, None),
-    ("poles", "Pole positions", "drivers", "poles", True, None),
-    ("podiums", "Podiums", "drivers", "podiums", True, None),
-    ("titles", "Titres mondiaux", "drivers", "titles", True, None),
-    ("starts", "Départs", "drivers", "starts", True, None),
-    ("points", "Points", "drivers", "points", True, None),
-    ("modern_points", "Points au barème actuel", "drivers", "modern_points", True, None),
-    ("fastest_laps", "Meilleurs tours (2004+)", "drivers", "fastest_laps", True, None),
-    ("hat_tricks", "Hat-tricks (2004+)", "drivers", "hat_tricks", True, None),
-    ("win_rate", "Taux de victoire (50 départs min.)", "drivers", "win_rate", True, ("starts", 50)),
-    ("pole_rate", "Taux de pole (50 départs min.)", "drivers", "pole_rate", True, ("starts", 50)),
-    ("streak_win", "Victoires consécutives", "drivers", "streak_win", True, None),
-    ("streak_podium", "Podiums consécutifs", "drivers", "streak_podium", True, None),
-    ("streak_points_finish", "Arrivées dans les points consécutives", "drivers", "streak_points_finish", True, None),
-    ("seasons", "Saisons disputées", "drivers", "seasons", True, None),
-    ("circuits_won", "Circuits différents gagnés", "drivers", "circuits_won", True, None),
-    ("age_first_win", "Plus jeune vainqueur", "drivers", "age_first_win", False, None),
-    ("age_last_win", "Plus vieux vainqueur", "drivers", "age_last_win", True, None),
-    ("age_debut", "Plus jeune au départ", "drivers", "age_debut", False, None),
-    ("age_first_title", "Plus jeune champion", "drivers", "age_first_title", False, None),
-    ("starts_before_first_win", "Plus longue attente avant la 1re victoire", "drivers",
-     "starts_before_first_win", True, None),
-    ("elo_peak", "Elo le plus haut", "drivers", "elo_peak", True, None),
-    ("team_wins", "Victoires (équipes)", "constructors", "wins", True, None),
-    ("team_titles", "Titres constructeurs", "constructors", "titles", True, None),
-    ("team_one_twos", "Doublés", "constructors", "one_twos", True, None),
-    ("team_poles", "Poles (équipes)", "constructors", "poles", True, None),
-    ("team_streak", "Victoires consécutives (équipes)", "constructors", "streak_win", True, None),
-    ("season_margin", "Plus large marge au championnat", "seasons", "margin", True, None),
-    ("season_close", "Championnat le plus serré", "seasons", "margin", False, None),
-    ("season_dominance", "Saison la plus dominée (part des victoires du champion)", "seasons",
-     "champion_win_share", True, None),
-    ("season_winners", "Plus de vainqueurs différents en une saison", "seasons", "different_winners", True, None),
+def _rec(key, label, table, col, desc=True, where=None, unit="", kind="n"):
+    return {"key": key, "label": label, "table": table, "col": col, "desc": desc, "where": where,
+            "unit": unit, "kind": kind}
+
+
+def _no_win(t):
+    return t["wins"] == 0
+
+
+RECORD_GROUPS = [
+    ("Carrière", [
+        _rec("wins", "Victoires", "drivers", "wins", unit="victoires"),
+        _rec("poles", "Pole positions", "drivers", "poles", unit="poles"),
+        _rec("podiums", "Podiums", "drivers", "podiums", unit="podiums"),
+        _rec("titles", "Titres mondiaux", "drivers", "titles", unit="titres"),
+        _rec("runner_up", "Titres de vice-champion", "drivers", "runner_up", unit="fois 2e"),
+        _rec("second_places", "Deuxièmes places", "drivers", "second_places", unit="fois 2e"),
+        _rec("starts", "Départs", "drivers", "starts", unit="départs"),
+        _rec("points", "Points (sprints inclus)", "drivers", "points", unit="pts"),
+        _rec("modern_points", "Points au barème actuel", "drivers", "modern_points", unit="pts"),
+        _rec("points_finishes", "Arrivées dans les points", "drivers", "points_finishes", unit="fois"),
+        _rec("front_rows", "Départs en première ligne", "drivers", "front_rows", unit="fois"),
+        _rec("fastest_laps", "Meilleurs tours (2004+)", "drivers", "fastest_laps", unit="tours"),
+        _rec("hat_tricks", "Hat-tricks : pole, victoire, meilleur tour (2004+)", "drivers", "hat_tricks",
+             unit="fois"),
+        _rec("laps", "Tours parcourus", "drivers", "laps", unit="tours"),
+        _rec("seasons", "Saisons disputées", "drivers", "seasons", unit="saisons"),
+        _rec("teams", "Équipes différentes", "drivers", "teams", unit="équipes"),
+        _rec("circuits_won", "Circuits différents gagnés", "drivers", "circuits_won", unit="circuits"),
+        _rec("teams_won_with", "Équipes différentes avec qui gagner", "drivers", "teams_won_with", unit="équipes"),
+        _rec("home_wins", "Victoires à domicile", "drivers", "home_wins", unit="victoires"),
+        _rec("sprint_wins", "Victoires en sprint", "drivers", "sprint_wins", unit="sprints"),
+        _rec("elo_peak", "Elo le plus haut", "drivers", "elo_peak", unit="Elo"),
+    ]),
+    ("Efficacité", [
+        _rec("win_rate", "Taux de victoire (50 départs min.)", "drivers", "win_rate",
+             where=lambda t: t["starts"] >= 50, kind="pct"),
+        _rec("pole_rate", "Taux de pole (50 départs min.)", "drivers", "pole_rate",
+             where=lambda t: t["starts"] >= 50, kind="pct"),
+        _rec("podium_rate", "Taux de podium (50 départs min.)", "drivers", "podium_rate",
+             where=lambda t: t["starts"] >= 50, kind="pct"),
+        _rec("pole_conversion", "Poles transformées en victoire (20 poles min.)", "drivers", "pole_conversion",
+             where=lambda t: t["poles"] >= 20, kind="pct"),
+        _rec("tm_race_h2h_rate", "Devant le coéquipier en course (50 duels min.)", "drivers", "tm_race_h2h_rate",
+             where=lambda t: (t["tm_won"] + t["tm_lost"]) >= 50, kind="pct"),
+        _rec("tm_grid_h2h_rate", "Devant le coéquipier sur la grille (50 duels min.)", "drivers",
+             "tm_grid_h2h_rate", where=lambda t: (t["tm_grid_won"] + t["tm_grid_lost"]) >= 50, kind="pct"),
+        _rec("finish_rate", "Courses classées (100 départs min.)", "drivers", "finish_rate",
+             where=lambda t: t["starts"] >= 100, kind="pct"),
+        _rec("avg_gained", "Places gagnées par course (100 départs min.)", "drivers", "avg_gained",
+             where=lambda t: t["starts"] >= 100, kind="dec", unit="places"),
+    ]),
+    ("Séries", [
+        _rec("streak_win", "Victoires consécutives", "drivers", "streak_win", unit="d'affilée"),
+        _rec("streak_podium", "Podiums consécutifs", "drivers", "streak_podium", unit="d'affilée"),
+        _rec("streak_points_finish", "Courses dans les points d'affilée", "drivers", "streak_points_finish",
+             unit="d'affilée"),
+        _rec("streak_classified", "Courses classé d'affilée", "drivers", "streak_classified", unit="d'affilée"),
+        _rec("team_streak", "Victoires consécutives d'une équipe", "constructors", "streak_win", unit="d'affilée"),
+        _rec("team_podium_streak", "Courses avec un podium d'affilée (équipe)", "constructors", "streak_podium",
+             unit="d'affilée"),
+    ]),
+    ("Âges", [
+        _rec("age_debut", "Plus jeune au départ", "drivers", "age_debut", desc=False, kind="age"),
+        _rec("age_first_points", "Plus jeune à marquer", "drivers", "age_first_points", desc=False, kind="age"),
+        _rec("age_first_podium", "Plus jeune sur le podium", "drivers", "age_first_podium", desc=False, kind="age"),
+        _rec("age_first_pole", "Plus jeune en pole", "drivers", "age_first_pole", desc=False, kind="age"),
+        _rec("age_first_win", "Plus jeune vainqueur", "drivers", "age_first_win", desc=False, kind="age"),
+        _rec("age_first_title", "Plus jeune champion", "drivers", "age_first_title", desc=False, kind="age"),
+        _rec("age_last_win", "Plus vieux vainqueur", "drivers", "age_last_win", kind="age"),
+        _rec("age_last_race", "Plus vieux au départ", "drivers", "age_last_race", kind="age"),
+        _rec("win_span_years", "Plus longue carrière victorieuse (1re à dernière victoire)", "drivers",
+             "win_span_years", unit="ans"),
+    ]),
+    ("Malchance", [
+        _rec("starts_before_first_win", "Plus longue attente avant la 1re victoire", "drivers",
+             "starts_before_first_win", unit="départs"),
+        _rec("starts_no_win", "Départs sans jamais gagner", "drivers", "starts", where=_no_win, unit="départs"),
+        _rec("podiums_no_win", "Podiums sans jamais gagner", "drivers", "podiums", where=_no_win, unit="podiums"),
+        _rec("points_no_win", "Points sans jamais gagner", "drivers", "points", where=_no_win, unit="pts"),
+        _rec("starts_no_points", "Départs sans jamais marquer", "drivers", "starts",
+             where=lambda t: t["points"] == 0, unit="départs"),
+        _rec("dnfs", "Abandons", "drivers", "dnfs", unit="abandons"),
+        _rec("dnf_mechanical", "Casses mécaniques", "drivers", "dnf_mechanical", unit="casses"),
+        _rec("dnf_accident", "Abandons sur accident", "drivers", "dnf_accident", unit="accidents"),
+        _rec("dsq", "Disqualifications", "drivers", "dsq", unit="fois"),
+    ]),
+    ("En une saison", [
+        _rec("season_wins", "Victoires en une saison", "driver_seasons", "wins", unit="victoires"),
+        _rec("season_poles", "Poles en une saison", "driver_seasons", "poles", unit="poles"),
+        _rec("season_podiums", "Podiums en une saison", "driver_seasons", "podiums", unit="podiums"),
+        _rec("season_points", "Points en une saison", "driver_seasons", "points", unit="pts"),
+        _rec("season_win_rate", "Taux de victoire sur une saison (8 départs min.)", "driver_seasons", "win_rate",
+             where=lambda t: t["starts"] >= 8, kind="pct"),
+        _rec("season_margin", "Plus large marge au championnat", "seasons", "margin", unit="pts"),
+        _rec("season_close", "Championnat le plus serré", "seasons", "margin", desc=False, unit="pt"),
+        _rec("season_dominance", "Part des victoires du champion", "seasons", "champion_win_share", kind="pct"),
+        _rec("season_spare", "Titre joué le plus tôt (1991+)", "seasons", "races_to_spare",
+             unit="courses avant la fin"),
+        _rec("season_winners", "Vainqueurs différents en une saison", "seasons", "different_winners",
+             unit="vainqueurs"),
+        _rec("season_dnf", "Saison la plus meurtrière (taux d'abandon)", "seasons", "dnf_rate", kind="pct"),
+        _rec("team_season_wins", "Victoires d'une équipe en une saison", "constructor_seasons", "wins",
+             unit="victoires"),
+        _rec("team_season_rate", "Taux de victoire d'une équipe sur une saison", "constructor_seasons", "win_rate",
+             where=lambda t: t["races"] >= 8, kind="pct"),
+        _rec("team_season_one_twos", "Doublés d'une équipe en une saison", "constructor_seasons", "one_twos",
+             unit="doublés"),
+    ]),
+    ("Courses", [
+        _rec("race_close", "Arrivée la plus serrée", "races", "margin_s", desc=False, kind="sec"),
+        _rec("race_gap", "Plus large victoire", "races", "margin_s", kind="sec"),
+        _rec("race_comeback", "Vainqueur parti le plus loin", "races", "winner_grid", kind="grid"),
+        _rec("race_survivors", "Moins de pilotes à l'arrivée", "races", "finished", desc=False,
+             where=lambda t: t["season"] != 2005, unit="à l'arrivée"),
+        _rec("race_dnfs", "Plus d'abandons dans une course", "races", "dnfs", unit="abandons"),
+    ]),
+    ("Équipes", [
+        _rec("team_wins", "Victoires", "constructors", "wins", unit="victoires"),
+        _rec("team_titles", "Titres constructeurs", "constructors", "titles", unit="titres"),
+        _rec("team_poles", "Pole positions", "constructors", "poles", unit="poles"),
+        _rec("team_podiums", "Podiums", "constructors", "podiums", unit="podiums"),
+        _rec("team_one_twos", "Doublés", "constructors", "one_twos", unit="doublés"),
+        _rec("team_lockouts", "Premières lignes monopolisées", "constructors", "front_row_lockouts", unit="fois"),
+        _rec("team_races", "Grands Prix disputés", "constructors", "races", unit="GP"),
+        _rec("team_winning_drivers", "Pilotes différents vainqueurs", "constructors", "winning_drivers",
+             unit="pilotes"),
+        _rec("team_win_rate", "Taux de victoire (50 GP min.)", "constructors", "win_rate",
+             where=lambda t: t["races"] >= 50, kind="pct"),
+        _rec("team_drought", "Plus longue disette (équipes qui ont déjà gagné)", "constructors", "longest_drought",
+             unit="GP"),
+        _rec("team_fastest", "Meilleurs tours (2004+)", "constructors", "fastest_laps", unit="tours"),
+    ]),
 ]
+RECORD_SPECS = [spec for _, specs in RECORD_GROUPS for spec in specs]
+
+ID_COLUMNS = {"drivers": "driverId", "constructors": "constructorId", "seasons": "season",
+              "driver_seasons": "driverId", "constructor_seasons": "constructorId", "races": "race_key"}
+
+
+def _record_row(table, r, col):
+    if table == "drivers":
+        name, sub = r.get("name"), r.get("nationality")
+    elif table == "constructors":
+        name, sub = r.get("name"), None
+    elif table == "seasons":
+        name, sub = r.get("champion"), str(r["season"])
+    elif table in ("driver_seasons", "constructor_seasons"):
+        name, sub = r.get("name"), f"{r['season']}" + (f", {r['team']}" if r.get("team") else "")
+    else:  # races
+        name, sub = r.get("winner_name"), f"{r['season']} {r['raceName']}"
+    return {"id": _plain(r[ID_COLUMNS[table]]), "name": _plain(name), "sub": _plain(sub), "value": _plain(r[col])}
 
 
 def records(tables, n=10):
-    """Top n de chaque record (liste de dicts, prete pour le JSON)."""
+    """Top n de chaque record (liste de dicts, prete pour le JSON), groupes par famille."""
     out = []
-    for key, label, table, col, desc, minimum in RECORD_SPECS:
-        t = tables.get(table)
-        if t is None or col not in t:
-            continue
-        sub = t[t[col].notna()]
-        if minimum:
-            sub = sub[sub[minimum[0]] >= minimum[1]]
-        sub = sub.sort_values(col, ascending=not desc).head(n)
-        id_col = {"drivers": "driverId", "constructors": "constructorId", "seasons": "season"}[table]
-        name_col = {"drivers": "name", "constructors": "name", "seasons": "champion"}[table]
-        out.append({
-            "key": key, "label": label, "table": table,
-            "rows": [{"id": _plain(r[id_col]), "name": _plain(r.get(name_col)), "value": _plain(r[col])}
-                     for _, r in sub.iterrows()],
-        })
+    for group, specs in RECORD_GROUPS:
+        for spec in specs:
+            t = tables.get(spec["table"])
+            if t is None or spec["col"] not in t:
+                continue
+            sub = t[t[spec["col"]].notna()]
+            if spec["where"] is not None:
+                try:
+                    sub = sub[spec["where"](sub)]
+                except KeyError:
+                    continue
+            sub = sub.sort_values(spec["col"], ascending=not spec["desc"], kind="stable").head(n)
+            out.append({
+                "key": spec["key"], "group": group, "label": spec["label"], "table": spec["table"],
+                "unit": spec["unit"], "kind": spec["kind"],
+                "rows": [_record_row(spec["table"], r, spec["col"]) for _, r in sub.iterrows()],
+            })
     return out
 
 
@@ -721,6 +950,8 @@ def _plain(v):
         return round(float(v), 4)
     if isinstance(v, (np.bool_,)):
         return bool(v)
+    if isinstance(v, pd.Timestamp):
+        return v.date().isoformat()
     return v
 
 
@@ -755,6 +986,10 @@ def compute_all(results, drivers=None, constructors=None, circuits=None, driver_
     if "nationality" in tables["drivers"]:
         tables["nationalities"] = nationality_table(tables["drivers"])
     tables["decades"] = decade_table(df)
+    tables["driver_seasons"] = driver_season_table(df, driver_standings, elo, sprints)
+    tables["constructor_seasons"] = constructor_season_table(df, constructor_standings)
+    tables["races"] = race_table(df)
+    tables["wins_by_grid"] = wins_by_grid(tables["races"])
     if qualifying is not None and len(qualifying):
         tables["qualifying"] = qualifying_table(complete_seasons(qualifying, results))
     if pitstops is not None and len(pitstops):
