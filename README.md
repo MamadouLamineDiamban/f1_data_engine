@@ -37,13 +37,14 @@ La course de démonstration est synthétique (pilotes et équipes fictifs, gén�
 
 ## Statistiques
 
-![Le mur des stands : treize graphiques liés, un clic sur l'un filtre tous les autres](docs/stats_records.png)
+![JAMBAR F1 : des graphiques liés, un clic sur l'un filtre tous les autres et ouvre son détail](docs/stats_records.png)
 
-`web/stats.html` est l'atlas interactif de la F1, de 1950 à la dernière saison collectée, dans l'univers du chronométrage : fond carbone, filets d'un pixel, polices Michroma et Saira, violet, vert et jaune des écrans de temps, formes inclinées, feux de départ et vibreur, sans aucun dégradé. Vue « Mur des stands » : treize graphiques recalculés dans le navigateur à partir des 26 000 résultats, tous liés entre eux. Un clic sur un pilote, une écurie, une nation, un circuit, une saison, une place sur la grille (dessinée comme une vraie grille de départ), une issue de course ou une case « grille vers arrivée » filtre tout le reste ; deux à quatre éléments choisis sur le même axe se comparent partout en couleurs ; on brosse une plage de saisons ou d'âges ; chaque élément peut être « éclaté » dans un nouveau graphique épinglé ; on ajoute, retire, élargit et change chaque graphique (disposition mémorisée). 16 mesures (victoires, poles, podiums, points, départs, premières lignes, meilleurs tours, arrivées, abandons, casses, accidents, tours, places gagnées, moyennes), en total ou par départ, et une rangée de « chiffres parlants » recalculés à chaque filtre (part des victoires depuis la pole, vainqueur parti de plus loin, plus jeune vainqueur, plus belle remontée, arrivée la plus serrée). Les agrégats du mur sont identiques aux tables vérifiées pour les 793 pilotes et les 166 écuries. Recherche (Ctrl K), thème sombre ou clair, liens directs (`#pilote-senna`, `#saison-1988`, `#duel-senna-vs-prost`). Autres vues : fiche pilote (carrière course par course aux couleurs du chronométrage), duel, saisons, écuries, circuits et livre des records (80 records avec leurs dix premiers). La page lit `web/data/stats.js` (tables calculées) et `web/data/f1db.js` (chaque résultat course par course, pour les recalculs dans le navigateur), produits par la pipeline :
+`web/stats.html` est JAMBAR F1, l'explorateur interactif des statistiques, de 1950 à la dernière saison collectée. Fond graphite, violet électrique, vert volt et cyan, polices Michroma et Saira, filets d'un pixel, aucun dégradé ni carte encadrée : chaque graphique est posé à même la page sous un titre qui dit ce qu'il montre (« Lewis Hamilton en tête : 106 victoires, devant Michael Schumacher »). Vue « Mur des stands » : 28 graphiques recalculés dans le navigateur à partir des 26 000 résultats, tous liés entre eux. Un clic sur un pilote, une écurie, une nation, un circuit, une saison, une place sur la grille, une issue de course ou une case filtre tout le reste ; deux à quatre éléments choisis sur le même axe se comparent partout en couleurs ; on brosse une plage de saisons ou d'âges ; chaque élément peut être « éclaté » dans un nouveau graphique épinglé ; on ajoute, retire, élargit et change chaque graphique (disposition mémorisée). Tout est cliquable : chaque clic ouvre un panneau de détail (les 27 mesures de l'élément, sa répartition par saison, écurie, circuit, grille, les courses derrière le chiffre), et chaque ligne de ce panneau ouvre le niveau suivant, jusqu'au classement complet d'un Grand Prix ou au rang d'un pilote sur une statistique. Formes disponibles : classements, colonnes, grille de départ dessinée, anneau, grille vers arrivée, nuage de points, podium, code-barres des 1 172 Grands Prix, fil du record, montée cumulée, tableau croisé, classement décennie par décennie, carte du monde (zoom Europe, Amérique du Nord, Asie), tracés des circuits qui se dessinent, entonnoir de l'engagement à la victoire, plus longues séries, pyramide, compte-tours, frise des règnes, horloge des mois. 27 mesures (victoires, poles, podiums, points, hat-tricks, victoires depuis la pole ou à domicile, remontées, abandons, casses, moyennes, vainqueurs différents) sur 17 axes, en total ou par départ, et une rangée de « chiffres parlants » recalculés à chaque filtre. Les agrégats du mur sont identiques aux tables vérifiées pour les 793 pilotes et les 166 écuries. Recherche (Ctrl K), thème sombre ou clair, liens directs (`#pilote-senna`, `#saison-1988`, `#duel-senna-vs-prost`). Autres vues, elles aussi entièrement cliquables : fiche pilote (carrière course par course), duel, saisons, écuries, circuits (avec leur tracé) et livre des records (80 records avec leurs dix premiers). La page lit `web/data/stats.js` (tables calculées), `web/data/f1db.js` (chaque résultat course par course, pour les recalculs dans le navigateur) et `web/data/geo.js` (terres du globe de Natural Earth, domaine public, et tracés de 40 circuits de [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), licence MIT), produits par la pipeline :
 
 ```bash
 python -m src.stats.export_stats   # ou make stats ; aussi l'étape stats de python -m src.pipeline
 python -m src.stats.verify         # ou make verify : recoupe les chiffres avec les références officielles
+python -m src.stats.export_geo     # ou make geo : fonds de carte (demande le réseau ; web/data/geo.js est versionné)
 ```
 
 Les tables sont aussi écrites dans `exports/stats/` (un Parquet par catégorie et `stats.json`). Les calculs sont dans `src/stats/catalog.py`.
@@ -84,6 +85,7 @@ src/
 └── stats/
     ├── catalog.py                      # catalogue de statistiques (pilotes, équipes, saisons, records...)
     ├── export_stats.py                 # écrit exports/stats/ et web/data/stats.js
+    ├── export_geo.py                   # écrit web/data/geo.js (terres du globe, tracés des circuits)
     ├── verify.py                       # recoupe les statistiques avec les références officielles
     ├── generate_statistical_report.py  # génère le notebook d'analyse
     └── run_report.py                   # exécute le notebook et enregistre ses sorties dans exports/
@@ -91,10 +93,12 @@ notebooks/
 └── f1_statistical_analysis.ipynb  # notebook de référence, versionné sans sorties
 web/
 ├── index.html                  # tableau de bord d'une course (page statique)
-├── stats.html                  # atlas interactif des stats
+├── stats.html                  # JAMBAR F1, explorateur interactif des stats
 └── data/
     ├── race.js                 # course affichée, générée par src.dashboard.export
-    └── stats.js                # statistiques affichées, générées par src.stats.export_stats
+    ├── stats.js                # statistiques affichées, générées par src.stats.export_stats
+    ├── f1db.js                 # chaque résultat course par course, généré par src.stats.export_stats
+    └── geo.js                  # fonds de carte, générés par src.stats.export_geo
 tests/                          # tests pytest et jeu de données réduit (tests/fixtures/raw)
 Makefile                        # raccourcis vers src.pipeline
 ```
