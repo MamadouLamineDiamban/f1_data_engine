@@ -1029,6 +1029,10 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 body.playing .filrow{display:none!important}
 @media(prefers-reduced-motion:no-preference){.filrow:not([hidden]){animation:rise .5s cubic-bezier(.16,1,.3,1) both}}
 .toast{top:150px}
+/* r21 : le bloc Quand prend le même grand espace que les sections */
+@media(min-width:1181px){.deck .pn[data-g=time]{margin-top:clamp(40px,5vw,72px)}.deck>.talk{margin-top:8px}}
+@media(max-width:1180px){.deck .pn[data-g=time]{margin-top:24px}}
+.ord.ld .cs,.ord.ld .lbs{top:8px}.ord.ld svg{top:8px;height:calc(100% - 28px)}
 </style>
 </head>
 <body>
@@ -1554,8 +1558,11 @@ function drawOrd(p) {
     b.children[1].style.setProperty('--h', (L && x ? Math.min(h, L.v / rg * 100) : 0) + '%'); }
   cols[n].style.bottom = base + '%';
   /* la moyenne, en trait fin, pour juger chaque colonne d'un coup d'œil */
-  const av = cols[n + 1]; let sum = 0, cnt = 0; if (plain || M.avg || rated) vals.forEach((v, i) => { if (v[0] && (!sel.size || sel.has(dom[i]))) { sum += v[0]; cnt++; } });
-  av.hidden = cnt < 3; if (cnt >= 4) { av.style.bottom = (base + sum / cnt / rg * 100) + '%'; av.firstChild.textContent = `moyenne : ${num(sum / cnt, 1)} ${unit(M, rated)}${dim === 'y' ? ' par saison' : dim === 'g' ? ' par place' : ''}`; }
+  const av = cols[n + 1]; let sum = 0, cnt = 0; if ((plain || M.avg || rated) && !(dim === 'y' && plain && !FK.some(d => d !== 'y' && FIL[d].size))) vals.forEach((v, i) => { if (v[0] && (!sel.size || sel.has(dom[i]))) { sum += v[0]; cnt++; } });
+  av.hidden = cnt < 3; if (cnt >= 4) { av.style.bottom = (base + sum / cnt / rg * 100) + '%'; av.firstChild.textContent = `moyenne : ${num(sum / cnt, 1)} ${unit(M, rated)}${dim === 'y' ? ` par saison, sur ${cnt} saisons` : dim === 'g' ? ' par place' : ''}`; }
+  /* la frise des saisons : la moyenne porte sur la partie en couleur, le meilleur pilote de chaque saison */
+  if (lead) { let ls = 0, lc = 0; lead.forEach((l, i) => { if (l && (!sel.size || sel.has(dom[i]))) { ls += l.v; lc++; } });
+    av.hidden = lc < 3; if (lc >= 3) { av.style.bottom = (base + ls / lc / rg * 100) + '%'; av.firstChild.textContent = `le meilleur de la saison : ${num(ls / lc, 1)} ${unit(M, false)} en moyenne`; } }
   /* quelques saisons nommées : celles où un pilote a le plus écrasé son année */
   let lh = '';
   if (lead) { const gap = Math.max(4, Math.ceil(104 / ((box.clientWidth || 1200) / n))), pk = [];
