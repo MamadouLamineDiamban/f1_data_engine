@@ -1065,6 +1065,24 @@ body.playing .filrow{display:none!important}
 @media(max-width:900px){.rtops{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}}
 @media(max-width:760px){.rec .h{grid-template-columns:minmax(0,1fr) auto}.rec .lbl{grid-column:1/-1}.rnav{gap:4px 18px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.rnav button{white-space:nowrap}}
 table tfoot td{padding-top:14px;border:0}
+/* r24 : fiche pilote, cases sobres et lisibles, rang en colonnes */
+.cells{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}
+.g{display:inline-block;width:12px;height:12px;border-radius:3px;transform:none;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.cells .g{width:auto;height:18px}
+.g.w{background:var(--pur)}
+.g.p{background:color-mix(in srgb,var(--ink) 88%,transparent)}
+.g.s{background:color-mix(in srgb,var(--ink) 48%,transparent)}
+.g.c{opacity:1;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.g.x{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 28%,transparent)}
+.g.q{background:color-mix(in srgb,var(--red) 70%,transparent)}
+.cells .g:hover{transform:scaleY(1.25)}
+.crow{grid-template-columns:38px minmax(0,1fr) 34px;padding:2px 0}
+.crow .pos{font:italic 400 13px var(--f);text-align:right;color:var(--mut)}.crow .pos.ch{color:var(--pur)}
+.keys{gap:8px 20px}.keys .g{vertical-align:-1px;margin-right:6px}
+#psvg text{font:400 11px var(--f);fill:var(--mut)}#psvg text.ch{fill:var(--pur);font-weight:600}#psvg text.yr{font:400 9px var(--lab);letter-spacing:.06em}
+#psvg rect{transition:opacity .2s}#psvg g:hover rect{opacity:1}
+.hb .tr{height:8px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:2px}
+.hb .tr i{top:0;height:8px;border-radius:2px;clip-path:none}
 </style>
 </head>
 <body>
@@ -1108,10 +1126,10 @@ table tfoot td{padding-top:14px;border:0}
     <div class="pick"><input class="search" id="pi" list="dl" placeholder="Un pilote, par exemple Senna" aria-label="Pilote"><datalist id="dl"></datalist></div>
     <div id="ph"></div>
     <div class="cols">
-      <div class="sec"><h3>Sa carrière, course par course</h3><p class="sub">Une barre par Grand Prix, aux couleurs du chronométrage. À droite, le rang final.</p><div class="score" id="cg"></div>
+      <div class="sec"><h3>Sa carrière, course par course</h3><p class="sub">Une case par Grand Prix. À droite, son rang final.</p><div class="score" id="cg"></div>
         <div class="keys"><span><i class="g w"></i>Victoire</span><span><i class="g p"></i>Podium</span><span><i class="g s"></i>Points</span><span><i class="g c"></i>Classé</span><span><i class="g x"></i>Abandon</span><span><i class="g q"></i>Disqualifié</span></div></div>
       <div>
-        <div class="sec"><h3>Rang au championnat</h3><p class="sub">En trait plein, le rang final (en haut, champion). En pointillé, son niveau Elo en fin de saison.</p><div class="fig" style="height:220px"><svg id="psvg"></svg></div></div>
+        <div class="sec"><h3>Rang au championnat</h3><p class="sub">Une colonne par saison : plus elle est haute, mieux il a fini. En or, ses titres.</p><div class="fig" style="height:220px"><svg id="psvg"></svg></div></div>
         <div class="sec"><h3>Ses circuits</h3><p class="sub">Victoires par circuit.</p><div class="hbars" id="pc"></div></div>
       </div>
     </div>
@@ -2523,16 +2541,16 @@ $('cg').addEventListener('pointerover', e => { const i = e.target.closest('i[dat
   showTip(e, `<b>${r.season} ${esc(r.name)}</b>${esc(TE[E.t[k]].name)}<br>Départ ${E.g[k] || 'des stands'}, ${o === O.classified ? `arrivée ${E.f[k]}e` : o === O.dsq ? 'disqualifié' : o === O.mechanical ? 'abandon sur casse' : o === O.accident ? 'abandon sur accident' : 'non classé'}${E.p[k] ? `, ${pts(E.p[k])} pts` : ''}${E.pl[k] ? '<br>Pole position' : ''}${E.fl[k] ? '<br>Meilleur tour' : ''}`); });
 $('cg').addEventListener('pointerleave', hideTip);
 function drawRankLine(seasons) {
+  /* une colonne par saison, à la couleur de son écurie : plus elle est haute, mieux il a fini ; le rang est écrit dessus */
   const svg = $('psvg'), W = svg.clientWidth, H = svg.clientHeight;
   const ss = seasons.filter(s => s.position != null), n = ss.length; if (!W || !n) { svg.innerHTML = ''; return; }
-  const maxP = Math.max(5, ...ss.map(s => s.position)), pl = 22, pr = 8, pt = 10, pb = 22;
-  const x = i => pl + (n < 2 ? (W - pl - pr) / 2 : i / (n - 1) * (W - pl - pr)), y = p => pt + (p - 1) / (maxP - 1) * (H - pt - pb);
-  const elo = ss.map(s => s.elo).filter(v => v != null), e0 = Math.min(...elo), e1 = Math.max(...elo), ye = v => pt + (1 - (v - e0) / Math.max(1, e1 - e0)) * (H - pt - pb);
-  let g = [1, Math.ceil(maxP / 2), maxP].map(p => `<text x="0" y="${y(p) + 3.5}">${p}</text><line x1="${pl}" x2="${W - pr}" y1="${y(p)}" y2="${y(p)}" stroke="var(--hair)"/>`).join('');
-  if (elo.length > 1) g += `<path d="${ss.map((s, i) => s.elo == null ? '' : `L${x(i)},${ye(s.elo)}`).join('').replace('L', 'M')}" fill="none" stroke="var(--mut)" stroke-width="1" stroke-dasharray="2 4"/>`;
-  g += `<path d="${ss.map((s, i) => `${i ? 'L' : 'M'}${x(i)},${y(s.position)}`).join('')}" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${calm ? 0 : 1}"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.2s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".22 1 .36 1"/></path>`;
-  g += ss.map((s, i) => `<circle cx="${x(i)}" cy="${y(s.position)}" r="${s.position === 1 ? 4.5 : 3}" fill="${s.position === 1 ? 'var(--acc)' : 'var(--paper)'}" stroke="var(--acc)" stroke-width="1.2" data-ins="s|d:${dIdx[PILOT]},y:${s.season}|f" style="cursor:pointer"><title>${s.season} : ${s.position}e, ${pts(s.official_points ?? s.points)} pts, ${s.wins} victoire(s)${s.elo != null ? ', Elo ' + num(s.elo) : ''}</title></circle>`).join('');
-  g += `<text x="${pl}" y="${H - 2}">${ss[0].season}</text><text x="${W - pr}" y="${H - 2}" text-anchor="end">${ss.at(-1).season}</text>`;
+  const maxP = Math.max(6, ...ss.map(s => Math.min(s.position, 20))), pt = 22, pb = 22, cw = W / n, bw = Math.max(4, Math.min(30, cw * .62)), hh = H - pt - pb;
+  let g = `<line x1="0" x2="${W}" y1="${H - pb + .5}" y2="${H - pb + .5}" stroke="var(--hair)"/>`;
+  ss.forEach((s, i) => { const p = Math.min(s.position, maxP), h = Math.max(3, (maxP + 1 - p) / maxP * hh), x = i * cw + (cw - bw) / 2, ch = s.position === 1;
+    g += `<g data-ins="s|d:${dIdx[PILOT]},y:${s.season}|f" style="cursor:pointer"><rect x="${x.toFixed(1)}" y="${(H - pb - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${ch ? 'var(--pur)' : tcol(s.constructorId)}" opacity="${ch ? 1 : .85}"><title>${s.season} : ${ordn(s.position)}, ${pts(s.official_points ?? s.points)} pts, ${s.wins} victoire${s.wins > 1 ? 's' : ''}${s.team ? ', ' + s.team : ''}</title></rect>`
+      + (cw >= 22 || ch ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(H - pb - h - 6).toFixed(1)}" text-anchor="middle" class="${ch ? 'ch' : ''}">${ordn(s.position)}</text>` : '') + '</g>'; });
+  const step = n > 14 ? 5 : n > 7 ? 2 : 1;
+  ss.forEach((s, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${(i * cw + cw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="yr">${s.season}</text>`; });
   svg.innerHTML = g;
 }
 
