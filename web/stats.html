@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JAMBAR F1</title>
-<meta name="claude:search" content="JAMBAR F1, statistiques de Formule 1 de 1950 à 2026. Un mur de graphiques liés où chaque clic filtre et détaille : pilotes, écuries, saisons, circuits, records, carte du monde et tracés. On peut aussi poser une question en français et obtenir la réponse calculée sur les données. Thème sombre, tons sobres.">
+<meta name="claude:search" content="JAMBAR F1, statistiques de Formule 1 de 1950 à 2026. Des graphiques liés où chaque clic filtre et détaille : pilotes, écuries, saisons, circuits, records, carte du monde et tracés. On peut aussi poser une question en français et obtenir la réponse calculée sur les données. Thème sombre, tons sobres.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&display=swap">
@@ -413,7 +413,7 @@ tr.click{cursor:pointer;transition:color .15s}tr.click:hover{color:var(--yel)}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--hair);box-shadow:0 0 0 1px var(--hair)}
 .nums button{display:block;padding:8px 12px;text-align:left;background:var(--pan);transition:background .2s}
 .nums button:hover{background:color-mix(in srgb,var(--pan),var(--ink) 7%)}
-.nums small{display:block;font:400 8px var(--lab);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nums small{display:block;min-height:2.5em;font:400 8px/1.25 var(--lab);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-wrap:balance}
 .nums b{display:block;margin-top:6px;font:italic 400 19px/1 var(--f);font-stretch:116%;font-variant-numeric:tabular-nums}
 .nums button[aria-pressed=true]{box-shadow:inset 0 -1px 0 var(--pur)}
 .nums button[aria-pressed=true] b{color:var(--pur)}
@@ -624,7 +624,7 @@ body.ins-on .mpl{left:16px}
 .rdl b{margin-left:auto;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}
 .rdl.dim{opacity:.4}
 .rdl:hover{color:var(--yel)}
-.rdb .pk{position:absolute;transform:translate(-50%,-125%);font:normal 500 10px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--mut);pointer-events:none}
+.rdb i.pk{position:absolute;transform:translate(-50%,-125%);font:normal 500 10px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--mut);pointer-events:none}
 .fw{position:relative;height:400px;margin:6px 132px 0 118px}
 .fw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fw .rb{fill:var(--c);fill-opacity:.42;cursor:pointer;transition:fill-opacity .2s}
@@ -793,7 +793,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .mcol{display:grid;align-content:start;justify-items:start;gap:2px;min-width:0}
 .mcol h4{margin:0 0 8px;font:400 9px var(--lab);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
 .mcol .mb{margin-left:-10px;padding:6px 14px;font-size:13.5px}
-@media(max-width:1000px){#ms{right:0;grid-template-columns:repeat(2,minmax(0,1fr));max-height:70vh;overflow:auto}.mhint{display:none}}
+@media(max-width:1000px){#ms{right:0;max-height:70vh;overflow:auto}.mcols{grid-template-columns:repeat(2,minmax(0,1fr))}.mhint{display:none}}
 @media(min-width:1181px){.pn[data-g=who]:not([data-k=pod]) .say{display:none}.pn[data-g=who] .sn{flex-basis:100%}.pn[data-g=who] .hwb{display:none!important}.pn[data-g=who] .vr{margin:4px 0 4px 10px}.pn[data-g=who] header{margin-bottom:8px}}
 .bar:not(.stuck) .mini{display:none}
 .bar .mgs{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;margin-right:16px}.bar .hint{display:none}
@@ -816,6 +816,92 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 @media(min-width:1280px){body.ins-on .pn[data-g=map] .mp{margin-inline:0}}
 @media(max-width:1180px){.deck{gap:40px 24px}.deck>.head,.deck .pn,.deck .pn[data-g]{grid-column:1/-1;grid-row:auto}.deck>.talk{grid-row:auto}.deck .big b{font-size:min(112px,calc(150cqw/var(--n,5)))}
   .pn[data-g=map] .mp{margin-inline:calc(-1*clamp(16px,3vw,40px))}}
+
+/* r13 : un seul bloc sous le poste de pilotage, un titre puis le graphique, l'aide sur demande */
+.deck .pn[data-g=more]{grid-column:1/-1}
+.pn[data-g] [data-a=size]{display:none}
+.pn[data-g=more] .tabs button{padding:7px 12px 9px;font-size:10px}
+.pn[data-g=more] .vr{order:9;flex-basis:100%;margin:10px 0 4px}
+.pn header .xtra{flex:0 1 auto;min-width:0}
+.pn header .xtra:not(:empty){margin-left:auto}
+.pn header .xtra:not(:empty)+.hr{margin-left:8px}
+.pn[data-g=map] header .xtra{order:8;flex:1 0 100%;margin:6px 0 0;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none}
+.pn[data-g=map] header .xtra .sel{margin-right:8px}
+.pn[data-g=map] header .xtra .chip{padding:7px 13px;font-size:9px;letter-spacing:.1em}
+.pn[data-g=map] header .xtra+.hr{margin-left:auto}
+.hwb{display:block}
+.pn[data-g]:not(.hw) :is(.how,.ft){display:none}
+.say{margin-bottom:12px}
+.under .k{opacity:.7}
+.say .lk{font:inherit;font-weight:600;color:var(--acc);box-shadow:0 1px 0 currentColor}
+/* les mesures courantes en un clic, le reste derrière « Plus » */
+.bar .mgs{gap:2px;margin-right:12px}
+.bar .mgs .mb{padding:7px 13px}
+.mb.mo{display:inline-flex;align-items:center;gap:8px;color:var(--mut)}
+.mb.mo i{width:6px;height:6px;box-shadow:inset -1.5px -1.5px 0 currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .3s}
+.mb.mo[aria-expanded=true]{color:var(--ink)}.mb.mo[aria-expanded=true] i{transform:translateY(1px) rotate(225deg)}
+#ms{display:block}
+.mcols{display:grid;grid-template-columns:repeat(5,auto);gap:8px 40px}
+.mfoot{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;box-shadow:0 -1px 0 var(--hair);font-size:13px;color:var(--mut)}
+/* les fiches : une seule entrée dans le menu, cinq dessous */
+.fnav{display:flex;align-items:center;gap:4px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.fnav[hidden]{display:none}
+.fnav a{position:relative;padding:6px 12px 8px;font:400 10px/1.2 var(--lab);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:var(--mut);text-decoration:none;transition:color .2s}
+.fnav a::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--spring)}
+.fnav a:hover,.fnav a[aria-current]{color:var(--ink)}.fnav a[aria-current]::after{transform:none}
+/* toutes les mesures côte à côte */
+.muw{overflow-x:auto;scrollbar-width:thin}
+.mu{display:grid;grid-template-columns:30px minmax(150px,1.5fr) repeat(var(--nc),minmax(78px,1fr));min-width:calc(200px + var(--nc)*80px)}
+.mu .row{display:contents}
+.mu .row>*{display:flex;align-items:center;min-width:0;height:34px;box-shadow:0 1px 0 var(--hair);transition:background .2s,color .2s}
+.mu .row:not(.hd):hover>*{background:var(--soft)}
+.mu .hd>*{height:30px}
+.mu .muh{justify-content:flex-end;gap:6px;padding-right:12px;font:400 8.5px var(--lab);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--mut)}
+.mu .muh:hover{color:var(--ink)}
+.mu .muh.on{color:var(--acc)}
+.mu .muh.on::after{content:'';width:5px;height:5px;box-shadow:inset -1.5px -1.5px 0 currentColor;transform:translateY(-2px) rotate(45deg)}
+.mu .mur{font:italic 400 11px var(--f);color:var(--mut);font-variant-numeric:tabular-nums}
+.mu .mun{gap:8px;padding-right:12px;font-size:14px;font-weight:500;text-align:left}
+.mu .mun span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mu .mun i{flex:none;width:3px;height:12px;background:var(--c,var(--ink));transform:skewX(-14deg)}
+.mu .mun:hover,.mu .mun.cur{color:var(--yel)}
+.mu .muc{position:relative;justify-content:flex-end;padding-right:12px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.mu .muc::after{content:'';position:absolute;right:12px;bottom:4px;width:calc((100% - 24px)*var(--w,0));height:2px;background:var(--mut);opacity:.45;transition:width .5s var(--spring)}
+.mu .muc.on{font-weight:600}.mu .muc.on::after{background:var(--acc);opacity:1}
+.mu .muc.bst{color:var(--yel)}
+.mu .muc.z{color:var(--mut)}
+.mum{margin-top:10px}
+/* par décennie : survoler un nom isole son parcours */
+.pn.w .bb{height:258px}.pn.w .bb button{font-size:13.5px}
+.bb button,.bb line{transition:opacity .25s,color .2s}
+.bb.hl button:not(.on){opacity:.25}.bb.hl line:not(.on){opacity:.1}.bb.hl line.on{stroke-width:2.6}
+/* survol d'un nom du classement : ses saisons s'allument dans la frise */
+.ord .pv{position:absolute;inset:0;display:flex;align-items:flex-end;pointer-events:none}
+.ord .pv u{flex:1;min-width:0;height:var(--h,0%);position:relative;transition:height .35s var(--spring)}
+.ord .pv u::after{content:'';position:absolute;inset:0 17%;min-width:1px;background:var(--c,var(--acc))}
+.ord.pvo .cs b i{opacity:.16}.ord.pvo .cs b s{opacity:0}.ord.pvo :is(.lbs,.av){opacity:.25}
+/* écran de portable : rien ne passe à la ligne dans le poste de pilotage */
+@media(min-width:1181px) and (max-width:1400px){
+  .tab{padding:8px 13px}
+  .pn[data-g=who] .tabs button{padding-inline:7px;letter-spacing:.1em}
+  .pn[data-g=who] .sn{margin-right:6px}
+  .pn[data-g=who] .rw .spk{display:none}
+}
+/* le poste de pilotage tient sur un écran de portable */
+@media(min-width:1181px){
+  .deck{grid-template-rows:auto auto 1fr auto}
+  .pn[data-g=map][data-k=map]:not(.hw) .say{display:none}
+  .pn[data-g=map] header .xtra{margin-bottom:8px}
+  .pn[data-g=map] .mp:not(.xl){aspect-ratio:auto;height:min(max(280px,calc(100vh - 434px)),25vw)}
+}
+@media(min-width:1181px) and (max-height:820px){.view>.bar{margin-top:-12px}.deck{margin-top:10px;row-gap:16px}.deck .pn.pn[data-g=time] .ord.tall{height:112px}}
+@media(min-width:1181px) and (max-width:1400px){.pn[data-g=who] .rw:not(:hover) .act{display:none}}
+/* revue à 1260 px : rien de trop haut, rien de coupé, pas de légende en double */
+.pn.w .ht{max-width:620px}
+.rdg{--rh:46px}
+.pn[data-g] .ord .mx{display:none}
+.ck svg{overflow:visible;margin:10px 30px}
+@media(max-width:760px){.bar .mgs{flex:1 1 100%;min-width:0;margin-right:0;overflow-x:auto;scrollbar-width:none}.bar #play{display:none}}
 </style>
 </head>
 <body>
@@ -823,12 +909,8 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
   <header class="top">
     <a class="logo" href="#mur"><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Jambar<em>F1</em></a>
     <nav id="nav" aria-label="Vues">
-      <a class="tab" href="#mur">Mur des stands</a>
-      <a class="tab" href="#pilote">Pilotes</a>
-      <a class="tab" href="#duel">Duel</a>
-      <a class="tab" href="#saison">Saisons</a>
-      <a class="tab" href="#equipe">Écuries</a>
-      <a class="tab" href="#circuit">Circuits</a>
+      <a class="tab" href="#mur">Vue d'ensemble</a>
+      <a class="tab" href="#pilote" data-grp="1">Fiches</a>
       <a class="tab" href="#records">Records</a>
       <a class="tab" href="index.html" id="raceLink">Une course</a>
     </nav>
@@ -836,18 +918,18 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
     <button class="tool" id="th" aria-controls="set" aria-expanded="false">Réglages</button>
   </header>
 
+  <nav class="fnav" id="fnav" aria-label="Fiches" hidden><span class="sn">Fiches</span><a href="#pilote">Pilotes</a><a href="#equipe">Écuries</a><a href="#circuit">Circuits</a><a href="#saison">Saisons</a><a href="#duel">Duel</a></nav>
+
   <section class="view" id="v-mur">
     <div class="bar" id="bar">
       <span class="mini"><b id="bv"></b><span class="k" id="bu"></span></span>
       <div class="mgs" id="mg" role="group" aria-label="Familles de mesures"></div>
       <span id="chips" style="display:contents"></span>
       <span class="grow"></span>
-      <span class="hint">Tout est lié : touchez un élément pour filtrer le reste.</span>
-      <div class="seg" id="mode"><button class="chip" data-v="0" aria-pressed="true">Total</button><button class="chip" data-v="1" aria-pressed="false">Par départ</button></div>
-      <button class="chip" id="cmp" hidden></button>
+            <button class="chip" id="cmp" hidden></button>
       <button class="chip" id="play">Rejouer l'histoire</button>
       <button class="chip" id="rs">Tout effacer</button>
-      <div class="meas" id="ms" role="group" aria-label="Choisir la mesure"></div>
+      <div class="meas" id="ms" role="group" aria-label="Choisir la mesure"><div class="mcols" id="msc"></div><div class="mfoot"><span>Compter</span><div class="seg" id="mode"><button class="chip" data-v="0" aria-pressed="true">En total</button><button class="chip" data-v="1" aria-pressed="false">Par départ</button></div></div></div>
     </div>
     <div class="deck" id="deck">
       <div class="head" id="hd">
@@ -857,26 +939,26 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
       <div class="wall" id="wall"></div>
       <div class="talk" id="talk"></div>
     </div>
-    <div class="under"><span class="k" id="meta"></span><span class="grow"></span><button class="lnk" id="allb">Dérouler les 36 graphiques à la suite</button><button class="lnk" id="lay">Remettre la disposition d'origine</button></div>
+    <div class="under"><span class="k" id="meta"></span><span class="grow"></span><button class="lnk" id="allb" hidden>Dérouler les 36 graphiques à la suite</button><button class="lnk" id="lay" hidden>Remettre la disposition d'origine</button></div>
   </section>
 
   <section class="view" id="v-pilote">
     <div class="pick"><input class="search" id="pi" list="dl" placeholder="Un pilote, par exemple Senna" aria-label="Pilote"><datalist id="dl"></datalist></div>
     <div id="ph"></div>
     <div class="cols">
-      <div class="sec"><h3>Sa carrière, course par course</h3><p class="sub">Une barre par Grand Prix, aux couleurs du chronométrage. Touchez une barre pour ouvrir la course, une année pour sa saison en chiffres. À droite, le rang final.</p><div class="score" id="cg"></div>
+      <div class="sec"><h3>Sa carrière, course par course</h3><p class="sub">Une barre par Grand Prix, aux couleurs du chronométrage. À droite, le rang final.</p><div class="score" id="cg"></div>
         <div class="keys"><span><i class="g w"></i>Victoire</span><span><i class="g p"></i>Podium</span><span><i class="g s"></i>Points</span><span><i class="g c"></i>Classé</span><span><i class="g x"></i>Abandon</span><span><i class="g q"></i>Disqualifié</span></div></div>
       <div>
-        <div class="sec"><h3>Rang au championnat</h3><p class="sub">En violet, le rang final (en haut, champion). En pointillé, son niveau Elo en fin de saison.</p><div class="fig" style="height:220px"><svg id="psvg"></svg></div></div>
-        <div class="sec"><h3>Ses circuits</h3><p class="sub">Victoires par circuit. Touchez un circuit pour le détail.</p><div class="hbars" id="pc"></div></div>
+        <div class="sec"><h3>Rang au championnat</h3><p class="sub">En trait plein, le rang final (en haut, champion). En pointillé, son niveau Elo en fin de saison.</p><div class="fig" style="height:220px"><svg id="psvg"></svg></div></div>
+        <div class="sec"><h3>Ses circuits</h3><p class="sub">Victoires par circuit.</p><div class="hbars" id="pc"></div></div>
       </div>
     </div>
     <div class="sec"><ul class="facts" id="pf"></ul></div>
-    <div class="sec"><h3>Face à ses coéquipiers</h3><p class="sub">Courses terminées devant le coéquipier, saison par saison (deux abandons ne comptent pas). Touchez une ligne pour ouvrir leur duel.</p><div class="mir" id="pt"></div></div>
+    <div class="sec"><h3>Face à ses coéquipiers</h3><p class="sub">Courses terminées devant le coéquipier, saison par saison (deux abandons ne comptent pas).</p><div class="mir" id="pt"></div></div>
   </section>
 
   <section class="view" id="v-duel">
-    <div><p class="k">Duel, sur la sélection du mur des stands</p><h1 class="t" id="dh"></h1><p class="lede" id="da"></p>
+    <div><p class="k">Duel</p><h1 class="t" id="dh"></h1><p class="lede" id="da"></p>
     <div class="vs"><input class="search" id="d1" list="dl" aria-label="Premier pilote"><span class="s">contre</span><input class="search" id="d2" list="dl" aria-label="Second pilote"></div></div>
     <div class="cols">
       <div class="sec"><h3>Le bilan</h3><p class="sub" id="dp"></p><div class="mir" id="dm"></div></div>
@@ -889,18 +971,18 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
     <div class="step"><button class="lnk" id="sp">Saison précédente</button><button class="lnk" id="sn">Saison suivante</button></div>
     <h1 class="t" id="sh"></h1><p class="lede" id="sa"></p></div>
     <div class="cols">
-      <div class="sec"><h3>La bataille pour le titre</h3><p class="sub">Points cumulés manche après manche, sprints compris, des six premiers. Survolez pour lire une manche, touchez pour ouvrir la course.</p><div class="fig"><svg id="ssvg"></svg></div></div>
-      <div class="sec"><h3>Classement final</h3><p class="sub">Touchez un pilote pour ouvrir sa saison en chiffres.</p><div class="scroll"><table id="stb"></table></div></div>
+      <div class="sec"><h3>La bataille pour le titre</h3><p class="sub">Points cumulés manche après manche, sprints compris, des six premiers.</p><div class="fig"><svg id="ssvg"></svg></div></div>
+      <div class="sec"><h3>Classement final</h3><div class="scroll"><table id="stb"></table></div></div>
     </div>
-    <div class="sec"><h3>Chaque Grand Prix</h3><p class="sub">Touchez une course pour ouvrir son classement complet.</p><div class="scroll"><table id="srt"></table></div></div>
+    <div class="sec"><h3>Chaque Grand Prix</h3><div class="scroll"><table id="srt"></table></div></div>
   </section>
 
   <section class="view" id="v-equipe">
     <div class="pick"><select class="search" id="es" aria-label="Écurie"></select></div>
     <div id="eh"></div>
     <div class="cols">
-      <div class="sec"><h3>Victoires, saison par saison</h3><p class="sub">En surbrillance, les saisons du titre constructeurs. Touchez une saison pour son détail.</p><div class="fig" style="height:240px"><svg id="esvg"></svg></div></div>
-      <div class="sec"><h3>Ses pilotes</h3><p class="sub">Victoires et Grands Prix pour l'équipe. Touchez un pilote pour son bilan dans l'écurie.</p><div class="hbars" id="ed"></div></div>
+      <div class="sec"><h3>Victoires, saison par saison</h3><p class="sub">En surbrillance, les saisons du titre constructeurs.</p><div class="fig" style="height:240px"><svg id="esvg"></svg></div></div>
+      <div class="sec"><h3>Ses pilotes</h3><p class="sub">Victoires et Grands Prix pour l'équipe.</p><div class="hbars" id="ed"></div></div>
     </div>
     <div class="sec"><ul class="facts" id="ef"></ul></div>
     <div class="sec" id="epc"></div>
@@ -910,10 +992,10 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
     <div class="pick"><select class="search" id="cs" aria-label="Circuit"></select></div>
     <div class="chero"><div><p class="k" id="ctk"></p><h1 class="t" id="cth"></h1><p class="lede" id="cta"></p></div><div class="ctr" id="ctr"></div></div>
     <div class="cols">
-      <div class="sec"><h3>Les vainqueurs, année après année</h3><p class="sub">Un point par édition, à la couleur de l'écurie. Plus il est bas, plus le vainqueur partait loin. Touchez un point pour ouvrir la course.</p><div class="fig" style="height:260px"><svg id="csvg"></svg></div></div>
-      <div class="sec"><h3>Rois du circuit</h3><p class="sub">Victoires par pilote. Touchez un pilote pour son bilan ici.</p><div class="hbars" id="ck"></div></div>
+      <div class="sec"><h3>Les vainqueurs, année après année</h3><p class="sub">Un point par édition, à la couleur de l'écurie. Plus il est bas, plus le vainqueur partait loin.</p><div class="fig" style="height:260px"><svg id="csvg"></svg></div></div>
+      <div class="sec"><h3>Rois du circuit</h3><p class="sub">Victoires par pilote.</p><div class="hbars" id="ck"></div></div>
     </div>
-    <div class="sec"><h3>Tous les circuits</h3><p class="sub">Touchez une colonne pour trier, une ligne pour ouvrir le circuit.</p><div class="scroll"><table id="ctb"></table></div></div>
+    <div class="sec"><h3>Tous les circuits</h3><div class="scroll"><table id="ctb"></table></div></div>
   </section>
 
   <section class="view" id="v-records">
@@ -1170,22 +1252,22 @@ const KINDS = [['y', 'Saisons'], ['d', 'Pilotes'], ['t', 'Écuries'], ['n', 'Nat
   ['heat', 'Départ contre arrivée, case par case'], ['scat', 'Nuage de points'], ['rows', 'Les courses derrière le chiffre'], ['pod', 'Podium'], ['code', 'Code-barres des Grands Prix'], ['rec', 'Le fil du record'],
   ['cum', 'La course au total'], ['mat', 'Tableau croisé'], ['bump', 'Le classement, décennie par décennie'], ['map', 'Carte du monde'], ['trk', 'Les tracés des circuits'], ['fun', 'De l\'engagement à la victoire'],
   ['strk', 'Les plus longues séries'], ['dist', 'Combien en comptent combien'], ['rev', 'Le rythme de la sélection'], ['reg', 'Les règnes des champions'],
-  ['river', 'Qui domine, saison après saison'], ['ridge', 'Les carrières, saison par saison'], ['flow', 'Du départ à l\'arrivée, en rubans']];
+  ['river', 'Qui domine, saison après saison'], ['ridge', 'Les carrières, saison par saison'], ['flow', 'Du départ à l\'arrivée, en rubans'], ['multi', 'Toutes les mesures côte à côte']];
 const KOK = new Set(KINDS.map(k => k[0]));
 /* le mur tient en sept emplacements : chacun porte une famille de graphiques, un onglet par forme */
-const SLOTS = {who: ['Qui', [['Pilotes', ['d']], ['Écuries', ['t']], ['Nations', ['n', 'tn']], ['Podium', ['pod']]]],
+const SLOTS = {who: ['Qui', [['Pilotes', ['d']], ['Écuries', ['t']], ['Nations', ['n', 'tn']]]],
   map: ['Où', [['Carte', ['map']], ['Tracés', ['trk']], ['Classement', ['c', 'p']]]],
   time: ['Quand', [['Saisons', ['y', 'x']], ['Partage', ['river']], ['Records', ['rec', 'reg']]]],
-  race: ['En course', [['Grille', ['g', 'f']], ['Du départ à l\'arrivée', ['flow', 'heat']], ['Issue', ['o', 'fun']]]],
-  car: ['Les carrières', [['Parcours', ['ridge', 'cum']], ['Profil', ['a', 'e', 'b']], ['Nuage', ['scat']], ['Répartition', ['dist']]]],
-  cal: ['Séries et calendrier', [['Séries', ['strk']], ['Calendrier', ['mo', 'rd']], ['Rythme', ['rev']], ['À domicile', ['h']]]],
-  tab: ['Tableaux', [['Par décennie', ['bump']], ['Tableau croisé', ['mat']], ['Les courses', ['rows', 'code']]]]};
+  more: ['En détail', [['Comparer', ['multi', 'pod', 'bump', 'mat', 'rows', 'code']], ['En course', ['g', 'f', 'flow', 'heat', 'o', 'fun']], ['Carrières', ['ridge', 'cum', 'a', 'e', 'b', 'scat', 'dist']], ['Séries et calendrier', ['strk', 'mo', 'rd', 'h']]]]};
 const slotKinds = g => SLOTS[g][1].flatMap(t => t[1]);
 /* le nom de chaque variante, quand un onglet en regroupe plusieurs */
-const SHORT = {n: 'Des pilotes', tn: 'Des écuries', c: 'Circuits', p: 'Pays hôtes', y: 'Par saison', x: 'Par décennie', rec: 'Le fil du record', reg: 'Les règnes', g: 'Au départ', f: 'À l\'arrivée', flow: 'En rubans', heat: 'Case par case',
-  o: 'Comment ça finit', fun: 'L\'entonnoir', ridge: 'Saison par saison', cum: 'En cumulé', a: 'Âge', e: 'Expérience', b: 'Génération', mo: 'Par mois', rd: 'Par manche', rows: 'La liste', code: 'Le code-barres'};
-const DEF = [{g: 'who', k: 'd', s: 4}, {g: 'map', k: 'map', s: 12, route: 0}, {g: 'time', k: 'y', s: 12}, {g: 'race', k: 'g', s: 6}, {g: 'car', k: 'ridge', s: 6}, {g: 'cal', k: 'strk', s: 6}, {g: 'tab', k: 'bump', s: 6}];
-function setKind(p, v) { if (p.k === 'o' && p.m === 'ent') p.m = undefined; p.k = v; if (v === 'o' && !p.m) p.m = 'ent'; if (p.pin?.dim === v) p.pin = undefined; p.e = v === 'river' ? 't' : undefined; p.n = undefined; resetBody(p); }
+const SHORT = {n: 'Des pilotes', tn: 'Des écuries', c: 'Circuits', p: 'Pays hôtes', y: 'Par saison', x: 'Par décennie', rec: 'Le fil du record', reg: 'Les règnes',
+  multi: 'Toutes les mesures', pod: 'Le podium', bump: 'Par décennie', mat: 'Tableau croisé', rows: 'Course par course', code: 'Code-barres',
+  g: 'Grille de départ', f: 'Place à l\'arrivée', flow: 'Du départ à l\'arrivée', heat: 'Case par case', o: 'Comment ça finit', fun: 'L\'entonnoir',
+  ridge: 'Saison par saison', cum: 'En cumulé', a: 'Âge', e: 'Expérience', b: 'Génération', scat: 'Nuage de points', dist: 'Répartition',
+  strk: 'Plus longues séries', mo: 'Par mois', rd: 'Par manche', rev: 'Rythme', h: 'À domicile'};
+const DEF = [{g: 'who', k: 'd', s: 4}, {g: 'map', k: 'map', s: 12, route: 0}, {g: 'time', k: 'y', s: 12}, {g: 'more', k: 'multi', s: 12}];
+function setKind(p, v) { if (p.k === 'o' && p.m === 'ent') p.m = undefined; p.k = v; if (v === 'o' && !p.m) p.m = 'ent'; if (p.pin?.dim === v) p.pin = undefined; p.e = v === 'river' ? 't' : undefined; p.n = undefined; resetBody(p); const tb = p.g && SLOTS[p.g][1].find(t => t[1].includes(v)); if (tb) (p.lk ||= {})[tb[1][0]] = v; }
 const wall = $('wall');
 let PANELS = [], PID = 0;
 const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const p = PANELS.find(q => q.el === e.target); if (!p) return; p.vis = e.isIntersecting; if (p.vis && p.dirty && VIEW === 'mur') drawPanel(p); }), {rootMargin: '500px 0px'}) : null;
@@ -1194,9 +1276,9 @@ const typeOf = p => DIM[p.k]?.type || p.k;
 const pinOk = (p, k) => !p.pin || DIM[p.pin.dim].key[k] === p.pin.key, pinBit = p => p.pin ? BIT[p.pin.dim] : 0;
 const splitOf = p => CMP && p.k !== CMP.dim && p.pin?.dim !== CMP.dim && (typeOf(p) === 'rank' || typeOf(p) === 'ord') ? CMP : null;
 const panelOf = el => { const a = el.closest('.pn'); return a && PANELS.find(p => p.el === a); };
-function save() { try { localStorage.setItem('f1-atlas-mur9', JSON.stringify(PANELS.filter(p => p.g).map(({g, k, s, m, n, e, x, y, c2}) => ({g, k, s, m, n, e, x, y, c2})))); } catch {} }
+function save() { try { localStorage.setItem('f1-atlas-mur10', JSON.stringify(PANELS.filter(p => p.g).map(({g, k, s, m, n, e, x, y, c2}) => ({g, k, s, m, n, e, x, y, c2})))); } catch {} }
 function load() {
-  try { const a = JSON.parse(localStorage.getItem('f1-atlas-mur9') || 'null'); if (!Array.isArray(a) || !a.length) return null;
+  try { const a = JSON.parse(localStorage.getItem('f1-atlas-mur10') || 'null'); if (!Array.isArray(a) || !a.length) return null;
     return DEF.map(d => { const q = a.find(x => x && x.g === d.g); if (!q || !slotKinds(d.g).includes(q.k)) return {...d};
       return {g: d.g, k: q.k, route: d.route, s: d.s === 6 && q.s === 12 ? 12 : d.s, m: MEAS[q.m] ? q.m : undefined, n: q.n === 20 ? 20 : undefined,
         e: ['d', 't', 'n', 'c', 'p', 'tn'].includes(q.e) ? q.e : undefined, c2: ['y', 'x', 'g', 'f', 'a', 'mo', 'rd', 'e'].includes(q.c2) ? q.c2 : undefined, x: MEAS[q.x] ? q.x : undefined, y: MEAS[q.y] ? q.y : undefined}; });
@@ -1206,7 +1288,7 @@ const mOpts = (first) => (first ? `<option value="">${first}</option>` : '') + M
 function mount(p, after) {
   const el = document.createElement('article'); el.className = 'pn'; p.el = el; p.id = ++PID;
   const S = SLOTS[p.g]; if (p.g) el.dataset.g = p.g;
-  el.innerHTML = `<header>${S ? `<span class="sn">${S[0]}</span><nav class="tabs" aria-label="${S[0]}">${S[1].map(([l, ks]) => `<button data-a="kind" data-v="${ks[0]}" data-ks="${ks.join(' ')}" aria-pressed="false">${l}</button>`).join('')}</nav>` : '<span class="sn xn"></span>'}<span class="vr"></span><button class="pin" data-a="unpin" hidden></button><span class="hr"><button class="hwb" data-a="how" aria-pressed="false" title="Comment lire ce graphique">Lire</button><label class="sel pm"><select data-a="m" aria-label="Mesure de ce graphique">${mOpts('mesure du mur')}</select></label>${S ? `<button class="ib" data-a="size" title="Élargir ou resserrer" aria-label="Élargir ou resserrer">${ICO.size}</button>` : `<button class="ib" data-a="close" title="Retirer" aria-label="Retirer ce graphique">${ICO.x}</button>`}</span></header><h3 class="say"></h3><p class="how"></p><div class="xtra"></div><div class="body"></div><p class="ft"></p>`;
+  el.innerHTML = `<header>${S ? `<span class="sn">${S[0]}</span><nav class="tabs" aria-label="${S[0]}">${S[1].map(([l, ks]) => `<button data-a="kind" data-v="${ks[0]}" data-ks="${ks.join(' ')}" aria-pressed="false">${l}</button>`).join('')}</nav>` : '<span class="sn xn"></span>'}<span class="vr"></span><button class="pin" data-a="unpin" hidden></button><div class="xtra"></div><span class="hr"><button class="hwb" data-a="how" aria-pressed="false" title="Comment lire ce graphique">Aide</button><label class="sel pm"><select data-a="m" aria-label="Mesure de ce graphique">${mOpts('la mesure en cours')}</select></label>${S ? `<button class="ib" data-a="size" title="Élargir ou resserrer" aria-label="Élargir ou resserrer">${ICO.size}</button>` : `<button class="ib" data-a="close" title="Retirer" aria-label="Retirer ce graphique">${ICO.x}</button>`}</span></header><h3 class="say"></h3><p class="how"></p><div class="body"></div><p class="ft"></p>`;
   p.b = el.querySelector('.body'); p.x2 = el.querySelector('.xtra'); p.ft = el.querySelector('.ft'); p.sy = el.querySelector('.say'); p.hw = el.querySelector('.how'); p.vis = !IO; p.dirty = true; IO?.observe(el); IO2 ? IO2.observe(el) : el.classList.add('in');
   if (after) after.after(el); else wall.insertBefore(el, $('add'));
 }
@@ -1256,9 +1338,10 @@ function drawPanel(p) {
   el.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ks.split(' ').includes(p.k)));
   { const t = p.g && SLOTS[p.g][1].find(t => t[1].includes(p.k)), vr = el.querySelector('.vr'); vr.innerHTML = t && t[1].length > 1 ? t[1].map(k => `<button class="vb" data-a="kind" data-v="${k}" aria-pressed="${k === p.k}">${SHORT[k]}</button>`).join('') : ''; } if (!p.g) el.querySelector('.xn').textContent = KINDS.find(q => q[0] === p.k)[1]; const ms = el.querySelector('[data-a=m]'); ms.value = p.m || ''; ms.parentNode.hidden = ['heat', 'scat', 'reg', 'fun', 'flow'].includes(ty); p.dirty = false;
   const pn = el.querySelector('.pin'); pn.hidden = !p.pin; if (p.pin) pn.innerHTML = `<span class="cap">${esc(DIM[p.pin.dim].lab(p.pin.key))}</span>${ICO.x}`;
-  ({rank: drawRank, ord: drawOrd, grid: drawGrid, ring: drawRing, heat: drawHeat, scat: drawScat, rows: drawRows, clock: drawClock, pod: drawPod, code: drawCode, rec: drawRec, cum: drawCum, mat: drawMat, bump: drawBump, map: drawMap, trk: drawTrk, fun: drawFun, strk: drawStrk, dist: drawDist, rev: drawRev, reg: drawReg, river: drawRiver, ridge: drawRidge, flow: drawFlow})[ty](p);
+  ({rank: drawRank, ord: drawOrd, grid: drawGrid, ring: drawRing, heat: drawHeat, scat: drawScat, rows: drawRows, clock: drawClock, pod: drawPod, code: drawCode, rec: drawRec, cum: drawCum, mat: drawMat, bump: drawBump, map: drawMap, trk: drawTrk, fun: drawFun, strk: drawStrk, dist: drawDist, rev: drawRev, reg: drawReg, river: drawRiver, ridge: drawRidge, flow: drawFlow, multi: drawMulti})[ty](p);
+  { const du = dullOf(p); if (du) p.say = du; }
   const say = p.say ?? sayOf(p), cx = ctxOf(p); p.sy.innerHTML = (cx && say ? `<span class="cx">${esc(cx)}</span>` : '') + say; p.say = null;
-  { const hw = say ? howOf(p) : ''; p.hw.innerHTML = hw ? `<b>Lire</b>${esc(hw)}` : ''; }
+  { const hw = say ? howOf(p) : ''; p.hw.innerHTML = hw ? `${esc(hw)}` : ''; }
 }
 function addPanel(cfg, after) {
   const p = {s: 4, ...cfg}, i = after ? PANELS.indexOf(after) : PANELS.length - 1; PANELS.splice(i + 1, 0, p);
@@ -1354,7 +1437,7 @@ const ordIdx = (o, e, p) => { const r = o.getBoundingClientRect(), n = DIM[p.k].
 
 function drawGrid(p) {
   const M = MEAS[p.m || MES], rated = isRate(M), a = agg('g', p.m || MES, {pin: p.pin}), dom = DIM.g.dom, sel = FIL.g;
-  if (!p.b.firstChild) p.b.innerHTML = `<div class="gd"><div class="gk"></div><div class="gl"><span class="dirn">Sens de la course vers la droite, la pole tout devant</span>${dom.map(k => { const i = k || 27, row = (i - 1) % 2, c = (i - 1) >> 1; return `<b class="sl" data-k="${k}" style="right:${((c + row * .5) / 14.3 * 100).toFixed(2)}%;top:${row ? 132 : 40}px"><u></u><i><s></s></i><em>${k || 'PIT'}</em></b>`; }).join('')}</div></div>`;
+  if (!p.b.firstChild) p.b.innerHTML = `<div class="gd"><div class="gk"></div><div class="gl"><span class="dirn">La pole est à droite</span>${dom.map(k => { const i = k || 27, row = (i - 1) % 2, c = (i - 1) >> 1; return `<b class="sl" data-k="${k}" style="right:${((c + row * .5) / 14.3 * 100).toFixed(2)}%;top:${row ? 132 : 40}px"><u></u><i><s></s></i><em>${k || 'PIT'}</em></b>`; }).join('')}</div></div>`;
   const vals = dom.map(k => value(a, M, k, rated, 1)), mx = Math.max(1e-9, ...vals.map(x => Math.abs(x || 0)));
   const rank = vals.map((x, i) => [Math.abs(x || 0), i]).sort((x, y) => y[0] - x[0]).filter(x => x[0] > 0).map(x => x[1]), shown = new Set(rank.slice(0, M.avg || rated ? 27 : 14));
   [...p.b.querySelectorAll('.sl')].forEach((el, i) => { const x = vals[i], k = dom[i];
@@ -1368,7 +1451,7 @@ function drawGrid(p) {
       h = [[pct(cum(1) / t, 0), 'depuis la pole', '1-1'], [pct(cum(2) / t, 0), 'depuis la première ligne', '1-2'], [pct(cum(10) / t, 0), 'depuis les dix premières places', '1-10'], [far ? ordn(far) : '-', 'la place la plus lointaine', far ? `${far}-${far}` : '']]
         .map(([v, l, r]) => `<button data-gf="${r}|"${r ? '' : ' disabled'}><b>${v}</b><span>${l}</span></button>`).join(''); } }
   gk.innerHTML = h; gk.hidden = !h;
-  p.ft.innerHTML = `<span>Vue du dessus : chaque emplacement est une place sur la grille, il se remplit selon la mesure, le chiffre exact au-dessus. Touchez-en un pour filtrer le mur.</span>`;
+  p.ft.innerHTML = `<span>Vue du dessus : chaque emplacement est une place sur la grille, il se remplit selon la mesure, le chiffre exact au-dessus. Touchez-en un pour filtrer la page.</span>`;
 }
 
 /* l'issue de la course : cent carrés, un carré vaut un pour cent */
@@ -1383,7 +1466,7 @@ function drawRing(p) {
     for (let j = 0; j < q[i]; j++, k++) { const el = sq[k]; el.dataset.o = i; el.style.setProperty('--c', OCOL[i]); el.className = dm ? 'dim' : ''; el.dataset.t = t; }
     bs[i].className = dm ? 'dim' : ''; bs[i].children[2].textContent = fmtV(M, value(a, M, i, rated, 1), rated); bs[i].children[3].textContent = tot ? pct(w[i] / tot, 0) : ''; bs[i].dataset.t = t; }
   for (; k < 100; k++) { const el = sq[k]; delete el.dataset.o; delete el.dataset.t; el.style.removeProperty('--c'); el.className = 'nil'; }
-  p.ft.innerHTML = tot ? `<span>Cent carrés pour cent ${unit(M, false)} : un carré vaut 1 %. Touchez une couleur pour filtrer le mur.</span>` : '';
+  p.ft.innerHTML = tot ? `<span>Cent carrés pour cent ${unit(M, false)} : un carré vaut 1 %. Touchez une couleur pour filtrer la page.</span>` : '';
 }
 
 function drawHeat(p) {
@@ -1404,7 +1487,7 @@ const niceT = v => { if (v <= 0) return 0; const e = Math.pow(10, Math.floor(Mat
 function drawScat(p) {
   const dim = p.e || 'd', D = DIM[dim], xm = p.x || 'starts', ym = p.y || MES, MX = MEAS[xm], MY = MEAS[ym], rated = isRate(MY);
   if (!p.b.firstChild) { p.b.innerHTML = '<div class="sc"><svg></svg></div>';
-    p.x2.innerHTML = `<label class="sel"><select data-a="e" aria-label="Qui">${['d', 't', 'n', 'c', 'p'].map(k => `<option value="${k}">${DIM[k].l}</option>`).join('')}</select></label>en largeur<label class="sel"><select data-a="x" aria-label="Mesure horizontale">${mOpts()}</select></label>en hauteur<label class="sel"><select data-a="y" aria-label="Mesure verticale">${mOpts('mesure du mur')}</select></label>`; }
+    p.x2.innerHTML = `<label class="sel"><select data-a="e" aria-label="Qui">${['d', 't', 'n', 'c', 'p'].map(k => `<option value="${k}">${DIM[k].l}</option>`).join('')}</select></label>en largeur<label class="sel"><select data-a="x" aria-label="Mesure horizontale">${mOpts()}</select></label>en hauteur<label class="sel"><select data-a="y" aria-label="Mesure verticale">${mOpts('la mesure en cours')}</select></label>`; }
   p.x2.querySelector('[data-a=e]').value = dim; p.x2.querySelector('[data-a=x]').value = xm; p.x2.querySelector('[data-a=y]').value = p.y || '';
   const st = p.st ||= {dots: new Map(), dim}; if (st.dim !== dim) { st.dots.forEach(el => el.remove()); st.dots.clear(); st.dim = dim; }
   const ax = agg(dim, xm, {pin: p.pin}), ay = agg(dim, ym, {pin: p.pin}), mdx = minDen(ax, MX, false), mdy = minDen(ay, MY, rated), P = [];
@@ -1445,16 +1528,25 @@ function drawRows(p) {
   for (let k = NE - 1; k >= 0; k--) { if (MASK[k] & ign) continue; if (pk && pk[k] !== p.pin.key) continue; if (!(M.avg ? M.d(k) : M.st ? (M.st === 2 || eS[k]) : M.n(k))) continue; tot++; if (out.length < 40) out.push(k); }
   p.b.innerHTML = `<div class="dr">${out.map(k => { const r = R[E.r[k]], o = E.o[k];
     return `<button data-ins="g|${E.r[k]}"><span class="y">${r.season}</span><span>${esc(CI[r.ci].city || r.name)}</span><span>${esc(DR[E.d[k]].name)}</span><span class="mu">${esc(TE[E.t[k]].name)}</span><span>${eG[k] || 'PIT'} → ${o === O.classified ? E.f[k] : o === O.dns ? 'NP' : o === O.dsq ? 'DSQ' : 'AB'}</span><span class="nu">${E.p[k] + eSP[k] ? pts(E.p[k] + eSP[k]) + ' pts' : ''}</span></button>`; }).join('')}</div>`;
-  if (tot) p.say = `<b>${num(tot)}</b> résultat${tot > 1 ? 's' : ''} derrière « ${esc(M.l.toLowerCase())} », course par course`;
+  if (tot) p.say = `${esc(M.l)} : les <b>${num(tot)}</b> résultat${tot > 1 ? 's' : ''} qui comptent, du plus récent au plus ancien`;
   p.ft.innerHTML = `<span>${tot ? `${num(tot)} lignes comptent pour « ${M.l.toLowerCase()} » dans la sélection${tot > 40 ? ', voici les 40 plus récentes' : ''}. Grille → arrivée.` : 'Aucune ligne dans cette sélection.'}</span>`;
 }
 
 /* ---------- le grand chiffre, les filtres, les chiffres parlants ---------- */
 let MOPEN = false;
+const MTOP = ['wins', 'podiums', 'poles', 'points', 'starts', 'fl', 'dnf']; let MXT = null;
 function drawMeas() {
-  $('mg').innerHTML = `<button class="mbt" id="mbt" aria-haspopup="true" aria-expanded="${MOPEN}" aria-controls="ms"><small>Mesure</small><b>${MEAS[MES].l}</b><i></i></button><span class="mhint">${MKEYS.length} mesures au choix</span>`;
-  $('ms').innerHTML = MGRP.map(([g, ks]) => `<div class="mcol"><h4>${g}</h4>${ks.map(k => `<button class="mb" data-m="${k}" aria-pressed="${k === MES}">${MEAS[k].l}</button>`).join('')}</div>`).join('');
+  if (!MTOP.includes(MES)) MXT = MES;
+  $('mg').innerHTML = (MXT ? [...MTOP, MXT] : MTOP).map(k => `<button class="mb" data-m="${k}" aria-pressed="${k === MES}">${MEAS[k].l}</button>`).join('') + `<button class="mb mo" id="mbt" aria-haspopup="true" aria-expanded="${MOPEN}" aria-controls="ms" title="Les ${MKEYS.length} mesures">Plus<i></i></button>`;
+  $('msc').innerHTML = MGRP.map(([g, ks]) => `<div class="mcol"><h4>${g}</h4>${ks.map(k => `<button class="mb" data-m="${k}" aria-pressed="${k === MES}">${MEAS[k].l}</button>`).join('')}</div>`).join('');
   $('ms').classList.toggle('on', MOPEN); }
+/* quand une mesure tient en une à trois cases de la grille ou de l'arrivée, le graphique n'apprend rien : on le dit et on propose mieux */
+function dullOf(p) {
+  if (p.k !== 'g' && p.k !== 'f') return ''; const mk = p.m || MES, M = MEAS[mk]; if (M.avg || M.dist) return '';
+  const a = agg(p.k, mk, {pin: p.pin}); let nz = 0; for (const k of DIM[p.k].dom) if (a.nu[k]) nz++; if (!nz || nz > 3) return '';
+  const alt = (p.k === 'g' ? ['wins', 'podiums'] : ['starts', 'points']).filter(k => k !== mk);
+  return `Avec « ${esc(M.l.toLowerCase())} », tout tient en ${nz === 1 ? 'une seule case' : nz + ' cases'} : rien à lire ici. Essayez ${alt.map(k => `<button class="lk" data-a="mes" data-v="${k}">${MEAS[k].l}</button>`).join(' ou ')}.`;
+}
 function measOpen(on) { MOPEN = on; $('ms').classList.toggle('on', on); $('mbt')?.setAttribute('aria-expanded', on); }
 function drawHead(light) {
   const M = MEAS[MES], rated = isRate(M), a = agg('all', MES), v = value(a, M, 0, rated, 1), u = M.l + (rated ? ' par départ' : '');
@@ -1477,7 +1569,7 @@ function drawChips() {
     if (s.length <= 4 && d !== 'y' || s.length === 1) s.forEach(k => { const ci = CMP && CMP.dim === d ? CMP.keys.indexOf(k) : -1; h += `<button class="chip fc" data-dim="${d}" data-key="${k}" title="Retirer ce filtre"><i style="--c:${ci >= 0 ? `var(--s${ci})` : 'var(--yel)'}"></i><span>${esc(D.lab(k))}</span>${ICO.x}</button>`; });
     else { s.sort((a, b) => a - b); const cont = D.dom && s.at(-1) - s[0] === s.length - 1 && d === 'y'; h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${cont ? `${s[0]} à ${s.at(-1)}` : `${s.length} ${esc(D.l)}`}</span>${ICO.x}</button>`; } }
   $('chips').innerHTML = h; $('rs').hidden = !h && !RATE;
-  const c = $('cmp'); c.hidden = !cmpAble(); c.textContent = CMPON ? 'Comparaison : oui' : 'Comparaison : non'; c.setAttribute('aria-pressed', CMPON);
+  const c = $('cmp'); c.hidden = !cmpAble(); c.textContent = 'Comparer côte à côte'; c.setAttribute('aria-pressed', CMPON);
 }
 let TALK = [], TKA = null, TKH = 0, TKD = 1, tkHover = false, tkDrag = null, tkMoved = false;
 /* la bande des chiffres défile seule, lentement ; elle s'arrête sous le pointeur et se tire à la main */
@@ -1551,12 +1643,12 @@ function lights() { if (calm) return; lt.forEach(clearTimeout); lt = lightsEl.ma
 let rq = 0, rqLight = true;
 function queue(light) { rqLight = rqLight && light; if (rq) return; rq = requestAnimationFrame(() => { rq = 0; const l = rqLight; rqLight = true; refresh(l); }); }
 function refresh(light) {
-  buildMask();
+  buildMask(); preview(null);
   if (VIEW === 'mur') { PANELS.forEach(p => { p.vis ? drawPanel(p) : (p.dirty = true); }); drawHead(light); drawChips(); if (!light) { drawTalk(); lights(); } }
   else if (VIEW === 'duel') drawDuel();
   if (INS.length) insDraw();
 }
-$('mg').onclick = e => { e.stopPropagation(); measOpen(!MOPEN); };
+$('mg').onclick = e => { e.stopPropagation(); const b = e.target.closest('button[data-m]'); if (b) { MOPEN = false; MES = b.dataset.m; refresh(); } else if (e.target.closest('#mbt')) measOpen(!MOPEN); };
 $('ms').onclick = e => { e.stopPropagation(); const b = e.target.closest('button[data-m]'); if (!b) return; MOPEN = false; MES = b.dataset.m; refresh(); };
 $('tu').onclick = e => { e.stopPropagation(); scrollTo({top: 0, behavior: calm ? 'auto' : 'smooth'}); measOpen(true); };
 addEventListener('click', () => { if (MOPEN) measOpen(false); });
@@ -1639,7 +1731,8 @@ wall.addEventListener('click', e => {
   if (a) { const act = a.dataset.a, rw = a.closest('.rw');
     if (act === 'close') { if (!p.g) { p.el.remove(); PANELS.splice(PANELS.indexOf(p), 1); } }
     else if (act === 'how') { a.setAttribute('aria-pressed', p.el.classList.toggle('hw')); }
-    else if (act === 'kind') { const ks = a.dataset.ks?.split(' '); if (ks ? !ks.includes(p.k) : a.dataset.v !== p.k) { setKind(p, a.dataset.v); save(); drawPanel(p); } }
+    else if (act === 'kind') { const ks = a.dataset.ks?.split(' '); if (ks ? !ks.includes(p.k) : a.dataset.v !== p.k) { setKind(p, (ks && p.lk?.[ks[0]]) || a.dataset.v); save(); drawPanel(p); } }
+    else if (act === 'mes') { if (MEAS[a.dataset.v]) { MES = a.dataset.v; refresh(); } }
     else if (act === 'size') { p.s = p.s === 12 ? 6 : 12; save(); drawPanel(p); }
     else if (act === 'unpin') { p.pin = undefined; save(); drawPanel(p); }
     else if (act === 'zone') { p.z = a.dataset.v; p.mv = zoneView(p.z); drawPanel(p); }
@@ -1689,7 +1782,7 @@ function insOpen(v, push) { const was = INS.length > 0; if (push) INS.push(v); e
 function insClose() { if (!INS.length) return; INS = []; insEl.classList.remove('on'); document.body.classList.remove('ins-on'); hideTip(); reflow(); }
 function insDraw() {
   const v = INS.at(-1); if (!v) return;
-  insEl.innerHTML = `<header>${INS.length > 1 ? `<button class="chip" data-act="back">Retour</button>` : ''}<span class="k">${INS.length > 1 ? `Détail, niveau ${INS.length}` : 'Détail'}</span><span class="grow"></span><button class="ib" data-act="close" aria-label="Fermer le détail">${ICO.x}</button></header>`
+  insEl.innerHTML = `<header>${INS.length > 1 ? `<button class="chip" data-act="back">Retour</button>` : ''}<span class="k">Détail</span><span class="grow"></span><button class="ib" data-act="close" aria-label="Fermer le détail">${ICO.x}</button></header>`
     + (v.t === 's' ? vSlice(v) : v.t === 'g' ? vRace(v) : v.t === 't' ? vStat(v) : vList(v));
 }
 function blurb(q) {
@@ -1709,11 +1802,11 @@ function rank1(dim, mk, o = {}) {
 function vSlice(v) {
   const pins = v.pins, free = v.free, o = {pins, free, ign: 0}, lp = pins.at(-1), D = lp && DIM[lp.dim], mk = v.m || MES, M = MEAS[mk], used = new Set(pins.map(q => q.dim));
   let pb = 0; pins.forEach(q => { pb |= BIT[q.dim]; });
-  let h = `${lp?.dim === 'c' ? trackSVG(lp.key, {cls: 'draw side', lap: 7, dot: 3.4}) : ''}<p class="k">${!D ? 'La sélection du mur' : pins.length > 1 ? 'Croisement' : esc(D.l)}</p><h2>${lp ? pins.map(q => esc(capF(DIM[q.dim].lab(q.key)))).join(', ') : 'Toute la sélection'}</h2>`;
+  let h = `${lp?.dim === 'c' ? trackSVG(lp.key, {cls: 'draw side', lap: 7, dot: 3.4}) : ''}<p class="k">${!D ? 'La sélection' : pins.length > 1 ? 'Croisement' : esc(D.l)}</p><h2>${lp ? pins.map(q => esc(capF(DIM[q.dim].lab(q.key)))).join(', ') : 'Toute la sélection'}</h2>`;
   if (pins.length > 1) h += `<p class="crumbs">${pins.map((q, i) => `<button data-ins="${spec(pins.slice(0, i + 1), free, v.m)}">${esc(capF(DIM[q.dim].lab(q.key)))}</button>`).join('')}</p>`;
-  h += `<p class="ctx">${pins.length === 1 ? blurb(lp) : ''}${free ? `Chiffres sur toute l'histoire, ${Y0} à ${Y1}.` : `Chiffres dans la sélection du mur${selText(used) ? ' : ' + esc(selText(used)) : ''}.`}</p>`;
-  h += `<div class="acts">${pins.length ? '<button class="chip" data-act="filter">Filtrer le mur dessus</button>' : ''}${D?.open ? '<button class="chip" data-act="open">Ouvrir la fiche</button>' : ''}${pins.length === 1 ? '<button class="chip" data-act="chart">En faire un graphique</button>' : ''}</div>`;
-  h += `<h4>Tous les chiffres. Touchez-en un pour le détailler</h4><div class="nums">${MKEYS.map(k => `<button data-m="${k}" aria-pressed="${k === mk}"><small>${MEAS[k].l}</small><b>${fmtV(MEAS[k], value(agg('all', k, o), MEAS[k], 0, false, 1), false)}</b></button>`).join('')}</div>`;
+  h += `<p class="ctx">${pins.length === 1 ? blurb(lp) : ''}${free ? `Sur toute l'histoire, de ${Y0} à ${Y1}.` : selText(used) ? esc(capF(selText(used))) + '.' : ''}</p>`;
+  h += `<div class="acts">${pins.length ? '<button class="chip" data-act="filter">Filtrer toute la page</button>' : ''}${D?.open ? '<button class="chip" data-act="open">Ouvrir la fiche</button>' : ''}${pins.length === 1 ? '<button class="chip" data-act="chart">Voir en graphique</button>' : ''}</div>`;
+  h += `<h4>Tous les chiffres</h4><div class="nums">${MKEYS.map(k => `<button data-m="${k}" aria-pressed="${k === mk}"><small>${MEAS[k].l}</small><b>${fmtV(MEAS[k], value(agg('all', k, o), MEAS[k], 0, false, 1), false)}</b></button>`).join('')}</div>`;
   if (!used.has('y')) { const a = agg('y', mk, o), vs = yrs.map(y => value(a, M, y, false, 1)), i0 = vs.findIndex(x => x), i1 = vs.findLastIndex(x => x);
     if (i0 >= 0 && i1 > i0) { const mx = Math.max(...vs.slice(i0, i1 + 1).map(x => Math.abs(x || 0))) || 1;
       h += `<h4>${M.l}, saison par saison</h4><div class="yc">${yrs.slice(i0, i1 + 1).map((y, j) => { const x = vs[i0 + j]; return `<button data-ins="${spec([...pins, {dim: 'y', key: y}], free, v.m)}" data-t="<b>${y}</b>${fmtV(M, x, false)} ${unit(M, false)}" style="--h:${x ? Math.max(4, Math.abs(x) / mx * 100) : 0}%;--c:${tcol(champTeam[y])}"><i></i></button>`; }).join('')}</div><p class="yx"><span>${yrs[i0]}</span><span>${yrs[i1]}</span></p>`; } }
@@ -1722,7 +1815,7 @@ function vSlice(v) {
     h += `<h4>${DD.l}</h4>` + rk.map(r => `<button class="br" data-ins="${spec([...pins, {dim: d, key: r.key}], free, v.m)}" style="--c:${DD.col ? DD.col(r.key) : 'var(--ink)'}"><span>${esc(capF(DD.lab(r.key)))}</span><i><u style="width:${Math.abs(r.v) / mx * 100}%"></u></i><b>${fmtV(M, r.v, false)}</b></button>`).join(''); }
   const pK = pins.map(q => DIM[q.dim].key), fnH = M.avg ? M.d : M.st ? (k => M.st === 2 || eS[k]) : M.n, lim = v.all ? 80 : 8, rows = []; let tot = 0;
   for (let k = NE - 1; k >= 0; k--) { if (!free && (MASK[k] & ~pb)) continue; let ok = true; for (let q = 0; q < pins.length; q++) if (pK[q][k] !== pins[q].key) { ok = false; break; } if (!ok || !fnH(k)) continue; tot++; if (rows.length < lim) rows.push(k); }
-  h += `<h4>${num(tot)} ligne${tot > 1 ? 's' : ''} derrière « ${M.l.toLowerCase()} ». Touchez une course</h4>` + rows.map(k => eRow(k, used.has('d'))).join('') + (tot > lim ? `<button class="lnk" data-act="all">Voir les ${Math.min(80, tot)} plus récentes</button>` : '');
+  h += `<h4>${num(tot)} ligne${tot > 1 ? 's' : ''} derrière « ${M.l.toLowerCase()} »</h4>` + rows.map(k => eRow(k, used.has('d'))).join('') + (tot > lim ? `<button class="lnk" data-act="all">Voir les ${Math.min(80, tot)} plus récentes</button>` : '');
   return h;
 }
 function raceTip(ri) { const r = R[ri], w = wK[ri]; return `<b>${r.season} ${esc(r.name)}</b>${w >= 0 ? `${esc(DR[E.d[w]].name)}, ${esc(TE[E.t[w]].name)}` : ''}`; }
@@ -1735,7 +1828,7 @@ function vRace(v) {
   h += '<div class="kv">' + [['Vainqueur', win.map(drv).join(' et ')], ['Pole position', pole != null ? drv(pole) : ''], ['Meilleur tour', fl != null ? drv(fl) : ''], ['Écart à l\'arrivée', x.margin_s != null ? num(x.margin_s, 3) + ' s' : ''],
     ['Au départ', x.starters != null ? `${x.starters} voitures` : ''], ['Classées', x.classified != null && x.starters ? `${x.classified}, soit ${pct(x.classified / x.starters, 0)}` : ''], ['Abandons', x.dnfs != null ? `${x.dnfs}, dont ${x.mechanical} sur casse` : '']]
     .filter(a => a[1]).map(([l, t]) => `<div><small>${l}</small><span>${t}</span></div>`).join('') + '</div>';
-  h += '<h4>Le classement complet. Touchez un pilote</h4>' + ks.map(k => { const o = E.o[k], p = E.p[k] + eSP[k];
+  h += '<h4>Le classement complet</h4>' + ks.map(k => { const o = E.o[k], p = E.p[k] + eSP[k];
     return `<button class="er rt" data-ins="s|y:${r.season},d:${E.d[k]}|f" style="--c:${tcol(TE[E.t[k]].id)}"><span class="y">${o === O.classified ? E.f[k] : o === O.dns ? 'NP' : o === O.dsq ? 'DSQ' : 'AB'}</span><span><i></i>${esc(DR[E.d[k]].name)}</span><span class="mu">${esc(TE[E.t[k]].name)}</span><span>${eG[k] ? 'parti ' + ordn(eG[k]) : 'stands'}${o !== O.classified ? ', ' + OUT[o] : ''}${p ? `, ${pts(p)} pts` : ''}</span></button>`; }).join('');
   return h;
 }
@@ -1753,7 +1846,7 @@ function vStat(v) {
 function vList(v) {
   const D = DIM[v.dim], M = MEAS[v.m]; if (!D || !M) return ''; const a = agg(v.dim, v.m), L = [];
   for (let k = 0; k < D.size; k++) { if (!a.st[k]) continue; const x = a.nu[k]; if (v.hi === 0 ? x === 0 : x > v.lo && x <= v.hi) L.push([x, k]); } L.sort((p, q) => q[0] - p[0]);
-  return `<p class="k">${esc(D.l)}, ${esc(M.l.toLowerCase())}</p><h2>${v.hi === 0 ? 'Aucune' : v.hi - v.lo === 1 ? num(v.hi) : v.hi > 1e8 ? `Plus de ${num(v.lo)}` : `De ${num(v.lo + 1)} à ${num(v.hi)}`}</h2><p class="ctx">${num(L.length)} ${D.l.toLowerCase()} dans la sélection du mur${L.length > 80 ? ', voici les 80 premiers' : ''}.</p>`
+  return `<p class="k">${esc(D.l)}, ${esc(M.l.toLowerCase())}</p><h2>${v.hi === 0 ? 'Aucune' : v.hi - v.lo === 1 ? num(v.hi) : v.hi > 1e8 ? `Plus de ${num(v.lo)}` : `De ${num(v.lo + 1)} à ${num(v.hi)}`}</h2><p class="ctx">${num(L.length)} ${D.l.toLowerCase()} dans la sélection${L.length > 80 ? ', voici les 80 premiers' : ''}.</p>`
     + L.slice(0, 80).map(([x, k]) => `<button class="br" data-ins="s|${v.dim}:${k}||${v.m}" style="--c:${D.col ? D.col(k) : 'var(--ink)'}"><span>${esc(capF(D.lab(k)))}</span><i></i><b>${fmtV(M, x, false)}</b></button>`).join('');
 }
 insEl.addEventListener('click', e => {
@@ -1795,7 +1888,7 @@ function sayOf(p) {
   return 'Les résultats derrière le chiffre, course par course';
 }
 const spCache = {}, spOf = d => spCache[d] ||= (() => { const dom = DIM[d].dom, map = new Int16Array(DIM[d].size).fill(-1); dom.forEach((k, i) => { map[k] = i; }); return {dim: d, keys: dom, map}; })();
-const entSel = (p, pre = '') => { if (p.x2.dataset.k !== p.k) { p.x2.dataset.k = p.k; p.x2.innerHTML = `${pre}<label class="sel"><select data-a="e" aria-label="Qui">${['d', 't', 'n', 'c', 'p'].map(k => `<option value="${k}">${DIM[k].l}</option>`).join('')}</select></label>`; } p.x2.querySelector('[data-a=e]').value = p.e || 'd'; return p.e || 'd'; };
+const entSel = p => { if (p.x2.dataset.k !== p.k) { p.x2.dataset.k = p.k; p.x2.innerHTML = `<label class="sel"><select data-a="e" aria-label="Qui">${['d', 't', 'n', 'c', 'p'].map(k => `<option value="${k}">${DIM[k].l}</option>`).join('')}</select></label>`; } p.x2.querySelector('[data-a=e]').value = p.e || 'd'; return p.e || 'd'; };
 const pinS = p => p.pin ? `${p.pin.dim}:${p.pin.key}` : '';
 
 function drawPod(p) {
@@ -1816,7 +1909,7 @@ function drawCode(p) {
   for (let i = 0; i < NR; i++) { const on = hit[i], dm = sel.size && !sel.has(R[i].season); n += on; h += `<rect x="${i + .14}" width=".72" y="${on ? 0 : 76}" height="${on ? 100 : 24}" fill="${on && wK[i] >= 0 ? tcol(TE[E.t[wK[i]]].id) : 'var(--mut)'}" opacity="${dm ? .14 : on ? 1 : .32}" data-ins="g|${i}"/>`; }
   const ax = []; let ly = 0; R.forEach((r, i) => { if (r.season % 10 === 0 && r.season !== ly) { ly = r.season; ax.push(`<span style="left:${i / NR * 100}%">${r.season}</span>`); } });
   p.b.innerHTML = `<div class="cb"><svg viewBox="0 0 ${NR} 100" preserveAspectRatio="none">${h}</svg><div class="ax">${ax.join('')}</div></div>`;
-  p.say = `<b>${num(n)}</b> Grands Prix sur ${num(NR)} allumés par « ${esc(M.l.toLowerCase())} »`;
+  p.say = n === NR ? `Un trait par Grand Prix, à la couleur de l'écurie victorieuse` : `<b>${num(n)}</b> Grands Prix sur ${num(NR)} comptent pour « ${esc(M.l.toLowerCase())} »`;
   p.ft.innerHTML = `<span>Une barre par Grand Prix, à la couleur de l'écurie victorieuse. ${num(n)} sur ${num(NR)} sont allumées pour « ${M.l.toLowerCase()} ». Touchez une barre pour ouvrir la course.</span>`;
 }
 function drawRec(p) {
@@ -1862,11 +1955,44 @@ function drawBump(p) {
   const a = agg(dim, mk, {pin: p.pin, split: spOf('x'), ign: BIT[dim] | BIT.x}), cols = dom.map((_, c) => { const L = []; for (let k = 0; k < D.size; k++) { const x = value(a, M, k * n + c, false, 5); if (x != null && (M.avg || x)) L.push([x, k]); } return L.sort((u, w) => M.low ? u[0] - w[0] : w[0] - u[0]).slice(0, N); });
   let g = '', h = '';
   cols.forEach((L, c) => { const nx = c + 1 < n ? new Map(cols[c + 1].map(([, k], r) => [k, r])) : null; L.forEach(([x, k], r) => { const col = D.col ? D.col(k) : 'var(--ink)', nm = D.lab(k);
-    if (nx?.has(k)) g += `<line x1="${c + .5}" y1="${r + .5}" x2="${c + 1.5}" y2="${nx.get(k) + .5}" stroke="${col}" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;
-    h += `<button class="${FIL[dim].has(k) ? 'sel' : ''}" data-ins="s|${dim}:${k},x:${dom[c]}||${mk}" data-t="<b>${esc(nm)}, années ${dom[c]}</b>${ordn(r + 1)} avec ${fmtV(M, x, false)} ${unit(M, false)}" style="left:${(c + .5) / n * 100}%;top:${(r + .5) / N * 100}%;--c:${col}"><i></i>${esc((dim === 'd' ? last(nm) : nm).slice(0, 10))}<b>${fmtV(M, x, false)}</b></button>`; }); });
+    if (nx?.has(k)) g += `<line x1="${c + .5}" y1="${r + .5}" x2="${c + 1.5}" y2="${nx.get(k) + .5}" stroke="${col}" stroke-width="1.4" data-k="${k}" vector-effect="non-scaling-stroke"/>`;
+    h += `<button class="${FIL[dim].has(k) ? 'sel' : ''}" data-k="${k}" data-ins="s|${dim}:${k},x:${dom[c]}||${mk}" data-t="<b>${esc(nm)}, années ${dom[c]}</b>${ordn(r + 1)} avec ${fmtV(M, x, false)} ${unit(M, false)}" style="left:${(c + .5) / n * 100}%;top:${(r + .5) / N * 100}%;--c:${col}"><i></i>${esc((dim === 'd' ? last(nm) : nm).slice(0, 10))}<b>${fmtV(M, x, false)}</b></button>`; }); });
   p.b.innerHTML = `<div class="bpw"><div class="bp"><div class="bh">${dom.map(d => `<span>${d}</span>`).join('')}</div><div class="bb"><svg viewBox="0 0 ${n} ${N}" preserveAspectRatio="none">${g}</svg>${h}</div></div></div>`;
   { const lc = cols.findLast(L => L.length); p.say = lc ? `${B(D.lab(lc[0][1]))} domine la dernière décennie, ${B(D.lab(cols.find(L => L.length)[0][1]))} la première` : 'Rien dans cette sélection'; }
-  p.ft.innerHTML = '<span>Un trait relie ceux qui restent dans les six premiers d\'une décennie à la suivante.</span>';
+  p.ft.innerHTML = '';
+  { const bb = p.b.querySelector('.bb'), hl = k => { bb.classList.toggle('hl', k != null); bb.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (k != null) bb.querySelectorAll(`[data-k="${k}"]`).forEach(x => x.classList.add('on')); };
+    bb.onpointerover = e => hl(e.target.closest('button')?.dataset.k); bb.onpointerleave = () => hl(null); }
+}
+/* toutes les mesures courantes côte à côte : on compare d'un coup d'œil, un clic sur une colonne trie par elle */
+const MULTI = ['starts', 'wins', 'podiums', 'poles', 'fl', 'points', 'dnf'];
+function drawMulti(p) {
+  const dim = entSel(p), D = DIM[dim], sel = FIL[dim], cols = MULTI.includes(MES) ? MULTI : [...MULTI, MES], ci = cols.indexOf(MES), n = p.n === 20 ? 20 : 10;
+  const R1 = cols.map(m => rank1(dim, m, {pin: p.pin})), V = R1.map(r => new Map(r.rows.map(x => [x.key, x.v]))), lead = R1[ci].rows, pos = new Map(lead.map((r, i) => [r.key, i]));
+  const duel = sel.size >= 2 && sel.size <= 12, keys = duel ? [...sel].sort((a, b) => (pos.get(a) ?? 1e9) - (pos.get(b) ?? 1e9)) : lead.slice(0, n).map(r => r.key);
+  if (!keys.length) { p.b.innerHTML = ''; p.say = 'Rien dans cette sélection'; return; }
+  const mx = cols.map((_, c) => Math.max(1e-9, ...keys.map(k => Math.abs(V[c].get(k) || 0)))), bst = cols.map((m, c) => { const M = MEAS[m]; let b = null, bk = -1; keys.forEach(k => { const x = V[c].get(k); if (x == null) return; if (b == null || (M.low ? x < b : x > b)) { b = x; bk = k; } }); return bk; });
+  p.b.innerHTML = `<div class="muw"><div class="mu" style="--nc:${cols.length}"><div class="row hd"><span></span><span></span>${cols.map((m, c) => `<button class="muh${c === ci ? ' on' : ''}" data-a="mes" data-v="${m}" title="Trier par ${esc(MEAS[m].l.toLowerCase())}">${esc(MEAS[m].l)}</button>`).join('')}</div>`
+    + keys.map((k, i) => { const nm = D.lab(k), col = D.col ? D.col(k) : '';
+      return `<div class="row"><span class="mur">${String((pos.get(k) ?? i) + 1).padStart(2, '0')}</span><button class="mun${sel.has(k) ? ' cur' : ''}" data-fk="${dim}:${k}"${col ? ` style="--c:${col}"` : ''}><i></i><span>${esc(nm)}</span></button>`
+        + cols.map((m, c) => { const x = V[c].get(k), M = MEAS[m]; return `<button class="muc${c === ci ? ' on' : ''}${bst[c] === k && keys.length > 1 ? ' bst' : ''}${x ? '' : ' z'}" style="--w:${(Math.abs(x || 0) / mx[c]).toFixed(3)}" data-ins="s|${dim}:${k}||${m}" data-t="<b>${esc(nm)}</b>${fmtV(M, x ?? 0, R1[c].rated)} ${unit(M, R1[c].rated)}">${x == null ? '' : fmtV(M, x, R1[c].rated)}</button>`; }).join('') + '</div>'; }).join('')
+    + `</div></div>${duel ? '' : `<button class="lnk mum" data-a="more">${n === 20 ? 'Revenir aux 10 premiers' : 'Voir les 20 premiers'}</button>`}`;
+  const wonBy = k => bst.filter(b => b === k).length, w = D.lab(keys[0]);
+  p.say = duel ? (() => { const s = keys.map(k => [wonBy(k), k]).sort((a, b) => b[0] - a[0]); return `Face à face : ${B(D.lab(s[0][1]))} devant sur <b>${s[0][0]}</b> des ${cols.length} mesures`; })()
+    : `${B(w)} en tête sur <b>${R1.filter(r => r.rows[0]?.key === keys[0]).length}</b> des ${cols.length} mesures`;
+  p.ft.innerHTML = `<span>Touchez deux noms ou plus pour les mettre face à face. Le titre d'une colonne trie par cette mesure, un chiffre ouvre son détail.</span>`;
+}
+/* survol d'un nom du classement : ses saisons s'allument dans la frise, sans rien filtrer */
+function preview(dim, key) {
+  const tp = PANELS.find(q => q.g === 'time' && q.k === 'y'), box = tp?.b.querySelector('.ord'); if (!box) return;
+  const cs = box.querySelector('.cs'); let pv = cs.querySelector('.pv');
+  if (dim == null) { if (pv) { box.classList.remove('pvo'); pv.remove(); if (tp.sy0 != null) { tp.sy.innerHTML = tp.sy0; tp.sy0 = null; } } return; }
+  const mk = tp.m || MES, M = MEAS[mk]; if (M.avg || M.dist || M.signed || isRate(M) || CMP || PLAY || FIL.y.size) return;
+  const dom = DIM.y.dom, all = agg('y', mk, {pin: tp.pin}), one = agg('y', mk, {pins: [tp.pin, {dim, key}].filter(Boolean)}); let hi = 1e-9, tot = 0, y0 = null, y1 = null, top = 0, ty = null;
+  dom.forEach(k => { if (all.nu[k] > hi) hi = all.nu[k]; const x = one.nu[k]; if (x) { tot += x; y0 ??= k; y1 = k; if (x > top) { top = x; ty = k; } } });
+  if (!pv) { pv = document.createElement('div'); pv.className = 'pv'; pv.innerHTML = dom.map(() => '<u></u>').join(''); cs.appendChild(pv); }
+  pv.style.setProperty('--c', DIM[dim].col ? DIM[dim].col(key) : 'var(--acc)'); dom.forEach((k, i) => pv.children[i].style.setProperty('--h', Math.min(100, (one.nu[k] || 0) / hi * 100) + '%')); box.classList.add('pvo');
+  if (tp.sy0 == null) tp.sy0 = tp.sy.innerHTML;
+  tp.sy.innerHTML = tot ? `${B(DIM[dim].lab(key))} : ${B(fmtV(M, tot, false))} ${unit(M, false)} de ${DIM.y.lab(y0)} à ${DIM.y.lab(y1)}, le sommet en ${B(DIM.y.lab(ty))}` : `${B(DIM[dim].lab(key))} : rien dans cette sélection`;
 }
 /* fonds de carte : terres du globe et tracés des circuits (web/data/geo.js) */
 const GEO = window.GEO || {land: '', tracks: {}}, TRK = CI.map(c => GEO.tracks[c.id] || null);
@@ -1907,17 +2033,18 @@ const layXY = (lay, k) => { if (lay === 'c') { const c = CI[k]; return c.lat == 
   return NATXY[DIM[lay].lab(k)] || null; };
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 let MAPIN = INTRO;
-function zoneView(zk) { const [, l0, l1, t, b] = ZONES[zk] || ZONES.w, z = Math.min(MAPF.w / (l1 - l0), MAPF.h / (t - b)), cx = ((l0 + l1) / 2 - MAPF.x0) / MAPF.w, cy = (MAPF.t0 - (t + b) / 2) / MAPF.h; return {z, x: .5 - cx * z, y: .5 - cy * z}; }
+let MHR = 1;
+function zoneView(zk, hr = MHR) { const [, l0, l1, t, b] = ZONES[zk] || ZONES.w, z = Math.min(MAPF.w / (l1 - l0), hr * MAPF.h / (t - b)), cx = ((l0 + l1) / 2 - MAPF.x0) / MAPF.w, cy = (MAPF.t0 - (t + b) / 2) / MAPF.h; return {z, x: .5 - cx * z, y: hr / 2 - cy * z}; }
 /* applique la vue : translation en fractions de la carte, bornée pour ne jamais montrer de vide */
 function mapApply(p, anim) {
-  const mp = p.b.querySelector('.mp'); if (!mp) return; const mi = mp.firstChild, v = p.mv ||= zoneView(p.z), hr = mi.offsetHeight ? mp.clientHeight / mi.offsetHeight : 1;
-  { const mn = Math.max(1, hr); if (v.z < mn) { const cx = (.5 - v.x) / v.z, cy = (hr / 2 - v.y) / v.z; v.z = mn; v.x = .5 - cx * mn; v.y = hr / 2 - cy * mn; } }
-  v.z = clampN(v.z, Math.max(1, hr), 40); v.x = clampN(v.x, 1 - v.z, 0); v.y = clampN(v.y, hr - v.z, 0); p.hr = hr;
+  const mp = p.b.querySelector('.mp'); if (!mp) return; const mi = mp.firstChild, hr = mi.offsetHeight ? mp.clientHeight / mi.offsetHeight : 1; MHR = hr; if (p.mvd) { p.mvd = 0; if (Math.abs(hr - 1) > .01) p.mv = zoneView(ZONES[p.z] ? p.z : 'w', hr); } const v = p.mv ||= zoneView(p.z);
+  { const mn = hr; if (v.z < mn) { const cx = (.5 - v.x) / v.z, cy = (hr / 2 - v.y) / v.z; v.z = mn; v.x = .5 - cx * mn; v.y = hr / 2 - cy * mn; } }
+  v.z = clampN(v.z, hr, 40); v.x = v.z < 1 ? (1 - v.z) / 2 : clampN(v.x, 1 - v.z, 0); v.y = clampN(v.y, hr - v.z, 0); p.hr = hr;
   mi.style.transition = anim ? '' : 'none'; mi.style.transform = `translate(${(v.x * 100).toFixed(3)}%,${(v.y * 100).toFixed(3)}%) scale(${v.z.toFixed(4)})`;
-  mp.style.setProperty('--z', Math.pow(v.z, .8).toFixed(3)); mp.style.setProperty('--s', v.z.toFixed(3)); mp.classList.toggle('zm', v.z > Math.max(1, hr) * 1.02);
+  mp.style.setProperty('--z', Math.pow(v.z, .8).toFixed(3)); mp.style.setProperty('--s', v.z.toFixed(3)); mp.classList.toggle('zm', v.z > hr * 1.02);
 }
 function mapZoom(p, f, px, py, anim) {
-  const mp = p.b.querySelector('.mp'), v = p.mv, W = mp.clientWidth, Hm = mp.firstChild.offsetHeight, ax = (px ?? W / 2) / W, ay = (py ?? mp.clientHeight / 2) / Hm, z2 = clampN(v.z * f, Math.max(1, p.hr || 1), 40);
+  const mp = p.b.querySelector('.mp'), v = p.mv, W = mp.clientWidth, Hm = mp.firstChild.offsetHeight, ax = (px ?? W / 2) / W, ay = (py ?? mp.clientHeight / 2) / Hm, z2 = clampN(v.z * f, (p.hr || 1), 40);
   v.x = ax - (ax - v.x) / v.z * z2; v.y = ay - (ay - v.y) / v.z * z2; v.z = z2; p.z = null; mapApply(p, anim); mapLater(p);
 }
 let mapT = 0; const mapLater = p => { clearTimeout(mapT); mapT = setTimeout(() => mapSettle(p), 170); };
@@ -1936,14 +2063,14 @@ function mapSettle(p) {
 }
 function drawMap(p) {
   const lay = MLAY[p.e] ? p.e : 'c', D = DIM[lay], mk = p.m || MES, {rows, M, rated} = rank1(lay, mk, {pin: p.pin}), val = new Map(rows.map(r => [r.key, r.v])), mx = Math.max(1e-9, ...rows.map(r => Math.abs(r.v))), sel = FIL[lay];
-  const zk = ZONES[p.z] ? p.z : p.mv ? null : 'w'; if (!p.mv) p.mv = zoneView(zk || 'w');
+  const zk = ZONES[p.z] ? p.z : p.mv ? null : 'w'; if (!p.mv) { p.mv = zoneView(zk || 'w'); p.mvd = 1; p.z ??= 'w'; }
   /* le calendrier d'une saison, tracé de manche en manche */
   const ry = FIL.y.size === 1 ? [...FIL.y][0] : p.route === 0 ? 0 : p.route || Y1, legs = ry ? R.filter(r => r.season === ry).map(r => CI[r.ci]).filter(c => c.lat != null) : [];
   let route = ''; for (let i = 1; i < legs.length; i++) { const a = legs[i - 1], c = legs[i], x1 = a.lon + 180, y1 = 90 - a.lat, x2 = c.lon + 180, y2 = 90 - c.lat, d = Math.hypot(x2 - x1, y2 - y1); route += `${i > 1 ? '' : `M${x1.toFixed(1)} ${y1.toFixed(1)}`}Q${((x1 + x2) / 2).toFixed(1)} ${((y1 + y2) / 2 - d * .2).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; }
   /* la répartition par continent (circuits) ou la part du premier (nations) */
   const add = !M.avg && !rated && !M.dist && !M.signed, reg = REGS.map(() => 0), ctry = new Set(); let tot = 0, rt = 0; rows.forEach(r => { tot += add ? r.v : 0; if (lay !== 'c') return; const c = CI[r.key], g = regOf(c); ctry.add(c.country); if (g >= 0 && add) { reg[g] += r.v; rt += r.v; } });
   const best = reg.indexOf(Math.max(...reg)), RC = ['var(--acc)', 'var(--pur)', 'var(--blu)', 'var(--grn)', 'var(--amb)'], [, noun] = MLAY[lay], nameOf = k => lay === 'c' ? CI[k].city || CI[k].name : capF(D.lab(k));
-  p.x2.innerHTML = `Sur la carte<label class="sel"><select data-a="e" aria-label="Ce que montre la carte">${Object.entries(MLAY).map(([k, [l]]) => `<option value="${k}"${k === lay ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`
+  p.x2.innerHTML = `<label class="sel"><select data-a="e" aria-label="Ce que montre la carte">${Object.entries(MLAY).map(([k, [l]]) => `<option value="${k}"${k === lay ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`
     + Object.entries(ZONES).map(([k, [l]]) => `<button class="chip" data-a="zone" data-v="${k}" aria-pressed="${k === zk}">${l}</button>`).join('')
     + `<span class="grow"></span><button class="chip sq" data-a="ry" data-v="-1" aria-label="Saison précédente"${FIL.y.size === 1 || !ry || ry <= Y0 ? ' disabled' : ''}>‹</button><button class="chip" data-a="route" aria-pressed="${!!ry}"${FIL.y.size === 1 ? ' disabled' : ''}>Calendrier ${ry || Y1}</button><button class="chip sq" data-a="ry" data-v="1" aria-label="Saison suivante"${FIL.y.size === 1 || !ry || ry >= Y1 ? ' disabled' : ''}>›</button>`;
   const old = p.b.querySelector('.mp'), prev = old?.firstChild.style.transform, pz = old?.style.getPropertyValue('--z'), items = [];
@@ -1964,7 +2091,7 @@ function drawMap(p) {
   if (!prev && p.g === 'map' && !MAPIN && !noMove() && !FK.some(d => FIL[d].size) && p.mv.z < 1.5) { MAPIN = true; const to = {...p.mv}, mp0 = p.b.querySelector('.mp'); mp0.classList.add('intro'); p.mv = zoneView('e'); mapApply(p, false);
     setTimeout(() => { const mp = p.b.querySelector('.mp'); if (!mp || p.k !== 'map') return; p.mv = to; p.b.offsetWidth; mapApply(p, true); setTimeout(() => { mp.classList.remove('intro'); mapSettle(p); }, 1150); }, 600); }
   p.say = rows[0] ? `${B(nameOf(rows[0].key))} en tête sur la carte : ${fmtV(M, rows[0].v, rated)} ${unit(M, rated)}${lay === 'c' && add && rt ? `, et ${pct(reg[best] / rt, 0)} du total en ${esc(REGS[best][0])}` : rows[1] ? `, devant ${esc(nameOf(rows[1].key))}` : ''}` : 'Rien dans cette sélection';
-  p.ft.innerHTML = `<span>La taille du disque suit la mesure. ${ry ? `Le trait relie les ${legs.length} manches de ${ry} dans l'ordre du calendrier. ` : ''}Glissez pour déplacer, double-cliquez ou pincez pour approcher (Ctrl + molette à la souris). Le cadre résume ce qu'il contient ; touchez un disque pour filtrer le mur et ouvrir son détail.</span>`;
+  p.ft.innerHTML = `<span>La taille du disque suit la mesure. ${ry ? `Le trait relie les ${legs.length} manches de ${ry} dans l'ordre du calendrier. ` : ''}Glissez pour déplacer, double-cliquez ou pincez pour approcher (Ctrl + molette à la souris). Le cadre résume ce qu'il contient ; touchez un disque pour filtrer la page et ouvrir son détail.</span>`;
 }
 /* gestes de la carte : glisser, pincer, molette, double-clic, boutons */
 { const pts = new Map(); let drag = null, moved = false;
@@ -1980,8 +2107,12 @@ function drawMap(p) {
   const end = e => { pts.delete(e.pointerId); if (!drag) return; if (pts.size) { drag.d = 0; return; } const {p, mp} = drag; drag = null; mp.classList.remove('drag'); if (moved) { mapSettle(p); p.x2.querySelectorAll('[data-a=zone]').forEach(b => b.setAttribute('aria-pressed', 'false')); } };
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
   wall.addEventListener('click', e => { if (moved && e.target.closest('.mp')) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  { let pt = 0, pk = '';
+    (wall.parentNode || wall).addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const rw = e.target.closest('.pn[data-g=who] .rw'), p = rw && panelOf(rw), k = rw ? p.k + ':' + rw.dataset.k : ''; if (k === pk) return; pk = k; clearTimeout(pt);
+      pt = setTimeout(() => rw ? preview(p.k, +rw.dataset.k) : preview(null), rw ? 90 : 160); });
+    (wall.parentNode || wall).addEventListener('pointerleave', () => { pk = ''; clearTimeout(pt); preview(null); }); }
   (wall.parentNode || wall).addEventListener('wheel', e => { const [p, mp] = P(e); if (!p || e.target.closest('.mpl')) return; const pinch = e.ctrlKey || e.metaKey; if (!pinch && !p.big && !mp.classList.contains('zm')) return;
-    const min = Math.max(1, p.hr || 1); if (!pinch && e.deltaY > 0 && p.mv.z <= min * 1.001) return; e.preventDefault(); const r = mp.getBoundingClientRect(); hideTip();
+    const min = (p.hr || 1); if (!pinch && e.deltaY > 0 && p.mv.z <= min * 1.001) return; e.preventDefault(); const r = mp.getBoundingClientRect(); hideTip();
     mapZoom(p, Math.exp(-e.deltaY * (pinch && Math.abs(e.deltaY) < 40 ? .012 : .0024)), e.clientX - r.left, e.clientY - r.top, false); p.x2.querySelectorAll('[data-a=zone]').forEach(b => b.setAttribute('aria-pressed', 'false')); }, {passive: false});
   wall.addEventListener('dblclick', e => { const [p, mp] = P(e); if (!p || e.target.closest('.mpc,.mpl,.mpi>button')) return; e.preventDefault(); const r = mp.getBoundingClientRect(); mapZoom(p, e.shiftKey ? .5 : 2.2, e.clientX - r.left, e.clientY - r.top, true); });
   wall.addEventListener('click', e => { const b = e.target.closest('.mpc button,[data-fly]'); if (!b) return; const p = panelOf(b); if (!p) return;
@@ -2031,7 +2162,7 @@ function drawRiver(p) {
   if (bk < 0) cols.forEach((L, y) => { if (L.length && L[0][0] / T[y] > bs) { bs = L[0][0] / T[y]; bk = L[0][1]; by = y; } });
   const one = sel.size === 1 ? [...sel][0] : -1; if (one >= 0) { let ss = -1; for (let y = 0; y < NY; y++) { const v = a.nu[one * NY + y]; if (T[y] && v / T[y] > ss && v > 0) { ss = v / T[y]; bk = one; by = y; bs = ss; } } }
   p.say = bk >= 0 ? `${B(D.lab(bk))} en ${Y0 + by} : ${fmtV(M, a.nu[bk * NY + by], false)} des ${fmtV(M, T[by], false)} ${unit(M, false)}, ${bk === one ? 'sa saison la plus forte' : 'la domination la plus nette'}` : `La part des ${esc(D.l.toLowerCase())}, saison après saison`;
-  p.ft.innerHTML = `<span>Une colonne par saison, partagée entre ses six premiers. Le premier de la saison est en bas, en couleur pleine. Les suivants sont au-dessus, plus pâles, et tous les autres en gris. Le trait du milieu marque la moitié. Touchez une couleur pour filtrer le mur.</span>`;
+  p.ft.innerHTML = `<span>Une colonne par saison, partagée entre ses six premiers. Le premier de la saison est en bas, en couleur pleine. Les suivants sont au-dessus, plus pâles, et tous les autres en gris. Le trait du milieu marque la moitié. Touchez une couleur pour filtrer la page.</span>`;
 }
 function drawRidge(p) {
   const dim = entSel(p, 'Les carrières des'), D = DIM[dim], mk = p.m || MES, M = MEAS[mk]; if (M.avg || M.dist) return note(p, 'Ce graphique demande une mesure qui s\'additionne : choisissez victoires, poles, podiums ou points.');
@@ -2047,7 +2178,7 @@ function drawRidge(p) {
   SCRUB.set(p.b.querySelector('.rdb'), (y, e) => { const hk = +e.target.closest?.('[data-k]')?.dataset.k || 0, L = rows.map((r, i) => [a.nu[r.k * NY + y], i]).filter(([v]) => v).sort((x, z) => z[0] - x[0]);
     return `<b>${Y0 + y}</b>${L.length ? L.map(([v, i]) => `${i + 1 === hk ? '<i>' : ''}${esc(capF(D.lab(rows[i].k)))} : ${fmtV(M, v, false)}${i + 1 === hk ? '</i>' : ''}`).join('<br>') : 'Aucun d\'eux cette saison-là'}`; });
   { const me = sel.size === 1 ? rows.find(r => sel.has(r.k)) : null, t = me || top; p.say = `${B(D.lab(t.k))} ${me ? 'atteint son sommet' : 'signe la meilleure saison'} : ${fmtV(M, a.nu[t.k * NY + t.pk], false)} ${unit(M, false)} en ${Y0 + t.pk}${me ? `, ${fmtV(M, t.s, false)} au total` : ''}`; }
-  p.ft.innerHTML = `<span>Une ligne par ${dim === 'd' ? 'pilote' : dim === 't' ? 'écurie' : 'nom'}, pour les ${rows.length} premiers, du plus ancien au plus récent. Une barre par saison, à la même échelle pour tous. Le chiffre posé sur une barre est la meilleure saison, celui à gauche le total. Touchez une ligne pour filtrer le mur.</span>`;
+  p.ft.innerHTML = `<span>Une ligne par ${dim === 'd' ? 'pilote' : dim === 't' ? 'écurie' : 'nom'}, pour les ${rows.length} premiers, du plus ancien au plus récent. Une barre par saison, à la même échelle pour tous. Le chiffre posé sur une barre est la meilleure saison, celui à gauche le total. Touchez une ligne pour filtrer la page.</span>`;
 }
 const FLG = [['En pole', 1, 1, 'var(--pur)'], ['2e ou 3e', 2, 3, 'var(--acc)'], ['4e à 6e', 4, 6, 'var(--blu)'], ['7e à 10e', 7, 10, 'var(--grn)'], ['11e et au-delà', 11, 40, 'var(--amb)']],
   FLF = [['Vainqueur', 1, 1], ['Sur le podium', 2, 3], ['4e à 6e', 4, 6], ['7e à 10e', 7, 10], ['11e et au-delà', 11, 40], ['Non classé', 0, 0]];
@@ -2065,7 +2196,7 @@ function drawFlow(p) {
   FLF.forEach((F, fi) => { if (!cs[fi]) return; g += `<rect class="fnd" x="98.9" y="${ry[fi].toFixed(2)}" width="1.1" height="${(cs[fi] * sc).toFixed(2)}"/>`; labs += `<button class="fl r${selF === fi ? ' sel' : ''}" data-gf="|${F[1]}-${F[2]}" style="top:${(ry[fi] + cs[fi] * sc / 2).toFixed(2)}%">${F[0]}<b>${pct(cs[fi] / N, 0)}</b></button>`; });
   p.b.innerHTML = `<div class="fw"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${g}</svg>${labs}</div>`;
   p.say = rs[0] ? `Parti en pole, on gagne ${B(pct(c[0][0] / rs[0], 0))} du temps${rs[4] ? `. Parti 11e ou plus loin : ${pct(c[4][0] / rs[4], 1)}` : ''}` : 'De la grille à l\'arrivée, où vont les voitures';
-  p.ft.innerHTML = `<span>${num(N)} départs : à gauche la place sur la grille, à droite le sort à l'arrivée, l'épaisseur du ruban compte les voitures. Touchez un ruban ou un groupe pour filtrer le mur.</span>`;
+  p.ft.innerHTML = `<span>${num(N)} départs : à gauche la place sur la grille, à droite le sort à l'arrivée, l'épaisseur du ruban compte les voitures. Touchez un ruban ou un groupe pour filtrer la page.</span>`;
 }
 wall.addEventListener('click', e => { const r = e.target.closest('[data-gf]'); if (!r) return; const [g, f] = r.dataset.gf.split('|').map(s => s ? s.split('-').map(Number) : null), was = (!g ? !FIL.g.size : setIs(FIL.g, g[0], g[1])) && (!f ? !FIL.f.size : setIs(FIL.f, f[0], f[1]));
   FIL.g.clear(); FIL.f.clear(); if (!was) { if (g) for (let v = g[0]; v <= g[1]; v++) FIL.g.add(v); if (f) for (let v = f[0]; v <= f[1]; v++) FIL.f.add(v); } refresh(); });
@@ -2147,7 +2278,7 @@ const facts = (tbl, row, id, groups) => groups.map(([t, items]) => `<li class="g
   const txt = o.show ? o.show(v) : (KFMT[kind] || num)(v); return `<li${o.pb ? ' class="pb"' : ''}><button data-ins="${esc(o.ins || `t|${tbl}|${c}|${id}|${kind}|${o.low ? 1 : ''}|${l}`)}"><span>${l}</span><span>${esc(txt)}</span></button></li>`; }).join('')).join('');
 function heroHTML(kicker, title, lede, stats, wallKey) {
   const w = String(title).split(' ');
-  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1><p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Décortiquer sur le mur des stands</button>` : ''}<div class="figs">${stats.map(([v, l, ins]) => `<button data-ins="${esc(ins)}"><b data-to="${v ?? 0}">0</b>${l}</button>`).join('')}</div>`;
+  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1><p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="figs">${stats.map(([v, l, ins]) => `<button data-ins="${esc(ins)}"><b data-to="${v ?? 0}">0</b>${l}</button>`).join('')}</div>`;
 }
 const runCounts = root => root.querySelectorAll('b[data-to]').forEach(b => { b.dataset.v = 0; count(b, +b.dataset.to, v => num(Math.round(v)), 1000); });
 function drawPilot() {
@@ -2180,7 +2311,7 @@ function drawPilot() {
   const mine = TM.filter(t => t.driverId_a === PILOT || t.driverId_b === PILOT).sort((a, b) => a.season - b.season);
   const mx = Math.max(1, ...mine.map(t => Math.max(t.race_a, t.race_b)));
   $('pt').innerHTML = mine.map(t => { const me = t.driverId_a === PILOT, a = me ? t.race_a : t.race_b, b = me ? t.race_b : t.race_a, other = me ? t.name_b : t.name_a;
-    return `<button class="mr" data-duel="${slug(t.driverId_a)}-vs-${slug(t.driverId_b)}" data-t="<b>${t.season}, ${esc(t.name_a)} et ${esc(t.name_b)}</b>${t.races} courses ensemble. Touchez pour ouvrir leur duel."><b class="${a > b ? 'w' : ''}">${a}</b><div class="l" style="--c:${tcol(t.constructorId)}"><i style="width:${a / mx * 100}%"></i></div><span class="k">${t.season} ${esc(last(other))}</span><div class="r" style="--c:var(--mut)"><i style="width:${b / mx * 100}%"></i></div><b class="${b > a ? 'w' : ''}">${b}</b></button>`; }).join('') || '<p class="empty">Pas de duel d\'au moins 3 courses.</p>';
+    return `<button class="mr" data-duel="${slug(t.driverId_a)}-vs-${slug(t.driverId_b)}" data-t="<b>${t.season}, ${esc(t.name_a)} et ${esc(t.name_b)}</b>${t.races} courses ensemble."><b class="${a > b ? 'w' : ''}">${a}</b><div class="l" style="--c:${tcol(t.constructorId)}"><i style="width:${a / mx * 100}%"></i></div><span class="k">${t.season} ${esc(last(other))}</span><div class="r" style="--c:var(--mut)"><i style="width:${b / mx * 100}%"></i></div><b class="${b > a ? 'w' : ''}">${b}</b></button>`; }).join('') || '<p class="empty">Pas de duel d\'au moins 3 courses.</p>';
 }
 $('cg').addEventListener('pointerover', e => { const i = e.target.closest('i[data-k]'); if (!i) return; const k = +i.dataset.k, r = R[E.r[k]], o = E.o[k];
   showTip(e, `<b>${r.season} ${esc(r.name)}</b>${esc(TE[E.t[k]].name)}<br>Départ ${E.g[k] || 'des stands'}, ${o === O.classified ? `arrivée ${E.f[k]}e` : o === O.dsq ? 'disqualifié' : o === O.mechanical ? 'abandon sur casse' : o === O.accident ? 'abandon sur accident' : 'non classé'}${E.p[k] ? `, ${pts(E.p[k])} pts` : ''}${E.pl[k] ? '<br>Pole position' : ''}${E.fl[k] ? '<br>Meilleur tour' : ''}`); });
@@ -2262,7 +2393,7 @@ function drawSeason() {
   const champ = DR[dIdx[s.champion]]?.name;
   $('sh').innerHTML = champ ? `${y}, <em>${esc(champ)}</em>` : `${y}`;
   $('sa').innerHTML = champ ? `Champion avec <b>${pts(s.champion_points)}</b> points et <b>${s.champion_wins}</b> victoires en ${s.races} courses, ${pts(s.margin)} point${s.margin > 1 ? 's' : ''} devant le deuxième` + (s.clinched_round ? (s.races_to_spare ? `, titre joué ${s.races_to_spare} course${s.races_to_spare > 1 ? 's' : ''} avant la fin` : ', titre joué à la dernière manche') : '') + `. ${s.different_winners} vainqueurs différents, ${pct(s.dnf_rate, 0)} d'abandons` + (s.constructor_champion ? `, ${esc(cStat[s.constructor_champion]?.name || s.constructor_champion)} titrée chez les constructeurs.` : '.') : '';
-  if (champ) $('sa').insertAdjacentHTML('beforeend', ` <button class="lnk" data-wall="y:${y}">Décortiquer sur le mur</button>`);
+  if (champ) $('sa').insertAdjacentHTML('beforeend', ` <button class="lnk" data-wall="y:${y}">Explorer tous ses chiffres</button>`);
   const ds = DSEAS.filter(d => d.season === y).sort((a, b) => (a.position ?? 99) - (b.position ?? 99));
   $('stb').innerHTML = '<thead><tr><th>Pilote</th><th>Équipe</th><th>Pts</th><th>V</th><th>Poles</th><th>Pod.</th></tr></thead><tbody>' + ds.slice(0, 22).map(d => `<tr class="click" data-ins="s|y:${y},d:${dIdx[d.driverId]}|f"><td>${esc(d.name)}</td><td class="tx"><span class="dot" style="background:${tcol(d.constructorId)}"></span>${esc(d.team)}</td><td>${pts(d.official_points ?? d.points)}</td><td>${d.wins}</td><td>${d.poles}</td><td>${d.podiums}</td></tr>`).join('') + '</tbody>';
   const rs = RACES.filter(r => r.season === y).sort((a, b) => a.round - b.round);
@@ -2331,7 +2462,7 @@ function drawCircuit() {
   $('ctk').textContent = `${c.city || ''}, ${c.country || ''}, ${c.first_season} à ${c.last_season}`;
   const w = String(c.circuitName).split(' '); $('cth').innerHTML = w.length > 1 ? `${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em>` : `<em>${esc(w[0])}</em>`;
   $('cta').innerHTML = `<b>${c.races}</b> Grands Prix. <b>${pct(c.pole_win_rate, 0)}</b> gagnés depuis la pole, ${pct(c.dnf_rate, 0)} d'abandons` + (c.lowest_grid_win ? `, et une victoire partie de la ${num(c.lowest_grid_win)}e place.` : '.');
-  const ci = CI.findIndex(x => x.id === CIRC); { if (ci >= 0) $('cta').insertAdjacentHTML('beforeend', ` <button class="lnk" data-wall="c:${ci}">Décortiquer sur le mur</button>`); }
+  const ci = CI.findIndex(x => x.id === CIRC); { if (ci >= 0) $('cta').insertAdjacentHTML('beforeend', ` <button class="lnk" data-wall="c:${ci}">Explorer tous ses chiffres</button>`); }
   $('ctr').innerHTML = ci >= 0 && TRK[ci] ? trackSVG(ci, {cls: 'draw', lap: 9}) + `<p class="k">Tracé actuel, ${num(TRK[ci].m)} m</p>` : '';
   const rs = RACES.filter(r => r.circuitId === CIRC).sort((a, b) => a.season - b.season);
   const svg = $('csvg'), W = svg.clientWidth, H = svg.clientHeight;
@@ -2360,7 +2491,7 @@ const recVal = (r, v) => r.kind === 'pct' ? pct(v, 1) : r.kind === 'age' ? age(v
     const ins = x => { const y = parseInt(x.sub, 10); return r.table === 'drivers' ? `s|d:${dIdx[x.id]}|f` : r.table === 'constructors' ? `s|t:${tIdx[x.id]}|f` : r.table === 'driver_seasons' ? `s|y:${y},d:${dIdx[x.id]}|f` : r.table === 'constructor_seasons' ? `s|y:${y},t:${tIdx[x.id]}|f` : r.table === 'seasons' ? `s|y:${x.id}|f` : `g|${rIdx.get(x.id)}`; };
     return `<div class="rec"><div class="h"><span class="lbl k">${esc(r.label)}</span><span class="who">${esc(nm(t))}${t.sub ? `<small>${esc(fr(t.sub))}</small>` : ''}</span><span class="val">${recVal(r, t.value)}</span></div><ol>${r.rows.map((x, i) => `<li style="animation-delay:${i * 30}ms" data-ins="${ins(x)}"><span>${esc(nm(x))}${x.sub ? ` <small>${esc(fr(x.sub))}</small>` : ''}</span><b>${recVal(r, x.value)}</b></li>`).join('')}</ol></div>`; }).join('') + '</div>').join('');
   const n = S.records.length, ham = S.records.filter(r => r.rows[0]?.id === 'hamilton').length;
-  $('ra').innerHTML = `<b>${n}</b> records, chacun avec ses dix premiers : touchez un record pour le déplier, puis un nom pour ouvrir son détail.` + (ham ? ` Lewis Hamilton en détient <b>${ham}</b>.` : '');
+  $('ra').innerHTML = `<b>${n}</b> records, chacun avec ses dix premiers.` + (ham ? ` Lewis Hamilton en détient <b>${ham}</b>.` : '');
   $('rg').onclick = e => { if (e.target.closest('li')) return; const r = e.target.closest('.rec'); if (r) r.classList.toggle('open'); };
 }
 
@@ -2499,7 +2630,7 @@ function runShow(q) {
   if (v === 'course') return insOpen({t: 'g', ri: raceOf(q).i}), 'Course ouverte.';
   if (v === 'records') return go('records'), 'Records ouverts.';
   const set = toSets(q.filtres); FK.forEach(d => { FIL[d] = set[d] || new Set(); }); if (MEAS[q.mesure]) MES = q.mesure; RATE = !!q.par_depart; insClose(); go('mur'); scrollTo({top: 0, behavior: 'smooth'});
-  return 'Mur filtré : ' + selText();
+  return 'Filtres appliqués : ' + selText();
 }
 
 /* ce que Claude peut appeler : il choisit la question, la page calcule le chiffre */
@@ -2582,7 +2713,7 @@ const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l 
 const SUGG = ['Qui a le plus de victoires à Monaco ?', 'Senna ou Prost ?', 'Combien de poles pour Ferrari depuis 2000 ?', 'Quel est le plus jeune vainqueur ?', 'Montre-moi les victoires de Verstappen par circuit'];
 function bubble(cls, html) { const d = document.createElement('div'); d.className = 'cm ' + cls; d.innerHTML = html; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; return d; }
 function chatMode() { $('cmode').textContent = SAMPLE ? 'Assistant IA, chiffres calculés par la page' : 'Réponses calculées sur place, questions simples'; $('cdeep').hidden = !SAMPLE; $('cdeep').setAttribute('aria-pressed', DEEP); $('cdeep').textContent = DEEP ? 'Approfondi' : 'Rapide'; }
-function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('a', md('Posez une question sur les données : un pilote, une écurie, un circuit, une saison, un record. Je calcule la réponse sur les mêmes chiffres que le mur.')); bubble('sg', SUGG.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
+function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('a', md('Posez une question sur les données : un pilote, une écurie, un circuit, une saison, un record. Je calcule la réponse sur les mêmes chiffres que le site.')); bubble('sg', SUGG.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
 function chatClose() { chatEl.classList.remove('on'); $('ask').classList.remove('off'); }
 const ERRS = {rate_limited: 'Trop de questions à la suite, ou limite d\'usage atteinte. Réessayez un peu plus tard.', session_expired: 'Votre session a expiré : reconnectez-vous puis reposez la question.', refused: 'Je ne peux pas répondre à cette demande. Reformulez-la autour des données F1.', prompt_too_large: 'La conversation est devenue trop longue : je repars de zéro.'};
 async function ask(text) {
@@ -2651,7 +2782,7 @@ applySet(false);
 
 /* ---------- navigation ---------- */
 $('meta').textContent = `${num(R.length)} Grands Prix, ${num(DRT.length)} pilotes, ${num(NE)} résultats, ${NY} saisons`;
-$('note').textContent = 'Source : API Jolpica (ex-Ergast), chiffres recoupés avec les références officielles (python -m src.stats.verify). Pole : première place sur la grille, comme dans les statistiques officielles. Meilleurs tours depuis 2004, arrêts au stand depuis 2012. Les points incluent les sprints. Une victoire partagée entre deux pilotes (années 1950) compte une fois pour l\'écurie et pour le total. Les filtres du mur des stands valent aussi pour le duel. Fond de carte : Natural Earth (domaine public). Tracés des circuits : bacinger/f1-circuits, © Tomislav Bacinger, licence MIT.';
+$('note').textContent = 'Source : API Jolpica (ex-Ergast), chiffres recoupés avec les références officielles (python -m src.stats.verify). Pole : première place sur la grille, comme dans les statistiques officielles. Meilleurs tours depuis 2004, arrêts au stand depuis 2012. Les points incluent les sprints. Une victoire partagée entre deux pilotes (années 1950) compte une fois pour l\'écurie et pour le total. Les filtres de la vue d\'ensemble valent aussi pour le duel. Fond de carte : Natural Earth (domaine public). Tracés des circuits : bacinger/f1-circuits, © Tomislav Bacinger, licence MIT.';
 const VIEWS = ['mur', 'pilote', 'duel', 'saison', 'equipe', 'circuit', 'records'];
 const dSlug = Object.fromEntries(DRT.map(d => [slug(d.driverId), d.driverId])), tSlug = Object.fromEntries(COT.map(c => [slug(c.constructorId), c.constructorId])), cSlug = Object.fromEntries(cRows.map(c => [slug(c.circuitId), c.circuitId]));
 function parse() {
@@ -2671,7 +2802,8 @@ let shown = null;
 function show() {
   const v = parse(), changed = v !== shown; VIEW = v; shown = v; hideTip(); closeMenu(); if (v !== 'mur' && PLAY) stopPlay(true);
   if (changed) { VIEWS.forEach(n => $('v-' + n).classList.toggle('on', n === v)); if (shown && v !== 'mur') scrollTo({top: 0}); }
-  $('nav').querySelectorAll('.tab').forEach(t => t.getAttribute('href') === '#' + v ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+  { const fiche = ['pilote', 'equipe', 'circuit', 'saison', 'duel'].includes(v); $('fnav').hidden = !fiche;
+    document.querySelectorAll('#nav .tab, #fnav a').forEach(t => t.getAttribute('href') === '#' + v || (t.dataset.grp && fiche) ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); }
   requestAnimationFrame(() => {
     if (v === 'mur') refresh(); if (v === 'pilote') drawPilot(); if (v === 'duel') { buildMask(); drawDuel(); }
     if (v === 'saison') drawSeason(); if (v === 'equipe') drawTeam(); if (v === 'circuit') drawCircuit();
