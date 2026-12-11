@@ -1016,6 +1016,19 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .toast b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 .toast span{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mut)}
 @media(max-width:760px){.toast{top:auto;bottom:16px;left:16px;right:16px;max-width:none}}
+/* r20 : les filtres actifs ont leur propre ligne, bien visible, sous les chiffres */
+.filrow{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:6px;padding:10px 0 2px;box-shadow:inset 0 1px 0 var(--hair)}
+.filrow[hidden]{display:none}
+.filrow .k{color:var(--acc);margin-right:4px}
+.filrow #chips{display:contents}
+.filrow .chip.fc{padding:6px 12px 6px 11px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink);font-size:10px}
+.filrow .chip.fc:hover{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.filrow .chip.fc svg{opacity:.8}
+.filrow #rs{margin-left:6px;padding:0;background:none;clip-path:none;font:400 9px var(--lab);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.filrow #rs:hover{color:var(--ink)}
+body.playing .filrow{display:none!important}
+@media(prefers-reduced-motion:no-preference){.filrow:not([hidden]){animation:rise .5s cubic-bezier(.16,1,.3,1) both}}
+.toast{top:150px}
 </style>
 </head>
 <body>
@@ -1038,11 +1051,10 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
     <div class="bar" id="bar">
       <span class="mini"><b id="bv"></b><span class="k" id="bu"></span></span>
       <div class="mgs" id="mg" role="group" aria-label="Familles de mesures"></div>
-      <span id="chips" style="display:contents"></span>
       <span class="grow"></span>
             <button class="chip" id="cmp" hidden></button>
       <nav class="jump" id="jump" aria-label="Sections"><button data-j="carrieres">Carrières</button><button data-j="course">Le départ</button><button data-j="comparer">Comparer</button></nav>
-      <button class="chip" id="rs">Tout effacer</button>
+      <div class="filrow" id="filrow" hidden><span class="k" id="filk">Filtré sur</span><span id="chips"></span><button class="lnk" id="rs">Tout effacer</button></div>
     </div>
     <div class="deck" id="deck">
       <div class="head" id="hd">
@@ -1688,7 +1700,7 @@ function drawHead(light) {
   const t = selText(), l = top[0], s = top[1];
   const U = unit(M, rated), nb = i => `<button class="nmb" data-ins="s|d:${i}|">${esc(DR[i].name)}</button>`;
   $('tu').textContent = `${u} ${t.charAt(0).toLowerCase() + t.slice(1)}`;
-  $('ts').innerHTML = !l ? 'Rien dans cette sélection : retirez un filtre.'
+  $('ts').innerHTML = !l ? 'Rien dans cette sélection.'
     : `${nb(l[1])} ${top.length > 1 ? 'en tête avec' : 'seul au compteur avec'} <b>${fmtV(M, l[0], rated)}</b> ${M.avg ? 'de moyenne' : esc(U)}`;
   const F = []; if (l && s) F.push([fmtV(M, s[0], rated), `Deuxième : ${nb(s[1])}`]);
   if (l && !M.avg && !rated && v > 0 && top.length > 1 && (M.race || M.pod || M.dec)) F.push([pct(l[0] / v, 1), `des ${esc(U)} pour ${esc(last(DR[l[1]].name))}`]);
@@ -1701,7 +1713,7 @@ function drawChips() {
     if (rl) { h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${esc(capF(rl))}</span>${ICO.x}</button>`; continue; }
     if (s.length <= 4 && d !== 'y' || s.length === 1) s.forEach(k => { const ci = CMP && CMP.dim === d ? CMP.keys.indexOf(k) : -1; h += `<button class="chip fc" data-dim="${d}" data-key="${k}" title="Retirer ce filtre"><i style="--c:${ci >= 0 ? `var(--s${ci})` : 'var(--yel)'}"></i><span>${esc(D.lab(k))}</span>${ICO.x}</button>`; });
     else { s.sort((a, b) => a - b); const cont = D.dom && s.at(-1) - s[0] === s.length - 1 && d === 'y'; h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${cont ? `${s[0]} à ${s.at(-1)}` : `${s.length} ${esc(D.l)}`}</span>${ICO.x}</button>`; } }
-  $('chips').innerHTML = h; $('rs').hidden = !h && !RATE;
+  $('chips').innerHTML = h; $('rs').hidden = !h && !RATE; $('filrow').hidden = !h && !RATE; $('filk').hidden = !h;
   const c = $('cmp'); c.hidden = !cmpAble(); c.textContent = 'Comparer côte à côte'; c.setAttribute('aria-pressed', CMPON);
 }
 let TALK = [], TKA = null, TKH = 0, TKD = 1, tkHover = false, tkDrag = null, tkMoved = false;
@@ -1789,7 +1801,7 @@ function toast(mes) {
   const title = mes ? M.l : all ? 'Toute l\'histoire' : t.replace(/^De \d{4} à \d{4}, /, ''), lead = $('ts').querySelector('.nmb')?.textContent;
   const body = `${fmtV(M, v ?? 0, rated)} ${esc(unit(M, rated))}${lead ? `, ${esc(lead)} en tête` : ''}.`;
   let el = $('toast'); if (!el) { el = Object.assign(document.createElement('div'), {id: 'toast', className: 'toast'}); el.setAttribute('role', 'status'); document.body.appendChild(el); }
-  el.innerHTML = `<i></i><div><b>${esc(title)}</b><span>${body}</span></div>`; el.classList.remove('on'); el.offsetWidth; el.classList.add('on');
+  el.innerHTML = `<i></i><div><b>${esc(title)}</b><span>${body}</span></div>`; if (innerWidth > 760) el.style.top = Math.max(12, $('bar').getBoundingClientRect().bottom + 14) + 'px'; el.classList.remove('on'); el.offsetWidth; el.classList.add('on');
   clearTimeout(TT); TT = setTimeout(() => el.classList.remove('on'), 3600);
 }
 $('mg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
