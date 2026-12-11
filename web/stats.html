@@ -88,7 +88,7 @@ nav::-webkit-scrollbar,.talk::-webkit-scrollbar,.mgs::-webkit-scrollbar,.mls::-w
 .head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:6px 40px;padding:24px 0 20px}
 .big b{display:block;font:italic 200 clamp(56px,8.6vw,128px)/.88 var(--f);font-stretch:125%;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:-.04em}
 .big #tu{display:block;margin-top:12px;font:400 11px var(--lab);letter-spacing:.22em;text-transform:uppercase;color:var(--acc);text-align:left}
-.big #tu::after{content:'';display:inline-block;width:5px;height:5px;margin-left:10px;box-shadow:inset -1px -1px 0 currentColor;transform:translateY(-3px) rotate(45deg);opacity:.8}
+.big #tu.x::after{content:'';display:inline-block;width:5px;height:5px;margin-left:10px;box-shadow:inset -1px -1px 0 currentColor;transform:translateY(-3px) rotate(45deg);opacity:.8}
 .lede{font-size:clamp(15px,1.2vw,17px);font-weight:400;line-height:1.5;max-width:62ch;color:var(--mut);text-wrap:pretty}
 .lede b{color:var(--ink);font-weight:500}
 .k{font:400 10px var(--lab);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
@@ -825,10 +825,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .pn header .xtra{flex:0 1 auto;min-width:0}
 .pn header .xtra:not(:empty){margin-left:auto}
 .pn header .xtra:not(:empty)+.hr{margin-left:8px}
-.pn[data-g=map] header .xtra{order:8;flex:1 0 100%;margin:6px 0 0;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none}
-.pn[data-g=map] header .xtra .sel{margin-right:8px}
 .pn[data-g=map] header .xtra .chip{padding:7px 13px;font-size:9px;letter-spacing:.1em}
-.pn[data-g=map] header .xtra+.hr{margin-left:auto}
 .hwb{display:block}
 .pn[data-g]:not(.hw) :is(.how,.ft){display:none}
 .say{margin-bottom:12px}
@@ -891,8 +888,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 @media(min-width:1181px){
   .deck{grid-template-rows:auto auto 1fr auto}
   .pn[data-g=map][data-k=map]:not(.hw) .say{display:none}
-  .pn[data-g=map] header .xtra{margin-bottom:8px}
-  .pn[data-g=map] .mp:not(.xl){aspect-ratio:auto;height:min(max(280px,calc(100vh - 434px)),25vw)}
+  .pn[data-g=map] .mp:not(.xl){aspect-ratio:auto;height:min(max(280px,calc(100vh - 404px)),25vw)}
 }
 @media(min-width:1181px) and (max-height:820px){.view>.bar{margin-top:-12px}.deck{margin-top:10px;row-gap:16px}.deck .pn.pn[data-g=time] .ord.tall{height:112px}}
 @media(min-width:1181px) and (max-width:1400px){.pn[data-g=who] .rw:not(:hover) .act{display:none}}
@@ -902,6 +898,37 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .pn[data-g] .ord .mx{display:none}
 .ck svg{overflow:visible;margin:10px 30px}
 @media(max-width:760px){.bar .mgs{flex:1 1 100%;min-width:0;margin-right:0;overflow-x:auto;scrollbar-width:none}.bar #play{display:none}}
+/* r14 : la rangée du haut affiche déjà les chiffres, plus aucun menu à ouvrir */
+.bar .mgs{gap:0;margin-right:12px}
+.mq{flex:none;display:grid;justify-items:start;gap:3px;padding:6px 18px 7px 16px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);transition:background .2s,color .2s,transform .35s var(--spring)}
+.mq b{font:italic 400 19px/1 var(--f);font-stretch:118%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mq small{font:400 7.5px/1 var(--lab);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:var(--mut);transition:color .2s}
+.mq:hover{background:var(--soft)}.mq:active{transform:scale(.96)}
+.mq[aria-pressed=true]{background:var(--ink);color:var(--bg)}.mq[aria-pressed=true] small{color:inherit;opacity:.7}
+.bar.stuck .mq{padding-block:4px 5px}.bar.stuck .mq b{font-size:15px}
+/* tous les chiffres d'un coup, rangés par famille */
+.al{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 36px;align-items:start}
+.al h4{margin:0 0 6px;font:400 9px var(--lab);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.al button{display:flex;align-items:baseline;gap:12px;width:100%;height:32px;padding:0 10px;margin-left:-10px;box-shadow:0 1px 0 var(--hair);text-align:left;transition:background .2s,color .2s}
+.al button span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13.5px;color:var(--mut);transition:color .2s}
+.al button b{font:500 14.5px var(--f);font-stretch:112%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.al button:hover{background:var(--soft)}.al button:hover span{color:var(--ink)}
+.al button[aria-pressed=true] span{color:var(--acc)}.al button[aria-pressed=true] b{color:var(--acc)}
+.alf{display:flex;align-items:center;gap:4px;margin-top:16px}
+@media(max-width:1000px){.al{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.al{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.mq{padding:6px 14px 7px 12px}.mq b{font-size:16px}}
+/* r15 : le tableau de bord devient la tête de page, les réglages de carte se réduisent à quatre zones */
+.deck .big #tv,.bar .mini{display:none}
+.deck .big #tu{margin-top:2px;pointer-events:none}
+.deck .lede{margin-top:10px}
+.pn[data-g=map] header .xtra{flex-wrap:nowrap;gap:2px}
+.pn[data-g=map] header .xtra .chip{background:none;clip-path:none;padding:6px 9px}
+.pn[data-g=map] header .xtra .chip[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inset 0 -1px 0 var(--acc)}
+.hwb{width:18px;height:18px;padding:0;border-radius:50%;font:500 11px/18px var(--f);letter-spacing:0;text-align:center;opacity:.7}
+.hwb:hover,.hwb[aria-pressed=true]{opacity:1}
+@media(min-width:1181px){.mq{padding:8px 22px 9px 18px}.mq b{font-size:25px}.mq small{font-size:8px}.bar.stuck .mq b{font-size:17px}}
+@media(max-width:760px){.pn[data-g=map] header .xtra{order:8;flex:1 0 100%;overflow-x:auto;scrollbar-width:none}}
 </style>
 </head>
 <body>
@@ -929,11 +956,10 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
             <button class="chip" id="cmp" hidden></button>
       <button class="chip" id="play">Rejouer l'histoire</button>
       <button class="chip" id="rs">Tout effacer</button>
-      <div class="meas" id="ms" role="group" aria-label="Choisir la mesure"><div class="mcols" id="msc"></div><div class="mfoot"><span>Compter</span><div class="seg" id="mode"><button class="chip" data-v="0" aria-pressed="true">En total</button><button class="chip" data-v="1" aria-pressed="false">Par départ</button></div></div></div>
     </div>
     <div class="deck" id="deck">
       <div class="head" id="hd">
-        <div class="big" aria-live="polite"><b id="tv">0</b><button id="tu" title="Changer de mesure"></button></div>
+        <div class="big" aria-live="polite"><b id="tv">0</b><button id="tu" title="Voir tous les chiffres"></button></div>
         <p class="lede" id="ts"></p>
       </div>
       <div class="wall" id="wall"></div>
@@ -1252,22 +1278,24 @@ const KINDS = [['y', 'Saisons'], ['d', 'Pilotes'], ['t', 'Écuries'], ['n', 'Nat
   ['heat', 'Départ contre arrivée, case par case'], ['scat', 'Nuage de points'], ['rows', 'Les courses derrière le chiffre'], ['pod', 'Podium'], ['code', 'Code-barres des Grands Prix'], ['rec', 'Le fil du record'],
   ['cum', 'La course au total'], ['mat', 'Tableau croisé'], ['bump', 'Le classement, décennie par décennie'], ['map', 'Carte du monde'], ['trk', 'Les tracés des circuits'], ['fun', 'De l\'engagement à la victoire'],
   ['strk', 'Les plus longues séries'], ['dist', 'Combien en comptent combien'], ['rev', 'Le rythme de la sélection'], ['reg', 'Les règnes des champions'],
-  ['river', 'Qui domine, saison après saison'], ['ridge', 'Les carrières, saison par saison'], ['flow', 'Du départ à l\'arrivée, en rubans'], ['multi', 'Toutes les mesures côte à côte']];
+  ['river', 'Qui domine, saison après saison'], ['ridge', 'Les carrières, saison par saison'], ['flow', 'Du départ à l\'arrivée, en rubans'], ['multi', 'Toutes les mesures côte à côte'], ['tous', 'Tous les chiffres']];
 const KOK = new Set(KINDS.map(k => k[0]));
 /* le mur tient en sept emplacements : chacun porte une famille de graphiques, un onglet par forme */
 const SLOTS = {who: ['Qui', [['Pilotes', ['d']], ['Écuries', ['t']], ['Nations', ['n', 'tn']]]],
   map: ['Où', [['Carte', ['map']], ['Tracés', ['trk']], ['Classement', ['c', 'p']]]],
-  time: ['Quand', [['Saisons', ['y', 'x']], ['Partage', ['river']], ['Records', ['rec', 'reg']]]],
-  more: ['En détail', [['Comparer', ['multi', 'pod', 'bump', 'mat', 'rows', 'code']], ['En course', ['g', 'f', 'flow', 'heat', 'o', 'fun']], ['Carrières', ['ridge', 'cum', 'a', 'e', 'b', 'scat', 'dist']], ['Séries et calendrier', ['strk', 'mo', 'rd', 'h']]]]};
+  time: ['Quand', [['Saisons', ['y']], ['Partage', ['river']], ['Records', ['rec', 'reg']]]],
+  more: ['En détail', [['Comparer', ['multi', 'tous', 'pod', 'bump', 'mat', 'rows', 'code']], ['En course', ['g', 'f', 'flow', 'heat', 'o', 'fun']], ['Carrières', ['ridge', 'cum', 'a', 'e', 'b', 'scat', 'dist']], ['Séries et calendrier', ['strk', 'mo', 'rd', 'h']]]]};
 const slotKinds = g => SLOTS[g][1].flatMap(t => t[1]);
 /* le nom de chaque variante, quand un onglet en regroupe plusieurs */
 const SHORT = {n: 'Des pilotes', tn: 'Des écuries', c: 'Circuits', p: 'Pays hôtes', y: 'Par saison', x: 'Par décennie', rec: 'Le fil du record', reg: 'Les règnes',
-  multi: 'Toutes les mesures', pod: 'Le podium', bump: 'Par décennie', mat: 'Tableau croisé', rows: 'Course par course', code: 'Code-barres',
+  multi: 'Côte à côte', tous: 'Tous les chiffres', pod: 'Le podium', bump: 'Par décennie', mat: 'Tableau croisé', rows: 'Course par course', code: 'Code-barres',
   g: 'Grille de départ', f: 'Place à l\'arrivée', flow: 'Du départ à l\'arrivée', heat: 'Case par case', o: 'Comment ça finit', fun: 'L\'entonnoir',
   ridge: 'Saison par saison', cum: 'En cumulé', a: 'Âge', e: 'Expérience', b: 'Génération', scat: 'Nuage de points', dist: 'Répartition',
   strk: 'Plus longues séries', mo: 'Par mois', rd: 'Par manche', rev: 'Rythme', h: 'À domicile'};
 const DEF = [{g: 'who', k: 'd', s: 4}, {g: 'map', k: 'map', s: 12, route: 0}, {g: 'time', k: 'y', s: 12}, {g: 'more', k: 'multi', s: 12}];
-function setKind(p, v) { if (p.k === 'o' && p.m === 'ent') p.m = undefined; p.k = v; if (v === 'o' && !p.m) p.m = 'ent'; if (p.pin?.dim === v) p.pin = undefined; p.e = v === 'river' ? 't' : undefined; p.n = undefined; resetBody(p); const tb = p.g && SLOTS[p.g][1].find(t => t[1].includes(v)); if (tb) (p.lk ||= {})[tb[1][0]] = v; }
+function setKind(p, v) { if (p.k === 'o' && p.m === 'ent') p.m = undefined; p.k = v; if (v === 'o' && !p.m) p.m = 'ent'; if (p.pin?.dim === v) p.pin = undefined; p.e = v === 'river' ? 't' : undefined; p.n = undefined; resetBody(p); const tb = p.g && SLOTS[p.g][1].find(t => t[1].includes(v)); if (tb) (p.lk ||= {})[tb[1][0]] = v; if (p.g === 'who' || p.g === 'map') syncMap(p.g === 'who'); }
+/* la carte suit le classement : nations choisies à gauche, nations sur la carte, sans réglage à toucher */
+function syncMap(draw) { const w = PANELS.find(q => q.g === 'who'), m = PANELS.find(q => q.g === 'map'); if (!w || !m || m.k !== 'map') return; const e = w.k === 'n' || w.k === 'tn' ? w.k : undefined; if (m.e === e) return; m.e = e; if (draw && m.el) drawPanel(m); }
 const wall = $('wall');
 let PANELS = [], PID = 0;
 const IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const p = PANELS.find(q => q.el === e.target); if (!p) return; p.vis = e.isIntersecting; if (p.vis && p.dirty && VIEW === 'mur') drawPanel(p); }), {rootMargin: '500px 0px'}) : null;
@@ -1288,7 +1316,7 @@ const mOpts = (first) => (first ? `<option value="">${first}</option>` : '') + M
 function mount(p, after) {
   const el = document.createElement('article'); el.className = 'pn'; p.el = el; p.id = ++PID;
   const S = SLOTS[p.g]; if (p.g) el.dataset.g = p.g;
-  el.innerHTML = `<header>${S ? `<span class="sn">${S[0]}</span><nav class="tabs" aria-label="${S[0]}">${S[1].map(([l, ks]) => `<button data-a="kind" data-v="${ks[0]}" data-ks="${ks.join(' ')}" aria-pressed="false">${l}</button>`).join('')}</nav>` : '<span class="sn xn"></span>'}<span class="vr"></span><button class="pin" data-a="unpin" hidden></button><div class="xtra"></div><span class="hr"><button class="hwb" data-a="how" aria-pressed="false" title="Comment lire ce graphique">Aide</button><label class="sel pm"><select data-a="m" aria-label="Mesure de ce graphique">${mOpts('la mesure en cours')}</select></label>${S ? `<button class="ib" data-a="size" title="Élargir ou resserrer" aria-label="Élargir ou resserrer">${ICO.size}</button>` : `<button class="ib" data-a="close" title="Retirer" aria-label="Retirer ce graphique">${ICO.x}</button>`}</span></header><h3 class="say"></h3><p class="how"></p><div class="body"></div><p class="ft"></p>`;
+  el.innerHTML = `<header>${S ? `<span class="sn">${S[0]}</span><nav class="tabs" aria-label="${S[0]}">${S[1].map(([l, ks]) => `<button data-a="kind" data-v="${ks[0]}" data-ks="${ks.join(' ')}" aria-pressed="false">${l}</button>`).join('')}</nav>` : '<span class="sn xn"></span>'}<span class="vr"></span><button class="pin" data-a="unpin" hidden></button><div class="xtra"></div><span class="hr"><button class="hwb" data-a="how" aria-pressed="false" title="Comment lire ce graphique" aria-label="Comment lire ce graphique">?</button><label class="sel pm"><select data-a="m" aria-label="Mesure de ce graphique">${mOpts('la mesure en cours')}</select></label>${S ? `<button class="ib" data-a="size" title="Élargir ou resserrer" aria-label="Élargir ou resserrer">${ICO.size}</button>` : `<button class="ib" data-a="close" title="Retirer" aria-label="Retirer ce graphique">${ICO.x}</button>`}</span></header><h3 class="say"></h3><p class="how"></p><div class="body"></div><p class="ft"></p>`;
   p.b = el.querySelector('.body'); p.x2 = el.querySelector('.xtra'); p.ft = el.querySelector('.ft'); p.sy = el.querySelector('.say'); p.hw = el.querySelector('.how'); p.vis = !IO; p.dirty = true; IO?.observe(el); IO2 ? IO2.observe(el) : el.classList.add('in');
   if (after) after.after(el); else wall.insertBefore(el, $('add'));
 }
@@ -1338,7 +1366,7 @@ function drawPanel(p) {
   el.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ks.split(' ').includes(p.k)));
   { const t = p.g && SLOTS[p.g][1].find(t => t[1].includes(p.k)), vr = el.querySelector('.vr'); vr.innerHTML = t && t[1].length > 1 ? t[1].map(k => `<button class="vb" data-a="kind" data-v="${k}" aria-pressed="${k === p.k}">${SHORT[k]}</button>`).join('') : ''; } if (!p.g) el.querySelector('.xn').textContent = KINDS.find(q => q[0] === p.k)[1]; const ms = el.querySelector('[data-a=m]'); ms.value = p.m || ''; ms.parentNode.hidden = ['heat', 'scat', 'reg', 'fun', 'flow'].includes(ty); p.dirty = false;
   const pn = el.querySelector('.pin'); pn.hidden = !p.pin; if (p.pin) pn.innerHTML = `<span class="cap">${esc(DIM[p.pin.dim].lab(p.pin.key))}</span>${ICO.x}`;
-  ({rank: drawRank, ord: drawOrd, grid: drawGrid, ring: drawRing, heat: drawHeat, scat: drawScat, rows: drawRows, clock: drawClock, pod: drawPod, code: drawCode, rec: drawRec, cum: drawCum, mat: drawMat, bump: drawBump, map: drawMap, trk: drawTrk, fun: drawFun, strk: drawStrk, dist: drawDist, rev: drawRev, reg: drawReg, river: drawRiver, ridge: drawRidge, flow: drawFlow, multi: drawMulti})[ty](p);
+  ({rank: drawRank, ord: drawOrd, grid: drawGrid, ring: drawRing, heat: drawHeat, scat: drawScat, rows: drawRows, clock: drawClock, pod: drawPod, code: drawCode, rec: drawRec, cum: drawCum, mat: drawMat, bump: drawBump, map: drawMap, trk: drawTrk, fun: drawFun, strk: drawStrk, dist: drawDist, rev: drawRev, reg: drawReg, river: drawRiver, ridge: drawRidge, flow: drawFlow, multi: drawMulti, tous: drawTous})[ty](p);
   { const du = dullOf(p); if (du) p.say = du; }
   const say = p.say ?? sayOf(p), cx = ctxOf(p); p.sy.innerHTML = (cx && say ? `<span class="cx">${esc(cx)}</span>` : '') + say; p.say = null;
   { const hw = say ? howOf(p) : ''; p.hw.innerHTML = hw ? `${esc(hw)}` : ''; }
@@ -1349,11 +1377,11 @@ function addPanel(cfg, after) {
   requestAnimationFrame(() => p.el.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'center'}));
 }
 function buildWall(list) {
-  wall.innerHTML = '<button class="pn add" id="add">Ajouter un graphique</button>'; PANELS = list.map(p => ({...p})); PANELS.forEach(p => mount(p));
+  wall.innerHTML = '<button class="pn add" id="add">Ajouter un graphique</button>'; PANELS = list.map(p => ({...p})); syncMap(false); PANELS.forEach(p => mount(p));
 }
 
 function drawRank(p) {
-  const dim = p.k, D = DIM[dim], M = MEAS[p.m || MES], sp = splitOf(p), nS = sp ? sp.keys.length : 1, n = p.n || 8, rated = isRate(M);
+  const dim = p.k, D = DIM[dim], M = MEAS[p.m || MES], sp = splitOf(p), nS = sp ? sp.keys.length : 1, n = p.n || (p.g === 'who' ? 10 : 8), rated = isRate(M);
   const a = agg(dim, p.m || MES, {pin: p.pin, split: sp}), minD = minDen(a, M, rated), rows = [];
   for (let key = 0; key < D.size; key++) { const v = []; let any = false, best = null, sum = 0;
     for (let s = 0; s < nS; s++) { const x = value(a, M, key * nS + s, rated, minD); v.push(x); if (x != null && (M.avg || x !== 0)) { any = true; sum += x; if (best == null || (M.low ? x < best : x > best)) best = x; } }
@@ -1383,7 +1411,7 @@ function drawRank(p) {
     { const sp = el.querySelector('.spk path'); let d = ''; if (sk && sx1 >= sx0) sp.parentNode.setAttribute('viewBox', `${sx0} 0 ${sx1 - sx0 + 1} 16`); if (sk) { let y0 = -1, y1 = 0; for (let y = 0; y < NY; y++) if (sk.nu[r.key * NY + y]) { if (y0 < 0) y0 = y; y1 = y; } if (y0 >= 0) { d = `M${y0} 16`; for (let y = y0; y <= y1; y++) { const v = (16 - sk.nu[r.key * NY + y] / smx * 15).toFixed(1); d += `L${y} ${v}L${y + 1} ${v}`; } d += `L${y1 + 1} 16Z`; } } sp.setAttribute('d', d); }
     requestAnimationFrame(() => { el.style.opacity = ''; el.style.transform = `translateY(${i * H}px)`; });
   });
-  p.ft.innerHTML = (rows.length > 8 ? `<button class="lnk" data-a="more">${n > 8 ? 'Revenir aux 8 premiers' : `Voir les ${Math.min(20, rows.length)} premiers sur ${num(rows.length)}`}</button>` : '')
+  p.ft.innerHTML = (rows.length > (p.g === 'who' ? 10 : 8) ? `<button class="lnk" data-a="more">${p.n === 20 ? `Revenir aux ${p.g === 'who' ? 10 : 8} premiers` : `Voir les ${Math.min(20, rows.length)} premiers sur ${num(rows.length)}`}</button>` : '')
     + (M.avg || rated ? `<span>Au moins ${minD} ${M.avg && !M.low ? 'arrivées classées' : 'départs'} pour figurer.</span>` : '') + (!rows.length ? '<span>Rien dans cette sélection.</span>' : '');
 }
 
@@ -1533,13 +1561,12 @@ function drawRows(p) {
 }
 
 /* ---------- le grand chiffre, les filtres, les chiffres parlants ---------- */
-let MOPEN = false;
 const MTOP = ['wins', 'podiums', 'poles', 'points', 'starts', 'fl', 'dnf']; let MXT = null;
 function drawMeas() {
   if (!MTOP.includes(MES)) MXT = MES;
-  $('mg').innerHTML = (MXT ? [...MTOP, MXT] : MTOP).map(k => `<button class="mb" data-m="${k}" aria-pressed="${k === MES}">${MEAS[k].l}</button>`).join('') + `<button class="mb mo" id="mbt" aria-haspopup="true" aria-expanded="${MOPEN}" aria-controls="ms" title="Les ${MKEYS.length} mesures">Plus<i></i></button>`;
-  $('msc').innerHTML = MGRP.map(([g, ks]) => `<div class="mcol"><h4>${g}</h4>${ks.map(k => `<button class="mb" data-m="${k}" aria-pressed="${k === MES}">${MEAS[k].l}</button>`).join('')}</div>`).join('');
-  $('ms').classList.toggle('on', MOPEN); }
+  const ks = MXT ? [...MTOP, MXT] : MTOP, mg = $('mg');
+  if (mg.dataset.ks !== ks.join()) { mg.dataset.ks = ks.join(); mg.innerHTML = ks.map(k => `<button class="mq" data-m="${k}"><b></b><small>${MEAS[k].l}</small></button>`).join(''); }
+  for (const b of mg.children) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); b.firstChild.textContent = fmtV(M, value(agg('all', k), M, 0, r, 1) ?? 0, r); } }
 /* quand une mesure tient en une à trois cases de la grille ou de l'arrivée, le graphique n'apprend rien : on le dit et on propose mieux */
 function dullOf(p) {
   if (p.k !== 'g' && p.k !== 'f') return ''; const mk = p.m || MES, M = MEAS[mk]; if (M.avg || M.dist) return '';
@@ -1547,13 +1574,11 @@ function dullOf(p) {
   const alt = (p.k === 'g' ? ['wins', 'podiums'] : ['starts', 'points']).filter(k => k !== mk);
   return `Avec « ${esc(M.l.toLowerCase())} », tout tient en ${nz === 1 ? 'une seule case' : nz + ' cases'} : rien à lire ici. Essayez ${alt.map(k => `<button class="lk" data-a="mes" data-v="${k}">${MEAS[k].l}</button>`).join(' ou ')}.`;
 }
-function measOpen(on) { MOPEN = on; $('ms').classList.toggle('on', on); $('mbt')?.setAttribute('aria-expanded', on); }
 function drawHead(light) {
   const M = MEAS[MES], rated = isRate(M), a = agg('all', MES), v = value(a, M, 0, rated, 1), u = M.l + (rated ? ' par départ' : '');
   count($('tv'), v ?? 0, x => fmtV(M, x, rated), light ? 220 : 800); $('tv').style.setProperty('--n', Math.max(4, fmtV(M, v ?? 0, rated).length));
   $('tu').textContent = u; $('bv').textContent = fmtV(M, v, rated); $('bu').textContent = u;
   drawMeas();
-  $('mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === '1') === RATE));
   const d = agg('d', MES, {ign: 0}), md = minDen(d, M, rated), top = [];
   for (let i = 0; i < DR.length; i++) { const x = value(d, M, i, rated, md); if (x != null && (M.avg || x !== 0)) top.push([x, i]); }
   top.sort((x, y) => M.low ? x[0] - y[0] : y[0] - x[0]);
@@ -1648,12 +1673,8 @@ function refresh(light) {
   else if (VIEW === 'duel') drawDuel();
   if (INS.length) insDraw();
 }
-$('mg').onclick = e => { e.stopPropagation(); const b = e.target.closest('button[data-m]'); if (b) { MOPEN = false; MES = b.dataset.m; refresh(); } else if (e.target.closest('#mbt')) measOpen(!MOPEN); };
-$('ms').onclick = e => { e.stopPropagation(); const b = e.target.closest('button[data-m]'); if (!b) return; MOPEN = false; MES = b.dataset.m; refresh(); };
-$('tu').onclick = e => { e.stopPropagation(); scrollTo({top: 0, behavior: calm ? 'auto' : 'smooth'}); measOpen(true); };
-addEventListener('click', () => { if (MOPEN) measOpen(false); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && MOPEN) measOpen(false); });
-$('mode').onclick = e => { const b = e.target.closest('button'); if (b) { RATE = b.dataset.v === '1'; refresh(); } };
+$('mg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
+$('tu').onclick = () => { const p = PANELS.find(q => q.g === 'more'); if (!p) return; if (p.k !== 'tous') { setKind(p, 'tous'); save(); drawPanel(p); } p.el.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.key != null ? FIL[b.dataset.dim].delete(+b.dataset.key) : FIL[b.dataset.dim].clear(); refresh(); };
 $('cmp').onclick = () => { CMPON = !CMPON; refresh(); };
 $('rs').onclick = () => { stopPlay(); FK.forEach(d => FIL[d].clear()); RATE = false; refresh(); };
@@ -1733,6 +1754,7 @@ wall.addEventListener('click', e => {
     else if (act === 'how') { a.setAttribute('aria-pressed', p.el.classList.toggle('hw')); }
     else if (act === 'kind') { const ks = a.dataset.ks?.split(' '); if (ks ? !ks.includes(p.k) : a.dataset.v !== p.k) { setKind(p, (ks && p.lk?.[ks[0]]) || a.dataset.v); save(); drawPanel(p); } }
     else if (act === 'mes') { if (MEAS[a.dataset.v]) { MES = a.dataset.v; refresh(); } }
+    else if (act === 'rate') { RATE = a.dataset.v === '1'; refresh(); }
     else if (act === 'size') { p.s = p.s === 12 ? 6 : 12; save(); drawPanel(p); }
     else if (act === 'unpin') { p.pin = undefined; save(); drawPanel(p); }
     else if (act === 'zone') { p.z = a.dataset.v; p.mv = zoneView(p.z); drawPanel(p); }
@@ -1981,6 +2003,14 @@ function drawMulti(p) {
     : `${B(w)} en tête sur <b>${R1.filter(r => r.rows[0]?.key === keys[0]).length}</b> des ${cols.length} mesures`;
   p.ft.innerHTML = `<span>Touchez deux noms ou plus pour les mettre face à face. Le titre d'une colonne trie par cette mesure, un chiffre ouvre son détail.</span>`;
 }
+/* tous les chiffres de la sélection d'un coup, par famille : on lit, et un clic en fait la mesure de la page */
+function drawTous(p) {
+  const pin = p.pin;
+  p.b.innerHTML = `<div class="al">${MGRP.map(([g, ks]) => `<div><h4>${g}</h4>${ks.map(k => { const M = MEAS[k], r = isRate(M); return `<button data-a="mes" data-v="${k}" aria-pressed="${k === MES}"><span>${M.l}</span><b>${fmtV(M, value(agg('all', k, {pin}), M, 0, r, 1), r)}</b></button>`; }).join('')}</div>`).join('')}</div>`
+    + `<div class="alf seg"><button class="chip" data-a="rate" data-v="0" aria-pressed="${!RATE}">En total</button><button class="chip" data-a="rate" data-v="1" aria-pressed="${RATE}">Par départ</button></div>`;
+  p.say = `${B(String(MKEYS.length))} chiffres ${FK.some(d => FIL[d].size) ? 'pour cette sélection' : `sur toute l'histoire, de ${Y0} à ${Y1}`}`;
+  p.ft.innerHTML = '<span>Un chiffre choisi ici devient celui de toute la page.</span>';
+}
 /* survol d'un nom du classement : ses saisons s'allument dans la frise, sans rien filtrer */
 function preview(dim, key) {
   const tp = PANELS.find(q => q.g === 'time' && q.k === 'y'), box = tp?.b.querySelector('.ord'); if (!box) return;
@@ -2070,7 +2100,8 @@ function drawMap(p) {
   /* la répartition par continent (circuits) ou la part du premier (nations) */
   const add = !M.avg && !rated && !M.dist && !M.signed, reg = REGS.map(() => 0), ctry = new Set(); let tot = 0, rt = 0; rows.forEach(r => { tot += add ? r.v : 0; if (lay !== 'c') return; const c = CI[r.key], g = regOf(c); ctry.add(c.country); if (g >= 0 && add) { reg[g] += r.v; rt += r.v; } });
   const best = reg.indexOf(Math.max(...reg)), RC = ['var(--acc)', 'var(--pur)', 'var(--blu)', 'var(--grn)', 'var(--amb)'], [, noun] = MLAY[lay], nameOf = k => lay === 'c' ? CI[k].city || CI[k].name : capF(D.lab(k));
-  p.x2.innerHTML = `<label class="sel"><select data-a="e" aria-label="Ce que montre la carte">${Object.entries(MLAY).map(([k, [l]]) => `<option value="${k}"${k === lay ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`
+  if (p.g) p.x2.innerHTML = Object.entries(ZONES).map(([k, [l]]) => `<button class="chip" data-a="zone" data-v="${k}" aria-pressed="${k === zk}">${l}</button>`).join('');
+  else p.x2.innerHTML = `<label class="sel"><select data-a="e" aria-label="Ce que montre la carte">${Object.entries(MLAY).map(([k, [l]]) => `<option value="${k}"${k === lay ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`
     + Object.entries(ZONES).map(([k, [l]]) => `<button class="chip" data-a="zone" data-v="${k}" aria-pressed="${k === zk}">${l}</button>`).join('')
     + `<span class="grow"></span><button class="chip sq" data-a="ry" data-v="-1" aria-label="Saison précédente"${FIL.y.size === 1 || !ry || ry <= Y0 ? ' disabled' : ''}>‹</button><button class="chip" data-a="route" aria-pressed="${!!ry}"${FIL.y.size === 1 ? ' disabled' : ''}>Calendrier ${ry || Y1}</button><button class="chip sq" data-a="ry" data-v="1" aria-label="Saison suivante"${FIL.y.size === 1 || !ry || ry >= Y1 ? ' disabled' : ''}>›</button>`;
   const old = p.b.querySelector('.mp'), prev = old?.firstChild.style.transform, pz = old?.style.getPropertyValue('--z'), items = [];
