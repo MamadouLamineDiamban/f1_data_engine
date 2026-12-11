@@ -933,7 +933,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .pn[data-g=c1] .lc{height:250px}
 .bar.stuck{background:color-mix(in srgb,var(--bg) 95%,transparent)}
 /* r16 : une page en sections titrées, une idée par section, des raccourcis dans la barre */
-.sec{grid-column:1/-1;order:2;margin-top:56px;scroll-margin-top:96px}
+.deck .sec{grid-column:1/-1;order:2;margin-top:56px;scroll-margin-top:96px}
 .sec .k{color:var(--acc)}
 .sec h2{margin:10px 0 0;font:italic 400 clamp(26px,2.7vw,40px)/1.08 var(--f);font-stretch:118%;letter-spacing:-.01em;text-wrap:balance}
 .deck .pn:is([data-g^=c]){margin-top:8px}
@@ -1033,6 +1033,38 @@ body.playing .filrow{display:none!important}
 @media(min-width:1181px){.deck .pn[data-g=time]{margin-top:clamp(40px,5vw,72px)}.deck>.talk{margin-top:8px}}
 @media(max-width:1180px){.deck .pn[data-g=time]{margin-top:24px}}
 .ord.ld .cs,.ord.ld .lbs{top:8px}.ord.ld svg{top:8px;height:calc(100% - 28px)}
+/* r22 : « Une course » en attente */
+.tab.off{cursor:default;opacity:.45;display:inline-flex;align-items:baseline;gap:8px}.tab.off:hover{background:none;color:inherit}.tab.off small{font:400 7px var(--lab);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+/* r23 : records à la façon d'Apple, quatre chiffres à la une, familles en sections, lignes lisibles */
+.rtops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin:48px 0 8px}
+.rtop{display:grid;gap:6px;text-align:left;padding:0}
+.rtop b{font:italic 300 clamp(40px,4.4vw,64px)/1 var(--f);font-stretch:118%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--pur);white-space:nowrap}
+.rtop span{font-size:15px;color:var(--ink)}
+.rtop small{font-size:13px;color:var(--mut)}
+.rtop:hover span{color:var(--yel)}
+.rnav{position:sticky;top:0;z-index:15;display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:40px;padding:14px 0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--hair)}
+.rnav button{padding:0;font:400 9px var(--lab);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);transition:color .2s}
+.rnav button:hover{color:var(--ink)}
+.rgroups{columns:auto;margin-top:8px}
+.rrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:72px;align-items:start}
+@media(max-width:1000px){.rrows{grid-template-columns:minmax(0,1fr)}}
+.rgroup{margin:0;padding-top:clamp(48px,6vw,88px);break-inside:avoid-column;scroll-margin-top:40px}
+.rgroup h2{display:flex;align-items:baseline;gap:14px;margin:0 0 14px;font:italic 400 clamp(24px,2.4vw,34px)/1.1 var(--f);font-stretch:118%;break-after:avoid}
+.rgroup h2 small{font:400 9px var(--lab);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.rec .h{grid-template-columns:34% minmax(0,1fr) auto;gap:16px;align-items:start;padding:12px 0}
+.rec .lbl{font:400 13.5px/1.35 var(--f2,inherit);letter-spacing:0;text-transform:none;color:var(--mut)}
+.rec .who{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;font-weight:400;font-size:14px}
+.rec .who b{font-weight:600}
+.rec .who small{margin-left:0;font-size:12.5px}
+.rec .who em{flex-basis:100%;margin-top:3px;font-style:normal;font-size:12.5px;color:var(--mut)}
+.rec .val{font-size:17px;font-weight:400;color:var(--pur)}
+.rec:hover .who b{color:var(--yel)}
+.rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:4px;padding:5px 0}
+.rec li i{grid-column:1/-1;height:3px;width:calc(var(--w) * 100%);background:color-mix(in srgb,var(--pur) 70%,transparent)}
+.rec li:first-child i{background:var(--pur)}
+@media(max-width:900px){.rtops{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}}
+@media(max-width:760px){.rec .h{grid-template-columns:minmax(0,1fr) auto}.rec .lbl{grid-column:1/-1}.rnav{gap:4px 18px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.rnav button{white-space:nowrap}}
+table tfoot td{padding-top:14px;border:0}
 </style>
 </head>
 <body>
@@ -1043,7 +1075,7 @@ body.playing .filrow{display:none!important}
       <a class="tab" href="#mur">Vue d'ensemble</a>
       <a class="tab" href="#pilote" data-grp="1">Fiches</a>
       <a class="tab" href="#records">Records</a>
-      <a class="tab" href="index.html" id="raceLink">Une course</a>
+      <span class="tab off" id="raceLink" aria-disabled="true">Une course<small>Bientôt</small></span>
     </nav>
     <button class="tool" id="kb">Chercher<kbd>Ctrl K</kbd></button>
     <button class="tool" id="th" aria-controls="set" aria-expanded="false">Réglages</button>
@@ -1130,7 +1162,7 @@ body.playing .filrow{display:none!important}
 
   <section class="view" id="v-records">
     <div><p class="k">Le livre des records</p><h1 class="t">Les plus <em>grands</em></h1><p class="lede" id="ra"></p></div>
-    <div class="sec"><div class="rgroups" id="rg"></div></div>
+    <div class="rtops" id="rtop"></div><nav class="rnav" id="rnav" aria-label="Familles de records"></nav><div class="rgroups" id="rg"></div>
   </section>
 
   <p class="note" id="note"></p>
@@ -2468,7 +2500,7 @@ function drawPilot() {
   runCounts($('ph'));
   const bySeason = new Map(); ent.forEach(k => { const s = R[E.r[k]].season; if (!bySeason.has(s)) bySeason.set(s, []); bySeason.get(s).push(k); });
   const pos = Object.fromEntries(seasons.map(s => [s.season, s.position]));
-  $('cg').innerHTML = [...bySeason.entries()].map(([s, ks]) => `<div class="crow" data-ins="s|d:${di},y:${s}|f"><span class="y">${s}</span><div class="cells">${ks.map(k => `<i class="g ${glyph(E.f[k], E.o[k])}" data-k="${k}" data-ins="g|${E.r[k]}"></i>`).join('')}</div><span class="pos${pos[s] === 1 ? ' ch' : ''}">${pos[s] ? pos[s] + 'e' : ''}</span></div>`).join('');
+  $('cg').innerHTML = [...bySeason.entries()].map(([s, ks]) => `<div class="crow" data-ins="s|d:${di},y:${s}|f"><span class="y">${s}</span><div class="cells">${ks.map(k => `<i class="g ${glyph(E.f[k], E.o[k])}" data-k="${k}" data-ins="g|${E.r[k]}"></i>`).join('')}</div><span class="pos${pos[s] === 1 ? ' ch' : ''}">${pos[s] ? ordn(pos[s]) : ''}</span></div>`).join('');
   drawRankLine(seasons);
   const wc = new Map(); ent.forEach(k => { if (E.f[k] === 1) { const c = R[E.r[k]].ci; wc.set(c, (wc.get(c) || 0) + 1); } });
   const wcs = [...wc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8), wm = wcs[0]?.[1] || 1;
@@ -2649,10 +2681,10 @@ function drawCircuit() {
   $('ck').innerHTML = ks.map(([n, v], i) => { const d = byName(n); return `<button class="hb"${d ? ` data-ins="s|c:${ci},d:${dIdx[d.driverId]}|f|wins"` : ''} style="--c:${i ? 'var(--ink)' : 'var(--pur)'}"><span>${esc(n)}</span><div class="tr"><i style="width:${v / km * 100}%;animation-delay:${i * 40}ms"></i></div><b>${v}</b></button>`; }).join('');
 }
 function sortable(el, rows, cols, onPick, key) {
-  let asc = false;
+  let asc = false, all = false;
   const draw = () => { const s = [...rows].sort((a, b) => { const va = a[key] ?? (asc ? 1e12 : -1e12), vb = b[key] ?? (asc ? 1e12 : -1e12); return (va > vb ? 1 : va < vb ? -1 : 0) * (asc ? 1 : -1); });
-    el.innerHTML = '<thead><tr>' + cols.map(([k, l]) => `<th data-k="${k}"${k === key ? ` aria-sort="${asc ? 'ascending' : 'descending'}"` : ''}>${l}</th>`).join('') + '</tr></thead><tbody>' + s.map(r => `<tr class="click" data-i="${rows.indexOf(r)}">` + cols.map(([k, , f, tx]) => `<td${tx ? ' class="tx"' : ''}>${f ? f(r) : esc(r[k] ?? '')}</td>`).join('') + '</tr>').join('') + '</tbody>'; };
-  el.onclick = e => { const th = e.target.closest('th'); if (th) { asc = th.dataset.k === key ? !asc : false; key = th.dataset.k; draw(); return; } const tr = e.target.closest('tr.click'); if (tr) onPick(rows[+tr.dataset.i]); };
+    el.innerHTML = '<thead><tr>' + cols.map(([k, l]) => `<th data-k="${k}"${k === key ? ` aria-sort="${asc ? 'ascending' : 'descending'}"` : ''}>${l}</th>`).join('') + '</tr></thead><tbody>' + s.slice(0, all || s.length <= 18 ? s.length : 15).map(r => `<tr class="click" data-i="${rows.indexOf(r)}">` + cols.map(([k, , f, tx]) => `<td${tx ? ' class="tx"' : ''}>${f ? f(r) : esc(r[k] ?? '')}</td>`).join('') + '</tr>').join('') + '</tbody>' + (s.length > 18 ? `<tfoot><tr><td colspan="${cols.length}"><button class="lnk" data-more>${all ? 'Revenir aux 15 premiers' : `Voir les ${s.length}`}</button></td></tr></tfoot>` : ''); };
+  el.onclick = e => { if (e.target.closest('[data-more]')) { all = !all; draw(); return; } const th = e.target.closest('th'); if (th) { asc = th.dataset.k === key ? !asc : false; key = th.dataset.k; draw(); return; } const tr = e.target.closest('tr.click'); if (tr) onPick(rows[+tr.dataset.i]); };
   draw();
 }
 sortable($('ctb'), cRows, [['circuitName', 'Circuit'], ['country', 'Pays', null, 1], ['races', 'GP'], ['first_season', 'Depuis'], ['top_driver', 'Roi', r => r.top_driver ? `${esc(DR[dIdx[r.top_driver]]?.name || r.top_driver)} (${r.top_driver_wins})` : '', 1], ['pole_win_rate', 'Depuis la pole', r => pct(r.pole_win_rate, 0)], ['lowest_grid_win', 'De plus loin', r => r.lowest_grid_win ?? ''], ['dnf_rate', 'Abandons', r => pct(r.dnf_rate, 0)]], r => { go('circuit-' + slug(r.circuitId)); scrollTo({top: 0, behavior: 'smooth'}); }, 'races');
@@ -2660,10 +2692,22 @@ sortable($('ctb'), cRows, [['circuitName', 'Circuit'], ['country', 'Pays', null,
 /* ---------- records ---------- */
 const recVal = (r, v) => r.kind === 'pct' ? pct(v, 1) : r.kind === 'age' ? age(v) : r.kind === 'sec' ? num(v, 3) + ' s' : r.kind === 'grid' ? num(v) + 'e sur la grille' : r.kind === 'dec' ? num(v, 2) + (r.unit ? ' ' + r.unit : '') : pts(v) + (r.unit ? ' ' + r.unit : '');
 {
-  const groups = [...new Set(S.records.map(r => r.group))];
-  $('rg').innerHTML = groups.map(g => `<div class="rgroup"><h3>${esc(g)}</h3>` + S.records.filter(r => r.group === g && r.rows.length).map(r => { const t = r.rows[0], nm = x => r.table === 'seasons' ? DR[dIdx[x.name]]?.name || x.name : x.name;
-    const ins = x => { const y = parseInt(x.sub, 10); return r.table === 'drivers' ? `s|d:${dIdx[x.id]}|f` : r.table === 'constructors' ? `s|t:${tIdx[x.id]}|f` : r.table === 'driver_seasons' ? `s|y:${y},d:${dIdx[x.id]}|f` : r.table === 'constructor_seasons' ? `s|y:${y},t:${tIdx[x.id]}|f` : r.table === 'seasons' ? `s|y:${x.id}|f` : `g|${rIdx.get(x.id)}`; };
-    return `<div class="rec"><div class="h"><span class="lbl k">${esc(r.label)}</span><span class="who">${esc(nm(t))}${t.sub ? `<small>${esc(fr(t.sub))}</small>` : ''}</span><span class="val">${recVal(r, t.value)}</span></div><ol>${r.rows.map((x, i) => `<li style="animation-delay:${i * 30}ms" data-ins="${ins(x)}"><span>${esc(nm(x))}${x.sub ? ` <small>${esc(fr(x.sub))}</small>` : ''}</span><b>${recVal(r, x.value)}</b></li>`).join('')}</ol></div>`; }).join('') + '</div>').join('');
+  const groups = [...new Set(S.records.map(r => r.group))], gid = g => 'rg-' + groups.indexOf(g);
+  const nmOf = r => x => r.table === 'seasons' ? DR[dIdx[x.name]]?.name || x.name : x.name;
+  const insOf = r => x => { const y = parseInt(x.sub, 10); return r.table === 'drivers' ? `s|d:${dIdx[x.id]}|f` : r.table === 'constructors' ? `s|t:${tIdx[x.id]}|f` : r.table === 'driver_seasons' ? `s|y:${y},d:${dIdx[x.id]}|f` : r.table === 'constructor_seasons' ? `s|y:${y},t:${tIdx[x.id]}|f` : r.table === 'seasons' ? `s|y:${x.id}|f` : `g|${rIdx.get(x.id)}`; };
+  /* la barre de chaque ligne : la longueur dit l'écart avec le record, que le record soit le plus grand ou le plus petit chiffre */
+  const wOf = (r, v) => { const a = r.rows[0].value, b = r.rows.at(-1).value; return !a || !v ? 0 : a >= b ? v / a : a / v; };
+  $('rg').innerHTML = groups.map(g => { const R = S.records.filter(r => r.group === g && r.rows.length);
+    return `<section class="rgroup" id="${gid(g)}"><h2>${esc(g)}<small>${R.length} records</small></h2><div class="rrows">` + R.map(r => { const t = r.rows[0], s2 = r.rows[1], nm = nmOf(r), ins = insOf(r);
+      return `<div class="rec" data-key="${r.key}"><div class="h"><span class="lbl">${esc(r.label)}</span><span class="who"><b>${esc(nm(t))}</b>${t.sub ? `<small>${esc(fr(t.sub))}</small>` : ''}${s2 ? `<em>${s2.value === t.value ? 'à égalité avec' : 'devant'} ${esc(nm(s2))}${s2.sub && r.table !== 'drivers' && r.table !== 'constructors' ? ` (${esc(fr(s2.sub))})` : ''}, ${recVal(r, s2.value)}</em>` : ''}</span><span class="val">${recVal(r, t.value)}</span></div>`
+        + `<ol>${r.rows.map((x, i) => `<li style="animation-delay:${i * 30}ms" data-ins="${ins(x)}"><span>${esc(nm(x))}${x.sub ? ` <small>${esc(fr(x.sub))}</small>` : ''}</span><b>${recVal(r, x.value)}</b><i style="--w:${wOf(r, x.value).toFixed(3)}"></i></li>`).join('')}</ol></div>`; }).join('') + '</div></section>'; }).join('');
+  $('rnav').innerHTML = groups.map(g => `<button data-g="${gid(g)}">${esc(g)}</button>`).join('');
+  $('rnav').onclick = e => { const b = e.target.closest('button'); if (b) $(b.dataset.g)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
+  /* à la une : quatre records que tout le monde connaît, en grand */
+  const TOP = [['wins', 'victoires en carrière'], ['titles', 'titres mondiaux'], ['season_wins', 'victoires en une saison'], ['age_first_win', 'le plus jeune vainqueur']];
+  $('rtop').innerHTML = TOP.map(([k, l]) => { const r = S.records.find(x => x.key === k); if (!r?.rows.length) return ''; const t = r.rows[0], v = recVal(r, t.value);
+    return `<button class="rtop" data-key="${k}"><b>${esc(r.kind === 'age' ? v.replace(/ et .*/, '') : v.replace(/ [^ ]+$/, '') || v)}</b><span>${esc(l)}</span><small>${esc(nmOf(r)(t))}${t.sub && r.table !== 'drivers' ? ', ' + esc(fr(t.sub)) : ''}</small></button>`; }).join('');
+  $('rtop').onclick = e => { const b = e.target.closest('.rtop'); if (!b) return; const el = document.querySelector(`.rec[data-key="${b.dataset.key}"]`); if (!el) return; el.classList.add('open'); el.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'center'}); };
   const n = S.records.length, ham = S.records.filter(r => r.rows[0]?.id === 'hamilton').length;
   $('ra').innerHTML = `<b>${n}</b> records, chacun avec ses dix premiers.` + (ham ? ` Lewis Hamilton en détient <b>${ham}</b>.` : '');
   $('rg').onclick = e => { if (e.target.closest('li')) return; const r = e.target.closest('.rec'); if (r) r.classList.toggle('open'); };
