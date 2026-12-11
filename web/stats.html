@@ -11,10 +11,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&display=swap">
 <style>
 :root{color-scheme:dark;
-  --bg:light-dark(#F4F5F9,#07080B);--pan:light-dark(#FFFFFF,#0F1117);--ink:light-dark(#0C0E14,#F3F5FA);--mut:light-dark(#646B7D,#8A91A5);
-  --hair:light-dark(rgba(12,14,20,.12),rgba(255,255,255,.09));--soft:light-dark(rgba(12,14,20,.05),rgba(255,255,255,.05));
-  --acc:light-dark(#5B3DF5,#7C5CFF);--red:light-dark(#E11D48,#FF5470);--pur:light-dark(#4D7C0F,#C6FF3A);--grn:light-dark(#059669,#2FE6A7);--yel:light-dark(#0891B2,#4FE3FF);--blu:light-dark(#2563EB,#4C9DFF);--amb:light-dark(#B45309,#FFB93D);
-  --s0:light-dark(#DB2777,#FF5C93);--s1:var(--amb);--s2:var(--blu);--s3:var(--grn);--paper:var(--bg);
+  --bg:light-dark(#F5F2EB,#0F0E0C);--pan:light-dark(#FFFDF8,#181714);--ink:light-dark(#1B1915,#EFEAE0);--mut:light-dark(#6F695D,#958E81);
+  --hair:light-dark(rgba(27,25,21,.13),rgba(239,234,224,.1));--soft:light-dark(rgba(27,25,21,.055),rgba(239,234,224,.055));
+  --acc:light-dark(#B55B3A,#D4805F);--red:light-dark(#B3362E,#D9625A);--pur:light-dark(#96690A,#E2B458);--grn:light-dark(#3E7B57,#8CBF9F);--yel:light-dark(#2F5F8F,#9DB7D5);--blu:light-dark(#3D6A9E,#7FA3CF);--amb:light-dark(#8A6A1F,#C8B48A);
+  --s0:var(--acc);--s1:var(--pur);--s2:var(--blu);--s3:var(--grn);--paper:var(--bg);
   --f:'Saira','Inter',system-ui,sans-serif;--lab:'Michroma','Saira','Inter',sans-serif;
   --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.077 20.4%,1.121,1.149 24.3%,1.159,1.163 27%,1.154,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}
 :root[data-theme=light]{color-scheme:light}
@@ -56,10 +56,11 @@ nav::-webkit-scrollbar,.talk::-webkit-scrollbar,.meas::-webkit-scrollbar{display
 
 /* mesures et grand chiffre */
 .meas{display:flex;flex-wrap:wrap;gap:6px 3px}
+.chip[disabled]{opacity:.55;pointer-events:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;font:400 9px var(--lab);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--soft);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:color .2s,background .2s,transform .35s var(--spring);white-space:nowrap}
 .chip:hover{color:var(--ink)}
 .chip:active{transform:scale(.94)}
-.chip[aria-pressed=true]{background:var(--acc);color:#fff}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chip.fc{color:var(--ink)}
 .chip.fc i{width:6px;height:6px;border-radius:50%;background:var(--c,var(--yel))}
 .chip.fc svg{opacity:.55;width:9px;height:9px}
@@ -98,7 +99,7 @@ nav::-webkit-scrollbar,.talk::-webkit-scrollbar,.meas::-webkit-scrollbar{display
   .pn.in1 .fn i,.pn.in1 .py u,.pn.in1 .sk u{animation:growx .9s cubic-bezier(.2,.8,.2,1) both}
   .pn.in1 .cb svg,.pn.in1 .lc svg,.pn.in1 .mc,.pn.in1 .rgl,.pn.in1 .bb svg{animation:wipe 1.3s cubic-bezier(.3,.7,.2,1) both}
   .pn.in1 .pod i{animation:growy .8s var(--spring) both}
-  .pn.in1 .mp button,.pn.in1 .ck path,.pn.in1 .bb button,.pn.in1 .rl{animation:popin .6s var(--spring) both;animation-delay:calc(var(--i,0)*18ms + 200ms)}
+  .pn.in1 .mpi button,.pn.in1 .ck path,.pn.in1 .bb button,.pn.in1 .rl{animation:popin .6s var(--spring) both;animation-delay:calc(var(--i,0)*18ms + 200ms)}
   .ins.fresh>*:not(header){animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
   .ins.fresh>:nth-child(4){animation-delay:40ms}.ins.fresh>:nth-child(5){animation-delay:80ms}.ins.fresh>:nth-child(6){animation-delay:120ms}.ins.fresh>:nth-child(n+7){animation-delay:160ms}
 }
@@ -433,16 +434,75 @@ tr.click{cursor:pointer;transition:color .15s}tr.click:hover{color:var(--yel)}
 .bb button i{flex:none;width:3px;height:10px;background:var(--c);transform:skewX(-14deg)}
 .bb button b{font-weight:400;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .bb button:hover,.bb button.sel{color:var(--yel)}
-.mp{position:relative;aspect-ratio:290/108;overflow:hidden}
+.mpk{display:flex;flex-wrap:wrap;gap:14px 44px;align-items:end;margin:4px 0 18px}
+.mpk b{display:block;font:italic 300 34px/1 var(--f);font-stretch:118%;font-variant-numeric:tabular-nums}
+.mpk span{display:block;margin-top:6px;font-size:12px;font-weight:300;color:var(--mut)}
+.mpk .split{flex:1;min-width:260px}
+.mpk .split p{display:flex;gap:2px;height:8px}
+.mpk .split p button{min-width:3px;background:var(--c);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%);transition:opacity .2s}
+.mpk .split p button:hover{opacity:.7}
+.mpk .split span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
+.mpk .split i{width:7px;height:7px;margin-right:6px;background:var(--c);transform:skewX(-14deg)}
+.mpk .split em{width:16px}
+.mp{position:relative;aspect-ratio:290/108;overflow:hidden;margin-inline:calc(50% - 50vw);background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+body.ins-on .mp{margin-inline:0}
 .mpi{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.3,.7,.1,1)}
 .mpi svg{position:absolute;inset:0;width:100%;height:100%}
-.mpi path{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
-.mp button{position:absolute;transform:translate(-50%,-50%) scale(calc(1/var(--z,1)));border-radius:50%;background:color-mix(in srgb,var(--acc) 62%,transparent);box-shadow:inset 0 0 0 1px var(--acc);transition:transform .5s var(--spring),background .2s,opacity .2s}
-.mp button.z{background:var(--mut);box-shadow:none;opacity:.5}
-.mp button:hover{z-index:3;transform:translate(-50%,-50%) scale(calc(1.3/var(--z,1)));background:var(--yel);box-shadow:none;opacity:1}
-.mp button.sel{background:var(--yel);box-shadow:none}.mp button.dim{opacity:.25}
-.mp button.lb{z-index:2}
-.mp button.lb::after{content:attr(data-l);position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:11px;font-weight:500;white-space:nowrap;color:var(--ink);pointer-events:none}
+.mpi .land{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+.mpi .dots{fill:none;stroke:color-mix(in srgb,var(--ink) 26%,transparent);stroke-width:.62;stroke-linecap:round;stroke-dasharray:0 1.25}
+.mpi .route{fill:none;stroke:var(--pur);stroke-width:.22;stroke-linecap:round;opacity:.75}
+.mpi button{position:absolute;transform:translate(-50%,-50%) scale(calc(1/var(--z,1)));border-radius:50%;background:color-mix(in srgb,var(--acc) 58%,transparent);box-shadow:inset 0 0 0 1px var(--acc);transition:transform .5s var(--spring),background .2s,opacity .2s}
+.mpi button.hot{background:color-mix(in srgb,var(--pur) 62%,transparent);box-shadow:inset 0 0 0 1px var(--pur)}
+.mpi button.z{background:var(--mut);box-shadow:none;opacity:.55}
+.mpi button:hover{z-index:3;transform:translate(-50%,-50%) scale(calc(1.25/var(--z,1)));background:var(--yel);box-shadow:none;opacity:1}
+.mpi button.sel{background:var(--yel);box-shadow:none}.mpi button.dim{opacity:.25}
+.mpi button.lb{z-index:2}
+.mpi button.lb::after{content:attr(data-l);position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:11.5px;font-weight:500;white-space:nowrap;color:var(--ink);pointer-events:none}
+.mpl{position:absolute;left:max(14px,calc(50vw - 710px));bottom:14px;width:236px;list-style:none;padding:10px 14px;background:color-mix(in srgb,var(--bg) 74%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.ins-on .mpl{left:14px}
+.mpl button{display:grid;grid-template-columns:16px 22px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:4px 0;text-align:left;font-size:12.5px;transition:color .2s}
+.mpl em{font:italic 400 11px var(--f);color:var(--mut)}
+.mpl .trk{width:22px;height:22px}.mpl .trk path{stroke-width:5}
+.mpl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpl b{font-weight:500;font-variant-numeric:tabular-nums}
+.mpl li:first-child b{color:var(--pur)}
+.mpl button:hover{color:var(--yel)}.mpl button:hover path{stroke:var(--yel)}
+.ask{position:fixed;z-index:64;right:22px;bottom:22px;display:flex;align-items:center;gap:10px;padding:14px 24px 14px 20px;background:var(--ink);color:var(--bg);font:400 9.5px var(--lab);letter-spacing:.16em;text-transform:uppercase;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:transform .45s var(--spring),opacity .2s}
+.ask i{width:7px;height:7px;background:var(--acc);transform:skewX(-14deg);animation:beat 2.4s ease-in-out infinite}
+.ask:hover{transform:translateY(-3px)}
+.ask.off{opacity:0;pointer-events:none;transform:translateY(14px)}
+@keyframes beat{50%{opacity:.35}}
+.chat{position:fixed;z-index:75;right:22px;bottom:22px;display:flex;flex-direction:column;width:430px;max-width:calc(100vw - 24px);height:min(660px,calc(100dvh - 44px));background:color-mix(in srgb,var(--pan) 86%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:18px;box-shadow:inset 0 0 0 1px var(--hair),0 30px 80px rgba(0,0,0,.42);transform-origin:100% 100%;transform:translateY(18px) scale(.96);opacity:0;visibility:hidden;transition:transform .5s var(--spring),opacity .2s,visibility 0s .3s,right .45s cubic-bezier(.2,.8,.2,1)}
+.chat.on{transform:none;opacity:1;visibility:visible;transition:transform .5s var(--spring),opacity .2s,right .45s cubic-bezier(.2,.8,.2,1)}
+.chat header{display:flex;align-items:center;gap:10px;padding:15px 14px 13px 18px;box-shadow:0 1px 0 var(--hair)}
+.chat header b{display:block;font:400 10px var(--lab);letter-spacing:.2em;text-transform:uppercase}
+.chat header small{display:block;margin-top:4px;font-size:11.5px;font-weight:300;color:var(--mut)}
+#clog{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cm{max-width:90%;font-size:14px;line-height:1.5;overflow-wrap:anywhere;animation:rise .45s var(--spring)}
+.cm.u{align-self:flex-end;padding:9px 14px;background:var(--ink);color:var(--bg);border-radius:14px 14px 3px 14px}
+.cm.a{align-self:flex-start;font-weight:300}
+.cm.a b{font-weight:600}
+.cm .li{display:block;position:relative;padding-left:14px}
+.cm .li::before{content:'';position:absolute;left:0;top:.72em;width:7px;height:1px;background:var(--acc)}
+.cm small{display:block;margin-top:6px;font-size:11.5px;color:var(--mut)}
+.cm .lnk{display:block;margin-top:8px;color:var(--acc)}
+.cm .lnk:hover{color:var(--ink)}
+.cm.sg{max-width:100%;display:flex;flex-wrap:wrap;gap:6px}
+.cm.sg .chip{padding:8px 13px;font:400 12.5px var(--f);letter-spacing:0;text-transform:none;clip-path:none;border-radius:99px;white-space:normal;text-align:left;color:var(--ink)}
+.cm.sg .chip:hover{background:var(--ink);color:var(--bg)}
+.cm .wd{display:inline-flex;gap:4px;vertical-align:middle}
+.cm .wd i{width:5px;height:5px;border-radius:50%;background:var(--mut);animation:beat 1s ease-in-out infinite}
+.cm .wd i:nth-child(2){animation-delay:.16s}.cm .wd i:nth-child(3){animation-delay:.32s}
+.cm.wait small{display:inline;margin:0 0 0 8px}
+#cform{display:flex;gap:8px;padding:12px;box-shadow:0 -1px 0 var(--hair)}
+#cin{flex:1;min-width:0;padding:11px 14px;background:var(--soft);border-radius:12px;font-size:14px}
+#cin::placeholder{color:var(--mut)}
+#csend{padding:0 16px;background:var(--ink);color:var(--bg);border-radius:12px;font:400 9px var(--lab);letter-spacing:.14em;text-transform:uppercase}
+@media(min-width:1280px){body.ins-on .chat,body.ins-on .ask{right:462px}}
+@media(max-width:760px){.ask{right:12px;bottom:12px}.chat{right:0;bottom:0;width:100vw;max-width:100vw;height:min(78dvh,640px);border-radius:18px 18px 0 0}}
+.tip .tipk{float:right;width:58px;margin:0 0 4px 12px}
+.tip .tipk path{stroke:var(--bg);stroke-width:3.4}
+.tip i{font-style:normal;font-weight:600}
 .trk{display:block;width:100%;height:auto;overflow:visible}
 .trk path{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .trk circle{fill:var(--pur)}
@@ -524,7 +584,7 @@ tr.click{cursor:pointer;transition:color .15s}tr.click:hover{color:var(--yel)}
   .mr{grid-template-columns:44px minmax(0,1fr) 104px minmax(0,1fr) 44px;gap:8px;font-size:12px}.hb{grid-template-columns:minmax(0,120px) minmax(0,1fr) 40px}
   .dr button{grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr) 64px}.dr .mu,.dr .nu{display:none}
   .ring{grid-template-columns:104px minmax(0,1fr);gap:14px}.ring .dn{width:104px;height:104px}.sc{height:260px}#pr li small{display:none}}
-@media(max-width:760px){.chero{grid-template-columns:minmax(0,1fr)}.ctr{max-width:220px}.tg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 14px}.ins{top:auto;left:0;width:auto;height:84vh;padding:0 16px 30px;border-radius:18px 18px 0 0;box-shadow:inset 0 1px 0 var(--hair),0 -20px 60px rgba(0,0,0,.4);transform:translateY(104%)}.ins h2{font-size:28px}.rgl button span{display:none}.mh,.mr2{grid-template-columns:78px minmax(0,1fr) 46px;gap:6px}}
+@media(max-width:760px){.mpl{display:none}.mp{aspect-ratio:290/150}.mpk{gap:12px 26px}.mpk b{font-size:26px}.chero{grid-template-columns:minmax(0,1fr)}.ctr{max-width:220px}.tg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 14px}.ins{top:auto;left:0;width:auto;height:84vh;padding:0 16px 30px;border-radius:18px 18px 0 0;box-shadow:inset 0 1px 0 var(--hair),0 -20px 60px rgba(0,0,0,.4);transform:translateY(104%)}.ins h2{font-size:28px}.rgl button span{display:none}.mh,.mr2{grid-template-columns:78px minmax(0,1fr) 46px;gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -633,6 +693,12 @@ tr.click{cursor:pointer;transition:color .15s}tr.click:hover{color:var(--yel)}
 </div>
 <aside class="ins" id="ins" aria-label="Détail" aria-live="polite"></aside>
 <div class="pal" id="pal" role="dialog" aria-label="Recherche"><div class="pbox"><input id="pq" placeholder="Senna, Ferrari, Monaco, 1988" aria-label="Rechercher" autocomplete="off"><ul id="pr" role="listbox"></ul></div></div>
+<button class="ask" id="ask" aria-controls="chat"><i></i>Poser une question</button>
+<section class="chat" id="chat" aria-label="Poser une question aux données">
+  <header><div><b>Demander</b><small id="cmode"></small></div><span class="grow"></span><button class="chip" id="cdeep" hidden></button><button class="ib" id="cclose" aria-label="Fermer">✕</button></header>
+  <div id="clog" aria-live="polite"></div>
+  <form id="cform"><input id="cin" placeholder="Qui a gagné le plus souvent à Monaco ?" aria-label="Votre question" autocomplete="off" maxlength="400"><button id="csend">Envoyer</button></form>
+</section>
 <div class="tip" id="tip" role="status"></div>
 <script src="data/stats.js"></script>
 <script src="data/f1db.js"></script>
@@ -675,8 +741,13 @@ const LIV = {ferrari: '#E8002D', mercedes: '#00B8A0', red_bull: '#3671C6', mclar
   racing_point: '#E57FB5', force_india: '#F59B23', sauber: '#3FBF3F', haas: '#8E9296', audi: '#BB0A30', cadillac: '#B8921C',
   lotus_f1: '#B8962E', stewart: '#9A9A9A', hesketh: '#9A9A9A', wolf: '#55524A', eagle: '#1F4E9C', porsche: '#9A9A9A',
   kurtis_kraft: '#7A7A9A', lancia: '#2357A6', gordini: '#3264C8', talbot: '#2A4D9E'};
-const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 46% 54%)`; };
-const tcol = id => LIV[id] || hue(id);
+const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 30% 56%)`; };
+/* couleurs d'écurie adoucies vers un gris chaud : elles identifient sans crier */
+const soft = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, sa = 0;
+  if (d) { sa = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; }
+  return `hsl(${Math.round(h * 60)} ${Math.round(Math.min(sa, .62) * 62)}% ${Math.round(Math.min(.62, Math.max(.44, l)) * 100)}%)`; };
+const SOFT = Object.fromEntries(Object.entries(LIV).map(([k, v]) => [k, soft(v)]));
+const tcol = id => SOFT[id] || hue(id);
 const NAT = {British: 'Royaume-Uni', German: 'Allemagne', Dutch: 'Pays-Bas', French: 'France', Brazilian: 'Brésil', Spanish: 'Espagne', Austrian: 'Autriche',
   Finnish: 'Finlande', Italian: 'Italie', Australian: 'Australie', Argentine: 'Argentine', Argentinian: 'Argentine', American: 'États-Unis', 'New Zealander': 'Nouvelle-Zélande',
   Canadian: 'Canada', Swedish: 'Suède', Belgian: 'Belgique', Swiss: 'Suisse', 'South African': 'Afrique du Sud', Mexican: 'Mexique', Monegasque: 'Monaco',
@@ -865,7 +936,7 @@ const KINDS = [['y', 'Saisons'], ['d', 'Pilotes'], ['t', 'Écuries'], ['n', 'Nat
   ['cum', 'La montée'], ['mat', 'Tableau croisé'], ['bump', 'Le classement, décennie par décennie'], ['map', 'Carte du monde'], ['trk', 'Les tracés des circuits'], ['fun', 'De l\'engagement à la victoire'],
   ['strk', 'Les plus longues séries'], ['dist', 'La pyramide'], ['rev', 'Compte-tours'], ['reg', 'Frise des règnes']];
 const KOK = new Set(KINDS.map(k => k[0]));
-const DEF = [{k: 'y', s: 12}, {k: 'pod', s: 4}, {k: 'd', s: 4}, {k: 't', s: 4}, {k: 'map', s: 12}, {k: 'rec', s: 8}, {k: 'rev', s: 4}, {k: 'g', s: 8}, {k: 'o', s: 4, m: 'ent'}, {k: 'code', s: 12},
+const DEF = [{k: 'y', s: 12}, {k: 'map', s: 12}, {k: 'pod', s: 4}, {k: 'd', s: 4}, {k: 't', s: 4}, {k: 'rec', s: 8}, {k: 'rev', s: 4}, {k: 'g', s: 8}, {k: 'o', s: 4, m: 'ent'}, {k: 'code', s: 12},
   {k: 'heat', s: 5}, {k: 'scat', s: 7}, {k: 'cum', s: 8}, {k: 'n', s: 4}, {k: 'mat', s: 12}, {k: 'trk', s: 12}, {k: 'c', s: 4}, {k: 'a', s: 4}, {k: 'f', s: 4}, {k: 'bump', s: 8}, {k: 'fun', s: 4},
   {k: 'strk', s: 4}, {k: 'dist', s: 4}, {k: 'mo', s: 4}, {k: 'e', s: 4}, {k: 'reg', s: 12}, {k: 'rows', s: 8}, {k: 'x', s: 4}];
 const wall = $('wall');
@@ -876,9 +947,9 @@ const typeOf = p => DIM[p.k]?.type || p.k;
 const pinOk = (p, k) => !p.pin || DIM[p.pin.dim].key[k] === p.pin.key, pinBit = p => p.pin ? BIT[p.pin.dim] : 0;
 const splitOf = p => CMP && p.k !== CMP.dim && p.pin?.dim !== CMP.dim && (typeOf(p) === 'rank' || typeOf(p) === 'ord') ? CMP : null;
 const panelOf = el => { const a = el.closest('.pn'); return a && PANELS.find(p => p.el === a); };
-function save() { try { localStorage.setItem('f1-atlas-mur3', JSON.stringify(PANELS.map(({k, s, m, pin, n, e, x, y, c2}) => ({k, s, m, pin, n, e, x, y, c2})))); } catch {} }
+function save() { try { localStorage.setItem('f1-atlas-mur4', JSON.stringify(PANELS.map(({k, s, m, pin, n, e, x, y, c2}) => ({k, s, m, pin, n, e, x, y, c2})))); } catch {} }
 function load() {
-  try { const a = JSON.parse(localStorage.getItem('f1-atlas-mur3') || 'null'); if (!Array.isArray(a) || !a.length) return null;
+  try { const a = JSON.parse(localStorage.getItem('f1-atlas-mur4') || 'null'); if (!Array.isArray(a) || !a.length) return null;
     return a.filter(p => p && KOK.has(p.k)).map(p => ({k: p.k, s: [4, 5, 6, 7, 8, 12].includes(p.s) ? p.s : 4, m: MEAS[p.m] ? p.m : undefined, n: p.n === 20 ? 20 : undefined,
       pin: p.pin && BIT[p.pin.dim] && p.pin.key >= 0 && p.pin.key < DIM[p.pin.dim].size ? {dim: p.pin.dim, key: +p.pin.key} : undefined,
       e: ['d', 't', 'n', 'c', 'p'].includes(p.e) ? p.e : undefined, c2: ['y', 'x', 'g', 'f', 'a', 'mo', 'rd', 'e'].includes(p.c2) ? p.c2 : undefined, x: MEAS[p.x] ? p.x : undefined, y: MEAS[p.y] ? p.y : undefined}));
@@ -1165,6 +1236,7 @@ wall.addEventListener('click', e => {
     else if (act === 'size') { p.s = {4: 6, 5: 7, 6: 8, 7: 12, 8: 12, 12: 4}[p.s] || 4; save(); drawPanel(p); }
     else if (act === 'unpin') { p.pin = undefined; save(); drawPanel(p); }
     else if (act === 'zone') { p.z = a.dataset.v; drawPanel(p); }
+    else if (act === 'route') { p.route = p.route === 0 ? Y1 : 0; drawPanel(p); }
     else if (act === 'more') { p.n = p.n === 20 ? undefined : 20; save(); drawPanel(p); }
     else if (act === 'open') DIM[p.k].open(+rw.dataset.k);
     else if (act === 'burst') { e.stopPropagation(); openMenu(e, p.k, +rw.dataset.k, p); }
@@ -1383,19 +1455,48 @@ function trackSVG(ci, o = {}) {
   return `<svg class="trk${o.cls ? ' ' + o.cls : ''}" viewBox="-6 -6 112 112" aria-hidden="true"><path d="${d}" pathLength="1"/>${o.lap && !calm ? `<circle r="${o.dot || 2.6}"><animateMotion dur="${o.lap}s" repeatCount="indefinite" path="${d}"/></circle>` : ''}</svg>`;
 }
 const MAPF = {x0: -130, w: 290, t0: 64, h: 108}, ZONES = {w: ['Monde', -130, 160, 64, -44], e: ['Europe', -11, 31, 60, 35], n: ['Amérique du Nord', -125, -65, 52, 15], s: ['Asie et Golfe', 30, 146, 47, -3]};
+const REGS = [['Europe', 'e', ['UK', 'Italy', 'Germany', 'France', 'Spain', 'Belgium', 'Netherlands', 'Monaco', 'Austria', 'Hungary', 'Portugal', 'Sweden', 'Switzerland', 'Russia']], ['Amériques', 'n', ['USA', 'Canada', 'Mexico', 'Brazil', 'Argentina']],
+  ['Asie et Golfe', 's', ['Japan', 'China', 'Malaysia', 'Singapore', 'Korea', 'India', 'Bahrain', 'UAE', 'Saudi Arabia', 'Qatar', 'Azerbaijan', 'Turkey']], ['Afrique', 'w', ['South Africa', 'Morocco']], ['Océanie', 'w', ['Australia']]];
+const regOf = c => REGS.findIndex(r => r[2].includes(c.country));
+/* les terres en trame de points : la forme des continents est échantillonnée une fois sur un canevas */
+let DOTS = null;
+function landDots() {
+  if (DOTS != null) return DOTS; DOTS = '';
+  try { const k = 4, st = 1.25, cv = document.createElement('canvas'); cv.width = MAPF.w * k; cv.height = MAPF.h * k; const cx = cv.getContext('2d', {willReadFrequently: true}); cx.scale(k, k); cx.translate(-(MAPF.x0 + 180), -(90 - MAPF.t0)); cx.fill(new Path2D(GEO.land));
+    const px = cx.getImageData(0, 0, cv.width, cv.height).data, out = [];
+    for (let y = st / 2; y < MAPF.h; y += st) { let run = -1; for (let x = st / 2; x < MAPF.w + st; x += st) { const on = x < MAPF.w && px[(Math.floor(y * k) * cv.width + Math.floor(x * k)) * 4 + 3] > 120;
+      if (on && run < 0) run = x; else if (!on && run >= 0) { out.push(`M${+(run + MAPF.x0 + 180).toFixed(2)} ${+(y + 90 - MAPF.t0).toFixed(2)}h${+(x - st - run + .01).toFixed(2)}`); run = -1; } } }
+    DOTS = out.join(''); } catch {}
+  return DOTS;
+}
+const mapXY = c => [(c.lon - MAPF.x0) / MAPF.w * 100, (MAPF.t0 - c.lat) / MAPF.h * 100];
+function circTip(ci) {
+  const c = CI[ci], row = CIT.find(x => x.circuitId === c.id), top = row?.top_driver && DR[dIdx[row.top_driver]];
+  return `${trackSVG(ci, {cls: 'tipk'})}<b>${esc(c.name)}</b>${esc(c.city)}, ${esc(PAYS[c.country] || c.country)}` + (row ? `<br>${row.races} Grands Prix, de ${row.first_season} à ${row.last_season}${top ? `<br>Roi du circuit : ${esc(top.name)}, ${row.top_driver_wins} victoires` : ''}${row.pole_win_rate != null ? `<br>${pct(row.pole_win_rate, 0)} des victoires depuis la pole` : ''}` : '');
+}
+addEventListener('pointermove', e => { const t = e.target.closest?.('[data-tc]'); if (t) showTip(e, circTip(+t.dataset.tc) + `<br><i>${esc(t.dataset.v)}</i>`); });
 function drawMap(p) {
-  const {rows, M, rated} = rank1('c', p.m || MES, {pin: p.pin}), val = new Map(rows.map(r => [r.key, r.v])), mx = Math.max(1e-9, ...rows.map(r => Math.abs(r.v))), sel = FIL.c;
+  const mk = p.m || MES, {rows, M, rated} = rank1('c', mk, {pin: p.pin}), val = new Map(rows.map(r => [r.key, r.v])), mx = Math.max(1e-9, ...rows.map(r => Math.abs(r.v))), sel = FIL.c;
   const zk = ZONES[p.z] ? p.z : 'w', [, l0, l1, t, b] = ZONES[zk], z = Math.min(MAPF.w / (l1 - l0), MAPF.h / (t - b)), cx = ((l0 + l1) / 2 - MAPF.x0) / MAPF.w, cy = (MAPF.t0 - (t + b) / 2) / MAPF.h;
   const tx = Math.min(0, Math.max(1 - z, .5 - cx * z)) * 100, ty = Math.min(0, Math.max(1 - z, .5 - cy * z)) * 100, tf = `translate(${tx.toFixed(2)}%,${ty.toFixed(2)}%) scale(${z.toFixed(3)})`;
-  const inZone = c => c.lon >= l0 && c.lon <= l1 && c.lat <= t && c.lat >= b, lab = new Set(), spots = []; for (const r of rows) { const c = CI[r.key]; if (!inZone(c) || lab.size >= 14) continue; const x = (c.lon - l0) / (l1 - l0), y = (t - c.lat) / (t - b); if (spots.some(q => Math.abs(q[0] - x) < .11 && Math.abs(q[1] - y) < .07)) continue; spots.push([x, y]); lab.add(r.key); }
-  p.x2.innerHTML = Object.entries(ZONES).map(([k, [l]]) => `<button class="chip" data-a="zone" data-v="${k}" aria-pressed="${k === zk}">${l}</button>`).join('');
-  const prev = p.b.querySelector('.mpi')?.style.transform, pz = p.b.querySelector('.mp')?.style.getPropertyValue('--z');
-  p.b.innerHTML = `<div class="mp" style="--z:${pz || z.toFixed(3)}"><div class="mpi" style="transform:${prev || tf}"><svg viewBox="${MAPF.x0 + 180} ${90 - MAPF.t0} ${MAPF.w} ${MAPF.h}" preserveAspectRatio="none"><path d="${GEO.land}"/></svg>`
-    + CI.filter(c => c.lat != null && c.lon != null).sort((a, b) => Math.abs(val.get(b.i) || 0) - Math.abs(val.get(a.i) || 0)).map((c, i) => { const v = val.get(c.i), s = v ? 7 + 30 * Math.sqrt(Math.abs(v) / mx) : 4;
-      return `<button class="${v ? '' : 'z'}${lab.has(c.i) ? ' lb' : ''}${sel.has(c.i) ? ' sel' : sel.size ? ' dim' : ''}" data-fk="c:${c.i}" data-l="${esc(c.city)}" aria-label="${esc(c.name)}" data-t="<b>${esc(c.name)}</b>${esc(c.city)}, ${esc(PAYS[c.country] || c.country)}<br>${fmtV(M, v ?? 0, rated)} ${unit(M, rated)}" style="left:${((c.lon - MAPF.x0) / MAPF.w * 100).toFixed(2)}%;top:${((MAPF.t0 - c.lat) / MAPF.h * 100).toFixed(2)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--i:${Math.min(i, 40)}"></button>`; }).join('') + '</div></div>';
-  if (prev && prev !== tf) { p.b.offsetWidth; const mp = p.b.firstChild; mp.style.setProperty('--z', z.toFixed(3)); mp.firstChild.style.transform = tf; }
-  p.say = rows[0] ? `${B(CI[rows[0].key].city || CI[rows[0].key].name)} en tête sur la carte : ${fmtV(M, rows[0].v, rated)} ${unit(M, rated)}` : 'Rien dans cette sélection';
-  p.ft.innerHTML = `<span>${rows.length} circuits comptent dans la sélection. La taille du disque suit la mesure. Touchez un circuit pour filtrer le mur et ouvrir son détail.</span>`;
+  const inZone = c => c.lon >= l0 && c.lon <= l1 && c.lat <= t && c.lat >= b, lab = new Set(), spots = []; for (const r of rows) { const c = CI[r.key]; if (!inZone(c) || lab.size >= 18) continue; const x = (c.lon - l0) / (l1 - l0), y = (t - c.lat) / (t - b); if (spots.some(q => Math.abs(q[0] - x) < .09 && Math.abs(q[1] - y) < .055)) continue; spots.push([x, y]); lab.add(r.key); }
+  /* le calendrier d'une saison, tracé de manche en manche */
+  const ry = FIL.y.size === 1 ? [...FIL.y][0] : p.route === 0 ? 0 : p.route || Y1, legs = ry ? R.filter(r => r.season === ry).map(r => CI[r.ci]).filter(c => c.lat != null) : [];
+  let route = ''; for (let i = 1; i < legs.length; i++) { const a = legs[i - 1], c = legs[i], x1 = a.lon + 180, y1 = 90 - a.lat, x2 = c.lon + 180, y2 = 90 - c.lat, d = Math.hypot(x2 - x1, y2 - y1); route += `${i > 1 ? '' : `M${x1.toFixed(1)} ${y1.toFixed(1)}`}Q${((x1 + x2) / 2).toFixed(1)} ${((y1 + y2) / 2 - d * .2).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; }
+  /* la répartition par continent */
+  const add = !M.avg && !rated, reg = REGS.map(() => 0), ctry = new Set(); let tot = 0; rows.forEach(r => { const c = CI[r.key], g = regOf(c); ctry.add(c.country); if (g >= 0 && add) { reg[g] += r.v; tot += r.v; } });
+  const best = reg.indexOf(Math.max(...reg)), RC = ['var(--acc)', 'var(--pur)', 'var(--blu)', 'var(--grn)', 'var(--amb)'];
+  p.x2.innerHTML = Object.entries(ZONES).map(([k, [l]]) => `<button class="chip" data-a="zone" data-v="${k}" aria-pressed="${k === zk}">${l}</button>`).join('') + `<span class="grow"></span><button class="chip" data-a="route" aria-pressed="${!!ry}"${FIL.y.size === 1 ? ' disabled' : ''}>Calendrier ${ry || Y1}</button>`;
+  const prev = p.b.querySelector('.mpi')?.style.transform, pz = p.b.querySelector('.mp')?.style.getPropertyValue('--z'), top = rows.slice(0, 6);
+  p.b.innerHTML = `<div class="mpk"><div><b>${rows.length}</b><span>circuits dans la sélection</span></div><div><b>${ctry.size}</b><span>pays hôtes</span></div>${add && tot ? `<div><b>${pct(reg[best] / tot, 0)}</b><span>des ${esc(unit(M, false))} en ${esc(REGS[best][0])}</span></div><div class="split"><p>${REGS.map((r, i) => reg[i] ? `<button data-a="zone" data-v="${r[1]}" style="flex:${reg[i]};--c:${RC[i]}" data-t="<b>${r[0]}</b>${fmtV(M, reg[i], false)} ${esc(unit(M, false))}, ${pct(reg[i] / tot, 0)}"></button>` : '').join('')}</p><span>${REGS.map((r, i) => reg[i] ? `<i style="--c:${RC[i]}"></i>${r[0]} ${pct(reg[i] / tot, 0)}` : '').filter(Boolean).join('<em></em>')}</span></div>` : ''}</div>`
+    + `<div class="mp" style="--z:${pz || z.toFixed(3)}"><div class="mpi" style="transform:${prev || tf}"><svg viewBox="${MAPF.x0 + 180} ${90 - MAPF.t0} ${MAPF.w} ${MAPF.h}" preserveAspectRatio="none">${landDots() ? `<path class="dots" d="${landDots()}"/>` : `<path class="land" d="${GEO.land}"/>`}${route ? `<path class="route" d="${route}"/>` : ''}</svg>`
+    + CI.filter(c => c.lat != null && c.lon != null).sort((a, b) => Math.abs(val.get(b.i) || 0) - Math.abs(val.get(a.i) || 0)).map((c, i) => { const v = val.get(c.i), s = v ? 8 + 38 * Math.sqrt(Math.abs(v) / mx) : 4, [x, y] = mapXY(c);
+      return `<button class="${v ? '' : 'z'}${lab.has(c.i) ? ' lb' : ''}${sel.has(c.i) ? ' sel' : sel.size ? ' dim' : ''}${i ? '' : ' hot'}" data-fk="c:${c.i}" data-tc="${c.i}" data-v="${fmtV(M, v ?? 0, rated)} ${esc(unit(M, rated))}" data-l="${esc(c.city)}${v && lab.has(c.i) ? ' ' + fmtV(M, v, rated) : ''}" aria-label="${esc(c.name)}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--i:${Math.min(i, 40)}"></button>`; }).join('') + '</div>'
+    + `<ol class="mpl">${top.map((r, i) => `<li><button data-fk="c:${r.key}" data-tc="${r.key}" data-v="${fmtV(M, r.v, rated)} ${esc(unit(M, rated))}"><em>${i + 1}</em>${trackSVG(r.key) || '<svg class="trk"></svg>'}<span>${esc(CI[r.key].city || CI[r.key].name)}</span><b>${fmtV(M, r.v, rated)}</b></button></li>`).join('')}</ol></div>`;
+  const rt = p.b.querySelector('.route'); if (rt && p.rShown !== ry && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const L = rt.getTotalLength(); rt.style.strokeDasharray = L; rt.animate([{strokeDashoffset: L}, {strokeDashoffset: 0}], {duration: 2800, delay: 250, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards'}).onfinish = () => { rt.style.strokeDasharray = ''; }; } p.rShown = ry;
+  if (prev && prev !== tf) { p.b.offsetWidth; const mp = p.b.querySelector('.mp'); mp.style.setProperty('--z', z.toFixed(3)); mp.firstChild.style.transform = tf; }
+  p.say = rows[0] ? `${B(CI[rows[0].key].city || CI[rows[0].key].name)} en tête sur la carte : ${fmtV(M, rows[0].v, rated)} ${unit(M, rated)}${add && tot ? `, et ${pct(reg[best] / tot, 0)} du total en ${esc(REGS[best][0])}` : ''}` : 'Rien dans cette sélection';
+  p.ft.innerHTML = `<span>La taille du disque suit la mesure. ${ry ? `Le trait relie les ${legs.length} manches de ${ry} dans l'ordre du calendrier. ` : ''}Survolez un circuit pour sa fiche, touchez-le pour filtrer le mur et ouvrir son détail.</span>`;
 }
 function drawTrk(p) {
   const {rows, M, rated} = rank1('c', p.m || MES, {pin: p.pin}), L = rows.filter(r => TRK[r.key]).slice(0, p.n === 20 ? 40 : p.s > 6 ? 16 : 6), sel = FIL.c;
@@ -1728,6 +1829,217 @@ addEventListener('keydown', e => {
   }
   if (VIEW === 'saison' && !typing) { if (e.key === 'ArrowLeft') stepSeason(-1); if (e.key === 'ArrowRight') stepSeason(1); }
 });
+/* ---------- demander : un assistant qui interroge les mêmes chiffres que le mur ---------- */
+const QDIM = {total: 'all', pilote: 'd', ecurie: 't', saison: 'y', circuit: 'c', nation_pilote: 'n', pays_hote: 'p', grille: 'g', arrivee: 'f', age: 'a', decennie: 'x', issue: 'o', domicile: 'h', mois: 'mo', manche: 'rd', experience: 'e', generation: 'b', nation_ecurie: 'tn'};
+const OUTK = ['classe', 'casse', 'accident', 'autre', 'disqualifie', 'non_partant'];
+const nk = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const LOOK = {
+  d: DR.map(d => ({k: d.i, id: d.id, n: nk(d.name), w: (dStat[d.id]?.starts || 0) + (dStat[d.id]?.wins || 0) * 8})),
+  t: TE.map(t => ({k: t.i, id: t.id, n: nk(t.name), w: (cStat[t.id]?.races || 0) + (cStat[t.id]?.wins || 0) * 8})),
+  c: CI.map(c => ({k: c.i, id: c.id, n: nk(`${c.name} ${c.city} ${PAYS[c.country] || ''} ${c.country}`), w: 0})),
+  n: NATS.map((n, i) => ({k: i, id: n, n: nk(`${fr(n)} ${n}`), w: 0})),
+  p: CTRY.map((n, i) => ({k: i, id: n, n: nk(`${PAYS[n] || ''} ${n}`), w: 0})),
+  tn: TNATS.map((n, i) => ({k: i, id: n, n: nk(`${fr(n)} ${n}`), w: 0})),
+};
+{ const cw = agg('c', 'gp', {free: true}); LOOK.c.forEach(c => { c.w = cw.nu[c.k]; }); const nw = agg('n', 'starts', {free: true}); LOOK.n.forEach(c => { c.w = nw.nu[c.k]; }); }
+function findKey(dim, name) {
+  const q = nk(name), L = LOOK[dim]; if (!q) return null;
+  const byId = L.find(x => nk(x.id) === q); if (byId) return byId.k;
+  const tk = q.split(' '), hit = L.filter(x => { const w = x.n.split(' '); return tk.every(t => w.some(v => v === t || (t.length >= 4 && v.startsWith(t.slice(0, Math.max(4, t.length - 2)))))); });
+  if (!hit.length) return null;
+  hit.sort((a, b) => (b.n === q) - (a.n === q) || b.w - a.w); return hit[0].k;
+}
+const need = (dim, name, what) => { const k = findKey(dim, name); if (k == null) throw new Error(`${what} introuvable : « ${name} ». Essaie un autre nom.`); return k; };
+/* filtres d'une question -> ensembles par axe */
+function toSets(f = {}) {
+  const S = {}, add = (d, k) => { (S[d] ||= new Set()).add(k); }, arr = v => v == null ? [] : Array.isArray(v) ? v : [v], int = v => Math.round(Number(v));
+  arr(f.pilotes).forEach(n => add('d', need('d', n, 'Pilote'))); arr(f.ecuries).forEach(n => add('t', need('t', n, 'Écurie'))); arr(f.circuits).forEach(n => add('c', need('c', n, 'Circuit')));
+  arr(f.nations_pilotes).forEach(n => add('n', need('n', n, 'Nation'))); arr(f.pays_hotes).forEach(n => add('p', need('p', n, 'Pays'))); arr(f.nations_ecuries).forEach(n => add('tn', need('tn', n, 'Nation')));
+  const rng = (d, lo, hi, a, b) => { if (lo == null && hi == null) return; const x = lo == null ? a : Math.max(a, int(lo)), y = hi == null ? b : Math.min(b, int(hi)); for (let v = x; v <= y; v++) add(d, v); if (!S[d]) S[d] = new Set([-1]); };
+  rng('y', f.saison_min, f.saison_max, Y0, Y1); rng('g', f.grille_min, f.grille_max, 1, 40); rng('f', f.arrivee_min, f.arrivee_max, 1, 40); rng('a', f.age_min, f.age_max, 15, 60);
+  arr(f.mois).forEach(m => add('mo', int(m))); arr(f.issues).forEach(o => { const i = OUTK.indexOf(nk(o).replace(' ', '_')); if (i >= 0) add('o', i); });
+  if (f.domicile != null) add('h', f.domicile ? 1 : 0);
+  return S;
+}
+function withSets(S, fn) { const keep = {}; FK.forEach(d => { keep[d] = FIL[d]; FIL[d] = S[d] || new Set(); }); buildMask(); try { return fn(); } finally { FK.forEach(d => { FIL[d] = keep[d]; }); buildMask(); } }
+const setsText = S => withSets(S, () => selText());
+function runStat(q) {
+  const mk = MEAS[q.mesure] ? q.mesure : null; if (!mk) throw new Error('Mesure inconnue. Mesures possibles : ' + MKEYS.join(', '));
+  const dim = QDIM[q.par || 'total']; if (!dim) throw new Error('Axe inconnu. Axes possibles : ' + Object.keys(QDIM).join(', '));
+  const M = MEAS[mk], S = toSets(q.filtres), rated = !!q.par_depart && !M.avg && !M.st && !M.dist, lim = Math.max(1, Math.min(40, Number(q.limite) || 10)), minS = Math.max(0, Number(q.departs_min) || 0);
+  return withSets(S, () => {
+    const tot = agg('all', mk, {ign: 0}), out = {mesure: M.l + (rated ? ' par départ' : ''), selection: selText(), total: M.avg ? (tot.de[0] ? +(tot.nu[0] / tot.de[0]).toFixed(3) : null) : rated ? (tot.st[0] ? +(tot.nu[0] / tot.st[0]).toFixed(4) : null) : +tot.nu[0].toFixed(1), departs: tot.st[0]};
+    if (dim === 'all') return out;
+    const a = agg(dim, mk, {ign: 0}), D = DIM[dim], rows = [];
+    for (let k = 0; k < D.size; k++) { const st = a.st[k]; if (M.avg ? !a.de[k] : !st && !a.nu[k]) continue; if (st < minS) continue; const v = M.avg ? a.nu[k] / a.de[k] : rated ? (st ? a.nu[k] / st : null) : a.nu[k]; if (v == null) continue; rows.push({nom: capF(D.lab(k)), valeur: +v.toFixed(rated || M.avg ? 4 : 1), departs: st}); }
+    const asc = q.ordre ? q.ordre === 'asc' : !!M.low; rows.sort((x, y) => asc ? x.valeur - y.valeur : y.valeur - x.valeur);
+    if (['y', 'x', 'a', 'g', 'f', 'mo', 'rd', 'e', 'b'].includes(dim) && q.ordre === 'chrono') rows.sort((x, y) => x.nom.localeCompare(y.nom, 'fr', {numeric: true}));
+    out.par = q.par; out.nb_lignes = rows.length; out.lignes = rows.slice(0, lim); return out;
+  });
+}
+function runSeries(q) {
+  const mk = MEAS[q.mesure] && !MEAS[q.mesure].avg && !MEAS[q.mesure].st && !MEAS[q.mesure].dist ? q.mesure : 'wins';
+  return withSets(toSets(q.filtres), () => ({mesure: MEAS[mk].l, selection: selText(), series: streaks(mk, null, true).slice(0, 8).map(z => ({pilote: DR[z.d].name, courses_de_suite: z.n, de: `${CI[R[z.a].ci].city} ${R[z.a].season}`, a: `${CI[R[z.b].ci].city} ${R[z.b].season}`}))}));
+}
+const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ''));
+function raceOf(q) {
+  const y = Math.round(Number(q.saison)), L = R.filter(r => r.season === y); if (!L.length) throw new Error(`Pas de course en ${q.saison}. Saisons : ${Y0} à ${Y1}.`);
+  if (q.manche != null) { const r = L.find(x => x.round === Math.round(Number(q.manche))); if (r) return r; }
+  const t = nk(q.nom).split(' ').filter(Boolean), hit = L.find(r => { const s = nk(`${r.name} ${CI[r.ci].name} ${CI[r.ci].city} ${PAYS[CI[r.ci].country] || ''} ${CI[r.ci].country}`); return t.length && t.every(w => s.includes(w.slice(0, Math.max(4, w.length - 2)))); });
+  if (!hit) throw new Error(`Course introuvable en ${y}. Manches : ` + L.map(r => `${r.round} ${CI[r.ci].city}`).join(', '));
+  return hit;
+}
+function runFiche(q) {
+  const ty = nk(q.type);
+  if (ty === 'pilote') { const d = DR[need('d', q.nom, 'Pilote')]; return clean({...dStat[d.id], coequipiers: TM.filter(t => t.driverId_a === d.id || t.driverId_b === d.id).map(t => { const me = t.driverId_a === d.id; return `${t.season} ${me ? t.name_b : t.name_a} : ${me ? t.race_a : t.race_b}-${me ? t.race_b : t.race_a}`; }).join(' ; ')}); }
+  if (ty === 'ecurie') { const t = TE[need('t', q.nom, 'Écurie')]; return clean({...cStat[t.id]}); }
+  if (ty === 'circuit') { const c = CI[need('c', q.nom, 'Circuit')], row = CIT.find(x => x.circuitId === c.id) || {}; return clean({...row, longueur_trace_actuel_m: TRK[c.i]?.m, derniers_vainqueurs: RACES.filter(r => r.circuitId === c.id).sort((a, b) => b.season - a.season).slice(0, 6).map(r => `${r.season} ${r.winner_name} (${r.winner_team})`).join(' ; ')}); }
+  if (ty === 'saison') { const y = Math.round(Number(q.saison ?? q.nom)), s = seasonOf[y]; if (!s) throw new Error(`Saison inconnue. Saisons : ${Y0} à ${Y1}.`);
+    return clean({...s, classement_pilotes: DSEAS.filter(d => d.season === y && d.position).sort((a, b) => a.position - b.position).slice(0, 10).map(d => `${d.position}. ${d.name} (${d.team}) ${d.official_points ?? d.points} pts, ${d.wins} v.`).join(' ; '),
+      classement_ecuries: CSEAS.filter(c => c.season === y && c.position).sort((a, b) => a.position - b.position).slice(0, 6).map(c => `${c.position}. ${c.name} ${c.points} pts, ${c.wins} v.`).join(' ; '),
+      courses: RACES.filter(r => r.season === y).sort((a, b) => a.round - b.round).map(r => `${r.round}. ${String(r.raceName).replace(' Grand Prix', '')} : ${r.winner_name}`).join(' ; ')}); }
+  if (ty === 'course') { const r = raceOf(q), x = RX[r.i] || {}, ks = []; for (let k = rFrom[r.i]; k < rFrom[r.i + 1]; k++) ks.push(k); ks.sort((a, b) => (eF[a] || 99) - (eF[b] || 99));
+    return clean({course: `${r.season} ${r.name}`, manche: r.round, date: r.date, circuit: CI[r.ci].name, pole: DR[E.d[ks.find(k => E.pl[k])]]?.name, meilleur_tour: DR[E.d[ks.find(k => E.fl[k])]]?.name, ecart_s: x.margin_s, au_depart: x.starters, classes: x.classified, abandons: x.dnfs,
+      classement: ks.slice(0, Math.min(26, Math.max(10, Number(q.limite) || 10))).map(k => `${E.o[k] === O.classified ? E.f[k] : OUT[E.o[k]]}. ${DR[E.d[k]].name} (${TE[E.t[k]].name}), grille ${eG[k] || 'stands'}${E.p[k] ? `, ${pts(E.p[k])} pts` : ''}`).join(' ; ')}); }
+  if (ty === 'duel') { const a = need('d', q.nom, 'Pilote'), b = need('d', q.nom2, 'Pilote'), at = new Map(); let wa = 0, wb = 0, n = 0;
+    for (let k = 0; k < NE; k++) { if (!eS[k]) continue; const s = E.d[k] === a ? 0 : E.d[k] === b ? 1 : -1; if (s < 0) continue; const m = at.get(E.r[k]) || [null, null]; m[s] = Math.min(m[s] ?? 99, eF[k] || 99); at.set(E.r[k], m); }
+    at.forEach(m => { if (m[0] == null || m[1] == null || (m[0] === 99 && m[1] === 99)) return; n++; if (m[0] < m[1]) wa++; else if (m[1] < m[0]) wb++; });
+    const col = ['starts', 'wins', 'poles', 'podiums', 'points', 'titles', 'fastest_laps', 'win_rate', 'dnfs'], pick = d => Object.fromEntries(col.map(c => [c, dStat[DR[d].id]?.[c] ?? 0]));
+    return {[DR[a].name]: pick(a), [DR[b].name]: pick(b), courses_disputees_ensemble: n, [`devant_${last(DR[a].name)}`]: wa, [`devant_${last(DR[b].name)}`]: wb,
+      coequipiers: TM.filter(t => [t.driverId_a, t.driverId_b].includes(DR[a].id) && [t.driverId_a, t.driverId_b].includes(DR[b].id)).map(t => `${t.season} ${t.name_a} ${t.race_a}-${t.race_b} ${t.name_b}`).join(' ; ') || 'jamais'}; }
+  throw new Error('Type inconnu. Types : pilote, ecurie, circuit, saison, course, duel.');
+}
+const recRows = (r, n) => r.rows.slice(0, n).map((x, i) => `${i + 1}. ${r.table === 'seasons' ? DR[dIdx[x.name]]?.name || x.name : x.name}${x.sub ? ` (${fr(x.sub)})` : ''} : ${recVal(r, x.value)}`);
+function runRecords(q) {
+  const t = nk(q.mot).split(' ').filter(Boolean), val = (r, x) => recVal(r, x.value);
+  const L = S.records.filter(r => !t.length || t.every(w => nk(`${r.label} ${r.group}`).includes(w.slice(0, Math.max(4, w.length - 2)))));
+  if (!t.length || L.length > 12) return {records_disponibles: (L.length ? L : S.records).map(r => r.label), conseil: 'Rappelle l\'outil avec un mot plus précis pour lire un record.'};
+  if (!L.length) return {aucun: true, records_disponibles: S.records.map(r => r.label)};
+  return L.map(r => ({record: r.label, classement: recRows(r, Math.max(3, Math.min(10, Number(q.limite) || 5))).join(' ; ')}));
+}
+function runShow(q) {
+  const v = nk(q.vue || 'mur');
+  if (v === 'pilote') return DIM.d.open(need('d', q.nom, 'Pilote')), 'Fiche ouverte.';
+  if (v === 'ecurie') return DIM.t.open(need('t', q.nom, 'Écurie')), 'Fiche ouverte.';
+  if (v === 'circuit') return DIM.c.open(need('c', q.nom, 'Circuit')), 'Fiche ouverte.';
+  if (v === 'saison') return go('saison-' + Math.round(Number(q.saison ?? q.nom))), 'Saison ouverte.';
+  if (v === 'duel') return go(`duel-${slug(DR[need('d', q.nom, 'Pilote')].id)}-vs-${slug(DR[need('d', q.nom2, 'Pilote')].id)}`), 'Duel ouvert.';
+  if (v === 'course') return insOpen({t: 'g', ri: raceOf(q).i}), 'Course ouverte.';
+  if (v === 'records') return go('records'), 'Records ouverts.';
+  const set = toSets(q.filtres); FK.forEach(d => { FIL[d] = set[d] || new Set(); }); if (MEAS[q.mesure]) MES = q.mesure; RATE = !!q.par_depart; insClose(); go('mur'); scrollTo({top: 0, behavior: 'smooth'});
+  return 'Mur filtré : ' + selText();
+}
+
+/* ce que Claude peut appeler : il choisit la question, la page calcule le chiffre */
+const FSCHEMA = {type: 'object', description: 'Filtres, tous facultatifs. Les noms sont reconnus même partiels (« Senna », « Ferrari », « Monaco », « Brésil »).', properties: {
+  pilotes: {type: 'array', items: {type: 'string'}}, ecuries: {type: 'array', items: {type: 'string'}}, circuits: {type: 'array', items: {type: 'string'}}, nations_pilotes: {type: 'array', items: {type: 'string'}},
+  pays_hotes: {type: 'array', items: {type: 'string'}}, nations_ecuries: {type: 'array', items: {type: 'string'}}, saison_min: {type: 'integer'}, saison_max: {type: 'integer'}, grille_min: {type: 'integer'}, grille_max: {type: 'integer'},
+  arrivee_min: {type: 'integer'}, arrivee_max: {type: 'integer'}, age_min: {type: 'integer'}, age_max: {type: 'integer'}, mois: {type: 'array', items: {type: 'integer'}}, domicile: {type: 'boolean'}, issues: {type: 'array', items: {type: 'string', enum: OUTK}}}};
+const MDESC = MKEYS.map(k => `${k} (${MEAS[k].l.toLowerCase()})`).join(', ');
+let chatStep = () => {};
+const TOOLS = [
+  {name: 'stat', description: `Calcule une mesure sur les ${NE} résultats de course (${Y0}-${Y1}), avec filtres, en total ou ventilée par un axe. Renvoie le total et les premières lignes triées. À utiliser pour tout chiffre, classement ou comparaison. Mesures : ${MDESC}.`.slice(0, 1000),
+    inputSchema: {type: 'object', required: ['mesure'], properties: {mesure: {type: 'string', enum: MKEYS}, par: {type: 'string', enum: Object.keys(QDIM), description: 'Axe de ventilation, « total » par défaut.'}, filtres: FSCHEMA,
+      par_depart: {type: 'boolean', description: 'Vrai pour un taux par départ.'}, limite: {type: 'integer', description: 'Nombre de lignes, 10 par défaut, 40 au plus.'}, ordre: {type: 'string', enum: ['desc', 'asc', 'chrono']}, departs_min: {type: 'integer', description: 'Écarte les lignes avec moins de départs (utile pour les taux).'}}},
+    execute: q => { chatStep(`Calcul : ${MEAS[q.mesure]?.l.toLowerCase() || q.mesure}${q.par && q.par !== 'total' ? ' par ' + q.par.replace('_', ' ') : ''}`); return runStat(q); }},
+  {name: 'fiche', description: 'Lit la fiche complète d\'un pilote, d\'une écurie, d\'un circuit, d\'une saison (classements et vainqueurs de chaque course), d\'une course (classement, pole, meilleur tour) ou d\'un duel entre deux pilotes. Renvoie des champs nommés : titres, taux, âges, séries, Elo, coéquipiers.',
+    inputSchema: {type: 'object', required: ['type'], properties: {type: {type: 'string', enum: ['pilote', 'ecurie', 'circuit', 'saison', 'course', 'duel']}, nom: {type: 'string', description: 'Nom du pilote, de l\'écurie, du circuit, ou de la course (ville ou pays).'}, nom2: {type: 'string', description: 'Second pilote, pour un duel.'}, saison: {type: 'integer'}, manche: {type: 'integer'}, limite: {type: 'integer'}}},
+    execute: q => { chatStep(`Lecture : ${q.type} ${q.nom || q.saison || ''}`); return runFiche(q); }},
+  {name: 'series', description: 'Plus longues séries de courses consécutives (victoires, podiums, poles, arrivées dans les points) par pilote, avec filtres. Renvoie les huit premières avec leur début et leur fin.',
+    inputSchema: {type: 'object', properties: {mesure: {type: 'string', enum: ['wins', 'podiums', 'poles', 'top', 'fin', 'front', 'fl']}, filtres: FSCHEMA}}, execute: q => { chatStep('Calcul : plus longues séries'); return runSeries(q); }},
+  {name: 'records', description: `Livre des ${S.records.length} records (carrière, efficacité, âges, séries, une saison, courses, écuries) avec leurs dix premiers. Sans mot : la liste des records. Avec un mot (« jeune », « serrée », « taux », « saison ») : les records correspondants.`,
+    inputSchema: {type: 'object', properties: {mot: {type: 'string'}, limite: {type: 'integer'}}}, execute: q => { chatStep('Lecture : livre des records'); return runRecords(q); }},
+  {name: 'afficher', description: 'Montre quelque chose à l\'écran : le mur filtré (vue « mur », avec filtres et mesure), une fiche (pilote, ecurie, circuit, saison), un duel ou une course. À utiliser quand on demande de montrer, d\'ouvrir ou de filtrer, ou pour appuyer une réponse.',
+    inputSchema: {type: 'object', properties: {vue: {type: 'string', enum: ['mur', 'pilote', 'ecurie', 'circuit', 'saison', 'duel', 'course']}, nom: {type: 'string'}, nom2: {type: 'string'}, saison: {type: 'integer'}, manche: {type: 'integer'}, filtres: FSCHEMA, mesure: {type: 'string', enum: MKEYS}, par_depart: {type: 'boolean'}}},
+    execute: q => { chatStep('Affichage à l\'écran'); return runShow(q); }},
+];
+const RULES = () => `Tu es l'assistant de JAMBAR F1, un site de statistiques de Formule 1. Tu réponds en français aux questions sur les données du site.
+
+Règles :
+- Chaque chiffre que tu donnes vient d'un outil ou de l'aide-mémoire ci-dessous. N'invente et ne complète jamais un chiffre de mémoire. Si un outil échoue, corrige ta demande et réessaie.
+- Fais le moins d'appels possible : un seul appel « stat » bien filtré suffit souvent. Les noms partiels sont reconnus.
+- Réponds court : la réponse d'abord, en une à trois phrases, chiffres clés en **gras**. Une liste à tirets seulement pour un classement. Pas de tableau, pas de titre.
+- Données : ${num(R.length)} Grands Prix de ${Y0} à ${Y1}, ${num(DRT.length)} pilotes, ${COT.length} écuries, ${CI.length} circuits. Les points incluent les sprints. Meilleurs tours depuis 2004, arrêts au stand depuis 2012.
+- Le site n'a pas : tours menés, temps au tour, météo, pneus, moteurs, salaires, essais. Dis-le simplement si on te le demande.
+- Si la question n'a rien à voir avec la F1, dis que tu ne réponds que sur les données F1 du site.
+
+Aide-mémoire, champions du monde (pilote, écurie titrée) :
+${SEAS.filter(s => s.champion).map(s => `${s.season} ${DR[dIdx[s.champion]]?.name || s.champion}${s.constructor_champion ? ` (${cStat[s.constructor_champion]?.name || s.constructor_champion})` : ''}`).join(' ; ')}
+
+Ce que la personne voit en ce moment : vue « ${VIEW} », sélection du mur : ${selText()}, mesure : ${MEAS[MES].l.toLowerCase()}.`;
+
+/* sans Claude (page ouverte hors de claude.ai) : un moteur local pour les questions simples */
+const LEX = [[/hat ?trick/, 'hat'], [/depuis la pole/, 'pw'], [/domicile/, 'hw'], [/victoire|gagn|vainqueur|remport|succes/, 'wins'], [/pole/, 'poles'], [/podium/, 'podiums'], [/meilleurs? tours?/, 'fl'], [/point/, 'points'], [/abandon/, 'dnf'], [/casse|panne|mecanique/, 'mech'], [/accident|crash/, 'acc'],
+  [/disqualif/, 'dsq'], [/premieres? lignes?/, 'front'], [/remontee/, 'come'], [/tours? (boucle|parcouru)/, 'laps'], [/depart|courses? disputee|grands? prix dispute|combien de (courses|gp|grands prix)/, 'starts'], [/deuxieme|second/, 'p2'], [/troisieme/, 'p3']];
+const LDIM = [[/quelle? (ecurie|equipe|constructeur)|par (ecurie|equipe)/, 'ecurie'], [/quel circuit|ou |par circuit|sur quel/, 'circuit'], [/quelle (saison|annee)|par (saison|annee)|quand/, 'saison'], [/quelle? (nation|pays)|par (nation|pays)/, 'nation_pilote'], [/quel age|par age/, 'age'], [/qui |quel pilote|quels pilotes|classement|top |meilleur|plus de |le plus/, 'pilote']];
+function localAnswer(text) {
+  const q = ' ' + nk(text) + ' ', f = {}, found = {d: [], t: [], c: []}, words = q.trim().split(' ');
+  const yrs2 = (q.match(/\b(19[5-9]\d|20[0-2]\d)\b/g) || []).map(Number).filter(y => y >= Y0 && y <= Y1);
+  for (const dim of ['d', 't', 'c']) for (const x of LOOK[dim].slice().sort((a, b) => b.w - a.w)) { const w = x.n.split(' '), key = dim === 'd' ? w.at(-1) : dim === 't' ? (w[0] === 'team' && w[1] ? w[1] : w[0]) : null;
+    const hit = dim === 'c' ? [CI[x.k].city, CI[x.k].id.replaceAll('_', ' ')].map(nk).some(s => s.length >= 3 && q.includes(' ' + s + ' ')) : q.includes(' ' + x.n + ' ') || (key.length >= 4 && words.includes(key));
+    if (hit && !found[dim].some(k => (dim === 'd' ? nk(last(DR[k].name)) : '') === key) && found[dim].length < 2) found[dim].push(x.k); }
+  { const W = (dim, k) => LOOK[dim][k].w, same = (k, t) => nk(TE[t].name).split(' ').includes(nk(last(DR[k].name))), full = k => q.includes(' ' + nk(DR[k].name) + ' '), d0 = found.d.slice();
+    found.d = d0.filter(k => full(k) || !found.t.some(t => same(k, t) && W('t', t) > W('d', k))); found.t = found.t.filter(t => !d0.some(k => same(k, t) && (full(k) || W('d', k) >= W('t', t)))); }
+  if (found.d.length) f.pilotes = found.d.map(k => DR[k].id); if (found.t.length) f.ecuries = found.t.map(k => TE[k].id); if (found.c.length) f.circuits = found.c.slice(0, 1).map(k => CI[k].id);
+  if (yrs2.length === 1) { f.saison_min = /depuis|a partir/.test(q) ? yrs2[0] : /avant|jusqu/.test(q) ? Y0 : yrs2[0]; f.saison_max = /depuis|a partir/.test(q) ? Y1 : yrs2[0]; } else if (yrs2.length > 1) { f.saison_min = Math.min(...yrs2); f.saison_max = Math.max(...yrs2); }
+  const dec = q.match(/annees (19|20)?(\d0)\b/); if (dec && !yrs2.length) { const y = +(dec[1] || (+dec[2] >= 50 ? '19' : '20')) * 100 + +dec[2]; f.saison_min = y; f.saison_max = y + 9; }
+  const mk = (LEX.find(([re]) => re.test(q)) || [])[1], dimw = (LDIM.find(([re]) => re.test(q)) || [])[1], sel = () => setsText(toSets(f)), act = extra => ({vue: 'mur', filtres: f, mesure: mk || 'wins', ...extra});
+  if (/champion|titre/.test(q) && yrs2.length === 1 && !found.d.length) { const s = seasonOf[yrs2[0]]; if (s?.champion) return {text: `En **${s.season}**, le champion du monde est **${DR[dIdx[s.champion]]?.name}**, avec ${pts(s.champion_points)} points et ${s.champion_wins} victoires en ${s.races} courses${s.constructor_champion ? `. Écurie titrée : **${cStat[s.constructor_champion]?.name}**` : ''}.`, show: {vue: 'saison', saison: s.season}}; }
+  if (/titre|champion/.test(q) && found.d.length === 1) { const d = dStat[DR[found.d[0]].id]; return {text: d.titles ? `**${d.name}** compte **${d.titles}** titre${d.titles > 1 ? 's' : ''} mondia${d.titles > 1 ? 'ux' : 'l'} (${String(d.title_years).replaceAll(',', ', ')}).` : `**${d.name}** n'a pas de titre mondial. Son meilleur rang au championnat : ${d.best_championship ? ordn(d.best_championship) : 'non classé'}.`, show: {vue: 'pilote', nom: d.driverId}}; }
+  if (found.d.length === 2 && (!mk || / vs | contre | ou |duel|compar/.test(q))) { const r = runFiche({type: 'duel', nom: DR[found.d[0]].id, nom2: DR[found.d[1]].id}), [a, b] = found.d.map(k => DR[k].name);
+    return {text: `**${a}** : ${r[a].wins} victoires, ${r[a].poles} poles, ${r[a].podiums} podiums, ${r[a].titles || 0} titre(s) en ${r[a].starts} départs.\n**${b}** : ${r[b].wins} victoires, ${r[b].poles} poles, ${r[b].podiums} podiums, ${r[b].titles || 0} titre(s) en ${r[b].starts} départs.\nSur les **${r.courses_disputees_ensemble}** courses disputées ensemble, ${last(a)} a fini devant ${r['devant_' + last(a)]} fois, ${last(b)} ${r['devant_' + last(b)]} fois.`, show: {vue: 'duel', nom: DR[found.d[0]].id, nom2: DR[found.d[1]].id}}; }
+  if (/record|plus (jeune|vieux|age|long|large|serre)|consecuti|affilee|sans jamais|en une saison|taux de|double|disette|elo/.test(q) && !found.d.length && !found.c.length && !yrs2.length) {
+    const tk = words.filter(w => w.length > 3 && !['record', 'records', 'quel', 'quelle', 'quels', 'plus', 'pour', 'dans', 'avec', 'pilote', 'pilotes', 'histoire'].includes(w)).map(w => w.slice(0, 6)), team = /equipe|ecurie/.test(q); let best = null, bs = 0;
+    for (const r of S.records) { const lab = nk(r.label), sc = tk.filter(t => lab.includes(t)).length + ((r.group === 'Équipes' || lab.includes('equipe')) === team ? .5 : 0); if (sc > bs) { bs = sc; best = r; } }
+    if (best && bs >= 1) return {text: `**${best.label}**\n${recRows(best, 5).map(l => '- ' + l).join('\n')}`, show: {vue: 'records'}}; }
+  if (!mk && !dimw && found.d.length === 1 && !yrs2.length && !found.c.length) { const d = dStat[DR[found.d[0]].id]; return {text: `**${d.name}** (${fr(d.nationality)}, ${d.first_season} à ${d.last_season}) : **${d.wins}** victoires, ${d.poles} poles, ${d.podiums} podiums et ${pts(d.points)} points en ${d.starts} départs${d.titles ? `, ${d.titles} titre${d.titles > 1 ? 's' : ''}` : ''}.`, show: {vue: 'pilote', nom: d.driverId}}; }
+  if (!mk && !dimw && found.t.length === 1 && !yrs2.length) { const c = cStat[TE[found.t[0]].id]; return {text: `**${c.name}** (${c.first_season} à ${c.last_season}) : **${c.wins}** victoires, ${c.poles} poles, ${c.podiums} podiums en ${c.races} Grands Prix${c.titles ? `, ${c.titles} titre${c.titles > 1 ? 's' : ''} constructeurs` : ''}.`, show: {vue: 'ecurie', nom: c.constructorId}}; }
+  if (!mk && !dimw && yrs2.length === 1 && !found.d.length && !found.t.length && !found.c.length) { const s = seasonOf[yrs2[0]]; if (s) return {text: `**${s.season}** : ${s.races} courses, ${s.different_winners} vainqueurs différents. Champion : **${DR[dIdx[s.champion]]?.name || 'n.d.'}** (${s.champion_wins} victoires)${s.constructor_champion ? `, écurie titrée : ${cStat[s.constructor_champion]?.name}` : ''}.`, show: {vue: 'saison', saison: s.season}}; }
+  if (!mk && !dimw && !found.d.length && !found.t.length && !found.c.length && !yrs2.length) return null;
+  const m = mk || 'wins', M = MEAS[m];
+  if (dimw && !(dimw === 'pilote' && found.d.length)) { const r = runStat({mesure: m, par: dimw, filtres: f, limite: 5}); if (!r.lignes.length) return {text: `Aucun résultat pour « ${M.l.toLowerCase()} » sur cette sélection (${sel()}).`};
+    return {text: `${sel()}, **${r.lignes[0].nom}** arrive en tête avec **${fmtV(M, r.lignes[0].valeur, false)}** ${unit(M, false)}.\n${r.lignes.slice(1).map((l, i) => `- ${i + 2}. ${l.nom} : ${fmtV(M, l.valeur, false)}`).join('\n')}`, show: act()}; }
+  const r = runStat({mesure: m, filtres: f});
+  return {text: `${sel()} : **${fmtV(M, r.total, false)}** ${unit(M, false)}${r.departs && !M.st ? ` en ${num(r.departs)} départs` : ''}.`, show: act()};
+}
+
+/* interface */
+const chatEl = $('chat'), logEl = $('clog'), cin = $('cin');
+let SAMPLE = null, TURNS = [], BUSY = null, DEEP = false;
+const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, '')}</span>` : l).join('<br>').replace(/<\/span><br>/g, '</span>');
+const SUGG = ['Qui a le plus de victoires à Monaco ?', 'Senna ou Prost ?', 'Combien de poles pour Ferrari depuis 2000 ?', 'Quel est le plus jeune vainqueur ?', 'Montre-moi les victoires de Verstappen par circuit'];
+function bubble(cls, html) { const d = document.createElement('div'); d.className = 'cm ' + cls; d.innerHTML = html; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; return d; }
+function chatMode() { $('cmode').textContent = SAMPLE ? 'Assistant IA, chiffres calculés par la page' : 'Réponses calculées sur place, questions simples'; $('cdeep').hidden = !SAMPLE; $('cdeep').setAttribute('aria-pressed', DEEP); $('cdeep').textContent = DEEP ? 'Approfondi' : 'Rapide'; }
+function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('a', md('Posez une question sur les données : un pilote, une écurie, un circuit, une saison, un record. Je calcule la réponse sur les mêmes chiffres que le mur.')); bubble('sg', SUGG.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
+function chatClose() { chatEl.classList.remove('on'); $('ask').classList.remove('off'); }
+const ERRS = {rate_limited: 'Trop de questions à la suite, ou limite d\'usage atteinte. Réessayez un peu plus tard.', session_expired: 'Votre session a expiré : reconnectez-vous puis reposez la question.', refused: 'Je ne peux pas répondre à cette demande. Reformulez-la autour des données F1.', prompt_too_large: 'La conversation est devenue trop longue : je repars de zéro.'};
+async function ask(text) {
+  text = String(text).trim(); if (!text || BUSY) return; cin.value = ''; logEl.querySelector('.sg')?.remove(); bubble('u', esc(text));
+  const out = bubble('a wait', '<span class="wd"><i></i><i></i><i></i></span><small></small>'), step = out.querySelector('small');
+  const done = (html, show) => { out.classList.remove('wait'); out.innerHTML = html + (show ? `<button class="lnk" data-show="${esc(JSON.stringify(show))}">Voir à l'écran</button>` : ''); logEl.scrollTop = logEl.scrollHeight; };
+  const local = () => { let r = null; try { r = localAnswer(text); } catch (e) { r = {text: e.message}; }
+    done(md(r ? r.text : 'Je n\'ai pas compris la question. Citez un pilote, une écurie, un circuit ou une saison, et ce que vous cherchez : victoires, poles, podiums, points, abandons, titres, records.'), r?.show); };
+  if (!SAMPLE) return setTimeout(local, 260);
+  const ctl = new AbortController(); BUSY = ctl; $('csend').textContent = 'Arrêter'; TURNS.push({role: 'user', content: text}); if (TURNS.length > 16) TURNS = TURNS.slice(-16); while (TURNS[0]?.role !== 'user') TURNS.shift();
+  chatStep = t => { if (out.classList.contains('wait')) step.textContent = t; };
+  try {
+    const res = await SAMPLE([{role: 'user', content: RULES()}, ...TURNS], {cache: false, signal: ctl.signal, tools: TOOLS, modelTier: DEEP ? 'default' : 'quick', onText: ({text: t}) => { out.classList.remove('wait'); out.innerHTML = md(t); logEl.scrollTop = logEl.scrollHeight; }});
+    done(md(res.text) + (res.truncated ? '<small>Réponse coupée : demandez-en moins à la fois.</small>' : '')); TURNS.push({role: 'assistant', content: res.text});
+  } catch (e) {
+    TURNS.pop();
+    if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'tools_unavailable'].includes(e?.code)) { SAMPLE = null; chatMode(); local(); }
+    else if (e?.code === 'cancelled') done(e.text ? md(e.text) : '<small>Arrêté.</small>');
+    else { if (e?.code === 'prompt_too_large') TURNS = []; done((e?.text ? md(e.text) + '<br>' : '') + `<small>${ERRS[e?.code] || 'La réponse n\'est pas arrivée. Reposez la question dans un instant.'}</small>`); }
+  } finally { BUSY = null; chatStep = () => {}; $('csend').textContent = 'Envoyer'; }
+}
+$('ask').onclick = chatOpen; $('cclose').onclick = chatClose;
+$('cdeep').onclick = () => { DEEP = !DEEP; chatMode(); };
+$('cform').onsubmit = e => { e.preventDefault(); if (BUSY) return BUSY.abort(); ask(cin.value); };
+logEl.onclick = e => { const q = e.target.closest('[data-q]'); if (q) return ask(q.dataset.q); const s = e.target.closest('[data-show]'); if (s) { try { runShow(JSON.parse(s.dataset.show)); } catch {} if (innerWidth < 760) chatClose(); } };
+addEventListener('keydown', e => { if (e.key === 'Escape' && chatEl.classList.contains('on') && !INS.length && !$('pal').classList.contains('on')) chatClose(); });
+if (window.claude?.use) window.claude.use('sample').then(async fn => { if (!fn) return; const lim = await fn.limits().catch(() => null); if (lim && !lim.tools) return; SAMPLE = fn; chatMode(); }).catch(() => {});
+
+window.__chat = {TOOLS, RULES, localAnswer, ask, runShow, use: fn => { SAMPLE = fn; chatMode(); }};
 
 /* ---------- thème ---------- */
 {
