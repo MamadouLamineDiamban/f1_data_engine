@@ -968,7 +968,11 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
   .deck .pn[data-g=map]{grid-column:4/-1;grid-row:2;align-self:stretch;display:flex;flex-direction:column}
   .pn[data-g=map] .body{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
   .pn[data-g=map] .mp:not(.xl){flex:1 1 auto;height:auto;min-height:340px}
-  .deck .pn[data-g=time]{grid-column:1/-1;grid-row:3}
+  .deck .pn[data-g=time]{grid-column:1/-1;grid-row:4}
+  .deck>.talk{grid-row:3;margin-top:-4px}
+}
+.deck>.talk{order:0}.deck .pn[data-g=time]{order:1}
+@media(min-width:1181px){
   .deck .pn.pn[data-g=time] .ord.tall{height:220px}
 }
 @media(max-width:1180px){.deck>.head{grid-template-columns:minmax(0,1fr);grid-template-areas:"k" "t" "f";row-gap:18px}.hk{flex-wrap:wrap;gap:18px 32px}}
@@ -988,6 +992,30 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .bh span{letter-spacing:.14em}
 .rvr span{transform:translate(-50%,calc(-100% - 5px));font-weight:500}
 .rvr .tk{stroke:var(--hair);opacity:1}.rvr .tk.hf{stroke:var(--mut)}
+/* r18 : frise plus haute, reste du plateau en gris clair, moyenne mise en évidence partout */
+.ord.ld .cs i{background:color-mix(in srgb,var(--ink) 17%,transparent);opacity:1}
+.ord.ld .cs b.dim i{opacity:.4}
+@media(min-width:1181px){.deck .pn.pn[data-g=time] .ord.tall{height:300px}.deck .pn[data-g=time] .rvr{height:300px}}
+.av{position:absolute;left:0;right:0;height:0;border-top:1.5px solid var(--acc);pointer-events:none;z-index:2;transition:bottom .4s}
+.ord .av{border-top:1.5px solid var(--acc)}
+.av span,.ord .av span,.pn[data-g=time] .ord .av span{position:absolute;right:0;left:auto;bottom:5px;padding:3px 7px;font-size:11.5px;font-weight:500;line-height:1;color:var(--bg);background:var(--acc);text-shadow:none;white-space:nowrap}
+.rvr .tk.hf{stroke-dasharray:none;stroke:var(--hair)}
+/* r19 : à la façon des pages Apple, apparitions douces, grands espaces entre sections, notifications discrètes */
+.deck .sec{margin-top:clamp(64px,8vw,128px);margin-bottom:8px}
+.deck .sec h2{margin-top:12px;font-size:clamp(28px,3vw,44px)}
+@media(prefers-reduced-motion:no-preference){
+  .pn:not(.add){opacity:0;transform:translateY(40px)}
+  .pn.in{opacity:1;transform:none;transition:opacity 1s cubic-bezier(.25,.1,.25,1),transform 1.1s cubic-bezier(.16,1,.3,1)}
+  .deck .sec>*{opacity:0;transform:translateY(28px)}
+  .deck .sec.in>*{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.25,.1,.25,1),transform 1.1s cubic-bezier(.16,1,.3,1)}
+  .deck .sec.in>h2{transition-delay:.12s}
+}
+.toast{position:fixed;top:84px;right:clamp(16px,3vw,40px);z-index:60;display:flex;align-items:flex-start;gap:12px;max-width:340px;padding:13px 18px 14px 14px;border-radius:18px;background:color-mix(in srgb,var(--pan) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 12px 40px rgba(0,0,0,.28),inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent);opacity:0;transform:translateY(-14px) scale(.96);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.9,.3,1.15)}
+.toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast i{flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--acc)}
+.toast b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.toast span{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mut)}
+@media(max-width:760px){.toast{top:auto;bottom:16px;left:16px;right:16px;max-width:none}}
 </style>
 </head>
 <body>
@@ -1384,7 +1412,7 @@ function mount(p, after) {
   const S = SLOTS[p.g]; if (p.g) el.dataset.g = p.g;
   el.innerHTML = `<header>${S ? `<span class="sn">${S[0]}</span><nav class="tabs" aria-label="${S[0]}"${S[1].length < 2 ? ' hidden' : ''}>${S[1].map(([l, ks]) => `<button data-a="kind" data-v="${ks[0]}" data-ks="${ks.join(' ')}" aria-pressed="false">${l}</button>`).join('')}</nav>` : '<span class="sn xn"></span>'}<span class="vr"></span><button class="pin" data-a="unpin" hidden></button><div class="xtra"></div><span class="hr"><button class="hwb" data-a="how" aria-pressed="false" title="Comment lire ce graphique" aria-label="Comment lire ce graphique">?</button><label class="sel pm"><select data-a="m" aria-label="Mesure de ce graphique">${mOpts('la mesure en cours')}</select></label>${S ? `<button class="ib" data-a="size" title="Élargir ou resserrer" aria-label="Élargir ou resserrer">${ICO.size}</button>` : `<button class="ib" data-a="close" title="Retirer" aria-label="Retirer ce graphique">${ICO.x}</button>`}</span></header><h3 class="say"></h3><p class="how"></p><div class="body"></div><p class="ft"></p>`;
   p.b = el.querySelector('.body'); p.x2 = el.querySelector('.xtra'); p.ft = el.querySelector('.ft'); p.sy = el.querySelector('.say'); p.hw = el.querySelector('.how'); p.vis = !IO; p.dirty = true; IO?.observe(el); IO2 ? IO2.observe(el) : el.classList.add('in');
-  if (after) after.after(el); else { const sc = SECS[p.g]; if (sc) wall.insertBefore(Object.assign(document.createElement('div'), {className: 'sec', id: 's-' + sc[0], innerHTML: `<p class="k">${sc[1]}</p><h2>${sc[2]}</h2>`}), $('add')); wall.insertBefore(el, $('add')); }
+  if (after) after.after(el); else { const sc = SECS[p.g]; if (sc) { const se = Object.assign(document.createElement('div'), {className: 'sec', id: 's-' + sc[0], innerHTML: `<p class="k">${sc[1]}</p><h2>${sc[2]}</h2>`}); wall.insertBefore(se, $('add')); IO2 ? IO2.observe(se) : se.classList.add('in'); } wall.insertBefore(el, $('add')); }
 }
 function resetBody(p) { p.st = null; p.hw.innerHTML = ''; p.b.innerHTML = ''; p.x2.innerHTML = ''; delete p.x2.dataset.k; p.ft.innerHTML = ''; }
 /* le titre annonce les filtres qui pèsent sur ce graphique (pas ceux qu'il ignore) */
@@ -1514,8 +1542,8 @@ function drawOrd(p) {
     b.children[1].style.setProperty('--h', (L && x ? Math.min(h, L.v / rg * 100) : 0) + '%'); }
   cols[n].style.bottom = base + '%';
   /* la moyenne, en trait fin, pour juger chaque colonne d'un coup d'œil */
-  const av = cols[n + 1]; let sum = 0, cnt = 0; if (dim === 'y' && plain) vals.forEach((v, i) => { if (v[0] && (!sel.size || sel.has(dom[i]))) { sum += v[0]; cnt++; } });
-  av.hidden = cnt < 4; if (cnt >= 4) { av.style.bottom = (base + sum / cnt / rg * 100) + '%'; av.firstChild.textContent = `moyenne ${num(sum / cnt, 1)}`; }
+  const av = cols[n + 1]; let sum = 0, cnt = 0; if (plain || M.avg || rated) vals.forEach((v, i) => { if (v[0] && (!sel.size || sel.has(dom[i]))) { sum += v[0]; cnt++; } });
+  av.hidden = cnt < 3; if (cnt >= 4) { av.style.bottom = (base + sum / cnt / rg * 100) + '%'; av.firstChild.textContent = `moyenne ${num(sum / cnt, 1)}`; }
   /* quelques saisons nommées : celles où un pilote a le plus écrasé son année */
   let lh = '';
   if (lead) { const gap = Math.max(4, Math.ceil(104 / ((box.clientWidth || 1200) / n))), pk = [];
@@ -1752,6 +1780,17 @@ function refresh(light) {
   if (VIEW === 'mur') { PANELS.forEach(p => { p.vis ? drawPanel(p) : (p.dirty = true); }); drawHead(light); drawChips(); if (!light) { drawTalk(); lights(); } }
   else if (VIEW === 'duel') drawDuel();
   if (INS.length) insDraw();
+  if (VIEW === 'mur' && !light && !PLAY) { const k = MES + '|' + selText(); if (LASTK && k !== LASTK) toast(LASTK.split('|')[0] !== MES); LASTK = k; }
+}
+/* une notification courte, posée en haut à droite : ce qui vient de changer et ce que ça donne */
+let LASTK = '', TT = 0;
+function toast(mes) {
+  const M = MEAS[MES], rated = isRate(M), v = value(agg('all', MES), M, 0, rated, 1), t = selText(), all = !FK.some(d => FIL[d].size);
+  const title = mes ? M.l : all ? 'Toute l\'histoire' : t.replace(/^De \d{4} à \d{4}, /, ''), lead = $('ts').querySelector('.nmb')?.textContent;
+  const body = `${fmtV(M, v ?? 0, rated)} ${esc(unit(M, rated))}${lead ? `, ${esc(lead)} en tête` : ''}.`;
+  let el = $('toast'); if (!el) { el = Object.assign(document.createElement('div'), {id: 'toast', className: 'toast'}); el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.innerHTML = `<i></i><div><b>${esc(title)}</b><span>${body}</span></div>`; el.classList.remove('on'); el.offsetWidth; el.classList.add('on');
+  clearTimeout(TT); TT = setTimeout(() => el.classList.remove('on'), 3600);
 }
 $('mg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
 $('jump').onclick = e => { const b = e.target.closest('button[data-j]'); if (b) $('s-' + b.dataset.j)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
@@ -2267,7 +2306,8 @@ function drawRiver(p) {
     if (put.some(q => Math.abs(q[0] - cx) < (q[2] + w) / 2 && Math.abs(q[1] - cy) < 17)) return; put.push([cx, cy, w]);
     labs += `<span style="left:${(cx / W * 100).toFixed(1)}%;top:${m[0].toFixed(1)}%">${esc(t)}</span>`; });
   const tk = [25, 50, 75].map(v => `<line class="tk${v === 50 ? ' hf' : ''}" x1="0" x2="${NY}" y1="${v}" y2="${v}"/>`).join(''), sc = [[0, '100 %'], [50, '50 %'], [100, '0']].map(([t, l]) => `<em style="top:${t}%">${l}</em>`).join('');
-  p.b.innerHTML = `<div class="rvr scrub"><svg viewBox="0 0 ${NY} 100" preserveAspectRatio="none">${g}${tk}</svg>${labs}${sc}</div><div class="ax">${axisOf('y', yrs)}</div>`;
+  let su = 0, nu = 0; if (!sel.size) cols.forEach((L, y) => { if (L.length && T[y]) { su += L[0][0] / T[y]; nu++; } }); const avl = nu > 2 ? `<u class="av" style="bottom:${(su / nu * 100).toFixed(2)}%"><span>moyenne ${pct(su / nu, 0)}</span></u>` : '';
+  p.b.innerHTML = `<div class="rvr scrub"><svg viewBox="0 0 ${NY} 100" preserveAspectRatio="none">${g}${tk}</svg>${avl}${labs}${sc}</div><div class="ax">${axisOf('y', yrs)}</div>`;
   const box = p.b.firstChild; let cur = null;
   SCRUB.set(box, (y, e) => { const hk = e.target.dataset?.fk || null, hn = hk ? +hk.split(':')[1] : -1, L = cols[y];
     if (hk !== cur) { cur = hk; box.querySelectorAll('rect.on').forEach(r => r.classList.remove('on')); if (hk) box.querySelectorAll(`rect[data-fk="${hk}"]`).forEach(r => r.classList.add('on')); box.classList.toggle('hl', !!hk); }
