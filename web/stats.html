@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JAMBAR F1</title>
-<meta name="claude:search" content="Statistiques de Formule 1 de 1950 à 2026 : mur de graphiques liés, pilotes, écuries, saisons, circuits, records.">
+<meta name="claude:search" content="JAMBAR F1, statistiques de Formule 1 de 1950 à 2026. Un mur de graphiques liés où chaque clic filtre et détaille : pilotes, écuries, saisons, circuits, records, carte du monde et tracés. On peut aussi poser une question en français et obtenir la réponse calculée sur les données. Thème sombre, tons sobres.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&display=swap">
@@ -99,6 +99,8 @@ nav::-webkit-scrollbar,.talk::-webkit-scrollbar,.meas::-webkit-scrollbar{display
   .pn.in1 .fn i,.pn.in1 .py u,.pn.in1 .sk u{animation:growx .9s cubic-bezier(.2,.8,.2,1) both}
   .pn.in1 .cb svg,.pn.in1 .lc svg,.pn.in1 .mc,.pn.in1 .rgl,.pn.in1 .bb svg{animation:wipe 1.3s cubic-bezier(.3,.7,.2,1) both}
   .pn.in1 .pod i{animation:growy .8s var(--spring) both}
+  .pn.in1 .rvr svg,.pn.in1 .rdg svg{animation:wipe 1.5s cubic-bezier(.3,.7,.1,1) both}
+  .pn.in1 .fw .rb{animation:rise .7s var(--spring) both;animation-delay:calc(var(--i,0)*22ms + 150ms)}
   .pn.in1 .mpi button,.pn.in1 .ck path,.pn.in1 .bb button,.pn.in1 .rl{animation:popin .6s var(--spring) both;animation-delay:calc(var(--i,0)*18ms + 200ms)}
   .ins.fresh>*:not(header){animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
   .ins.fresh>:nth-child(4){animation-delay:40ms}.ins.fresh>:nth-child(5){animation-delay:80ms}.ins.fresh>:nth-child(6){animation-delay:120ms}.ins.fresh>:nth-child(n+7){animation-delay:160ms}
@@ -144,10 +146,11 @@ nav::-webkit-scrollbar,.talk::-webkit-scrollbar,.meas::-webkit-scrollbar{display
 .rw.dim{opacity:.3}
 .rw.sel .nm{color:var(--yel)}
 .rw:hover .nm{color:var(--yel)}
-.rw .act{display:flex;opacity:0;transition:opacity .2s}
-.rw:hover .act,.rw.sel .act{opacity:1}
+.rw .act{display:flex}
+.rw .act .ib{opacity:0;transition:opacity .2s}
+.rw:hover .act .ib,.rw.sel .act .ib{opacity:1}
 .rw .act .ib{width:20px;height:20px}
-@media(hover:none){.rw .act{opacity:.6}}
+@media(hover:none){.rw .act .ib{opacity:.6}.rw .spk{display:none}}
 
 /* colonnes */
 .ord{position:relative;height:150px;margin-top:16px;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
@@ -393,8 +396,8 @@ tr.click{cursor:pointer;transition:color .15s}tr.click:hover{color:var(--yel)}
 .ins .lnk{display:block;margin-top:6px}
 
 /* d'autres formes */
-.cb .ax,.lc+.ax,.mh .ax,.rgn .ax{position:relative;height:12px;margin-top:5px;font:400 8px/12px var(--lab);letter-spacing:.06em;color:var(--mut)}
-.cb .ax span,.lc+.ax span,.mh .ax span,.rgn .ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.cb .ax,.lc+.ax,.scrub+.ax,.mh .ax,.rgn .ax{position:relative;height:12px;margin-top:5px;font:400 8px/12px var(--lab);letter-spacing:.06em;color:var(--mut)}
+.cb .ax span,.lc+.ax span,.scrub+.ax span,.mh .ax span,.rgn .ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;min-height:196px}
 .pod button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}
 .pod .nm{max-width:100%;font-size:13px;font-weight:500;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;transition:color .2s}
@@ -500,6 +503,45 @@ body.ins-on .mpl{left:14px}
 #csend{padding:0 16px;background:var(--ink);color:var(--bg);border-radius:12px;font:400 9px var(--lab);letter-spacing:.14em;text-transform:uppercase}
 @media(min-width:1280px){body.ins-on .chat,body.ins-on .ask{right:462px}}
 @media(max-width:760px){.ask{right:12px;bottom:12px}.chat{right:0;bottom:0;width:100vw;max-width:100vw;height:min(78dvh,640px);border-radius:18px 18px 0 0}}
+.scrub{position:relative}
+.scrub .hair{position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .15s}
+.scrub:hover .hair{opacity:.35}
+.rvr{height:340px}
+.rvr svg{position:absolute;inset:0;width:100%;height:100%}
+.rvr path{cursor:pointer;stroke:var(--bg);stroke-width:.6;vector-effect:non-scaling-stroke;transition:opacity .25s}
+.rvr path.oth{cursor:default}
+.rvr path.dim{opacity:.22}
+.rvr:hover path:not(.oth):not(:hover){opacity:.5}
+.rvr span{position:absolute;transform:translate(-50%,-50%);font-size:11.5px;font-weight:600;white-space:nowrap;pointer-events:none;color:var(--ink);text-shadow:0 0 4px var(--bg),0 0 4px var(--bg),0 0 2px var(--bg)}
+.rdg{margin-top:6px}
+.rdg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rdg g{cursor:pointer;transition:opacity .25s}
+.rdg g.dim{opacity:.25}
+.rdg .bg{fill:var(--bg)}
+.rdg .fl{fill:var(--c);fill-opacity:.2;transition:fill-opacity .2s}
+.rdg .st{fill:none;stroke:var(--c);stroke-width:1.5;stroke-linejoin:round}
+.rdg g:hover .fl{fill-opacity:.5}
+.rdl{position:absolute;z-index:1;transform:translate(-100%,-100%);padding:0 8px 1px 0;font-size:11.5px;font-weight:500;line-height:1.1;white-space:nowrap;transition:color .2s}
+.rdl.aft{transform:translate(0,-100%);padding:0 0 1px 8px}
+.rdl::before{content:'';display:inline-block;width:3px;height:9px;margin-right:5px;background:var(--c);transform:skewX(-14deg)}
+.rdl b{margin-left:5px;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}
+.rdl:hover{color:var(--yel)}
+.rdg .pk{position:absolute;transform:translate(-50%,-118%);font:normal 500 10px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--mut);pointer-events:none}
+.fw{position:relative;height:400px;margin:6px 132px 0 118px}
+.fw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fw .rb{fill:var(--c);fill-opacity:.42;cursor:pointer;transition:fill-opacity .2s}
+.fw .rb:hover{fill-opacity:.8}
+.fw .rb.sel{fill-opacity:.85}.fw .rb.dim{fill-opacity:.1}
+.fw .fnd{fill:var(--ink);opacity:.55}
+.fw .fl{position:absolute;transform:translateY(-50%);font-size:12px;font-weight:500;line-height:1.15;white-space:nowrap;transition:color .2s}
+.fw .fl b{display:block;font-weight:400;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.fw .fl.l{right:100%;padding-right:10px;text-align:right}
+.fw .fl.r{left:100%;padding-left:10px;text-align:left}
+.fw .fl:hover,.fw .fl.sel{color:var(--yel)}
+.rw .act{position:relative;min-width:84px;justify-content:flex-end}
+.rw .spk{position:absolute;inset:-3px 0 auto auto;width:84px;height:22px;transition:opacity .2s}
+.rw .spk path{fill:var(--c,var(--ink));opacity:.6}
+.rw:hover .spk,.rw.sel .spk{opacity:0}
 .tip .tipk{float:right;width:58px;margin:0 0 4px 12px}
 .tip .tipk path{stroke:var(--bg);stroke-width:3.4}
 .tip i{font-style:normal;font-weight:600}
@@ -584,7 +626,7 @@ body.ins-on .mpl{left:14px}
   .mr{grid-template-columns:44px minmax(0,1fr) 104px minmax(0,1fr) 44px;gap:8px;font-size:12px}.hb{grid-template-columns:minmax(0,120px) minmax(0,1fr) 40px}
   .dr button{grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr) 64px}.dr .mu,.dr .nu{display:none}
   .ring{grid-template-columns:104px minmax(0,1fr);gap:14px}.ring .dn{width:104px;height:104px}.sc{height:260px}#pr li small{display:none}}
-@media(max-width:760px){.mpl{display:none}.mp{aspect-ratio:290/150}.mpk{gap:12px 26px}.mpk b{font-size:26px}.chero{grid-template-columns:minmax(0,1fr)}.ctr{max-width:220px}.tg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 14px}.ins{top:auto;left:0;width:auto;height:84vh;padding:0 16px 30px;border-radius:18px 18px 0 0;box-shadow:inset 0 1px 0 var(--hair),0 -20px 60px rgba(0,0,0,.4);transform:translateY(104%)}.ins h2{font-size:28px}.rgl button span{display:none}.mh,.mr2{grid-template-columns:78px minmax(0,1fr) 46px;gap:6px}}
+@media(max-width:760px){.rvr{height:240px}.rvr span{font-size:10px}.fw{height:340px;margin:6px 104px 0 96px}.fw .fl{font-size:10.5px}.fw .fl b{display:inline;margin-left:4px;font-size:10px}.fw .fl.l{padding-right:7px}.fw .fl.r{padding-left:7px}.ask{padding:12px 18px 12px 15px;font-size:8.5px}.rdg .pk{display:none}.rw .spk{display:none}.rw .act{min-width:0}.mpl{display:none}.mp{aspect-ratio:290/150}.mpk{gap:12px 26px}.mpk b{font-size:26px}.chero{grid-template-columns:minmax(0,1fr)}.ctr{max-width:220px}.tg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 14px}.ins{top:auto;left:0;width:auto;height:84vh;padding:0 16px 30px;border-radius:18px 18px 0 0;box-shadow:inset 0 1px 0 var(--hair),0 -20px 60px rgba(0,0,0,.4);transform:translateY(104%)}.ins h2{font-size:28px}.rgl button span{display:none}.mh,.mr2{grid-template-columns:78px minmax(0,1fr) 46px;gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -922,10 +964,11 @@ function buildMask() {
   if (CMPON) for (const d of ['d', 't', 'n', 'c', 'p']) { const s = FIL[d]; if (s.size >= 2 && s.size <= 4) { const keys = [...s], map = new Int8Array(DIM[d].size).fill(-1); keys.forEach((k, i) => { map[k] = i; }); CMP = {dim: d, keys, map}; break; } }
 }
 const cmpAble = () => ['d', 't', 'n', 'c', 'p'].some(d => FIL[d].size >= 2 && FIL[d].size <= 4);
+const rngLab = (d, s) => { if ((d !== 'g' && d !== 'f') || s.length < 2) return null; s = s.slice().sort((a, b) => a - b); if (s[0] < 1 || s.at(-1) - s[0] !== s.length - 1) return null; return `${d === 'g' ? 'parti' : 'arrivé'} ${s[0]}e ${s.at(-1) >= 24 ? 'ou plus loin' : (s.length === 2 ? 'ou ' : 'à ') + s.at(-1) + 'e'}`; };
 function selText(skip) {
   const y = [...FIL.y].sort((a, b) => a - b), cont = y.length && y.at(-1) - y[0] === y.length - 1, parts = [];
   if (!skip?.has?.('y')) parts.push(!y.length || y.length === NY ? `De ${Y0} à ${Y1}` : y.length === 1 ? `En ${y[0]}` : cont ? `De ${y[0]} à ${y.at(-1)}` : `Sur ${y.length} saisons`);
-  for (const d of FK) { if (d === 'y' || d === skip || skip?.has?.(d)) continue; const s = [...FIL[d]]; if (!s.length) continue; parts.push(s.length <= 2 ? s.map(k => DIM[d].lab(k)).join(' et ') : `${s.length} ${DIM[d].l.toLowerCase()}`); }
+  for (const d of FK) { if (d === 'y' || d === skip || skip?.has?.(d)) continue; const s = [...FIL[d]]; if (!s.length) continue; parts.push(rngLab(d, s) || (s.length <= 2 ? s.map(k => DIM[d].lab(k)).join(' et ') : `${s.length} ${DIM[d].l.toLowerCase()}`)); }
   return parts.join(', ');
 }
 
@@ -934,10 +977,11 @@ const KINDS = [['y', 'Saisons'], ['d', 'Pilotes'], ['t', 'Écuries'], ['n', 'Nat
   ['a', 'Âge des pilotes'], ['x', 'Décennies'], ['o', 'Issue de la course'], ['h', 'À domicile ou ailleurs'], ['mo', 'Horloge des mois'], ['rd', 'Manche de la saison'], ['e', 'Expérience du pilote'], ['b', 'Génération des pilotes'], ['tn', 'Nations des écuries'],
   ['heat', 'De la grille à l\'arrivée'], ['scat', 'Nuage de points'], ['rows', 'Les courses derrière le chiffre'], ['pod', 'Podium'], ['code', 'Code-barres des Grands Prix'], ['rec', 'Le fil du record'],
   ['cum', 'La montée'], ['mat', 'Tableau croisé'], ['bump', 'Le classement, décennie par décennie'], ['map', 'Carte du monde'], ['trk', 'Les tracés des circuits'], ['fun', 'De l\'engagement à la victoire'],
-  ['strk', 'Les plus longues séries'], ['dist', 'La pyramide'], ['rev', 'Compte-tours'], ['reg', 'Frise des règnes']];
+  ['strk', 'Les plus longues séries'], ['dist', 'La pyramide'], ['rev', 'Compte-tours'], ['reg', 'Frise des règnes'],
+  ['river', 'Le fleuve'], ['ridge', 'Les crêtes'], ['flow', 'Les trajectoires']];
 const KOK = new Set(KINDS.map(k => k[0]));
-const DEF = [{k: 'y', s: 12}, {k: 'map', s: 12}, {k: 'pod', s: 4}, {k: 'd', s: 4}, {k: 't', s: 4}, {k: 'rec', s: 8}, {k: 'rev', s: 4}, {k: 'g', s: 8}, {k: 'o', s: 4, m: 'ent'}, {k: 'code', s: 12},
-  {k: 'heat', s: 5}, {k: 'scat', s: 7}, {k: 'cum', s: 8}, {k: 'n', s: 4}, {k: 'mat', s: 12}, {k: 'trk', s: 12}, {k: 'c', s: 4}, {k: 'a', s: 4}, {k: 'f', s: 4}, {k: 'bump', s: 8}, {k: 'fun', s: 4},
+const DEF = [{k: 'y', s: 12}, {k: 'map', s: 12}, {k: 'pod', s: 4}, {k: 'd', s: 4}, {k: 't', s: 4}, {k: 'river', s: 12, e: 't'}, {k: 'rec', s: 8}, {k: 'rev', s: 4}, {k: 'g', s: 8}, {k: 'o', s: 4, m: 'ent'}, {k: 'code', s: 12},
+  {k: 'flow', s: 7}, {k: 'heat', s: 5}, {k: 'ridge', s: 12}, {k: 'scat', s: 8}, {k: 'n', s: 4}, {k: 'cum', s: 8}, {k: 'fun', s: 4}, {k: 'mat', s: 12}, {k: 'trk', s: 12}, {k: 'c', s: 4}, {k: 'a', s: 4}, {k: 'f', s: 4}, {k: 'bump', s: 8},
   {k: 'strk', s: 4}, {k: 'dist', s: 4}, {k: 'mo', s: 4}, {k: 'e', s: 4}, {k: 'reg', s: 12}, {k: 'rows', s: 8}, {k: 'x', s: 4}];
 const wall = $('wall');
 let PANELS = [], PID = 0;
@@ -947,9 +991,9 @@ const typeOf = p => DIM[p.k]?.type || p.k;
 const pinOk = (p, k) => !p.pin || DIM[p.pin.dim].key[k] === p.pin.key, pinBit = p => p.pin ? BIT[p.pin.dim] : 0;
 const splitOf = p => CMP && p.k !== CMP.dim && p.pin?.dim !== CMP.dim && (typeOf(p) === 'rank' || typeOf(p) === 'ord') ? CMP : null;
 const panelOf = el => { const a = el.closest('.pn'); return a && PANELS.find(p => p.el === a); };
-function save() { try { localStorage.setItem('f1-atlas-mur4', JSON.stringify(PANELS.map(({k, s, m, pin, n, e, x, y, c2}) => ({k, s, m, pin, n, e, x, y, c2})))); } catch {} }
+function save() { try { localStorage.setItem('f1-atlas-mur5', JSON.stringify(PANELS.map(({k, s, m, pin, n, e, x, y, c2}) => ({k, s, m, pin, n, e, x, y, c2})))); } catch {} }
 function load() {
-  try { const a = JSON.parse(localStorage.getItem('f1-atlas-mur4') || 'null'); if (!Array.isArray(a) || !a.length) return null;
+  try { const a = JSON.parse(localStorage.getItem('f1-atlas-mur5') || 'null'); if (!Array.isArray(a) || !a.length) return null;
     return a.filter(p => p && KOK.has(p.k)).map(p => ({k: p.k, s: [4, 5, 6, 7, 8, 12].includes(p.s) ? p.s : 4, m: MEAS[p.m] ? p.m : undefined, n: p.n === 20 ? 20 : undefined,
       pin: p.pin && BIT[p.pin.dim] && p.pin.key >= 0 && p.pin.key < DIM[p.pin.dim].size ? {dim: p.pin.dim, key: +p.pin.key} : undefined,
       e: ['d', 't', 'n', 'c', 'p'].includes(p.e) ? p.e : undefined, c2: ['y', 'x', 'g', 'f', 'a', 'mo', 'rd', 'e'].includes(p.c2) ? p.c2 : undefined, x: MEAS[p.x] ? p.x : undefined, y: MEAS[p.y] ? p.y : undefined}));
@@ -966,9 +1010,9 @@ function resetBody(p) { p.st = null; p.b.innerHTML = ''; p.x2.innerHTML = ''; de
 function drawPanel(p) {
   const el = p.el, ty = typeOf(p);
   el.classList.toggle('w', p.s > 6); el.style.setProperty('--span', p.s);
-  el.querySelector('[data-a=kind]').value = p.k; const ms = el.querySelector('[data-a=m]'); ms.value = p.m || ''; ms.parentNode.hidden = ['heat', 'scat', 'reg', 'fun'].includes(ty); p.dirty = false;
+  el.querySelector('[data-a=kind]').value = p.k; const ms = el.querySelector('[data-a=m]'); ms.value = p.m || ''; ms.parentNode.hidden = ['heat', 'scat', 'reg', 'fun', 'flow'].includes(ty); p.dirty = false;
   const pn = el.querySelector('.pin'); pn.hidden = !p.pin; if (p.pin) pn.innerHTML = `<span class="cap">${esc(DIM[p.pin.dim].lab(p.pin.key))}</span>${ICO.x}`;
-  ({rank: drawRank, ord: drawOrd, grid: drawGrid, ring: drawRing, heat: drawHeat, scat: drawScat, rows: drawRows, clock: drawClock, pod: drawPod, code: drawCode, rec: drawRec, cum: drawCum, mat: drawMat, bump: drawBump, map: drawMap, trk: drawTrk, fun: drawFun, strk: drawStrk, dist: drawDist, rev: drawRev, reg: drawReg})[ty](p);
+  ({rank: drawRank, ord: drawOrd, grid: drawGrid, ring: drawRing, heat: drawHeat, scat: drawScat, rows: drawRows, clock: drawClock, pod: drawPod, code: drawCode, rec: drawRec, cum: drawCum, mat: drawMat, bump: drawBump, map: drawMap, trk: drawTrk, fun: drawFun, strk: drawStrk, dist: drawDist, rev: drawRev, reg: drawReg, river: drawRiver, ridge: drawRidge, flow: drawFlow})[ty](p);
   p.sy.innerHTML = p.say ?? sayOf(p); p.say = null;
 }
 function addPanel(cfg, after) {
@@ -991,12 +1035,13 @@ function drawRank(p) {
   if (!p.b.firstChild) { p.b.innerHTML = '<div class="rk"></div>'; }
   const box = p.b.firstChild, top = rows.slice(0, n), H = 36 + (nS - 1) * 4, sel = FIL[dim], keep = new Set(top.map(r => r.key));
   let mx = 0; top.forEach(r => r.v.forEach(x => { if (x != null && Math.abs(x) > mx) mx = Math.abs(x); })); mx ||= 1;
+  const sk = nS === 1 && !M.avg && !rated && !M.dist && dim !== 'x' ? agg(dim, p.m || MES, {pin: p.pin, split: spOf('y'), ign: BIT[dim] | BIT.y}) : null; let smx = 1e-9, sx0 = NY, sx1 = 0; if (sk) top.forEach(r => { for (let y = 0; y < NY; y++) if (sk.nu[r.key * NY + y]) { if (sk.nu[r.key * NY + y] > smx) smx = sk.nu[r.key * NY + y]; if (y < sx0) sx0 = y; if (y > sx1) sx1 = y; } });
   box.style.height = Math.max(1, top.length) * H + 'px';
   for (const [key, el] of st.rows) if (!keep.has(key)) { el.remove(); st.rows.delete(key); }
   top.forEach((r, i) => {
     let el = st.rows.get(r.key);
     if (!el) { el = document.createElement('div'); el.className = 'rw'; el.dataset.k = r.key; el.style.transform = `translateY(${(i + 1.5) * H}px)`; el.style.opacity = 0;
-      el.innerHTML = `<span class="ps"></span><span class="nm"><i></i><span></span></span><span class="act">${D.open ? `<button class="ib" data-a="open" title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${ICO.go}</button>` : ''}<button class="ib" data-a="burst" title="Éclater dans un nouveau graphique" aria-label="Éclater dans un nouveau graphique">${ICO.burst}</button></span><span class="vl"></span><span class="gp"></span><div class="ln"></div>`;
+      el.innerHTML = `<span class="ps"></span><span class="nm"><i></i><span></span></span><span class="act"><svg class="spk" viewBox="0 0 ${NY} 16" preserveAspectRatio="none" aria-hidden="true"><path/></svg>${D.open ? `<button class="ib" data-a="open" title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${ICO.go}</button>` : ''}<button class="ib" data-a="burst" title="Éclater dans un nouveau graphique" aria-label="Éclater dans un nouveau graphique">${ICO.burst}</button></span><span class="vl"></span><span class="gp"></span><div class="ln"></div>`;
       el.querySelector('.nm span').textContent = D.lab(r.key).replace(/^./, c => c.toUpperCase()); box.appendChild(el); st.rows.set(r.key, el); }
     const ci = CMP && CMP.dim === dim ? CMP.keys.indexOf(r.key) : -1;
     el.className = 'rw' + (i === 0 && nS === 1 && !sel.size ? ' lead' : '') + (sel.has(r.key) ? ' sel' : sel.size ? ' dim' : '');
@@ -1007,6 +1052,7 @@ function drawRank(p) {
     el.querySelector('.gp').textContent = nS === 1 && i && !M.avg && !rated && !M.dec ? (top[0].v[0] === r.v[0] ? '=' : '−' + num(top[0].v[0] - r.v[0])) : '';
     const ln = el.querySelector('.ln'); while (ln.children.length < nS) ln.appendChild(document.createElement('i')); while (ln.children.length > nS) ln.lastChild.remove();
     r.v.forEach((x, s) => { const b = ln.children[s]; b.style.width = (x == null ? 0 : Math.max(.6, Math.abs(x) / mx * 100)) + '%'; b.style.background = nS > 1 ? `var(--s${s})` : M.signed ? (x < 0 ? 'var(--red)' : 'var(--grn)') : ''; });
+    { const sp = el.querySelector('.spk path'); let d = ''; if (sk && sx1 >= sx0) sp.parentNode.setAttribute('viewBox', `${sx0} 0 ${sx1 - sx0 + 1} 16`); if (sk) { let y0 = -1, y1 = 0; for (let y = 0; y < NY; y++) if (sk.nu[r.key * NY + y]) { if (y0 < 0) y0 = y; y1 = y; } if (y0 >= 0) { d = `M${y0} 16`; for (let y = y0; y <= y1; y++) { const v = (16 - sk.nu[r.key * NY + y] / smx * 15).toFixed(1); d += `L${y} ${v}L${y + 1} ${v}`; } d += `L${y1 + 1} 16Z`; } } sp.setAttribute('d', d); }
     requestAnimationFrame(() => { el.style.opacity = ''; el.style.transform = `translateY(${i * H}px)`; });
   });
   p.ft.innerHTML = (rows.length > 8 ? `<button class="lnk" data-a="more">${n > 8 ? 'Revenir aux 8 premiers' : `Voir les ${Math.min(20, rows.length)} premiers sur ${num(rows.length)}`}</button>` : '')
@@ -1126,7 +1172,8 @@ function drawHead(light) {
 }
 function drawChips() {
   let h = '';
-  for (const d of FK) { const s = [...FIL[d]]; if (!s.length) continue; const D = DIM[d];
+  for (const d of FK) { const s = [...FIL[d]]; if (!s.length) continue; const D = DIM[d], rl = rngLab(d, s);
+    if (rl) { h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${esc(capF(rl))}</span>${ICO.x}</button>`; continue; }
     if (s.length <= 4 && d !== 'y' || s.length === 1) s.forEach(k => { const ci = CMP && CMP.dim === d ? CMP.keys.indexOf(k) : -1; h += `<button class="chip fc" data-dim="${d}" data-key="${k}" title="Retirer ce filtre"><i style="--c:${ci >= 0 ? `var(--s${ci})` : 'var(--yel)'}"></i><span>${esc(D.lab(k))}</span>${ICO.x}</button>`; });
     else { s.sort((a, b) => a - b); const cont = D.dom && s.at(-1) - s[0] === s.length - 1 && d === 'y'; h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${cont ? `${s[0]} à ${s.at(-1)}` : `${s.length} ${esc(D.l)}`}</span>${ICO.x}</button>`; } }
   $('chips').innerHTML = h;
@@ -1498,6 +1545,75 @@ function drawMap(p) {
   p.say = rows[0] ? `${B(CI[rows[0].key].city || CI[rows[0].key].name)} en tête sur la carte : ${fmtV(M, rows[0].v, rated)} ${unit(M, rated)}${add && tot ? `, et ${pct(reg[best] / tot, 0)} du total en ${esc(REGS[best][0])}` : ''}` : 'Rien dans cette sélection';
   p.ft.innerHTML = `<span>La taille du disque suit la mesure. ${ry ? `Le trait relie les ${legs.length} manches de ${ry} dans l'ordre du calendrier. ` : ''}Survolez un circuit pour sa fiche, touchez-le pour filtrer le mur et ouvrir son détail.</span>`;
 }
+/* ---------- formes de la troisième vague : fleuve, crêtes, trajectoires ---------- */
+/* survol saison par saison : un filet vertical et la lecture exacte */
+const SCRUB = new WeakMap();
+addEventListener('pointermove', e => { const el = e.target.closest?.('.scrub'), f = el && SCRUB.get(el); if (!f) return; const r = el.getBoundingClientRect(), i = Math.max(0, Math.min(NY - 1, Math.floor((e.clientX - r.left) / r.width * NY)));
+  let h = el.querySelector('.hair'); if (!h) { h = document.createElement('u'); h.className = 'hair'; el.appendChild(h); } h.style.left = (i + .5) / NY * 100 + '%'; const html = f(i, e); if (html) showTip(e, html); });
+/* courbe lisse passant par chaque point (Catmull-Rom), ordonnées bornées par lim */
+const curve = (P, lim) => { let d = ''; for (let i = 0; i < P.length - 1; i++) { const a = P[i - 1] || P[i], b = P[i], c = P[i + 1], e = P[i + 2] || c; let y1 = b[1] + (c[1] - a[1]) / 6, y2 = c[1] - (e[1] - b[1]) / 6; if (lim != null) { y1 = Math.min(lim, y1); y2 = Math.min(lim, y2); }
+  d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(2)} ${y1.toFixed(2)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(2)} ${y2.toFixed(2)} ${c[0].toFixed(2)} ${c[1].toFixed(2)}`; } return d; };
+const bySeason = (p, dim, mk) => { const D = DIM[dim], a = agg(dim, mk, {pin: p.pin, split: spOf('y'), ign: BIT[dim] | BIT.y}), tot = [], T = new Float64Array(NY);
+  for (let k = 0; k < D.size; k++) { let s = 0; for (let y = 0; y < NY; y++) { const v = a.nu[k * NY + y]; s += v; T[y] += v; } if (s) tot.push([s, k]); }
+  tot.sort((x, y) => y[0] - x[0]); return {a, tot, T}; };
+const shortLab = (dim, k) => dim === 'd' ? last(DIM.d.lab(k)) : capF(DIM[dim].lab(k));
+function drawRiver(p) {
+  const dim = entSel(p, 'Le fleuve des'), D = DIM[dim], mk = p.m || MES, M = MEAS[mk]; if (M.avg || M.dist) return note(p, 'Le fleuve empile une mesure qui s\'additionne : choisissez victoires, poles, podiums ou points.');
+  const {a, tot, T} = bySeason(p, dim, mk), top = tot.slice(0, 10); if (!top.length) return note(p, 'Rien à faire couler dans cette sélection.');
+  const mean = k => { let s = 0, w = 0; for (let y = 0; y < NY; y++) { s += a.nu[k * NY + y] * y; w += a.nu[k * NY + y]; } return s / w; }; top.sort((x, y) => mean(x[1]) - mean(y[1]));
+  const raw = [new Float64Array(NY), ...top.map(([, k]) => Float64Array.from({length: NY}, (_, y) => a.nu[k * NY + y]))];
+  for (let y = 0; y < NY; y++) { let s = 0; for (let i = 1; i < raw.length; i++) s += raw[i][y]; raw[0][y] = Math.max(0, T[y] - s); }
+  const sm = raw.map(r => Array.from(r, (v, y) => (v * 2 + (r[y - 1] ?? v) + (r[y + 1] ?? v)) / 4)), S = sm[0].map((_, y) => sm.reduce((s, r) => s + r[y], 0)), sc = 94 / Math.max(1e-9, ...S), sel = FIL[dim];
+  const lo = S.map(s => 50 + s * sc / 2); let g = '', labs = '';
+  sm.forEach((r, i) => { const hi = lo.map((b, y) => b - r[y] * sc), k = i ? top[i - 1][1] : -1, col = i ? (D.col ? D.col(k) : 'var(--ink)') : 'var(--soft)';
+    const up = hi.map((v, y) => [y, v]), dn = lo.map((v, y) => [y, v]).reverse();
+    g += `<path d="M0 ${hi[0].toFixed(2)}${curve(up)}L${NY - 1} ${lo[NY - 1].toFixed(2)}${curve(dn)}Z" fill="${col}"${i ? ` data-fk="${dim}:${k}" data-k="${i}" class="${sel.size && !sel.has(k) ? 'dim' : ''}"` : ' class="oth"'}/>`;
+    if (i) { let by = 0; r.forEach((v, y) => { if (v > r[by]) by = y; }); if (r[by] * sc >= 6) labs += `<span style="left:${((Math.min(NY - 5, Math.max(4, by)) + .5) / NY * 100).toFixed(1)}%;top:${((hi[by] + lo[by]) / 2).toFixed(1)}%">${esc(shortLab(dim, k))}</span>`; }
+    for (let y = 0; y < NY; y++) lo[y] = hi[y]; });
+  let bi = 0, by = 0, bs = 0; raw.forEach((r, i) => { if (i) r.forEach((v, y) => { if (T[y] >= 5 && v / T[y] > bs) { bs = v / T[y]; bi = i; by = y; } }); });
+  p.b.innerHTML = `<div class="rvr scrub"><svg viewBox="-.5 0 ${NY} 100" preserveAspectRatio="none">${g}</svg>${labs}</div><div class="ax">${axisOf('y', yrs)}</div>`;
+  SCRUB.set(p.b.firstChild, (y, e) => { const hk = +e.target.dataset?.k || 0, L = raw.map((r, i) => [r[y], i]).filter(([v, i]) => i && v).sort((x, z) => z[0] - x[0]);
+    return `<b>${Y0 + y}</b>${L.map(([v, i]) => `${i === hk ? '<i>' : ''}${esc(capF(D.lab(top[i - 1][1])))} : ${fmtV(M, v, false)}${i === hk ? '</i>' : ''}`).join('<br>')}${raw[0][y] ? `${L.length ? '<br>' : ''}Les autres : ${fmtV(M, raw[0][y], false)}` : ''}<br>Total : ${fmtV(M, T[y], false)} ${esc(unit(M, false))}`; });
+  p.say = bi ? `${B(D.lab(top[bi - 1][1]))} en ${Y0 + by} : ${fmtV(M, raw[bi][by], false)} des ${fmtV(M, T[by], false)} ${unit(M, false)}, la domination la plus nette` : `Le fleuve des ${esc(D.l.toLowerCase())}, saison après saison`;
+  p.ft.innerHTML = `<span>Une bande par ${dim === 'd' ? 'pilote' : dim === 't' ? 'écurie' : 'élément'} parmi les dix premiers, les autres en fond. Épaisseurs lissées sur trois saisons, chiffres exacts au survol. Touchez une bande pour filtrer le mur.</span>`;
+}
+function drawRidge(p) {
+  const dim = entSel(p, 'Les carrières en relief des'), D = DIM[dim], mk = p.m || MES, M = MEAS[mk]; if (M.avg || M.dist) return note(p, 'Les crêtes dessinent une mesure qui s\'additionne : choisissez victoires, poles, podiums ou points.');
+  const {a, tot} = bySeason(p, dim, mk), rows = tot.slice(0, 10).map(([s, k]) => { let y0 = -1, y1 = 0, pk = 0; for (let y = 0; y < NY; y++) { const v = a.nu[k * NY + y]; if (v) { if (y0 < 0) y0 = y; y1 = y; if (v > a.nu[k * NY + pk]) pk = y; } } return {s, k, y0, y1, pk}; });
+  if (!rows.length) return note(p, 'Rien à dessiner dans cette sélection.'); rows.sort((x, y) => x.y0 - y.y0 || x.y1 - y.y1);
+  const mx = Math.max(...rows.map(r => a.nu[r.k * NY + r.pk])), RH = 9, PK = 34, H = PK + rows.length * RH + 1, V0 = Math.min(...rows.map((r, i) => PK + (i + 1) * RH - a.nu[r.k * NY + r.pk] / mx * PK)) - 5, VH = H - V0, sel = FIL[dim], top = rows.reduce((x, r) => a.nu[r.k * NY + r.pk] > a.nu[x.k * NY + x.pk] ? r : x); let g = '', labs = '';
+  rows.forEach((r, i) => { const base = PK + (i + 1) * RH, P = [[Math.max(0, r.y0 - .7), base]]; for (let y = r.y0; y <= r.y1; y++) P.push([y, base - a.nu[r.k * NY + y] / mx * PK]); P.push([Math.min(NY - 1, r.y1 + .7), base]);
+    const col = D.col ? D.col(r.k) : 'var(--ink)', d = `M${P[0][0].toFixed(2)} ${base}${curve(P, base)}`, left = r.y0 / NY > .15;
+    g += `<g data-fk="${dim}:${r.k}" data-k="${i + 1}" class="${sel.size && !sel.has(r.k) ? 'dim' : ''}" style="--c:${col};--i:${i}"><path class="bg" d="${d}Z"/><path class="fl" d="${d}Z"/><path class="st" d="${d}" vector-effect="non-scaling-stroke"/></g>`;
+    labs += `<button class="rdl${left ? '' : ' aft'}" data-fk="${dim}:${r.k}" style="left:${(((left ? r.y0 - .7 : r.y1 + .7) + .5) / NY * 100).toFixed(1)}%;top:${((base - V0) / VH * 100).toFixed(2)}%;--c:${col}">${esc(shortLab(dim, r.k))}<b>${fmtV(M, r.s, false)}</b></button>`
+      + `<i class="pk" style="left:${((r.pk + .5) / NY * 100).toFixed(1)}%;top:${((base - a.nu[r.k * NY + r.pk] / mx * PK - V0) / VH * 100).toFixed(2)}%">${fmtV(M, a.nu[r.k * NY + r.pk], false)}</i>`; });
+  p.b.innerHTML = `<div class="rdg scrub" style="aspect-ratio:${p.s > 6 ? 2.9 : 1.5}"><svg viewBox="-.5 ${V0.toFixed(2)} ${NY} ${VH.toFixed(2)}" preserveAspectRatio="none">${g}</svg>${labs}</div><div class="ax">${axisOf('y', yrs)}</div>`;
+  SCRUB.set(p.b.firstChild, (y, e) => { const hk = +e.target.closest?.('[data-k]')?.dataset.k || 0, L = rows.map((r, i) => [a.nu[r.k * NY + y], i]).filter(([v]) => v).sort((x, z) => z[0] - x[0]);
+    return `<b>${Y0 + y}</b>${L.length ? L.map(([v, i]) => `${i + 1 === hk ? '<i>' : ''}${esc(capF(D.lab(rows[i].k)))} : ${fmtV(M, v, false)}${i + 1 === hk ? '</i>' : ''}`).join('<br>') : 'Aucun des dix cette saison-là'}`; });
+  p.say = `${B(D.lab(top.k))} signe le plus haut sommet : ${fmtV(M, a.nu[top.k * NY + top.pk], false)} ${unit(M, false)} en ${Y0 + top.pk}`;
+  p.ft.innerHTML = '<span>Une crête par carrière, pour les dix premiers, de la plus ancienne à la plus récente. Le chiffre posé sur chaque crête est sa meilleure saison. Touchez une crête pour filtrer le mur.</span>';
+}
+const FLG = [['En pole', 1, 1, 'var(--pur)'], ['2e ou 3e', 2, 3, 'var(--acc)'], ['4e à 6e', 4, 6, 'var(--blu)'], ['7e à 10e', 7, 10, 'var(--grn)'], ['11e et au-delà', 11, 40, 'var(--amb)']],
+  FLF = [['Vainqueur', 1, 1], ['Sur le podium', 2, 3], ['4e à 6e', 4, 6], ['7e à 10e', 7, 10], ['11e et au-delà', 11, 40], ['Non classé', 0, 0]];
+const setIs = (S, lo, hi) => S.size === hi - lo + 1 && S.has(lo) && S.has(hi);
+function drawFlow(p) {
+  const ign = ~(BIT.g | BIT.f | (p.pin ? BIT[p.pin.dim] : 0)), pk = p.pin && DIM[p.pin.dim].key, c = FLG.map(() => FLF.map(() => 0)), rs = FLG.map(() => 0), cs = FLF.map(() => 0); let N = 0;
+  for (let k = 0; k < NE; k++) { if (MASK[k] & ign) continue; if (pk && pk[k] !== p.pin.key) continue; if (!eS[k]) continue; const g = eG[k]; if (g < 1) continue; const f = eF[k], gi = FLG.findIndex(x => g >= x[1] && g <= x[2]), fi = f === 0 ? 5 : FLF.findIndex(x => f >= x[1] && f <= x[2]); if (gi < 0 || fi < 0) continue; c[gi][fi]++; rs[gi]++; cs[fi]++; N++; }
+  if (!N) return note(p, 'Aucun départ dans cette sélection.');
+  const gap = 2.4, sc = (100 - gap * 5) / N, ly = [], ry = []; let y = gap / 2; rs.forEach(v => { ly.push(y); y += v * sc + gap; }); y = 0; cs.forEach(v => { ry.push(y); y += v * sc + gap; });
+  const lc = ly.slice(), rc = ry.slice(), gs = f => FLG.findIndex(x => setIs(FIL.g, x[1], x[2])), selG = gs(), selF = FLF.findIndex(x => setIs(FIL.f, x[1], x[2])), any = FIL.g.size || FIL.f.size; let g = '', labs = '';
+  FLG.forEach((G, gi) => { FLF.forEach((F, fi) => { const v = c[gi][fi]; if (!v) return; const a0 = lc[gi], a1 = a0 + v * sc, b0 = rc[fi], b1 = b0 + v * sc; lc[gi] = a1; rc[fi] = b1;
+      const on = (selG < 0 || selG === gi) && (selF < 0 || selF === fi) && (selG >= 0 || selF >= 0);
+      g += `<path class="rb${on ? ' sel' : any && (selG >= 0 || selF >= 0) ? ' dim' : ''}" style="--c:${G[3]};--i:${gi * 6 + fi}" d="M1.4 ${a0.toFixed(2)}C50 ${a0.toFixed(2)} 50 ${b0.toFixed(2)} 98.6 ${b0.toFixed(2)}L98.6 ${b1.toFixed(2)}C50 ${b1.toFixed(2)} 50 ${a1.toFixed(2)} 1.4 ${a1.toFixed(2)}Z" data-gf="${G[1]}-${G[2]}|${F[1]}-${F[2]}" data-t="<b>${G[0]} au départ, ${F[0].toLowerCase()} à l'arrivée</b>${num(v)} voiture${v > 1 ? 's' : ''}, soit ${pct(v / rs[gi], 1)} de ce groupe au départ"/>`; });
+    if (rs[gi]) { g += `<rect x="0" y="${ly[gi].toFixed(2)}" width="1.1" height="${(rs[gi] * sc).toFixed(2)}" fill="${G[3]}"/>`; labs += `<button class="fl l${selG === gi ? ' sel' : ''}" data-gf="${G[1]}-${G[2]}|" style="top:${(ly[gi] + rs[gi] * sc / 2).toFixed(2)}%">${G[0]}<b>${num(rs[gi])}</b></button>`; } });
+  FLF.forEach((F, fi) => { if (!cs[fi]) return; g += `<rect class="fnd" x="98.9" y="${ry[fi].toFixed(2)}" width="1.1" height="${(cs[fi] * sc).toFixed(2)}"/>`; labs += `<button class="fl r${selF === fi ? ' sel' : ''}" data-gf="|${F[1]}-${F[2]}" style="top:${(ry[fi] + cs[fi] * sc / 2).toFixed(2)}%">${F[0]}<b>${pct(cs[fi] / N, 0)}</b></button>`; });
+  p.b.innerHTML = `<div class="fw"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${g}</svg>${labs}</div>`;
+  p.say = rs[0] ? `Parti en pole, on gagne ${B(pct(c[0][0] / rs[0], 0))} du temps${rs[4] ? `. Parti 11e ou plus loin : ${pct(c[4][0] / rs[4], 1)}` : ''}` : 'De la grille à l\'arrivée, où vont les voitures';
+  p.ft.innerHTML = `<span>${num(N)} départs : à gauche la place sur la grille, à droite le sort à l'arrivée, l'épaisseur du ruban compte les voitures. Touchez un ruban ou un groupe pour filtrer le mur.</span>`;
+}
+wall.addEventListener('click', e => { const r = e.target.closest('[data-gf]'); if (!r) return; const [g, f] = r.dataset.gf.split('|').map(s => s ? s.split('-').map(Number) : null), was = (!g ? !FIL.g.size : setIs(FIL.g, g[0], g[1])) && (!f ? !FIL.f.size : setIs(FIL.f, f[0], f[1]));
+  FIL.g.clear(); FIL.f.clear(); if (!was) { if (g) for (let v = g[0]; v <= g[1]; v++) FIL.g.add(v); if (f) for (let v = f[0]; v <= f[1]; v++) FIL.f.add(v); } refresh(); });
+
 function drawTrk(p) {
   const {rows, M, rated} = rank1('c', p.m || MES, {pin: p.pin}), L = rows.filter(r => TRK[r.key]).slice(0, p.n === 20 ? 40 : p.s > 6 ? 16 : 6), sel = FIL.c;
   if (!L.length) return note(p, 'Aucun circuit dessiné dans cette sélection.');
