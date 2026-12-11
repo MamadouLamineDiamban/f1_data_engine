@@ -1555,7 +1555,7 @@ function drawOrd(p) {
   cols[n].style.bottom = base + '%';
   /* la moyenne, en trait fin, pour juger chaque colonne d'un coup d'œil */
   const av = cols[n + 1]; let sum = 0, cnt = 0; if (plain || M.avg || rated) vals.forEach((v, i) => { if (v[0] && (!sel.size || sel.has(dom[i]))) { sum += v[0]; cnt++; } });
-  av.hidden = cnt < 3; if (cnt >= 4) { av.style.bottom = (base + sum / cnt / rg * 100) + '%'; av.firstChild.textContent = `moyenne ${num(sum / cnt, 1)}`; }
+  av.hidden = cnt < 3; if (cnt >= 4) { av.style.bottom = (base + sum / cnt / rg * 100) + '%'; av.firstChild.textContent = `moyenne : ${num(sum / cnt, 1)} ${unit(M, rated)}${dim === 'y' ? ' par saison' : dim === 'g' ? ' par place' : ''}`; }
   /* quelques saisons nommées : celles où un pilote a le plus écrasé son année */
   let lh = '';
   if (lead) { const gap = Math.max(4, Math.ceil(104 / ((box.clientWidth || 1200) / n))), pk = [];
