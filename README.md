@@ -13,7 +13,7 @@
 
 ### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/dc1fc52f12768ccd93345e3fe18ec72adf26b32f/web/stats.html)
 
-![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-12i.gif)
+![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-12j.gif)
 
 | 1 172 | 26 037 | 793 | 268 | 26 | 74 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
