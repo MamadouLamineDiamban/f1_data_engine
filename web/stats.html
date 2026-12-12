@@ -4144,10 +4144,17 @@ ${SEAS.filter(s => s.champion).map(s => `${s.season} ${DR[dIdx[s.champion]]?.nam
 Ce que la personne voit en ce moment : vue « ${VIEW} », sélection du mur : ${selText()}, mesure : ${MEAS[MES].l.toLowerCase()}.`;
 
 /* sans Claude (page ouverte hors de claude.ai) : un moteur local pour les questions simples */
-const LEX = [[/hat ?trick/, 'hat'], [/(depuis|partant de|parti de|parti en) la pole/, 'pw'], [/domicile/, 'hw'], [/victoire|gagn|vainqueur|remport|succes/, 'wins'], [/pole/, 'poles'], [/podium/, 'podiums'], [/meilleurs? tours?/, 'fl'], [/point/, 'points'], [/abandon/, 'dnf'], [/casse|panne|mecanique/, 'mech'], [/accident|crash/, 'acc'],
-  [/disqualif/, 'dsq'], [/premieres? lignes?/, 'front'], [/remontee/, 'come'], [/tours? (boucle|parcouru)/, 'laps'], [/depart|courses? disputee|grands? prix dispute|combien de (courses|gp|grands prix)/, 'starts'], [/deuxieme|second/, 'p2'], [/troisieme/, 'p3']];
+const LEX = [[/hat ?trick|coup du chapeau/, 'hat'], [/(depuis|partant de|parti de|parti en) la pole/, 'pw'], [/domicile|devant son public|a la maison/, 'hw'],
+  [/dans les points|top ?10|top dix/, 'top'], [/premieres? lignes?|front row/, 'front'], [/disqualif|\bdsq\b|exclu/, 'dsq'], [/casse|panne|mecanique|fiabilit|moteur/, 'mech'],
+  [/accident|crash|sortie de piste|accroch|collision|tete a queue/, 'acc'], [/abandon|\bdnf\b|ne (pas )?(voir|finir|termin)|sans terminer/, 'dnf'],
+  [/meilleurs? tours?|tour le plus rapide|fastest lap|record du tour|\bmt\b/, 'fl'], [/remontees? de 10/, 'come'], [/places gagnees|depassement|remonte|positions gagnees/, 'gain'],
+  [/pole|partir en tete|premier en qualif/, 'poles'], [/podium|top ?3|top trois|marches/, 'podiums'], [/deuxieme|second|\bp2\b/, 'p2'], [/troisieme|\bp3\b/, 'p3'],
+  [/victoire|gagn|vainqueur|remport|succes|triomph|s impose|\bp1\b|premiere place|\bwins?\b/, 'wins'], [/point/, 'points'], [/tours? (boucle|parcouru)/, 'laps'],
+  [/arrivee moyenne/, 'afin'], [/grille moyenne|position moyenne au depart/, 'agrid'], [/arrivees? classee|courses? terminee|fini la course/, 'fin'],
+  [/depart|participation|engagement|courses? disputee|grands? prix dispute|combien de (courses|gp|grands prix)/, 'starts']];
 const LDIM = [[/quel(le)?s? (ecurie|equipe|constructeur)|par (ecurie|equipe)/, 'ecurie'], [/quel pays (organise|accueill|a organise|a accueilli)|pays hote|pays organisateur/, 'pays_hote'], [/quel circuit|^ ou |par circuit|sur quel/, 'circuit'], [/quelles? (saison|annee)|par (saison|annee)|quand/, 'saison'], [/quelle? (nation|pays)|par (nation|pays)/, 'nation_pilote'], [/quel age|par age/, 'age'], [/qui |quel pilote|quels pilotes|classement|top |meilleur|plus de |le plus/, 'pilote']];
 /* unité accordée : « 1 victoire », « 2 victoires » */
+const pl = (n, w) => w + (Math.abs(+n || 0) > 1 ? 's' : '');
 const un = (M, v) => { const u = unit(M, false); return Math.abs(v) <= 1 ? u.replace(/(\p{L})s\b/gu, '$1') : u; };
 /* contexte de la dernière question chiffrée, pour les questions de suite */
 let LASTQ = null;
@@ -4158,17 +4165,216 @@ const ADJ = [[/\bfrancai/, 'French'], [/\ballemand/, 'German'], [/\b(britanni|an
   [/\bpolonais/, 'Polish'], [/\bcolombien/, 'Colombian'], [/\bdanois/, 'Danish'], [/\brusses?\b/, 'Russian'], [/\bthailandais/, 'Thai'], [/\bchinois/, 'Chinese'], [/\bsud africain/, 'South African'],
   [/\bportugais/, 'Portuguese'], [/\bvenezuelien/, 'Venezuelan'], [/\birlandais/, 'Irish'], [/\bhongrois/, 'Hungarian'], [/\bindiens?\b/, 'Indian'], [/\bchilien/, 'Chilean'], [/\bmalaisien/, 'Malaysian'],
   [/\bindonesien/, 'Indonesian'], [/\btcheque/, 'Czech'], [/\buruguayen/, 'Uruguayan']];
+/* surnoms usuels des pilotes, des écuries et des circuits (texte normalisé, sans accents) */
+const DNICK = [[/\bprofesseur\b/, 'prost'], [/\biceman\b/, 'raikkonen'], [/\bmagic\b/, 'senna'], [/\b(baron rouge|kaiser|schumi)\b/, 'michael_schumacher'], [/\b(mad|super) max\b/, 'max_verstappen'],
+  [/\b(il leone|le lion)\b/, 'mansell'], [/\bblack jack\b/, 'brabham'], [/\b(el maestro|el chueco)\b/, 'fangio'], [/\b(honey badger|danny ric)\b/, 'ricciardo'], [/\bsmooth operator\b/, 'sainz'],
+  [/\bbaby schumi\b/, 'ralf_schumacher'], [/\bflying finn\b/, 'hakkinen'], [/\bhulk\b/, 'hulkenberg'], [/\bsir lewis\b/, 'hamilton'], [/\bkimi antonelli\b/, 'antonelli']];
+const TNICK = [[/\b(scuderia|rossa|cavallino|maranello)\b/, 'ferrari'], [/\b(fleches d argent|silver arrows|brackley)\b/, 'mercedes'], [/\b(rbr|taureaux|milton keynes)\b/, 'red_bull'], [/\b(papaye|papaya|woking)\b/, 'mclaren'], [/\bgrove\b/, 'williams'], [/\benstone\b/, 'alpine']];
+const CNICK = [[/\b(barcelone|montmelo|catalogne)\b/, 'catalunya'], [/\b(abou dabi|abu dhabi|yas)\b/, 'yas_marina'], [/\bbakou\b/, 'baku'], [/\bsingapour\b/, 'marina_bay'], [/\b(bahrein|sakhir)\b/, 'bahrain'],
+  [/\b(montreal|gilles villeneuve|ile notre dame)\b/, 'villeneuve'], [/\bdjeddah\b/, 'jeddah'], [/\btemple de la vitesse\b/, 'monza'], [/\b(enfer vert|nordschleife|le ring)\b/, 'nurburgring'], [/\bprincipaute\b/, 'monaco'],
+  [/\b(cota|circuit des ameriques|austin)\b/, 'americas'], [/\b(albert park|melbourne)\b/, 'albert_park'], [/\b(red bull ring|a1 ring|osterreichring)\b/, 'red_bull_ring'], [/\b(paul ricard|castellet)\b/, 'ricard'],
+  [/\b(mexico|hermanos rodriguez)\b/, 'rodriguez'], [/\b(sao paulo|interlagos)\b/, 'interlagos'], [/\b(eau rouge|francorchamps)\b/, 'spa'], [/\bsotchi\b/, 'sochi'], [/\b(kuala lumpur|sepang)\b/, 'sepang'], [/\bindy\b/, 'indianapolis'], [/\bimola\b/, 'imola']];
+/* glossaire : définitions courtes des termes du métier */
+const GLOSS = [
+  [/\bpole( position)?\b/, 'La **pole position** est la première place sur la grille de départ, obtenue par le pilote le plus rapide des qualifications.'],
+  [/hat ?trick|coup du chapeau/, 'Un **hat-trick** : pole position, victoire et meilleur tour en course lors du même Grand Prix.'],
+  [/grand chelem/, 'Un **grand chelem** : pole position, victoire, meilleur tour et course menée du premier au dernier tour.'],
+  [/\bdouble\b|one two/, 'Un **doublé** : les deux voitures d\'une même écurie finissent première et deuxième.'],
+  [/\bdnf\b/, '**DNF** (Did Not Finish) : le pilote n\'a pas vu l\'arrivée, sur casse, accident ou autre abandon.'],
+  [/\bdsq\b|disqualif/, '**DSQ** : disqualification, le résultat du pilote est retiré du classement, par exemple pour une voiture non conforme.'],
+  [/\bdrs\b/, 'Le **DRS** (Drag Reduction System) ouvre un volet de l\'aileron arrière pour réduire la traînée et aider à dépasser. Utilisé de 2011 à 2025, il est remplacé en 2026 par l\'aérodynamique active.'],
+  [/undercut/, 'L\'**undercut** : s\'arrêter au stand avant son rival pour profiter de pneus neufs et le doubler quand il s\'arrête à son tour.'],
+  [/overcut/, 'L\'**overcut** : rester en piste plus longtemps que son rival, en comptant sur une piste libre pour passer devant après son propre arrêt.'],
+  [/safety car|voiture de securite/, 'La **voiture de sécurité** neutralise la course après un incident : les pilotes roulent derrière elle sans dépasser.'],
+  [/\bvsc\b|voiture de securite virtuelle/, 'La **voiture de sécurité virtuelle** (VSC) impose à tous un rythme réduit, sans voiture en piste.'],
+  [/drapeau rouge/, 'Le **drapeau rouge** suspend la séance ou la course, les voitures rentrent dans la voie des stands.'],
+  [/drapeau jaune/, 'Le **drapeau jaune** signale un danger sur la piste : ralentir et interdiction de dépasser dans la zone.'],
+  [/drapeau bleu/, 'Le **drapeau bleu** demande à un pilote attardé de laisser passer un concurrent qui va lui prendre un tour.'],
+  [/drapeau a damier/, 'Le **drapeau à damier** marque la fin de la course ou de la séance.'],
+  [/parc ferme/, 'Le **parc fermé** : après les qualifications, les réglages des voitures sont figés jusqu\'à la course, sauf exceptions prévues par le règlement.'],
+  [/\bsprint\b/, 'La **course sprint** est une course courte, environ 100 km, disputée sur certains week-ends depuis 2021 et qui rapporte des points.'],
+  [/qualif|\bq1\b|\bq2\b|\bq3\b/, 'Les **qualifications** se jouent en trois phases (Q1, Q2, Q3) : les plus lents sont éliminés à chaque phase et le meilleur temps en Q3 donne la pole.'],
+  [/pneu|gomme|tendre|medium|intermediaire/, 'Les **pneus** : tendres, médiums et durs pour le sec (du plus rapide au plus durable), intermédiaires et pluie pour le mouillé.'],
+  [/arret au stand|pit stop|\bstand\b/, 'L\'**arrêt au stand** sert à changer les pneus, parfois à réparer. Les meilleures équipes changent les quatre roues en un peu plus de 2 secondes.'],
+  [/bareme|combien de points (pour|rapporte)/, 'Le **barème** actuel donne 25, 18, 15, 12, 10, 8, 6, 4, 2 et 1 points aux dix premiers. Le point du meilleur tour a existé de 2019 à 2024.'],
+  [/aspiration|slipstream/, 'L\'**aspiration** : rouler dans le sillage d\'une voiture réduit la résistance de l\'air et donne de la vitesse pour dépasser.'],
+  [/effet de sol|ground effect/, 'L\'**effet de sol** : le fond de la voiture crée une dépression qui la plaque au sol. Il est revenu au centre du règlement en 2022.'],
+  [/marsouinage|porpoising/, 'Le **marsouinage** (porpoising) : la voiture rebondit à haute vitesse quand l\'effet de sol décroche et se rétablit en boucle.'],
+  [/\bhalo\b/, 'Le **halo** est l\'arceau de protection au-dessus du cockpit, obligatoire depuis 2018.'],
+  [/plafond budgetaire|cost cap|budget plafonne/, 'Le **plafond budgétaire** limite les dépenses des écuries depuis 2021.'],
+  [/super ?licence/, 'La **superlicence** est le permis délivré par la FIA, obligatoire pour courir en Formule 1.'],
+  [/\brookie\b|debutant/, 'Un **rookie** est un pilote dans sa première saison de Formule 1.'],
+  [/\bers\b|mgu|hybride/, 'L\'**ERS** récupère l\'énergie au freinage et la restitue au moteur électrique. Les moteurs sont hybrides depuis 2014.'],
+  [/track limits|limites de piste/, 'Les **limites de piste** : une voiture qui sort entièrement des lignes blanches peut voir son temps annulé ou recevoir une pénalité.'],
+  [/premiere ligne/, 'La **première ligne** : les deux premières places sur la grille de départ.'],
+  [/meilleur tour/, 'Le **meilleur tour** est le tour le plus rapide réalisé pendant la course.'],
+  [/championnat (des )?constructeurs|\bwcc\b/, 'Le **championnat des constructeurs** additionne les points des pilotes d\'une écurie. Il existe depuis 1958.'],
+];
+/* règlement : grands changements, avec leur date et leur raison */
+const RULEKB = [
+  [/bareme|systeme de points|(change|evolu|modifi).*\bpoints\b|\bpoints\b.*(change|evolu|modifi)|attribution des points|points (changent|ont change)|evolution des points/, '**Le barème des points a souvent changé.**\n- 1950 à 1959 : 8, 6, 4, 3, 2 aux cinq premiers, plus 1 point pour le meilleur tour.\n- 1960 : un point pour le 6e. 1961 : la victoire passe à 9 points.\n- 1991 : 10 points pour la victoire, pour mieux récompenser le fait de gagner.\n- 2003 : 10, 8, 6, 5, 4, 3, 2, 1 aux huit premiers, pour garder le championnat ouvert plus longtemps.\n- 2010 : 25, 18, 15, 12, 10, 8, 6, 4, 2, 1 aux dix premiers, avec des plateaux plus fournis.\n- 2014 : points doublés à la dernière course, abandonné dès 2015.\n- 2019 à 2024 : un point pour le meilleur tour (si le pilote finit dans les dix), supprimé en 2025.\nPour comparer les époques, le site calcule aussi les points au barème actuel.'],
+  [/ravitaill|refuel/, '**Ravitaillement en course** : autorisé de 1994 à 2009 (il l\'avait déjà été au début des années 1980), puis interdit en 2010. Raisons : coût du matériel, sécurité (incendies aux stands, comme Verstappen père à Hockenheim en 1994) et stratégies jugées trop prévisibles.'],
+  [/turbo/, '**Les moteurs turbo** arrivent avec Renault en 1977 et dominent les années 1980, avec plus de 1 000 ch en qualifications. Ils sont interdits en 1989 pour réduire puissance et coûts, puis reviennent en 2014 avec les V6 turbo hybrides.'],
+  [/effet de sol|ground effect|fond plat|jupe/, '**Effet de sol** : exploité par Lotus en 1977 et 1978, il plaque la voiture au sol grâce à son fond. Les jupes coulissantes sont interdites en 1981 et le fond plat est imposé en 1983, car les vitesses en virage devenaient dangereuses. Il revient en 2022 avec des fonds profilés, pour que les voitures puissent se suivre de plus près et dépasser.'],
+  [/\bdrs\b|aileron mobile/, '**DRS** : introduit en 2011 pour faciliter les dépassements, qui étaient devenus rares avec la sensibilité des voitures à l\'air turbulent. Il est supprimé en 2026 au profit de l\'aérodynamique active, avec des ailerons qui changent de position en ligne droite pour toutes les voitures.'],
+  [/\bhalo\b|protection (du )?cockpit/, '**Halo** : obligatoire depuis 2018, il protège la tête du pilote des débris et des chocs. Il a été décidé après plusieurs accidents graves, dont celui de Jules Bianchi en 2014. Il a depuis sauvé Grosjean (Bahreïn 2020), Hamilton (Monza 2021) ou Zhou (Silverstone 2022).'],
+  [/hybride|v6|moteur (actuel|electrique)|2014/, '**Moteurs hybrides** : depuis 2014, un V6 turbo de 1,6 litre associé à des moteurs électriques qui récupèrent l\'énergie du freinage et des gaz d\'échappement. But : rendre la F1 plus proche de l\'automobile de série et plus économe en carburant. Mercedes a dominé cette ère, avec huit titres constructeurs de 2014 à 2021.'],
+  [/2026|nouvelle (reglementation|ere)|nouveau reglement|aero(dynamique)? active/, '**Règlement 2026** : voitures plus petites et plus légères, aérodynamique active (ailerons mobiles pour tous en ligne droite, le DRS disparaît, remplacé par un mode de dépassement qui donne plus d\'énergie électrique), part électrique portée à environ la moitié de la puissance, carburants durables. But : attirer de nouveaux motoristes (Audi, Ford avec Red Bull, Honda avec Aston Martin) et réduire l\'empreinte carbone.'],
+  [/plafond budgetaire|cost cap|budget/, '**Plafond budgétaire** : depuis 2021, les dépenses de chaque écurie sont limitées (145 millions de dollars en 2021, 135 millions depuis 2023, hors salaires des pilotes et des trois dirigeants les mieux payés). But : resserrer les écarts entre grandes et petites équipes et assurer leur survie financière.'],
+  [/qualif.*(format|systeme|change|histoire)|(format|systeme) (des )?qualif|elimination directe|knock ?out/, '**Qualifications** : longtemps une séance où le meilleur temps donne la pole. De 2003 à 2005, un tour lancé chacun son tour. Depuis 2006, élimination en trois phases (Q1, Q2, Q3), pour plus de suspense à chaque phase.'],
+  [/pneus? (rainure|slick|unique)|rainur|slicks?|manufacturier unique|pirelli/, '**Pneus** : rainurés de 1998 à 2008 pour réduire l\'adhérence et les vitesses, les slicks reviennent en 2009. Pirelli est le fournisseur unique depuis 2011, avec des gommes conçues pour se dégrader et créer des stratégies.'],
+  [/voiture de securite|safety car|\bvsc\b/, '**Voiture de sécurité** : utilisée de façon permanente depuis 1993. La voiture de sécurité virtuelle (VSC) arrive en 2015, après l\'accident de Jules Bianchi au Japon en 2014, pour neutraliser la course sans attendre la voiture de sécurité.'],
+  [/sprint/, '**Courses sprint** : introduites en 2021 sur quelques week-ends, environ 100 km sans arrêt obligatoire. But : offrir un enjeu chaque jour du week-end. Les huit premiers marquent des points depuis 2022, et le sprint a sa propre qualification depuis 2023.'],
+  [/\bv10\b|\bv8\b|\bv12\b|cylindre/, '**Architecture moteur** : 3 litres atmosphériques de 1966 à 1986 (V8, V12 ou flat-12), 3,5 litres de 1989 à 1994 puis 3 litres, V10 imposés de 2000 à 2005, V8 de 2,4 litres de 2006 à 2013 pour réduire la puissance et les coûts, puis V6 turbo hybrides depuis 2014.'],
+  [/ordres d equipe|consignes d equipe|team orders/, '**Consignes d\'équipe** : interdites de 2003 à 2010 après l\'Autriche 2002, où Barrichello avait laissé gagner Schumacher dans le dernier virage. Réautorisées en 2011 car impossibles à contrôler, elles restent encadrées par les règles de sportivité.'],
+  [/arret (obligatoire|au stand obligatoire)|deux types de pneus|deux gommes/, '**Pneus en course** : sur piste sèche, chaque pilote doit utiliser au moins deux types de gommes, ce qui impose un arrêt au stand. But : ajouter de la stratégie.'],
+  [/limite de vitesse.*stand|vitesse (dans la )?voie des stands/, '**Voie des stands** : la vitesse y est limitée, en général à 80 km/h, depuis le milieu des années 1990, pour la sécurité des mécaniciens.'],
+  [/securite|morts?|accident mortel|imola 1994|senna.*(mort|accident)/, '**Sécurité** : après la mort de Roland Ratzenberger et d\'Ayrton Senna à Imola en 1994, la FIA a renforcé les règles : cockpits plus hauts, crash-tests plus durs, puissance réduite, circuits modifiés. Jules Bianchi, décédé des suites de son accident au Japon en 2014, est le dernier pilote mort après un Grand Prix.'],
+];
+/* culture F1 : écuries, affaires et moments marquants, innovations, organisation, sanctions.
+   Chaque entrée : [sujet, texte, true si le sujet seul suffit (sinon il faut une question d'histoire)] */
+const ENCY = [
+  [/\bferrari\b|scuderia/, '**Ferrari** : la Scuderia est fondée par Enzo Ferrari en 1929, d\'abord pour faire courir des Alfa Romeo. Elle construit ses propres voitures à partir de 1947 et dispute la F1 depuis sa première saison, en 1950 : c\'est la seule écurie présente à toutes les saisons. Basée à Maranello.'],
+  [/\bmclaren\b/, '**McLaren** : fondée en 1963 par le pilote néo-zélandais Bruce McLaren, premier Grand Prix en 1966. Bruce McLaren se tue en essais en 1970 ; l\'équipe passe sous la direction de Ron Dennis en 1981 et domine avec Prost et Senna à la fin des années 1980. Basée à Woking.'],
+  [/\bwilliams\b/, '**Williams** : Frank Williams engage ses propres voitures dès les années 1970, puis fonde Williams Grand Prix Engineering en 1977 avec l\'ingénieur Patrick Head. L\'une des écuries les plus titrées, avec ses années fastes de 1980 à 1997 (suspension active, Mansell, Prost, Hill, Villeneuve). Vendue au fonds Dorilton Capital en 2020. Basée à Grove.'],
+  [/\bmercedes\b|fleches d argent|silver arrows/, '**Mercedes** : courte première époque en 1954 et 1955 avec Fangio, puis retrait après le drame des 24 Heures du Mans 1955. Retour comme motoriste en 1994, puis comme écurie en 2010 en rachetant Brawn GP. Elle domine l\'ère hybride avec huit titres constructeurs de suite, de 2014 à 2021. Basée à Brackley.'],
+  [/red bull|\brbr\b/, '**Red Bull Racing** : arrivée en 2005 en rachetant Jaguar, elle-même issue de Stewart Grand Prix (1997). Titres avec Vettel de 2010 à 2013, puis avec Verstappen de 2021 à 2024. Moteurs Red Bull Ford à partir de 2026. Basée à Milton Keynes.'],
+  [/\bbrawn\b/, '**Brawn GP** : née du retrait de Honda fin 2008, reprise par Ross Brawn. En 2009, sa seule saison, elle gagne les deux titres avec Jenson Button, grâce notamment au double diffuseur. Rachetée par Mercedes pour 2010.'],
+  [/aston martin/, '**Aston Martin** : nom porté depuis 2021 par une écurie née Jordan (1991), devenue Midland (2006), Spyker (2007), Force India (2008) puis Racing Point (2019). Moteurs Honda à partir de 2026. Basée à Silverstone.'],
+  [/\balpine\b|\benstone\b|\bbenetton\b|\btoleman\b/, '**Alpine** : l\'écurie d\'Enstone, née Toleman (1981), devenue Benetton (1986, titres avec Schumacher), Renault (2002, titres avec Alonso en 2005 et 2006), Lotus (2012), de nouveau Renault (2016), puis Alpine depuis 2021. Moteurs Mercedes à partir de 2026.'],
+  [/racing bulls|toro rosso|alphatauri|\bminardi\b|visa cash app/, '**Racing Bulls** : la seconde écurie de Red Bull, née Minardi (1985), devenue Toro Rosso (2006, victoire de Vettel à Monza 2008), AlphaTauri (2020, victoire de Gasly à Monza 2020), RB (2024) puis Racing Bulls (2025). Basée à Faenza.'],
+  [/\bsauber\b|\baudi\b/, '**Sauber** : écurie suisse arrivée en F1 en 1993, BMW Sauber de 2006 à 2009, Alfa Romeo de 2019 à 2023, puis Kick Sauber. Elle devient l\'écurie officielle d\'Audi en 2026. Basée à Hinwil.'],
+  [/\bhaas\b/, '**Haas** : écurie américaine fondée par Gene Haas, en F1 depuis 2016, avec un partenariat technique étroit avec Ferrari.'],
+  [/\bcadillac\b/, '**Cadillac** : onzième écurie du plateau à partir de 2026, soutenue par General Motors, avec Sergio Pérez et Valtteri Bottas pour sa première saison.'],
+  [/\blotus\b|chapman/, '**Lotus** : l\'écurie de Colin Chapman, en F1 de 1958 à 1994. Pionnière de la coque monocoque (Lotus 25, 1962), des couleurs de sponsor (1968) et de l\'effet de sol (Lotus 78 et 79, titre d\'Andretti en 1978).'],
+  [/\btyrrell\b|six roues|p34/, '**Tyrrell** : écurie de Ken Tyrrell, titres avec Jackie Stewart. Célèbre pour la P34 à six roues (1976), victorieuse en Suède cette année-là.'],
+  [/suzuka (1989|1990|89|90)|senna.*disqualifie.*1989|senna (et|contre|vs) prost|prost (et|contre|vs) senna|rivalite senna/, '**Senna contre Prost** : coéquipiers chez McLaren en 1988 et 1989, rivaux jusqu\'en 1993. À Suzuka 1989, ils s\'accrochent à la chicane : Senna repart, gagne, puis est disqualifié et Prost est champion. À Suzuka 1990, Senna percute Prost au premier virage et devient champion.', true],
+  [/adelaide 1994|schumacher (et|contre|vs) hill|hill (et|contre|vs) schumacher/, '**Adélaïde 1994** : Schumacher, en tête du championnat d\'un point, touche le mur puis percute Damon Hill qui tente de le doubler. Les deux abandonnent, Schumacher est champion.', true],
+  [/jerez 1997|schumacher.*(exclu|disqualifie).*(1997|championnat)|schumacher (et|contre|vs) villeneuve|villeneuve (et|contre|vs) schumacher/, '**Jerez 1997** : lors de la finale, Schumacher se rabat sur Jacques Villeneuve qui le double. Schumacher abandonne, Villeneuve est champion, et Schumacher est exclu du classement du championnat 1997 pour cette manœuvre.', true],
+  [/autriche 2002|spielberg 2002/, '**Autriche 2002** : sur consigne de Ferrari, Barrichello laisse passer Schumacher juste avant la ligne. Le public siffle, la FIA interdit les consignes qui faussent le résultat à partir de 2003.', true],
+  [/indianapolis 2005|indy 2005/, '**Indianapolis 2005** : les pneus Michelin ne tiennent pas dans le virage relevé. Les quatorze voitures équipées de Michelin rentrent au stand après le tour de formation : seules six voitures, sur Bridgestone, prennent le départ. Victoire de Schumacher.', true],
+  [/spygate|espionnage|affaire (de l espionnage|mclaren 2007)/, '**Affaire d\'espionnage (2007)** : un ingénieur de McLaren détenait des documents techniques de Ferrari. McLaren est exclue du championnat constructeurs 2007 et reçoit une amende de 100 millions de dollars.', true],
+  [/crashgate|singapour 2008|piquet.*(expres|volontaire|crash)/, '**Singapour 2008** : Nelson Piquet Jr sort volontairement sur consigne de son équipe Renault, pour provoquer une voiture de sécurité qui profite à Fernando Alonso, vainqueur. Révélée en 2009, l\'affaire coûte leur poste à Flavio Briatore et Pat Symonds.', true],
+  [/bresil 2008|interlagos 2008|glock 2008/, '**Brésil 2008** : sous la pluie, Hamilton reprend la 5e place à Timo Glock dans les derniers virages du dernier tour et devient champion avec un point d\'avance sur Felipe Massa, qui venait de gagner la course.', true],
+  [/multi ?21|malaisie 2013/, '**« Multi 21 » (Malaisie 2013)** : Red Bull demande à ses pilotes de garder leurs positions, Webber devant Vettel. Vettel désobéit et double Webber pour gagner.', true],
+  [/abu dhabi 2021|abou dabi 2021|masi/, '**Abou Dabi 2021** : dernière course, Hamilton et Verstappen à égalité de points. Sur une voiture de sécurité en fin de course, la direction de course ne laisse se dédoubler que les voitures entre eux deux. Verstappen, en pneus neufs, double Hamilton dans le dernier tour et devient champion. Le directeur de course Michael Masi est remplacé en 2022.', true],
+  [/lauda.*(1976|accident|brule|feu|nurburgring)|(accident|brulure|feu).*lauda|nurburgring 1976|hunt (et|contre|vs) lauda|lauda (et|contre|vs) hunt/, '**Lauda 1976** : gravement brûlé au Nürburgring le 1er août, Niki Lauda revient six semaines plus tard à Monza. Il abandonne volontairement sous le déluge au Japon et perd le titre d\'un point face à James Hunt.', true],
+  [/grosjean.*(bahrein|feu|accident|2020)/, '**Grosjean, Bahreïn 2020** : sa Haas se coupe en deux et prend feu contre le rail. Il s\'en sort avec des brûlures aux mains, le halo lui ayant protégé la tête.', true],
+  [/imola 1994|mort de senna|senna.*(mort|deces|accident)|ratzenberger/, '**Imola 1994** : Roland Ratzenberger se tue en qualifications le samedi, Ayrton Senna le lendemain en course au virage de Tamburello. Ce week-end entraîne une refonte de la sécurité : cockpits plus protecteurs, circuits modifiés, puissance réduite, limitation de vitesse dans la voie des stands.', true],
+  [/hamilton.*ferrari.*(pourquoi|transfert|arrivee|signe|depart)|depart de hamilton/, '**Hamilton chez Ferrari** : après douze saisons et six titres avec Mercedes, Lewis Hamilton rejoint Ferrari en 2025.', true],
+  [/double diffuseur/, '**Double diffuseur (2009)** : Brawn, Toyota et Williams exploitent une faille du règlement pour creuser un second étage au diffuseur, source d\'appui. Jugé légal, il aide Brawn au titre, puis est interdit en 2011.', true],
+  [/diffuseur souffle|echappements souffl|blown diffuser/, '**Diffuseur soufflé** : Red Bull dirige les gaz d\'échappement vers le diffuseur en 2010 et 2011 pour gagner de l\'appui, même pied levé. Fortement limité dès 2012.', true],
+  [/f ?duct|conduit f/, '**F-duct (2010)** : McLaren fait passer de l\'air dans l\'aileron arrière, que le pilote dérive avec la main ou le genou en ligne droite pour décrocher l\'aileron et gagner en vitesse. Interdit en 2011, remplacé par le DRS.', true],
+  [/voiture ventilateur|fan car|bt46/, '**Brabham BT46B (1978)** : un grand ventilateur à l\'arrière aspire l\'air sous la voiture. Elle gagne en Suède avec Lauda, puis Brabham la retire face aux protestations.', true],
+  [/suspension active/, '**Suspension active** : pilotée par ordinateur, elle garde la voiture à hauteur idéale. Williams en fait une arme en 1992 et 1993 ; elle est interdite en 1994 avec les autres aides électroniques.', true],
+  [/antipatinage|traction control/, '**Antipatinage** : interdit en 1994 avec les aides électroniques, réautorisé en 2001 car impossible à contrôler, puis supprimé en 2008 avec l\'électronique standard imposée à tous.', true],
+  [/boite (semi automatique|a palettes|sequentielle)|palettes au volant/, '**Boîte semi-automatique** : Ferrari l\'introduit en 1989, avec les palettes au volant ; Mansell gagne dès la première course. Toutes les écuries l\'adoptent dans les années 1990.', true],
+  [/monocoque (en )?carbone|fibre de carbone|mp4 ?1/, '**Coque en carbone** : McLaren lance la MP4/1 en 1981, première monocoque en fibre de carbone, plus rigide et plus sûre. Elle devient la norme.', true],
+  [/\bdas\b|dual axis/, '**DAS (2020)** : Mercedes permettait au pilote de modifier le parallélisme des roues avant en tirant le volant, pour chauffer les pneus. Interdit dès 2021.', true],
+  [/mass damper|amortisseur de masse/, '**Amortisseur de masse** : Renault loge un poids oscillant dans le nez de la voiture en 2005 et 2006 pour la stabiliser. Interdit en cours de saison 2006.', true],
+  [/\bfia\b|federation internationale/, '**FIA** : la Fédération Internationale de l\'Automobile écrit et fait respecter le règlement, nomme les commissaires et organise le championnat du monde. Son président actuel est Mohammed Ben Sulayem, élu en 2021.', true],
+  [/liberty media|\bfom\b|droits commerciaux|bernie|ecclestone/, '**Droits commerciaux** : Bernie Ecclestone a bâti le business de la F1 à partir des années 1970 et l\'a dirigé jusqu\'en 2017. Liberty Media rachète alors la F1 et mise sur le numérique, de nouvelles courses (Miami, Las Vegas) et la série Drive to Survive.', true],
+  [/accords? concorde/, '**Accords Concorde** : le contrat entre la FIA, le détenteur des droits commerciaux et les écuries, qui fixe le partage des revenus et les règles d\'entrée. Le premier date de 1981.', true],
+  [/drive to survive|netflix/, '**Drive to Survive** : série Netflix lancée en 2019, qui a fait connaître la F1 à un nouveau public, notamment aux États-Unis.', true],
+  [/penalite|sanction|drive through|stop and go|stop go|points de penalite/, '**Sanctions en course** : 5 ou 10 secondes ajoutées ou purgées au stand, passage par la voie des stands (drive-through), arrêt de 10 secondes (stop and go), places de pénalité sur la grille. Chaque pilote a aussi des points de pénalité sur sa superlicence : 12 points en 12 mois valent une course de suspension (Magnussen, Bakou 2024).', true],
+  [/penalite moteur|elements? moteur|quota de moteurs/, '**Pénalités moteur** : chaque pilote dispose d\'un nombre limité d\'éléments moteur par saison ; au-delà, il recule sur la grille.', true],
+  [/week ?end|deroulement d un grand prix|programme d un grand prix|essais libres/, '**Un week-end de Grand Prix** : essais libres le vendredi (et le samedi matin), qualifications le samedi, course le dimanche. Lors des week-ends sprint : une seule séance d\'essais, qualification sprint et sprint, puis qualifications et course.', true],
+  [/tour de formation|depart arrete|procedure de depart|feux de depart/, '**Le départ** : après un tour de formation, les voitures s\'arrêtent sur leur place de grille. Cinq feux rouges s\'allument un à un, la course part quand ils s\'éteignent.', true],
+  [/appui aerodynamique|\bappui\b|downforce|aileron/, '**Appui aérodynamique** : ailerons et fond plaquent la voiture au sol pour passer plus vite en virage. Plus d\'appui ralentit en ligne droite : c\'est le compromis de chaque circuit (beaucoup d\'appui à Monaco, peu à Monza).', true],
+];
+const HISTQ = /histoire|historique|fonde|fondateur|fondee|creee?|origine|raconte|parle moi|presente|que s est il passe|quest ce qui s est passe|pourquoi|affaire|scandale|polemique|controverse|incident|c est quoi|qu est ce|explique|anciens? noms?|s appelait|avant de s appeler|ancetre|celebre|legendaire|mythique|anecdote/;
+function encyFind(q) {
+  const short = q.trim().split(' ').length <= 3 && !/\d/.test(q);
+  for (const [re, txt, strong] of ENCY) if (re.test(q) && (strong || short || HISTQ.test(q))) return {txt, strong: !!strong, solo: !!strong || HISTQ.test(q)};
+  return null;
+}
+/* repères de carrière des pilotes marquants, en complément des chiffres calculés */
+const DBIO = {
+  fangio: 'Champion avec quatre écuries différentes (Alfa Romeo, Mercedes, Ferrari, Maserati). Son record de cinq titres a tenu jusqu\'en 2003.',
+  ascari: 'Double champion avec Ferrari en 1952 et 1953. Il se tue en essais à Monza en 1955.',
+  moss: 'Souvent cité comme le meilleur pilote jamais sacré : quatre fois vice-champion de suite, de 1955 à 1958.',
+  clark: 'Champion avec Lotus en 1963 et 1965, vainqueur des 500 Miles d\'Indianapolis en 1965. Il se tue en Formule 2 à Hockenheim en 1968.',
+  hill: 'Champion en 1962 et 1968, seul pilote à avoir réuni Monaco, les 500 Miles d\'Indianapolis et les 24 Heures du Mans. Père de Damon Hill, champion en 1996.',
+  jack_brabham: 'Seul pilote champion du monde au volant d\'une voiture portant son nom, en 1966.',
+  rindt: 'Seul champion du monde sacré à titre posthume, en 1970, après son accident mortel à Monza.',
+  stewart: 'Trois titres (1969, 1971, 1973) et grand artisan de la sécurité en F1, à une époque où les accidents mortels étaient fréquents.',
+  emerson_fittipaldi: 'Plus jeune champion du monde de son époque en 1972 avec Lotus, de nouveau titré en 1974 avec McLaren.',
+  lauda: 'Champion en 1975 et 1977 avec Ferrari, puis en 1984 avec McLaren, devant Prost d\'un demi-point. Revenu en course six semaines après son grave accident du Nürburgring en 1976.',
+  hunt: 'Champion en 1976 avec McLaren, d\'un point devant Lauda.',
+  scheckter: 'Champion en 1979 avec Ferrari, dernier titre pilote de la Scuderia avant Schumacher en 2000.',
+  gilles_villeneuve: 'Pilote spectaculaire de Ferrari, jamais champion. Il se tue en qualifications à Zolder en 1982. Père de Jacques Villeneuve.',
+  keke_rosberg: 'Champion en 1982 avec Williams en ne gagnant qu\'une course dans la saison. Père de Nico Rosberg.',
+  piquet: 'Triple champion : 1981 et 1983 avec Brabham, 1987 avec Williams.',
+  prost: 'Surnommé « le Professeur » pour sa course calculée. Premier champion français, titré en 1985, 1986, 1989 et 1993.',
+  senna: 'Recordman des victoires à Monaco (six). Champion en 1988, 1990 et 1991 avec McLaren, mort à Imola en 1994.',
+  mansell: 'Champion en 1992 avec Williams, puis champion de CART aux États-Unis en 1993.',
+  damon_hill: 'Champion en 1996 avec Williams. Avec son père Graham, premier duo père et fils champions du monde.',
+  villeneuve: 'Champion en 1997 pour sa deuxième saison, après le duel de Jerez avec Schumacher.',
+  michael_schumacher: 'Titré deux fois avec Benetton (1994, 1995) puis cinq fois de suite avec Ferrari (2000 à 2004). Gravement blessé à la tête lors d\'un accident de ski en décembre 2013.',
+  hakkinen: 'Double champion avec McLaren en 1998 et 1999, grand rival de Schumacher.',
+  raikkonen: 'Surnommé « Iceman ». Champion en 2007 avec Ferrari, d\'un point devant Hamilton et Alonso.',
+  alonso: 'Plus jeune champion du monde de l\'époque en 2005 avec Renault, titré de nouveau en 2006. Recordman du nombre de départs.',
+  hamilton: 'Premier pilote noir de la F1. Champion avec McLaren en 2008 puis six fois avec Mercedes ; chez Ferrari depuis 2025.',
+  button: 'Champion en 2009 avec Brawn GP, l\'écurie née du retrait de Honda.',
+  vettel: 'Plus jeune champion du monde en 2010, à 23 ans, puis titré chaque année jusqu\'en 2013 avec Red Bull.',
+  rosberg: 'Champion en 2016 face à Hamilton, il prend sa retraite cinq jours plus tard. Fils de Keke Rosberg, champion en 1982.',
+  max_verstappen: 'Plus jeune pilote au départ d\'un Grand Prix (17 ans, 2015) et plus jeune vainqueur (18 ans, Espagne 2016). Fils de Jos Verstappen.',
+  leclerc: 'Monégasque, chez Ferrari depuis 2019. Il gagne enfin chez lui à Monaco en 2024.',
+};
 /* prénoms et surnoms courants -> pilote */
 const NICK = {schumi: 'michael_schumacher', lewis: 'hamilton', max: 'max_verstappen', seb: 'vettel', kimi: 'raikkonen', nando: 'alonso', checo: 'perez', mika: 'hakkinen', ayrton: 'senna', charles: 'leclerc', lando: 'norris'};
 const QENT = [['pilotes'], ['ecuries'], ['circuits', 'pays_hotes'], ['nations_pilotes'], ['nations_ecuries'], ['saison_min', 'saison_max']];
 function localAnswer(text) {
+  const q = ' ' + nk(text) + ' ', hit = encyFind(q), culture = hit && hit.txt, measure = /combien|nombre|le plus|plus de|record|classement|qui a gagne|vainqueur|victoires|poles|podiums|points|titres|taux/.test(q);
+  /* « qui est Prost », « parle-moi de Senna » : même réponse que le nom seul */
+  const prev = LASTQ, r = dataAnswer(text.replace(/^\s*(qui (est|était|etait)|parle[- ]moi d[eu]?|présente[- ]moi|presente[- ]moi)\s+/i, ''));
+  /* récit d'abord quand la question porte sur l'histoire ; le chiffre s'y ajoute s'il dit quelque chose de plus */
+  if (culture && !measure && hit.solo) {
+    const hist = HISTQ.test(q), card = r && r.text && r.text.startsWith('**') && !r.text.includes('\n');
+    const keep = r && r.text && (hit.strong ? !hist && r.text.length > 80 : card);
+    return {text: keep ? r.text + '\n\n' + culture : culture};
+  }
+  /* nom d'écurie seul : la fiche chiffrée, puis son histoire */
+  if (culture && !measure && r && r.text && r.text.startsWith('**') && !r.text.includes('\n')) return {...r, text: r.text + '\n\n' + culture};
+  if (r) {
+    /* meilleurs tours renseignés à partir de 2004 seulement : on le signale quand la sélection commence avant */
+    if (LASTQ && LASTQ !== prev && ['fl', 'hat'].includes(LASTQ.mk) && before2004(LASTQ.f) && r.text) r.text += '\n\nLes meilleurs tours ne sont connus qu\'à partir de 2004 dans ces données : avant, le compte est incomplet.';
+    return r;
+  }
+  if (culture && hit.solo) return {text: culture};
+  const g = defText(q);
+  return g ? {text: g} : null;
+}
+/* la sélection couvre-t-elle des courses antérieures à 2004 ? */
+function before2004(f) {
+  if ((f.saison_min ?? Y0) >= 2004) return false;
+  const first = (arr, ids, idx) => ids.map(id => { const k = idx[id]; let m = 1e4; for (let e = 0; e < arr.length; e++) if (arr[e] === k && eY[e] < m) m = eY[e]; return m; });
+  const ys = [...(f.pilotes ? first(E.d, f.pilotes, dIdx) : []), ...(f.ecuries ? first(E.t, f.ecuries, tIdx) : [])];
+  return !ys.length || Math.min(...ys) < 2004;
+}
+/* définition et histoire réglementaire d'un même terme, réunies quand les deux existent */
+function defText(q) {
+  const g = GLOSS.find(([re]) => re.test(q)), h = RULEKB.find(([re]) => re.test(q));
+  return g && h ? g[1] + '\n\n' + h[1] : (g || h || [])[1] || null;
+}
+function dataAnswer(text) {
   const q = ' ' + nk(text) + ' ', f = {}, found = {d: [], t: [], c: []}, words = q.trim().split(' ');
+  /* règlement : changements de règles et leurs raisons */
+  const ruleQ = /regle|reglement|pourquoi|interdit|autorise|depuis quand|change|histoire|evolution|origine|introdu|suppr/.test(q);
+  if (ruleQ) { const g = RULEKB.find(([re]) => re.test(q)); if (g) return {text: g[1]}; }
+  /* question de définition : « c'est quoi le DRS ? », « que veut dire DNF » */
+  if (/c est quoi|qu est ce qu|que (veut dire|signifie)|definition|definis|explique|ca veut dire|comment marche|comment fonctionne|parle moi/.test(q)) { const g = defText(q); if (g) return {text: g}; }
+  if (words.length <= 3 && GLOSS.some(([re]) => re.test(q)) && !/\d/.test(q)) return {text: defText(q)};
+  const yNow = /cette (annee|saison)|saison (en cours|actuelle)|\bactuel/.test(q) ? Y1 : /(l an|l annee|la saison) (derniere|dernier|passee)/.test(q) ? Y1 - 1 : null;
   const decM = q.match(/annees (19|20)?(\d0)\b/), yrs2 = (decM ? [] : (q.match(/\b(19[5-9]\d|20[0-2]\d)\b/g) || [])).map(Number).filter(y => y >= Y0 && y <= Y1);
   for (const dim of ['d', 't', 'c']) for (const x of LOOK[dim].slice().sort((a, b) => b.w - a.w)) { const w = x.n.split(' '), key = dim === 'd' ? w.at(-1) : dim === 't' ? (w[0] === 'team' && w[1] ? w[1] : w[0]) : null;
     const hit = dim === 'c' ? [CI[x.k].city, CI[x.k].id.replaceAll('_', ' ')].map(nk).some(s => s.length >= 3 && q.includes(' ' + s + ' ')) : q.includes(' ' + x.n + ' ') || (key.length >= 4 && words.includes(key));
     if (hit && !found[dim].some(k => (dim === 'd' ? nk(last(DR[k].name)) : '') === key) && found[dim].length < 2) found[dim].push(x.k); }
   { const W = (dim, k) => LOOK[dim][k].w, same = (k, t) => nk(TE[t].name).split(' ').includes(nk(last(DR[k].name))), full = k => q.includes(' ' + nk(DR[k].name) + ' '), d0 = found.d.slice();
     found.d = d0.filter(k => full(k) || !found.t.some(t => same(k, t) && W('t', t) > W('d', k))); found.t = found.t.filter(t => !d0.some(k => same(k, t) && (full(k) || W('d', k) >= W('t', t)))); }
+  for (const [re, id] of DNICK) if (re.test(q) && dIdx[id] != null && !found.d.includes(dIdx[id])) found.d.unshift(dIdx[id]);
+  for (const [re, id] of TNICK) { const k = tIdx[id]; if (re.test(q) && k != null && !found.t.includes(k)) found.t.unshift(k); }
+  if (!found.c.length) for (const [re, id] of CNICK) { const c = CI.find(x => x.id === id); if (re.test(q) && c) { found.c.push(c.i); break; } }
   for (const w of words) { const id = NICK[w], k = id != null ? dIdx[id] : null; if (k != null && !found.d.includes(k)) { found.d = found.d.filter(x => nk(last(DR[x].name)) !== w); found.d.unshift(k); found.d = found.d.slice(0, 2); } }
   { const nat = (ADJ.find(([re]) => re.test(q)) || [])[1]; if (nat) { if (/ecurie|equipe|constructeur/.test(q) && TNATS.includes(nat)) f.nations_ecuries = [nat]; else if (NATS.includes(nat)) f.nations_pilotes = [nat]; } }
   /* pays hôte nommé en français ou en anglais (« au Japon », « Grand Prix d'Italie ») : un seul circuit dans ce pays -> ce circuit, sinon tous ceux du pays */
@@ -4183,6 +4389,7 @@ function localAnswer(text) {
   /* question de suite ou pronom (« et en 2020 ? », « et ses poles ? ») : on garde les éléments de la question précédente que la nouvelle ne remplace pas */
   const carry = () => { if (!LASTQ) return; for (const g of QENT) if (!g.some(k => f[k] != null)) g.forEach(k => { if (LASTQ.f[k] != null) f[k] = LASTQ.f[k]; }); };
 
+  if (yNow && !yrs2.length) yrs2.push(yNow);
   if (yrs2.length === 1) { f.saison_min = /depuis|a partir/.test(q) ? yrs2[0] : /avant|jusqu/.test(q) ? Y0 : yrs2[0]; f.saison_max = /depuis|a partir/.test(q) ? Y1 : yrs2[0]; } else if (yrs2.length > 1) { f.saison_min = Math.min(...yrs2); f.saison_max = Math.max(...yrs2); }
   const dec = decM; if (dec) { const y = +(dec[1] || (+dec[2] >= 50 ? '19' : '20')) * 100 + +dec[2]; f.saison_min = y; f.saison_max = y + 9; }
   if ((follow || (pron && LASTQ)) && LASTQ) carry();
@@ -4205,6 +4412,23 @@ function localAnswer(text) {
     const team = /ecurie|equipe|constructeur/.test(q), L = (team ? Object.values(cStat) : Object.values(dStat)).filter(x => x.titles > 0).sort((a, b) => b.titles - a.titles).slice(0, 12);
     const top = L.filter(x => x.titles === L[0].titles), nm = x => `**${x.name}**`;
     return {text: `${top.length > 1 ? `${top.slice(0, -1).map(nm).join(', ')} et ${nm(top.at(-1))} sont à égalité en tête` : `${nm(L[0])} est en tête`} avec **${L[0].titles}** titres ${team ? 'constructeurs' : 'mondiaux'}.\n${L.slice(top.length).filter((x, i, A) => i < 3 || x.titles === A[2]?.titles).map(x => `- ${x.name} : ${x.titles}`).join('\n')}`, show: {vue: 'records'}}; }
+  /* place de départ : « parti 18e », « depuis la 5e place », « du fond de la grille », « des stands » */
+  const gm = q.match(/(?:parti|partant|partie|elance|depart|qualifie|place|position|grille)\w*\s+(?:de la |en |a la |de |du )?(\d{1,2}) ?(?:e|eme|em|er|ere|ieme)?\b/) || q.match(/\b(\d{1,2}) ?(?:e|eme|em|ieme|er) (?:sur la grille|place|position|au depart)/);
+  const far = /fond d[eu] (la )?grille|(plus|tres) loin (sur la grille|au depart)?|derniere (place|ligne)|plus bas sur la grille|de loin/.test(q), pit = /des stands|voie des stands|pit ?lane/.test(q);
+  const yes = /est ce|t il|t elle|deja|quelqu/.test(q) ? 'Oui, ' : '';
+  if ((gm || far || pit) && (mk === 'wins' || /gagne|remport|victoire|vainqueur/.test(q))) {
+    const n = gm ? +gm[1] : null, ys = f.saison_min != null ? [f.saison_min, f.saison_max] : [Y0, Y1], dset = found.d.length ? new Set(found.d) : null;
+    const hits = []; for (let k = 0; k < NE; k++) { if (E.o[k] !== O.classified || E.f[k] !== 1) continue; const r = R[E.r[k]], g = eG[k];
+      if (r.season < ys[0] || r.season > ys[1] || (dset && !dset.has(E.d[k])) || (place && !place.includes(r.ci))) continue;
+      if (n != null ? g === n : pit ? g === 0 : g > 0) hits.push({k, g, r}); }
+    const line = h => `- ${DR[E.d[h.k]].name} (${TE[E.t[h.k]].name}), ${h.g ? ordn(h.g) + ' sur la grille' : 'parti des stands'}, ${CI[h.r.ci].name} ${h.r.season}`;
+    if (n != null) { if (!hits.length) return {text: `Personne n'a gagné en partant ${ordn(n)} sur cette sélection (${sel()}).`}; const L = hits.slice().reverse();
+      return {text: `${yes}**${hits.length}** victoire${hits.length > 1 ? 's' : ''} en partant ${ordn(n)} sur la grille.\n${L.slice(0, 8).map(line).join('\n')}${L.length > 8 ? `\n- et ${L.length - 8} autres` : ''}`, show: act({mesure: 'wins', filtres: {...f, grille_min: n, grille_max: n}})}; }
+    if (pit) { if (!hits.length) return {text: 'Aucune victoire en partant des stands dans les données.'}; return {text: `${yes}**${hits.length}** victoire${hits.length > 1 ? 's' : ''} en partant des stands.\n${hits.slice(-8).reverse().map(line).join('\n')}`}; }
+    hits.sort((a, b) => b.g - a.g || b.r.season - a.r.season);
+    if (!hits.length) return {text: `Aucune victoire sur cette sélection (${sel()}).`};
+    return {text: `${yes ? 'Oui. ' : ''}La victoire partie de plus loin : **${DR[E.d[hits[0].k]].name}**, ${ordn(hits[0].g)} sur la grille (${CI[hits[0].r.ci].name} ${hits[0].r.season}).\nLes plus belles remontées vers la victoire :\n${hits.slice(0, 6).map(line).join('\n')}`, show: act({mesure: 'wins'})}; }
+  if (gm) { f.grille_min = f.grille_max = +gm[1]; LASTQ.f = {...f}; }
   /* un lieu seul (« Monaco », « Grand Prix des États-Unis ») : fiche résumée du circuit ou du pays */
   if (place && !mk && !dimw && !found.d.length && !found.t.length && !yrs2.length && !decM) {
     const rs = R.filter(r => place.includes(r.ci) && rFrom[r.i + 1] > rFrom[r.i]), last1 = winners(rs.slice(-1))[0], top = runStat({mesure: 'wins', par: 'pilote', filtres: f, limite: 3}).lignes;
@@ -4216,30 +4440,35 @@ function localAnswer(text) {
   if (/(combien|nombre) de (pilotes|vainqueurs|gagnants)|vainqueurs differents/.test(q) && (mk === 'wins' || /vainqueur|gagnant|gagne/.test(q))) {
     const n = withSets(toSets(f), () => { const a = agg('d', 'wins', {ign: 0}); let c = 0; for (let k = 0; k < a.nu.length; k++) if (a.nu[k] > 0) c++; return c; });
     return {text: `${sel()} : **${num(n)}** pilotes différents ont gagné au moins un Grand Prix.`, show: act({mesure: 'wins'})}; }
+  /* doublés d'écurie */
+  if (/\bdoubles?\b|one two/.test(q) && !/c est quoi|qu est ce/.test(q)) { if (found.t.length === 1) { const c = cStat[TE[found.t[0]].id]; return {text: `**${c.name}** compte **${c.one_twos}** doublés.`, show: {vue: 'ecurie', nom: c.constructorId}}; }
+    const L = Object.values(cStat).filter(c => c.one_twos > 0).sort((a, b) => b.one_twos - a.one_twos).slice(0, 5); return {text: `**${L[0].name}** a réussi le plus de doublés : **${L[0].one_twos}**.\n${L.slice(1).map((c, i) => `- ${i + 2}. ${c.name} : ${c.one_twos}`).join('\n')}`, show: {vue: 'records'}}; }
   /* deux écuries citées : comparaison */
   if (found.t.length === 2 && !found.d.length && !yrs2.length && !place && (!mk || / vs | contre | ou |compar/.test(q))) { const [a, b] = found.t.map(k => cStat[TE[k].id]);
-    return {text: [a, b].map(c => `**${c.name}** : ${c.wins} victoires, ${c.poles} poles, ${c.podiums} podiums, ${c.titles || 0} titre(s) constructeurs en ${c.races} Grands Prix.`).join('\n'), show: act({mesure: mk || 'wins'})}; }
-  if (/champion|titre/.test(q) && yrs2.length === 1 && !found.d.length) { const s = seasonOf[yrs2[0]]; if (s?.champion) return {text: `En **${s.season}**, le champion du monde est **${DR[dIdx[s.champion]]?.name}**, avec ${pts(s.champion_points)} points et ${s.champion_wins} victoires en ${s.races} courses${s.constructor_champion ? `. Écurie titrée : **${cStat[s.constructor_champion]?.name}**` : ''}.`, show: {vue: 'saison', saison: s.season}}; }
+    return {text: [a, b].map(c => `**${c.name}** : ${c.wins} ${pl(c.wins, 'victoire')}, ${c.poles} ${pl(c.poles, 'pole')}, ${c.podiums} ${pl(c.podiums, 'podium')}, ${c.titles || 0} ${pl(c.titles || 0, 'titre')} constructeurs en ${c.races} Grands Prix.`).join('\n'), show: act({mesure: mk || 'wins'})}; }
+  if (/champion|titre/.test(q) && yrs2.length === 1 && !found.d.length) { const s = seasonOf[yrs2[0]]; if (s?.champion) return {text: `En **${s.season}**, le champion du monde est **${DR[dIdx[s.champion]]?.name}**, avec ${pts(s.champion_points)} points et ${s.champion_wins} ${pl(s.champion_wins, 'victoire')} en ${s.races} courses${s.constructor_champion ? `. Écurie titrée : **${cStat[s.constructor_champion]?.name}**` : ''}.`, show: {vue: 'saison', saison: s.season}}; }
   if (/titre|champion/.test(q) && found.d.length === 1) { const d = dStat[DR[found.d[0]].id]; return {text: d.titles ? `**${d.name}** compte **${d.titles}** titre${d.titles > 1 ? 's' : ''} mondia${d.titles > 1 ? 'ux' : 'l'} (${String(d.title_years).replaceAll(',', ', ')}).` : `**${d.name}** n'a pas de titre mondial. Son meilleur rang au championnat : ${d.best_championship ? ordn(d.best_championship) : 'non classé'}.`, show: {vue: 'pilote', nom: d.driverId}}; }
   if (found.d.length === 2 && (!mk || / vs | contre | ou |duel|compar/.test(q))) { const r = runFiche({type: 'duel', nom: DR[found.d[0]].id, nom2: DR[found.d[1]].id}), [a, b] = found.d.map(k => DR[k].name);
-    return {text: `**${a}** : ${r[a].wins} victoires, ${r[a].poles} poles, ${r[a].podiums} podiums, ${r[a].titles || 0} titre(s) en ${r[a].starts} départs.\n**${b}** : ${r[b].wins} victoires, ${r[b].poles} poles, ${r[b].podiums} podiums, ${r[b].titles || 0} titre(s) en ${r[b].starts} départs.\nSur les **${r.courses_disputees_ensemble}** courses disputées ensemble, ${last(a)} a fini devant ${r['devant_' + last(a)]} fois, ${last(b)} ${r['devant_' + last(b)]} fois.`, show: {vue: 'duel', nom: DR[found.d[0]].id, nom2: DR[found.d[1]].id}}; }
+    return {text: `**${a}** : ${r[a].wins} ${pl(r[a].wins, 'victoire')}, ${r[a].poles} ${pl(r[a].poles, 'pole')}, ${r[a].podiums} ${pl(r[a].podiums, 'podium')}, ${r[a].titles || 0} ${pl(r[a].titles || 0, 'titre')} en ${r[a].starts} départs.\n**${b}** : ${r[b].wins} ${pl(r[b].wins, 'victoire')}, ${r[b].poles} ${pl(r[b].poles, 'pole')}, ${r[b].podiums} ${pl(r[b].podiums, 'podium')}, ${r[b].titles || 0} ${pl(r[b].titles || 0, 'titre')} en ${r[b].starts} départs.\nSur les **${r.courses_disputees_ensemble}** courses disputées ensemble, ${last(a)} a fini devant ${r['devant_' + last(a)]} fois, ${last(b)} ${r['devant_' + last(b)]} fois.`, show: {vue: 'duel', nom: DR[found.d[0]].id, nom2: DR[found.d[1]].id}}; }
   if (/record|plus (jeune|vieux|age|long|large|serre)|consecuti|affilee|sans jamais|sans (victoire|gagner|podium|pole)|en une saison|taux de|double|disette|elo/.test(q) && !found.d.length && !found.c.length && !yrs2.length) {
     const tk = words.filter(w => w.length > 3 && !['record', 'records', 'quel', 'quelle', 'quels', 'plus', 'pour', 'dans', 'avec', 'pilote', 'pilotes', 'histoire'].includes(w)).map(w => w.slice(0, 6)), team = /equipe|ecurie/.test(q); let best = null, bs = 0;
     for (const r of S.records) { const lab = nk(r.label), sc = tk.filter(t => lab.includes(t)).length + ((r.group === 'Équipes' || lab.includes('equipe')) === team ? .5 : 0); if (sc > bs) { bs = sc; best = r; } }
     if (best && bs >= 1) return {text: `**${best.label}**\n${recRows(best, 5).map(l => '- ' + l).join('\n')}`, show: {vue: 'records'}}; }
-  if (!mk && !dimw && found.d.length === 1 && !found.t.length && !yrs2.length && !found.c.length) { const d = dStat[DR[found.d[0]].id]; return {text: `**${d.name}** (${fr(d.nationality)}, ${d.first_season} à ${d.last_season}) : **${d.wins}** victoires, ${d.poles} poles, ${d.podiums} podiums et ${pts(d.points)} points en ${d.starts} départs${d.titles ? `, ${d.titles} titre${d.titles > 1 ? 's' : ''}` : ''}.`, show: {vue: 'pilote', nom: d.driverId}}; }
-  if (!mk && !dimw && found.t.length === 1 && !found.d.length && !yrs2.length && !place) { const c = cStat[TE[found.t[0]].id]; return {text: `**${c.name}** (${c.first_season} à ${c.last_season}) : **${c.wins}** victoires, ${c.poles} poles, ${c.podiums} podiums en ${c.races} Grands Prix${c.titles ? `, ${c.titles} titre${c.titles > 1 ? 's' : ''} constructeurs` : ''}.`, show: {vue: 'ecurie', nom: c.constructorId}}; }
-  if (!mk && !dimw && yrs2.length === 1 && !found.d.length && !found.t.length && !found.c.length) { const s = seasonOf[yrs2[0]]; if (s) return {text: `**${s.season}** : ${s.races} courses, ${s.different_winners} vainqueurs différents. Champion : **${DR[dIdx[s.champion]]?.name || 'n.d.'}** (${s.champion_wins} victoires)${s.constructor_champion ? `, écurie titrée : ${cStat[s.constructor_champion]?.name}` : ''}.`, show: {vue: 'saison', saison: s.season}}; }
+  if (!mk && !dimw && found.d.length === 1 && !found.t.length && !yrs2.length && !found.c.length) { const d = dStat[DR[found.d[0]].id]; return {text: `**${d.name}** (${fr(d.nationality)}, ${d.first_season} à ${d.last_season}) : **${d.wins}** ${pl(d.wins, 'victoire')}, ${d.poles} ${pl(d.poles, 'pole')}, ${d.podiums} ${pl(d.podiums, 'podium')} et ${pts(d.points)} points en ${d.starts} départs${d.titles ? `, ${d.titles} titre${d.titles > 1 ? 's' : ''}` : ''}.${DBIO[d.driverId] ? '\n\n' + DBIO[d.driverId] : ''}`, show: {vue: 'pilote', nom: d.driverId}}; }
+  if (!mk && !dimw && found.t.length === 1 && !found.d.length && !yrs2.length && !place) { const c = cStat[TE[found.t[0]].id]; return {text: `**${c.name}** (${c.first_season} à ${c.last_season}) : **${c.wins}** ${pl(c.wins, 'victoire')}, ${c.poles} ${pl(c.poles, 'pole')}, ${c.podiums} ${pl(c.podiums, 'podium')} en ${c.races} Grands Prix${c.titles ? `, ${c.titles} titre${c.titles > 1 ? 's' : ''} constructeurs` : ''}.`, show: {vue: 'ecurie', nom: c.constructorId}}; }
+  if (!mk && !dimw && yrs2.length === 1 && !found.d.length && !found.t.length && !found.c.length) { const s = seasonOf[yrs2[0]]; if (s) return {text: `**${s.season}** : ${s.races} courses, ${s.different_winners} vainqueurs différents. Champion : **${DR[dIdx[s.champion]]?.name || 'n.d.'}** (${s.champion_wins} ${pl(s.champion_wins, 'victoire')})${s.constructor_champion ? `, écurie titrée : ${cStat[s.constructor_champion]?.name}` : ''}.`, show: {vue: 'saison', saison: s.season}}; }
   if (!mk && !dimw && !found.d.length && !found.t.length && !found.c.length && !yrs2.length) return null;
   const m = mk || 'wins', M = MEAS[m];
   LASTQ = {mk: m, dimw, f: {...f}};
-  if (dimw && !(dimw === 'pilote' && found.d.length)) { const r = runStat({mesure: m, par: dimw, filtres: f, limite: 6}); if (!r.lignes.length) return {text: `Aucun résultat pour « ${M.l.toLowerCase()} » sur cette sélection (${sel()}).`};
-    const L = r.lignes, top = L.filter(l => l.valeur === L[0].valeur), v0 = `**${fmtV(M, L[0].valeur, false)}** ${un(M, L[0].valeur)}`;
+  const rated = /taux|pourcentage|ratio|par course|par depart|en moyenne|proportion/.test(q) && !M.avg && !M.st && !M.dist;
+  if (dimw && !(dimw === 'pilote' && found.d.length)) { const r = runStat({mesure: m, par: dimw, filtres: f, limite: 6, par_depart: rated, departs_min: rated ? 20 : 0}); if (!r.lignes.length) return {text: `Aucun résultat pour « ${M.l.toLowerCase()} » sur cette sélection (${sel()}).`};
+    const L = r.lignes, top = L.filter(l => l.valeur === L[0].valeur), v0 = rated ? `**${pct(L[0].valeur)}** de ${unit(M, false)} par départ` : `**${fmtV(M, L[0].valeur, false)}** ${un(M, L[0].valeur)}`;
     const head = top.length > 1 ? `${top.slice(0, -1).map(l => `**${l.nom}**`).join(', ')} et **${top.at(-1).nom}** sont à égalité en tête avec ${v0}` : `**${L[0].nom}** arrive en tête avec ${v0}`;
     if (L[0].valeur === 0) return {text: `Aucun résultat pour « ${M.l.toLowerCase()} » sur cette sélection (${sel()}).`};
     const rest = L.slice(top.length, 5).filter(l => l.valeur !== 0); let rk = top.length;
-    return {text: `${sel()} : ${head}.${rest.length ? '\n' + rest.map((l, i) => { if (i === 0 || l.valeur !== rest[i - 1].valeur) rk = top.length + i + 1; return `- ${rk}. ${l.nom} : ${fmtV(M, l.valeur, false)}`; }).join('\n') : ''}`, show: act()}; }
+    return {text: `${sel()} : ${head}.${rest.length ? '\n' + rest.map((l, i) => { if (i === 0 || l.valeur !== rest[i - 1].valeur) rk = top.length + i + 1; return `- ${rk}. ${l.nom} : ${rated ? pct(l.valeur) : fmtV(M, l.valeur, false)}`; }).join('\n') : ''}`, show: act()}; }
   const r = runStat({mesure: m, filtres: f});
+  if (rated && r.departs) return {text: `${sel()} : **${pct(r.total / r.departs)}** de ${unit(M, false)} par départ (${fmtV(M, r.total, false)} en ${num(r.departs)} départs).`, show: act()};
   return {text: `${sel()} : **${fmtV(M, r.total, false)}** ${un(M, r.total)}${r.departs && !M.st && !M.race ? ` en ${num(r.departs)} départs` : ''}.`, show: act()};
 }
 
@@ -4247,10 +4476,10 @@ function localAnswer(text) {
 const chatEl = $('chat'), logEl = $('clog'), cin = $('cin');
 let SAMPLE = null, TURNS = [], BUSY = null, DEEP = false;
 const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, '')}</span>` : l).join('<br>').replace(/<\/span><br>/g, '</span>');
-const SUGG = ['Qui a le plus de victoires à Monaco ?', 'Senna ou Prost ?', 'Combien de poles pour Ferrari depuis 2000 ?', 'Quel est le plus jeune vainqueur ?', 'Montre-moi les victoires de Verstappen par circuit'];
+const SUGG = ['Qui a le plus de victoires à Monaco ?', 'Senna ou Prost ?', 'Combien de poles pour Ferrari depuis 2000 ?', 'Quel est le plus jeune vainqueur ?', 'Pourquoi le ravitaillement est interdit ?'];
 function bubble(cls, html) { const d = document.createElement('div'); d.className = 'cm ' + cls; d.innerHTML = html; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; return d; }
 function chatMode() { $('cmode').textContent = SAMPLE ? 'Assistant IA, chaque chiffre vérifié sur les données' : 'Réponses calculées sur les données du site'; $('cdeep').hidden = !SAMPLE; $('cdeep').setAttribute('aria-pressed', DEEP); $('cdeep').textContent = DEEP ? 'Approfondi' : 'Rapide'; }
-function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('a', md(`Bonjour. Je connais chaque Grand Prix depuis ${Y0} : **${num(S.races)} courses**, **${num(DR.length)} pilotes**, **${num(NY)} saisons**.\nDemandez-moi un palmarès, un duel, un record ou l'histoire d'un circuit. Chaque chiffre est calculé sur les données du site, rien n'est inventé.`)); bubble('sg', SUGG.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
+function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('a', md(`Bonjour. Je connais chaque Grand Prix depuis ${Y0} : **${num(S.races)} courses**, **${num(DR.length)} pilotes**, **${num(NY)} saisons**.\nDemandez-moi un palmarès, un duel ou un record, mais aussi une règle et pourquoi elle a changé, l'histoire d'une écurie, une affaire célèbre ou un terme du jargon. Chaque chiffre est calculé sur les données du site.`)); bubble('sg', SUGG.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
 function chatClose() { chatEl.classList.remove('on'); $('ask').classList.remove('off'); }
 const ERRS = {rate_limited: 'Trop de questions à la suite, ou limite d\'usage atteinte. Réessayez un peu plus tard.', session_expired: 'Votre session a expiré : reconnectez-vous puis reposez la question.', refused: 'Je ne peux pas répondre à cette demande. Reformulez-la autour des données F1.', prompt_too_large: 'La conversation est devenue trop longue : je repars de zéro.'};
 async function ask(text) {
