@@ -1438,6 +1438,9 @@ b,strong{font-weight:600}
 .mq[aria-pressed=true] .msp .ma{fill:var(--acc);opacity:.22}
 .mq[aria-pressed=true] .msp circle{fill:var(--acc);opacity:1}
 @media(max-width:760px){.mq{min-width:104px;padding:8px 10px 6px}.mq b{font-size:19px}}
+/* lignes pleines sous le menu (sans pointillés) */
+#nav .tab::after{height:2px;bottom:0;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);-webkit-mask:none;mask:none}
+.ng{height:3px;bottom:-.5px;border-radius:3px;-webkit-mask:none;mask:none}
 </style>
 </head>
 <body>
