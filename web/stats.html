@@ -1427,7 +1427,7 @@ b,strong{font-weight:600}
 /* barre des mesures : chiffre choisi en diodes, mesures étalées sur la largeur, une couleur par mesure */
 :root{--m-wins:light-dark(#9A7410,#E8C766);--m-pod:light-dark(#5E6B7E,#B4C0D2);--m-pol:light-dark(#1F78B8,#38A4EC);--m-pts:light-dark(#1E8A55,#4FC48A);--m-dep:var(--ink);--m-fl:light-dark(#11857C,#2ED3C6);--m-abd:light-dark(#C23744,#F0646E)}
 .bar:not(.stuck) #mg{display:none}
-.mbar{position:relative;height:52px;padding:18px 24px;border-radius:22px;background:color-mix(in srgb,var(--ink) 3%,var(--bg));user-select:none;-webkit-user-select:none;box-sizing:content-box}
+.mbar{position:relative;height:104px;padding:18px 24px;border-radius:22px;background:color-mix(in srgb,var(--ink) 3%,var(--bg));user-select:none;-webkit-user-select:none;box-sizing:content-box}
 .mbar canvas{position:absolute;left:24px;top:18px;width:calc(100% - 48px);height:calc(100% - 36px);pointer-events:none}
 .mbar>div{position:absolute;top:18px}
 .mlab{left:24px;overflow:hidden;display:grid;gap:3px;margin-left:24px;white-space:nowrap;transition:left .5s cubic-bezier(.2,.8,.2,1),opacity .2s;margin-top:5px}
@@ -1446,10 +1446,11 @@ b,strong{font-weight:600}
 .mpod b{font:600 17px/18px var(--fd,var(--f));font-variant-numeric:tabular-nums;color:var(--ink)}
 .mpod small{font:400 11.5px/1.2 var(--f);color:var(--mut);white-space:nowrap}
 .mpod em{font-style:normal;font-weight:700;color:var(--c);margin-right:5px}
-.mrow{right:24px;bottom:18px;display:flex;align-items:center;justify-content:flex-start;gap:6px;margin-left:24px}
-.mrow button{flex:none;display:grid;gap:1px;justify-items:start;padding:5px 11px 5px;border-radius:14px;color:var(--mut);text-align:left;white-space:nowrap;cursor:pointer;background:color-mix(in srgb,var(--ink) 5%,transparent);transition:background .25s,box-shadow .25s,transform .2s}
-.mrow b{font:400 19px/1 var(--fd,var(--f));font-variant-numeric:tabular-nums;color:var(--ink);transition:opacity .3s .34s,color .25s}
-.mrow small{font:400 11px/1.2 var(--f);transition:color .25s}
+.mrow{right:24px;bottom:18px;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-left:24px}
+.mbar.msr .mrow{right:auto!important}.mbar.msr .mrow button{flex:none}
+.mrow button{flex:1 1 auto;display:grid;gap:3px;justify-items:start;padding:12px 14px 10px;border-radius:14px;color:var(--mut);text-align:left;white-space:nowrap;cursor:pointer;background:color-mix(in srgb,var(--ink) 5%,transparent);transition:background .25s,box-shadow .25s,transform .2s}
+.mrow b{font:400 23px/1 var(--fd,var(--f));font-variant-numeric:tabular-nums;color:var(--ink);transition:opacity .3s .34s,color .25s}
+.mrow small{font:400 12.5px/1.2 var(--f);transition:color .25s}
 .mrow .mk{display:block;width:12px;height:0;margin-top:3px;border-bottom:2px dotted var(--c);transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .mrow button:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
 .mrow button:hover small{color:var(--ink)}.mrow button:hover b{color:var(--c)}
@@ -1459,10 +1460,11 @@ b,strong{font-weight:600}
 .mrow button[aria-pressed=true] b{color:var(--c);opacity:.55;transition-delay:0s}
 .mrow button[aria-pressed=true] small{color:var(--ink);font-weight:600}
 .mrow button[aria-pressed=true] .mk{width:100%}
-.mbar.two{height:102px}.mbar.two .mrow{top:72px}
+.mbar:not(.two) .mpod{top:76px;height:40px}.mbar:not(.two) .mpod b{font-size:15px;line-height:16px}
+.mbar.two{height:142px}.mbar.two .mrow{top:72px}
 .mbar.sm .mlab{margin-top:0}
 @media(max-width:760px){.mbar{padding:14px 16px}.mbar canvas{left:16px;top:14px;width:calc(100% - 32px);height:calc(100% - 28px)}.mbar>div{top:14px}.mlab,.mpod,.mrow{margin-left:16px}
- .mbar.sm{height:84px}.mbar.sm .mrow{top:48px;bottom:4px;right:16px;justify-content:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}}
+ .mbar.sm{height:98px}.mbar.sm .mrow button{padding:7px 11px 6px}.mbar.sm .mrow b{font-size:19px}.mbar.sm .mrow small{font-size:11.5px}.mbar.sm .mrow{top:48px;bottom:4px;right:16px;justify-content:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}}
 /* carte d'un côté, informations de l'autre : grille globe | colonne (continents puis circuit), commandes en haut du globe */
 @media(min-width:761px){
 .glb{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;height:620px}
@@ -1481,20 +1483,19 @@ b,strong{font-weight:600}
 @media(min-width:1000px){
  #ph>div:first-child,#eh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,80px);align-items:start}
  #ph>div:first-child>*,#eh>*{grid-column:1}
- #ph>div:first-child>.figs,#eh>.figs{grid-column:2;grid-row:1/span 5;align-self:center;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px;margin:0;padding:22px 26px;border-radius:22px;background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
+ #ph>div:first-child>.figs,#eh>.figs{grid-column:2;grid-row:1/span 5;align-self:center;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 22px;margin:0;padding:18px 22px;border-radius:20px;background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
 }
 /* bande des chiffres parlants : même respiration que les autres sections, colonnes alignées en haut */
 .deck>.talk{margin-top:clamp(40px,5vw,72px)!important}
 .tkt{align-items:flex-start}
-/* chiffres clés des fiches : couleur de la mesure (comme la barre du haut), voyant pointillé et rang dans l'histoire */
-.figs button{position:relative;display:grid;align-content:start;gap:4px;padding:10px 12px 12px;margin:-10px -12px -12px;border-radius:16px;transition:background .25s,scale .3s var(--spring)}
-.figs button b,.figs button:first-child b{margin:0;color:var(--c,var(--ink))}
-.figs .fgl{display:block;white-space:nowrap;color:var(--ink);font-weight:500}
-.figs .fgl::after{content:'';display:block;width:14px;height:0;margin-top:6px;border-bottom:2px dotted var(--c,var(--mut));transition:width .45s cubic-bezier(.2,.8,.2,1)}
-.figs .fgr{font:400 11.5px/1.3 var(--f);color:var(--mut)}
+/* chiffres clés des fiches : compacts, couleur de la mesure (comme la barre du haut), rang dans l'histoire */
+.figs button{position:relative;display:grid;align-content:start;gap:3px;padding:8px 10px;margin:-8px -10px;border-radius:14px;transition:background .25s,scale .3s var(--spring)}
+.figs button b,.figs button:first-child b{margin:0 0 2px;font-size:clamp(20px,1.9vw,27px);color:var(--c,var(--ink))}
+.figs .fgl{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink);font-weight:500;font-size:12.5px}
+.figs .fgl::before{content:'';width:6px;height:6px;border-radius:50%;flex:none;background:var(--c,var(--mut))}
+.figs .fgr{font:400 11px/1.3 var(--f);color:var(--mut)}
 .figs button:hover{background:color-mix(in srgb,var(--c,var(--ink)) 12%,transparent)}
 .figs button:hover b{color:var(--c,var(--yel))}
-.figs button:hover .fgl::after{width:100%}
 </style>
 </head>
 <body>
@@ -2251,14 +2252,20 @@ function dotBoard(cv, o) {
   return {set, size, kick, origin: x => { if (Math.abs(x - o.x0) < .5) return false; o.x0 = x; P.length = 0; gw = 0; kick(); return true; }, fit: () => { if (Math.abs(cv.clientWidth - W) > .5 || Math.abs(cv.clientHeight - H) > .5) size(); }, pitch: p => { if (p === pi) return false; pi = p; P.length = 0; gw = 0; size(); return true; }, flash: () => { sw = o.x0 - 50; kick(); }, ripple: (x, y) => { wave = {x, y, r: 0}; kick(); }, point: (x, y) => { mx = x; my = y; kick(); }};
 }
 /* une ligne si la rangée tient à droite du chiffre, deux sinon ; le podium des pilotes prend la place libre */
+/* une ligne : les mesures à gauche, à droite (RB px) le chiffre et sa légende, le podium dessous ;
+   deux lignes si la rangée ne tient pas : chiffre, légende et podium au-dessus, mesures sur toute la largeur */
+const RB = 440;
 function mbLayout() {
-  const el = $('mbar'), row = el.querySelector('.mrow'), W = el.querySelector('canvas').clientWidth, bs = [...row.children], rw = bs.reduce((a, b) => a + b.offsetWidth, 0) + (bs.length - 1) * 6;
-  const sm = W < 560, two = W < 428 + rw, pod = !sm && (two ? W - 428 >= 270 : W - 428 - rw - 60 >= 330); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
-  /* une ligne : les mesures à gauche, le chiffre et sa légende dans les 428 px de droite ; deux lignes : le chiffre au-dessus */
-  row.style.left = '0px'; MB.pod = pod; MB.two = two; MB.rw = rw; MB.x0 = two ? 0 : Math.round((W - 428) / 3) * 3; mbPodAt();
+  const el = $('mbar'), row = el.querySelector('.mrow'), W = el.querySelector('canvas').clientWidth;
+  el.classList.add('msr'); const rw = row.offsetWidth; el.classList.remove('msr');
+  const sm = W < 560, two = W < RB + 28 + rw, pod = !sm && (two ? W - 428 >= 270 : true); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
+  MB.pod = pod; MB.two = two; MB.rw = rw; MB.x0 = two ? 0 : Math.round((W - RB) / 3) * 3;
+  row.style.left = '0px'; row.style.right = two ? '' : `${el.clientWidth - 24 - MB.x0 + 28}px`; mbPodAt();
 }
-function mbPodAt() { const el = $('mbar'), W = el.querySelector('canvas').clientWidth, pd = el.querySelector('.mpod'), l = MB.two ? MB.nw + 200 : MB.rw + 30;
-  pd.style.left = l + 'px'; pd.style.width = (MB.two ? W - l : Math.min(320, MB.x0 - l - 30)) + 'px'; el.querySelector('.mlab').style.maxWidth = Math.max(0, W - MB.x0 - MB.nw - 14) + 'px'; }
+function mbPodAt() {
+  const el = $('mbar'), W = el.querySelector('canvas').clientWidth, pd = el.querySelector('.mpod'), l = MB.two ? MB.nw + 200 : MB.x0;
+  pd.style.left = l + 'px'; pd.style.width = (MB.two ? W - l : RB) + 'px'; el.querySelector('.mlab').style.maxWidth = Math.max(0, W - MB.x0 - MB.nw - 14) + 'px';
+}
 /* position d'un petit chiffre de la rangée : ligne de base et pas vertical, pour que la nuée reprenne sa silhouette */
 function mbSlot(k) {
   const el = $('mbar'), b = el.querySelector(`.mrow [data-m="${k}"] b`); if (!b) return null; const r = b.getBoundingClientRect(), R = el.querySelector('canvas').getBoundingClientRect(), fs = parseFloat(getComputedStyle(b).fontSize);
@@ -2463,10 +2470,9 @@ $('play').onclick = () => {
   let y = Y0; FIL.y = new Set([y]); PLAY = true; $('play').textContent = 'Arrêter'; $('play').setAttribute('aria-pressed', true); refresh(true);
   timer = setInterval(() => { if (y >= Y1) return stopPlay(); FIL.y.add(++y); refresh(true); }, 450);
 };
-/* l'ouverture : à la première visite, l'histoire se rejoue en quelques secondes. Le chiffre monte, le classement se réordonne,
-   les circuits s'allument, les saisons se remplissent. Un geste suffit à passer. */
-const INTRO = (() => { try { if (/[?&]intro\b/.test(location.search)) return true; if (navigator.webdriver || calm || document.documentElement.dataset.calm != null) return false;
-  if (location.hash && location.hash !== '#mur') return false; return !sessionStorage.getItem('jambar-intro'); } catch { return false; } })();
+/* rejeu accéléré de l'histoire (le chiffre monte, le classement se réordonne, les saisons se remplissent) : plus lancé à l'ouverture,
+   seulement avec le paramètre ?intro ; le bouton « Rejouer l'histoire » reste disponible */
+const INTRO = /[?&]intro\b/.test(location.search);
 function intro() {
   if (!INTRO || PLAY || VIEW !== 'mur' || FK.some(d => FIL[d].size)) return; try { sessionStorage.setItem('jambar-intro', '1'); } catch {}
   const mp = PANELS.find(q => q.g === 'map'), yr = document.createElement('b'); yr.className = 'pyr'; yr.id = 'pyr'; (mp ? mp.el : $('hd')).appendChild(yr);
