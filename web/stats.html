@@ -1510,6 +1510,9 @@ b,strong{font-weight:600}
 @keyframes bootr{from{translate:-100% 0}to{translate:250% 0}}
 .boot.out{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.boot i::after{animation:none;width:100%;opacity:.5}}
+
+/* période affichée pendant le rejeu de l'histoire : pastille fixe en bas de l'écran */
+.pyr{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:28px!important;translate:-50% 0;z-index:60!important;padding:10px 20px!important;border-radius:999px;background:var(--ink)!important;color:var(--bg)!important;font:600 18px/1 var(--f)!important;font-style:normal!important;letter-spacing:0!important;opacity:1!important;-webkit-text-stroke:0!important;box-shadow:0 8px 28px color-mix(in srgb,#000 30%,transparent);pointer-events:none}
 </style>
 </head>
 <body>
@@ -1747,12 +1750,9 @@ const code = i => flat(last(DR[i].name)).replace(/[^a-zA-Z]/g, '').slice(0, 3).t
 const ICO = {go: '<svg class="ic" viewBox="0 0 12 12"><path d="M3 9l6-6M4.5 3H9v4.5"/></svg>', burst: '<svg class="ic" viewBox="0 0 12 12"><path d="M1.5 6H5M5 6l5.5-3.5M5 6l5.5 3.5M5 6h5.5"/></svg>',
   x: '<svg class="ic" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg>', size: '<svg class="ic" viewBox="0 0 12 12"><path d="M2 7v3h3M10 5V2H7M2 10l3.5-3.5M10 2L6.5 5.5"/></svg>'};
 
-function count(el, to, fmt = num, dur = 1200) {
-  const from = +el.dataset.v || 0; el.dataset.v = to; cancelAnimationFrame(el._raf);
-  if (calm || from === to || !isFinite(to)) { el.textContent = fmt(to); return; }
-  const t0 = performance.now();
-  const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - (1 - p) ** 3; el.textContent = fmt(p < 1 ? from + (to - from) * e : to); if (p < 1) el._raf = requestAnimationFrame(step); };
-  el._raf = requestAnimationFrame(step);
+/* affichage direct de la valeur : plus de défilement des chiffres, jugé fatigant pour les yeux */
+function count(el, to, fmt = num) {
+  el.dataset.v = to; cancelAnimationFrame(el._raf); el.textContent = fmt(to);
 }
 const tip = $('tip');
 function showTip(e, html) { tip.innerHTML = html; tip.classList.add('on'); const x = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 16), y = Math.min(innerHeight - tip.offsetHeight - 12, e.clientY + 16); tip.style.left = Math.max(8, x) + 'px'; tip.style.top = y + 'px'; }
@@ -2285,8 +2285,9 @@ const RB = 440;
 function mbLayout() {
   const el = $('mbar'), row = el.querySelector('.mrow'), W = el.querySelector('canvas').clientWidth;
   el.classList.add('msr'); const rw = row.offsetWidth; el.classList.remove('msr');
-  const sm = W < 560, two = W < RB + 28 + rw, pod = !sm && (two ? W - 428 >= 270 : true); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
-  MB.pod = pod; MB.two = two; MB.rw = rw; MB.x0 = two ? 0 : Math.round((W - RB) / 3) * 3;
+  /* pendant le rejeu, la disposition reste celle des totaux complets : pas de bascule d'une à deux lignes quand les chiffres grandissent */
+  const sm = W < 560, two = PLAY && MB.lw === W ? MB.two : W < RB + 28 + rw, pod = !sm && (two ? W - 428 >= 270 : true); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
+  MB.pod = pod; MB.two = two; MB.lw = W; MB.rw = rw; MB.x0 = two ? 0 : Math.round((W - RB) / 3) * 3;
   row.style.left = '0px'; row.style.right = two ? '' : `${el.clientWidth - 24 - MB.x0 + 28}px`; mbPodAt();
 }
 function mbPodAt() {
@@ -2326,7 +2327,7 @@ function drawBar(ks, light) {
   const txt = fmtV(M, v, r).replace(/[  ]/g, ' '), key = MES + '|' + txt, prev = MB.cur, pk = prev && prev.split('|')[0], from = prev && pk !== MES && mo ? mbSlot(MES) : null;
   const {lines, pod} = mbLines(M, r, v); MB.lines = lines;
   if (key !== prev) {
-    MB.cur = key; const w = MB.board.set(txt, rgbOf(mcol(MES)), from, from ? mbSlot(pk) : null, !mo); MB.nw = w;
+    MB.cur = key; const w = MB.board.set(txt, rgbOf(mcol(MES)), from, from ? mbSlot(pk) : null, !mo || !prev); /* premier affichage : chiffre posé d'emblée */ MB.nw = w;
     el.querySelector('canvas').setAttribute('aria-label', `${M.l} : ${fmtV(M, v, r)}`);
     if (from) MB.board.ripple(from.x + from.w / 2, from.b - 8);
     const lab = el.querySelector('.mlab'), pd = el.querySelector('.mpod'); lab.classList.add('chg'); pd.classList.add('chg'); clearTimeout(MB.t);
@@ -2492,25 +2493,23 @@ $('lay').onclick = () => { buildWall(DEF); save(); refresh(); $('allb').hidden =
 let timer = null, raf = 0, PLAY = false, SKIP = 0;
 function stopPlay(all) { if (!PLAY) return; PLAY = false; clearInterval(timer); timer = null; cancelAnimationFrame(raf); raf = 0; document.body.classList.remove('playing'); $('pyr')?.remove();
   $('play').textContent = 'Rejouer l\'histoire'; $('play').setAttribute('aria-pressed', false); if (all || FIL.y.size === NY) FIL.y.clear(); refresh(); }
-$('play').onclick = () => {
-  if (performance.now() - SKIP < 500) return; if (PLAY) return stopPlay();
-  let y = Y0; FIL.y = new Set([y]); PLAY = true; $('play').textContent = 'Arrêter'; $('play').setAttribute('aria-pressed', true); refresh(true);
-  timer = setInterval(() => { if (y >= Y1) return stopPlay(); FIL.y.add(++y); refresh(true); }, 450);
-};
-/* rejeu accéléré de l'histoire (le chiffre monte, le classement se réordonne, les saisons se remplissent) : plus lancé à l'ouverture,
-   seulement avec le paramètre ?intro ; le bouton « Rejouer l'histoire » reste disponible */
+/* rejeu de l'histoire décennie par décennie : huit étapes posées plutôt qu'une année toutes les 450 ms */
+const STOPS = [...new Set([...Array.from({length: NY}, (_, k) => Y0 + k).filter(y => y % 10 === 9), Y1])].filter(y => y >= Y0 && y <= Y1);
+function replay(fromIntro) {
+  if (PLAY || VIEW !== 'mur') return;
+  const yr = document.createElement('b'); yr.className = 'pyr'; yr.id = 'pyr'; yr.setAttribute('role', 'status'); document.body.appendChild(yr);
+  PLAY = true; document.body.classList.add('playing'); $('play').textContent = fromIntro ? 'Passer' : 'Arrêter'; $('play').setAttribute('aria-pressed', true);
+  let i = 0;
+  const show = () => { const y = STOPS[i]; FIL.y = new Set(Array.from({length: y - Y0 + 1}, (_, k) => Y0 + k)); yr.textContent = `${Y0} à ${y}`; refresh(true); };
+  show(); timer = setInterval(() => { if (++i >= STOPS.length) return stopPlay(true); show(); }, 1700);
+}
+$('play').onclick = () => { if (performance.now() - SKIP < 500) return; if (PLAY) return stopPlay(true); replay(false); };
+/* rejeu à l'ouverture : seulement avec le paramètre ?intro ; le bouton « Rejouer l'histoire » reste disponible */
 const INTRO = /[?&]intro\b/.test(location.search);
 function intro() {
-  if (!INTRO || PLAY || VIEW !== 'mur' || FK.some(d => FIL[d].size)) return; try { sessionStorage.setItem('jambar-intro', '1'); } catch {}
-  const mp = PANELS.find(q => q.g === 'map'), yr = document.createElement('b'); yr.className = 'pyr'; yr.id = 'pyr'; (mp ? mp.el : $('hd')).appendChild(yr);
-  PLAY = true; document.body.classList.add('playing'); $('play').textContent = 'Passer'; $('play').setAttribute('aria-pressed', true);
-  const EV = ['pointerdown', 'keydown', 'wheel'], t0 = performance.now(), D = 6500; let last = 0;
-  const end = () => { EV.forEach(ev => removeEventListener(ev, end, true)); SKIP = performance.now(); stopPlay(true); };
-  EV.forEach(ev => addEventListener(ev, end, true));
-  const step = now => { if (!PLAY) return; const u = Math.min(1, (now - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(2 - 2 * u, 2) / 2, i = Math.max(1, Math.min(NY - 1, Math.floor(e * NY)));
-    if (i !== last) { last = i; FIL.y = new Set(Array.from({length: i + 1}, (_, k) => Y0 + k)); yr.textContent = Y0 + i; refresh(true); }
-    if (u < 1) raf = requestAnimationFrame(step); else setTimeout(() => { if (PLAY) end(); }, 650); };
-  raf = requestAnimationFrame(step);
+  if (!INTRO || PLAY || VIEW !== 'mur' || FK.some(d => FIL[d].size)) return;
+  const EV = ['pointerdown', 'keydown', 'wheel'], end = () => { EV.forEach(ev => removeEventListener(ev, end, true)); SKIP = performance.now(); stopPlay(true); };
+  EV.forEach(ev => addEventListener(ev, end, true)); replay(true);
 }
 
 const menu = document.createElement('div'); menu.className = 'menu'; menu.setAttribute('role', 'menu'); document.body.appendChild(menu);
@@ -4185,8 +4184,8 @@ let SAMPLE = null, TURNS = [], BUSY = null, DEEP = false;
 const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, '')}</span>` : l).join('<br>').replace(/<\/span><br>/g, '</span>');
 const SUGG = ['Qui a le plus de victoires à Monaco ?', 'Senna ou Prost ?', 'Combien de poles pour Ferrari depuis 2000 ?', 'Quel est le plus jeune vainqueur ?', 'Montre-moi les victoires de Verstappen par circuit'];
 function bubble(cls, html) { const d = document.createElement('div'); d.className = 'cm ' + cls; d.innerHTML = html; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; return d; }
-function chatMode() { $('cmode').textContent = SAMPLE ? 'Assistant IA, chiffres calculés par la page' : 'Réponses calculées sur place, questions simples'; $('cdeep').hidden = !SAMPLE; $('cdeep').setAttribute('aria-pressed', DEEP); $('cdeep').textContent = DEEP ? 'Approfondi' : 'Rapide'; }
-function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('a', md('Posez une question sur les données : un pilote, une écurie, un circuit, une saison, un record. Je calcule la réponse sur les mêmes chiffres que le site.')); bubble('sg', SUGG.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
+function chatMode() { $('cmode').textContent = SAMPLE ? 'Assistant IA, chaque chiffre vérifié sur les données' : 'Réponses calculées sur les données du site'; $('cdeep').hidden = !SAMPLE; $('cdeep').setAttribute('aria-pressed', DEEP); $('cdeep').textContent = DEEP ? 'Approfondi' : 'Rapide'; }
+function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('a', md(`Bonjour. Je connais chaque Grand Prix depuis ${Y0} : **${num(S.races)} courses**, **${num(DR.length)} pilotes**, **${num(NY)} saisons**.\nDemandez-moi un palmarès, un duel, un record ou l'histoire d'un circuit. Chaque chiffre est calculé sur les données du site, rien n'est inventé.`)); bubble('sg', SUGG.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
 function chatClose() { chatEl.classList.remove('on'); $('ask').classList.remove('off'); }
 const ERRS = {rate_limited: 'Trop de questions à la suite, ou limite d\'usage atteinte. Réessayez un peu plus tard.', session_expired: 'Votre session a expiré : reconnectez-vous puis reposez la question.', refused: 'Je ne peux pas répondre à cette demande. Reformulez-la autour des données F1.', prompt_too_large: 'La conversation est devenue trop longue : je repars de zéro.'};
 async function ask(text) {
