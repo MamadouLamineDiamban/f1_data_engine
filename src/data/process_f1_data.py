@@ -1,5 +1,6 @@
 import glob
 import json
+from urllib.parse import unquote
 
 import pandas as pd
 
@@ -16,6 +17,14 @@ from src.data.schemas import (
 )
 
 
+def wiki_title(url):
+    """Titre de page tire d'une adresse Wikipedia : .../wiki/Lewis_Hamilton -> Lewis_Hamilton. None si absent."""
+    if not isinstance(url, str) or "/wiki/" not in url:
+        return None
+    title = unquote(url.split("/wiki/", 1)[1].split("#", 1)[0].split("?", 1)[0]).strip()
+    return title or None
+
+
 def process_drivers():
     """
     Cleans and optimizes driver data for the processed layer.
@@ -28,6 +37,9 @@ def process_drivers():
 
     # Transformation: Merge to full name
     df['full_name'] = df['givenName'] + " " + df['familyName']
+
+    # Titre de la page Wikipedia du pilote (sert a afficher sa photo libre de droits sur la page de stats)
+    df['wiki'] = df['url'].map(wiki_title) if 'url' in df.columns else None
 
     # Cleaning: Removing technical/redundant columns
     df = df.drop(columns=['url', 'givenName', 'familyName'], errors='ignore')

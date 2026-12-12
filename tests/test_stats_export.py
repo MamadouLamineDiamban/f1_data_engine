@@ -64,6 +64,8 @@ def test_export_complet_sur_fixtures(data_dirs, tmp_path):
     entries = base["entries"]
     assert len(entries["r"]) == len(entries["d"]) == 6
     drivers = [d[0] for d in base["drivers"]]
+    assert all(len(d) == 5 for d in base["drivers"])
+    assert dict((d[0], d[4]) for d in base["drivers"])["max_verstappen"] == "Max_Verstappen"
     ver = [i for i, d in enumerate(entries["d"]) if drivers[d] == "max_verstappen"][0]
     assert (entries["f"][ver], entries["pl"][ver], entries["o"][ver]) == (1, 1, 0)
     lec = [i for i, d in enumerate(entries["d"]) if drivers[d] == "leclerc"][0]

@@ -15,6 +15,8 @@ def test_process_drivers_transforme_et_ecrit(data_dirs):
     assert df.loc[df.driverId == "max_verstappen", "full_name"].item() == "Max Verstappen"
     assert df.loc[df.driverId == "perez", "full_name"].item() == "Sergio Pérez"
     assert not {"url", "givenName", "familyName"} & set(df.columns)
+    # L'adresse Wikipedia est ramenee au titre de la page (pour la photo du pilote)
+    assert df.loc[df.driverId == "farina", "wiki"].item() == "Nino_Farina"
     assert pd.api.types.is_datetime64_any_dtype(df["dateOfBirth"])
     # Pilotes des annees 1950 : pas de numero ni de code
     assert df.loc[df.driverId == "farina", "code"].isna().item()
@@ -164,3 +166,9 @@ def test_process_results_refuse_des_points_negatifs(data_dirs):
 
     with pytest.raises(Exception, match="points"):
         p.process_results()
+
+
+def test_wiki_title_garde_le_titre_de_la_page():
+    assert p.wiki_title("http://en.wikipedia.org/wiki/Lewis_Hamilton") == "Lewis_Hamilton"
+    assert p.wiki_title("https://en.wikipedia.org/wiki/Sergio_P%C3%A9rez#Career") == "Sergio Pérez".replace(" ", "_")
+    assert p.wiki_title("") is None and p.wiki_title(None) is None and p.wiki_title("http://example.org/x") is None

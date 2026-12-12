@@ -1135,6 +1135,14 @@ a.hb:hover span{color:var(--yel)}
 .k .fl{width:16.5px;height:11px;vertical-align:-1.5px}
 .rw .nm .fl{width:16.5px;height:11px;margin-right:7px}
 .rec .who small .fl{width:15px;height:10px;margin-right:6px;vertical-align:-.5px}
+/* photo du pilote, à droite de son en-tête */
+#ph:has(.pho:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 clamp(24px,4vw,56px);align-items:start}
+.pho{margin:0;width:clamp(150px,16vw,200px)}
+.pho img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:14px;background:var(--soft)}
+.pho figcaption{margin-top:8px;font-size:11.5px;text-align:right;color:var(--mut)}
+.pho a{color:inherit;text-decoration:none;box-shadow:0 1px 0 var(--hair);transition:color .2s}
+.pho a:hover{color:var(--ink)}
+@media(max-width:700px){#ph:has(.pho:not([hidden])){grid-template-columns:minmax(0,1fr)}.pho{order:-1;width:112px;margin-bottom:18px}.pho figcaption{text-align:left}}
 /* r26 mouvement : petits gestes courts, jamais plus d'une seconde, coupés par le réglage « Animations » */
 nav,.fnav{position:relative}
 .ng{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);opacity:0;pointer-events:none;transition:transform .6s var(--spring),width .45s cubic-bezier(.16,1,.3,1),opacity .25s}
@@ -1339,7 +1347,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmtM = (m, v) => m === 'win_rate' ? pct(v, 1) : m === 'points' ? pts(v) : num(v);
 
 const R = DB.races.map(([season, round, name, ci, date], i) => ({i, season, round, name, ci, date}));
-const DR = DB.drivers.map(([id, name, nat, dob], i) => ({i, id, name, nat, dob}));
+const DR = DB.drivers.map(([id, name, nat, dob, wiki], i) => ({i, id, name, nat, dob, wiki}));
 const TE = DB.teams.map(([id, name, nat], i) => ({i, id, name, nat}));
 const CI = DB.circuits.map(([id, name, city, country, lat, lon], i) => ({i, id, name, city, country, lat, lon}));
 /* les résultats sont rangés course par course : les calculs « une fois par Grand Prix » en dépendent */
@@ -2646,6 +2654,23 @@ const pickFigs = (main, extra) => { const f = main.filter(x => x[0] || x[3]); fo
 /* meilleurs résultats (pour qui n'a pas gagné) */
 const bestRuns = (ks, n = 5) => ks.filter(k => E.o[k] === O.classified).sort((a, b) => E.f[a] - E.f[b] || E.r[a] - E.r[b]).slice(0, n);
 const bestHTML = ks => ks.map(k => `<button class="hb nb" data-ins="g|${E.r[k]}"><span>${esc(gpn(R[E.r[k]]))} <small>${R[E.r[k]].season}${E.g[k] ? `, parti ${ordn(E.g[k])}` : ''}</small></span><b>${ordn(E.f[k])}</b></button>`).join('');
+/* photo du pilote : la vignette de sa page Wikipédia, seulement si elle vient de Wikimedia Commons (licence libre), avec son crédit */
+const PHOTOS = new Map();
+async function photoOf(title) {
+  if (PHOTOS.has(title)) return PHOTOS.get(title);
+  let out = null;
+  try { const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
+    if (r.ok) { const j = await r.json(), src = String(j.thumbnail?.source || ''), m = src.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/);
+      if (m) out = {src, page: 'https://commons.wikimedia.org/wiki/File:' + m[1]}; } } catch {}
+  PHOTOS.set(title, out); return out;
+}
+function drawPhoto(di, name) {
+  const fig = $('pho'), w = DR[di].wiki; if (!fig || !w) return;
+  photoOf(w).then(ph => { if (!ph || !fig.isConnected || dIdx[PILOT] !== di) return;
+    fig.innerHTML = `<img src="${esc(ph.src)}" alt="${esc(name)}" referrerpolicy="no-referrer"><figcaption><a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a></figcaption>`;
+    const img = fig.firstChild; img.onerror = () => { fig.hidden = true; };
+    img.onload = () => { fig.hidden = false; if (typeof motionOK === 'function' && motionOK()) fig.animate([{opacity: 0, filter: 'blur(10px)', transform: 'translateY(12px)'}, {opacity: 1, filter: 'blur(0px)', transform: 'none'}], {duration: 800, easing: 'cubic-bezier(.16,1,.3,1)'}); }; });
+}
 function drawPilot() {
   const d = dStat[PILOT]; if (!d) return; const di = dIdx[PILOT];
   const ent = []; for (let k = 0; k < NE; k++) if (E.d[k] === di && E.o[k] !== O.dns) ent.push(k);
@@ -2663,8 +2688,8 @@ function drawPilot() {
     [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [d.best_championship ? ordn(d.best_championship) : null, 'au championnat', `s|d:${di}|f`], [d.seasons, d.seasons > 1 ? 'saisons' : 'saison', `s|d:${di}|f`], [d.laps, 'tours', `t|drivers|laps|${PILOT}|num||Tours parcourus`]]);
   /* écurie affichée : celle d'aujourd'hui s'il court encore, sinon celle où il a le plus couru */
   const lastT = E.t[ent.at(-1)], now = d.last_season === Y1, showT = now ? lastT : mainT, where = now && main.size > 1 ? 'aujourd\'hui chez ' : !now && main.size > 1 ? 'surtout chez ' : '';
-  $('ph').innerHTML = heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di);
-  runCounts($('ph'));
+  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di) + '</div><figure class="pho" id="pho" hidden></figure>';
+  runCounts($('ph')); drawPhoto(di, d.name);
   /* saison par saison : une barre par année, ses Grands Prix rangés du meilleur au pire résultat */
   const bySeason = new Map(); ent.forEach(k => { const s = R[E.r[k]].season; if (!bySeason.has(s)) bySeason.set(s, []); bySeason.get(s).push(k); });
   const pos = Object.fromEntries(seasons.map(s => [s.season, s.position])), mxS = Math.max(1, ...[...bySeason.values()].map(v => v.length)), tot = {w: 0, p: 0, s: 0, c: 0, x: 0};
@@ -3262,7 +3287,7 @@ function enter(v) {
   if (!motionOK() || v === 'mur') return; const root = $('v-' + v), ease = 'cubic-bezier(.16,1,.3,1)';
   root.querySelectorAll('h1.t').forEach(h => h.animate([{transform: 'translateY(55%)', clipPath: 'inset(0 -1em 55% -1em)'}, {transform: 'none', clipPath: 'inset(-.3em -1em -.3em -1em)'}], {duration: 900, easing: ease, fill: 'backwards'}));
   root.querySelectorAll('.figs > *').forEach((b, i) => b.animate([{opacity: 0, filter: 'blur(7px)', transform: 'translateY(10px)'}, {opacity: 1, filter: 'blur(0px)', transform: 'none'}], {duration: 750, delay: 140 + i * 55, easing: ease, fill: 'backwards'}));
-  root.querySelectorAll(':scope > div > .k, .lede').forEach((b, i) => b.animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 700, delay: 60 + i * 70, easing: ease, fill: 'backwards'}));
+  root.querySelectorAll(':scope > div > .k, :scope > div > div > .k, .lede').forEach((b, i) => b.animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 700, delay: 60 + i * 70, easing: ease, fill: 'backwards'}));
 }
 function swap(sync) {
   const v = parse(), changed = v !== shown; VIEW = v; shown = v; hideTip(); closeMenu(); if (v !== 'mur' && PLAY) stopPlay(true);

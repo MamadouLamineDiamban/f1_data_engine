@@ -161,11 +161,16 @@ def build_db(inputs):
         v = drivers["dateOfBirth"].get(i) if i in drivers.index else None
         return None if v is None or pd.isna(v) else pd.Timestamp(v).date().isoformat()
 
+    def wiki(i):
+        """Titre de la page Wikipedia du pilote, pour sa photo ; None si le pipeline ne l'a pas garde."""
+        v = drivers["wiki"].get(i) if "wiki" in drivers.columns and i in drivers.index else None
+        return None if v is None or pd.isna(v) else str(v)
+
     names = df.groupby("driverId")["driver_fullname"].last()
     return {
         "races": [[int(r.season), int(r.round), r.raceName, c_idx.get(r.circuitId, -1), r.date.date().isoformat()]
                   for r in races.itertuples()],
-        "drivers": [[i, names.get(i, i), drivers["nationality"].get(i) if i in drivers.index else None, dob(i)]
+        "drivers": [[i, names.get(i, i), drivers["nationality"].get(i) if i in drivers.index else None, dob(i), wiki(i)]
                     for i in d_ids],
         "teams": [[i, t_names.get(i, i), t_nat.get(i)] for i in t_ids],
         "circuits": [[r.circuitId, r.circuitName, r.city, r.country, round(float(r.latitude), 3),
