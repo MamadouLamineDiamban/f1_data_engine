@@ -1,96 +1,67 @@
-# f1_data_engine
+<div align="center">
+
+# JAMBAR F1
+
+**Toute l'histoire de la Formule 1, de 1950 à 2026, collectée, vérifiée et rendue explorable.**
 
 [![CI](https://github.com/MamadouLamineDiamban/f1_data_engine/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/MamadouLamineDiamban/f1_data_engine/actions/workflows/ci.yml)
-![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
-[![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB)
+![pandas](https://img.shields.io/badge/pandas-Parquet-150458)
+![pandera](https://img.shields.io/badge/pandera-schémas-4C8BF5)
+![FastF1](https://img.shields.io/badge/FastF1-télémétrie-E10600)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-2EA44F)](LICENSE)
 
-Toute la Formule 1, de 1950 à 2026 : une pipeline Python qui collecte, nettoie et vérifie les données, et **JAMBAR F1**, le site qui les fait parler.
+### [Ouvrir le site](https://raw.githack.com/MamadouLamineDiamban/f1_data_engine/master/web/stats.html)
 
-### [Ouvrir JAMBAR F1](https://raw.githack.com/MamadouLamineDiamban/f1_data_engine/master/web/stats.html)
+![JAMBAR F1 : globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1.gif)
 
-![JAMBAR F1 : vue d'ensemble, fiches, circuit en 3D, records, duel](docs/jambar_f1.gif)
-
-| 77 saisons | 1 172 Grands Prix | 793 pilotes | 78 circuits | 83 records | 73 tests |
+| 1 172 | 26 037 | 793 | 268 | 26 | 74 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
+| Grands Prix | résultats | pilotes | contrôles officiels | circuits en 3D | tests |
 
-## Le site
+</div>
 
-- **Vue d'ensemble** : classement, globe des circuits à faire tourner et saisons, liés entre eux. Un clic sur un pilote, une écurie ou un circuit filtre toute la page.
-- **Fiches** : chaque pilote, écurie, circuit et saison, et un duel entre deux pilotes.
-- **Circuits en 3D** : 26 circuits à parcourir sur un vrai tour mesuré sur la voiture (vitesse, freinages, rapports, relief).
-- **Records** : 83 records, chacun avec ses dix premiers.
-- **Le copilote** : on pose sa question en français, la réponse est calculée sur les données du site.
+## Sous le capot
 
-C'est une page statique, sans serveur : `web/stats.html`.
+**Une collecte qui ne ment pas.** L'historique complet vient d'une API limitée à environ 500 requêtes par heure : reprises automatiques, et une réponse incomplète n'est jamais écrite. Sept schémas pandera valident chaque table avant le passage en Parquet.
 
-## Démarrer
+**Des chiffres audités.** 268 contrôles contre les sources officielles (champions, records, bilans de carrière) : 264 exacts, 4 à deux départs près, expliqués dans [le rapport](docs/stats_verification.md). Les règles métier sont écrites et testées : pole, voitures partagées des années 50, écuries regroupées par châssis.
 
-Python 3.12 ou plus récent.
+**Un moteur d'analyse dans le navigateur.** Les 26 037 résultats tiennent en colonnes typées. Chaque clic croise pilote, écurie, circuit, nation et saison, puis recalcule tout en moins de 2 ms, sans serveur.
 
-```bash
-pip install -r requirements.txt
-python -m src.pipeline        # collecte, nettoyage, exports, statistiques
-```
+**De la télémétrie en 3D.** Pour 26 circuits, un vrai tour mesuré sur la voiture : vitesse, freinage, rapports et relief, rééchantillonnés tous les 10 m. Le tour est choisi automatiquement : le plus rapide du week-end, chrono validé, tracé qui se referme. Le rendu 3D est fait main, en Canvas 2D.
 
-Puis ouvrir `web/stats.html` dans un navigateur. Le dépôt contient déjà les données du site : la pipeline ne sert qu'à les reconstruire.
+**Comparer les époques.** Classement Elo course par course, points ramenés au barème actuel, meilleur pic de chaque pilote sur trois saisons, duels entre coéquipiers sans les courses perdues sur casse mécanique.
+
+**Un assistant.** On pose sa question en français, la réponse est calculée par les fonctions du site : aucun chiffre inventé.
 
 ## La pipeline
 
-| Étape | Ce qu'elle fait | Sortie |
-|---|---|---|
-| `ingest` | télécharge l'historique (API Jolpica) et les arrêts au stand | `data/raw/` |
-| `process` | nettoie, valide chaque table (pandera), écrit en Parquet | `data/processed/` |
-| `export` | jeu consolidé pour Power BI, avec classement Elo | `exports/` |
-| `stats` | calcule le catalogue de statistiques | `exports/stats/`, `web/data/` |
-| `report` | exécute le notebook d'analyse | `exports/` |
+```mermaid
+flowchart LR
+  A[API Jolpica<br/>1950 à 2026] --> B[ingest]
+  F[FastF1<br/>télémétrie] --> T[tracks3d]
+  B --> C[process<br/>pandera, Parquet]
+  C --> D[stats<br/>catalogue]
+  C --> E[export<br/>Power BI, Elo]
+  D --> V[verify<br/>268 contrôles]
+  D --> W((JAMBAR F1))
+  T --> W
+```
 
 ```bash
-python -m src.pipeline --from-scratch                                # tout retélécharger
+pip install -r requirements.txt
+python -m src.pipeline                                               # tout reconstruire
 python -m src.pipeline --clean --steps process,export,stats,report   # sans réseau
-make test lint                                                       # tests et lint
+make test lint verify
 ```
 
-Autres commandes dans le `Makefile` : `stats`, `verify`, `geo`, `flags`, `tracks3d`, `dashboard`.
-
-## Des chiffres vérifiés
-
-Les statistiques sont recoupées avec les références officielles : 264 contrôles conformes sur 268, les 4 autres à deux départs près. Le détail est dans [docs/stats_verification.md](docs/stats_verification.md), le catalogue et les définitions dans [docs/statistiques.md](docs/statistiques.md).
-
-Les tests tournent sans réseau, sur un jeu réduit, à chaque push (GitHub Actions, Python 3.12 et 3.13).
-
-## Aussi dans le dépôt
-
-- `web/index.html` : tableau de bord d'une course (écarts, pneus, arrêts au stand).
-- `notebooks/f1_statistical_analysis.ipynb` : analyse statistique en 21 sections.
-- `src/features/telemetry.py` : comparaison de tours entre deux pilotes.
-
-## Organisation
-
-```
-src/
-├── pipeline.py     point d'entrée unique
-├── data/           collecte, nettoyage, schémas, export Power BI
-├── stats/          catalogue de statistiques, vérification, exports du site
-├── dashboard/      tableau de bord d'une course
-└── features/       télémétrie
-web/                le site (stats.html) et ses données (data/)
-tests/              tests pytest et jeu de données réduit
-docs/               vérification des chiffres, détail des statistiques
-```
+Le dépôt contient déjà les données du site : il suffit d'ouvrir `web/stats.html`. Le détail des statistiques est dans [docs/statistiques.md](docs/statistiques.md).
 
 ## Sources
 
-- Résultats : [API Jolpica](https://github.com/jolpica/jolpica-f1), qui prolonge Ergast.
-- Tours mesurés et télémétrie : [FastF1](https://github.com/theOehrly/Fast-F1).
-- Tracés des circuits : [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT). Fond de carte : Natural Earth (domaine public).
-- Drapeaux : [country-flag-icons](https://github.com/catamphetamine/country-flag-icons) (MIT). Photos des pilotes : Wikimedia Commons, chargées par le navigateur et créditées sur chaque fiche.
+Résultats : [Jolpica](https://github.com/jolpica/jolpica-f1). Télémétrie : [FastF1](https://github.com/theOehrly/Fast-F1). Tracés : [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits). Fond de carte : Natural Earth. Drapeaux : [country-flag-icons](https://github.com/catamphetamine/country-flag-icons). Photos : Wikimedia Commons, créditées sur chaque fiche.
 
-## Limites connues
+Limites : la 3D couvre les circuits courus en 2021 et 2022 (seules mesures en accès libre) ; meilleurs tours comptés depuis 2004, qualifications depuis 2003, arrêts au stand depuis 2012.
 
-- La 3D couvre les circuits courus en 2021 et 2022, seules saisons dont les mesures sont en accès libre.
-- Les meilleurs tours ne sont comptés que depuis 2004, les qualifications depuis 2003, les arrêts au stand depuis 2012.
-- Les tests ne couvrent pas la collecte, qui dépend des API.
-
-## Licence
-
-MIT. Voir [LICENSE](LICENSE).
+MIT, voir [LICENSE](LICENSE).

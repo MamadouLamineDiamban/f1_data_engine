@@ -124,6 +124,28 @@ def test_coequipiers(tables):
     assert (blue.race_a, blue.race_b) == (3, 0)
     d = tables["drivers"].set_index("driverId")
     assert d.loc["cid", "tm_race_h2h_rate"] == 1.0
+    # Casses exclues : course 1, Dan casse -> le duel ne compte pas ; course 2, son accident compte
+    assert (blue.clean_a, blue.clean_b) == (2, 0)
+    # Cid : 2 duels gagnes contre Dan, 1 contre Fay
+    assert d.loc["cid", "tm_clean_won"] == 3 and d.loc["cid", "tm_clean_h2h_rate"] == 1.0
+
+
+def test_meilleur_pic_sur_trois_saisons():
+    seasons = pd.DataFrame({
+        "driverId": ["x"] * 4 + ["y"] * 3 + ["z"] * 3,
+        "season": [2001, 2002, 2003, 2004, 2001, 2003, 2004, 2001, 2002, 2003],
+        "name": ["X"] * 4 + ["Y"] * 3 + ["Z"] * 3,
+        "team": ["A", "A", "B", "B", "A", "A", "A", "C", "C", "C"],
+        "starts": [10, 10, 10, 10, 10, 10, 10, 2, 2, 2],
+        "wins": [0, 5, 5, 5, 0, 0, 0, 2, 2, 2],
+        "modern_points": [50, 150, 200, 250, 100, 100, 100, 50, 50, 50],
+    })
+    peaks = catalog.driver_peaks(seasons).set_index("driverId")
+    # X : 2002 a 2004 (600 points en 30 departs) bat 2001 a 2003 (400 en 30)
+    assert peaks.loc["x", "rate"] == pytest.approx(20.0) and peaks.loc["x", "season"] == "2002 à 2004"
+    assert peaks.loc["x", "team"] == "A puis B" and peaks.loc["x", "wins"] == 15
+    # Y n'a pas trois saisons d'affilee ; Z n'a que 6 departs
+    assert "y" not in peaks.index and "z" not in peaks.index
 
 
 def test_equipes(tables):

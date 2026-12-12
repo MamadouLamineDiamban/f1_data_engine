@@ -352,16 +352,27 @@ def teammate_table(df):
     """
     Duels entre coequipiers (meme equipe, meme course), par saison.
     Course : le mieux classe gagne ; deux non classes = pas de decision.
+    Casses exclues : meme duel, sans les courses ou l'un des deux a casse (abandon mecanique),
+    qui ne disent rien du pilote. Un accident reste compte contre celui qui l'a eu.
     Grille : le mieux place sur la grille (depart des stands = dernier).
     """
-    cols = ["season", "race_key", "constructorId", "driverId", "driver_fullname", "finish", "grid_pos", "points"]
-    a = driver_races(df)[cols]
+    cols = ["season", "race_key", "constructorId", "driverId", "driver_fullname", "finish", "grid_pos", "points",
+            "dnf_mechanical"]
+    a = driver_races(df)
+    # Indianapolis 500 (1950-1960) : les voitures y sont classees par chassis (Kurtis Kraft...), des dizaines
+    # d'engages independants passeraient pour des coequipiers
+    if "raceName" in a:
+        a = a[~a["raceName"].astype(str).str.contains("Indianapolis")]
+    a = a[cols]
     pairs = a.merge(a, on=["season", "race_key", "constructorId"], suffixes=("_a", "_b"))
     pairs = pairs[pairs["driverId_a"] < pairs["driverId_b"]].copy()
     fa, fb = pairs["finish_a"].fillna(np.inf), pairs["finish_b"].fillna(np.inf)
     decided = ~(pairs["finish_a"].isna() & pairs["finish_b"].isna())
     pairs["race_a"] = decided & (fa < fb)
     pairs["race_b"] = decided & (fb < fa)
+    clean = ~(pairs["dnf_mechanical_a"].astype(bool) | pairs["dnf_mechanical_b"].astype(bool))
+    pairs["clean_a"] = pairs["race_a"] & clean
+    pairs["clean_b"] = pairs["race_b"] & clean
     ga, gb = pairs["grid_pos_a"].fillna(np.inf), pairs["grid_pos_b"].fillna(np.inf)
     gdec = ~(pairs["grid_pos_a"].isna() & pairs["grid_pos_b"].isna())
     pairs["grid_a"] = gdec & (ga < gb)
@@ -372,6 +383,8 @@ def teammate_table(df):
         races=("race_key", "nunique"),
         race_a=("race_a", "sum"),
         race_b=("race_b", "sum"),
+        clean_a=("clean_a", "sum"),
+        clean_b=("clean_b", "sum"),
         grid_a=("grid_a", "sum"),
         grid_b=("grid_b", "sum"),
         points_a=("points_a", "sum"),
@@ -383,12 +396,16 @@ def teammate_table(df):
 def teammate_career(duels):
     """Bilan de carriere de chaque pilote face a tous ses coequipiers."""
     a = duels.rename(columns={"driverId_a": "driverId", "race_a": "won", "race_b": "lost",
+                              "clean_a": "clean_won", "clean_b": "clean_lost",
                               "grid_a": "grid_won", "grid_b": "grid_lost"})
     b = duels.rename(columns={"driverId_b": "driverId", "race_b": "won", "race_a": "lost",
+                              "clean_b": "clean_won", "clean_a": "clean_lost",
                               "grid_b": "grid_won", "grid_a": "grid_lost"})
-    both = pd.concat([a, b])[["driverId", "races", "won", "lost", "grid_won", "grid_lost"]]
+    both = pd.concat([a, b])[["driverId", "races", "won", "lost", "clean_won", "clean_lost", "grid_won",
+                              "grid_lost"]]
     t = both.groupby("driverId").sum()
     t["race_h2h_rate"] = t["won"] / (t["won"] + t["lost"]).replace(0, np.nan)
+    t["clean_h2h_rate"] = t["clean_won"] / (t["clean_won"] + t["clean_lost"]).replace(0, np.nan)
     t["grid_h2h_rate"] = t["grid_won"] / (t["grid_won"] + t["grid_lost"]).replace(0, np.nan)
     return t.add_prefix("tm_").reset_index()
 
@@ -673,6 +690,7 @@ def driver_season_table(df, driver_standings=None, elo=None, sprints=None):
         "poles": g["pole"].sum(),
         "podiums": g["podium"].sum(),
         "points": g["points"].sum(),
+        "modern_points": g["modern_points"].sum(),
         "best_finish": g["finish"].min(),
         "dnfs": g["dnf"].sum(),
     })
@@ -690,6 +708,37 @@ def driver_season_table(df, driver_standings=None, elo=None, sprints=None):
         t["elo"] = last.reindex(t.index)
     order = ["season", "position", "wins"] if "position" in t else ["season", "wins"]
     return t.reset_index().sort_values(order, ascending=[True] + [c == "position" for c in order[1:]])
+
+
+def driver_peaks(seasons, years=3, min_starts=15):
+    """
+    Le meilleur pic de chaque pilote : ses `years` saisons d'affilee (annees civiles consecutives)
+    au meilleur rendement, en points par depart au bareme actuel (25, 18, 15...), pour comparer les
+    epoques. Il faut au moins `min_starts` departs sur la periode (ecarte les pilotes de la seule Indy 500).
+    """
+    out = []
+    for driver, g in seasons.sort_values("season").groupby("driverId", sort=False):
+        by_year = g.set_index("season")
+        best = None
+        for y in by_year.index:
+            span = [y + k for k in range(years)]
+            if not all(k in by_year.index for k in span):
+                continue
+            w = by_year.loc[span]
+            starts = int(w["starts"].sum())
+            if starts < min_starts:
+                continue
+            rate = float(w["modern_points"].sum()) / starts
+            if best is None or rate > best["rate"]:
+                teams = list(dict.fromkeys(w["team"]))
+                best = {"driverId": driver, "name": w["name"].iloc[-1], "season": f"{span[0]} à {span[-1]}",
+                        "team": " puis ".join(teams), "first": span[0], "last": span[-1], "starts": starts,
+                        "wins": int(w["wins"].sum()), "modern_points": float(w["modern_points"].sum()),
+                        "rate": rate}
+        if best:
+            out.append(best)
+    cols = ["driverId", "name", "season", "team", "first", "last", "starts", "wins", "modern_points", "rate"]
+    return pd.DataFrame(out, columns=cols).sort_values("rate", ascending=False, kind="stable").reset_index(drop=True)
 
 
 def constructor_season_table(df, constructor_standings=None):
@@ -809,6 +858,10 @@ RECORD_GROUPS = [
              where=lambda t: t["poles"] >= 20, kind="pct"),
         _rec("tm_race_h2h_rate", "Devant le coéquipier en course (50 duels min.)", "drivers", "tm_race_h2h_rate",
              where=lambda t: (t["tm_won"] + t["tm_lost"]) >= 50, kind="pct"),
+        _rec("tm_clean_h2h_rate", "Devant le coéquipier, casses exclues (50 duels min.)", "drivers",
+             "tm_clean_h2h_rate", where=lambda t: (t["tm_clean_won"] + t["tm_clean_lost"]) >= 50, kind="pct"),
+        _rec("peak3", "Meilleur pic sur 3 saisons, au barème actuel", "driver_peaks", "rate", kind="dec",
+             unit="pts par course"),
         _rec("tm_grid_h2h_rate", "Devant le coéquipier sur la grille (50 duels min.)", "drivers",
              "tm_grid_h2h_rate", where=lambda t: (t["tm_grid_won"] + t["tm_grid_lost"]) >= 50, kind="pct"),
         _rec("finish_rate", "Courses classées (100 départs min.)", "drivers", "finish_rate",
@@ -901,7 +954,8 @@ RECORD_GROUPS = [
 RECORD_SPECS = [spec for _, specs in RECORD_GROUPS for spec in specs]
 
 ID_COLUMNS = {"drivers": "driverId", "constructors": "constructorId", "seasons": "season",
-              "driver_seasons": "driverId", "constructor_seasons": "constructorId", "races": "race_key"}
+              "driver_seasons": "driverId", "driver_peaks": "driverId", "constructor_seasons": "constructorId",
+              "races": "race_key"}
 
 
 def _record_row(table, r, col):
@@ -911,7 +965,7 @@ def _record_row(table, r, col):
         name, sub = r.get("name"), None
     elif table == "seasons":
         name, sub = r.get("champion"), str(r["season"])
-    elif table in ("driver_seasons", "constructor_seasons"):
+    elif table in ("driver_seasons", "driver_peaks", "constructor_seasons"):
         name, sub = r.get("name"), f"{r['season']}" + (f", {r['team']}" if r.get("team") else "")
     else:  # races
         name, sub = r.get("winner_name"), f"{r['season']} {r['raceName']}"
@@ -987,6 +1041,10 @@ def compute_all(results, drivers=None, constructors=None, circuits=None, driver_
         tables["nationalities"] = nationality_table(tables["drivers"])
     tables["decades"] = decade_table(df)
     tables["driver_seasons"] = driver_season_table(df, driver_standings, elo, sprints)
+    tables["driver_peaks"] = driver_peaks(tables["driver_seasons"])
+    peaks = tables["driver_peaks"].set_index("driverId")
+    tables["drivers"]["peak3_rate"] = tables["drivers"]["driverId"].map(peaks["rate"])
+    tables["drivers"]["peak3_years"] = tables["drivers"]["driverId"].map(peaks["season"])
     tables["constructor_seasons"] = constructor_season_table(df, constructor_standings)
     tables["races"] = race_table(df)
     tables["wins_by_grid"] = wins_by_grid(tables["races"])

@@ -1425,7 +1425,7 @@ b,strong{font-weight:600}
       </div>
     </div>
     <div class="sec"><ul class="facts" id="pf"></ul></div>
-    <div class="sec" id="ptw"><h3>Face à ses coéquipiers</h3><p class="sub">Courses terminées devant le coéquipier, saison par saison (deux abandons ne comptent pas).</p><div class="mir" id="pt"></div></div>
+    <div class="sec" id="ptw"><h3>Face à ses coéquipiers</h3><p class="sub">Courses terminées devant le coéquipier, saison par saison. Une course perdue sur casse mécanique ne compte pas.</p><div class="mir" id="pt"></div></div>
   </section>
 
   <section class="view" id="v-duel">
@@ -3059,12 +3059,12 @@ function drawPilot() {
     ['Séries', [['Victoires d\'affilée', 'streak_win', 'num', {pb: 1, skip: d.streak_win < 2}], ['Podiums d\'affilée', 'streak_podium', 'num', {skip: d.streak_podium < 2}], ['Dans les points d\'affilée', 'streak_points_finish', 'num', {skip: d.streak_points_finish < 2}], ['Classé d\'affilée', 'streak_classified', 'num', {skip: d.streak_classified < 2}]]],
     ['Âges', [['Débuts', 'age_debut', 'age', {low: 1}], ['1ers points', 'age_first_points', 'age', {low: 1, skip: one}], ['1er podium', 'age_first_podium', 'age', {low: 1, skip: one}], ['1re pole', 'age_first_pole', 'age', {low: 1, skip: one}], ['1re victoire', 'age_first_win', 'age', {low: 1, skip: one}], ['1er titre', 'age_first_title', 'age', {low: 1}], ['Dernière victoire', 'age_last_win', 'age', {skip: d.wins < 2}], ['Dernière course', 'age_last_race', 'age', {skip: one}]]],
     ['Fiabilité', [['Abandons', 'dnfs'], ['dont casse', 'dnf_mechanical'], ['dont accident', 'dnf_accident'], ['Disqualifications', 'dsq'], ['Courses classées', 'finish_rate', 'pct', {skip: one}], ['Tours parcourus', 'laps']]],
-    ['Coéquipiers et niveau', [['Devant en course', 'tm_race_h2h_rate', 'pct0', {show: h2h(0, 'tm_won', 'tm_lost'), zero: 1, skip: !(d.tm_won + d.tm_lost)}], ['Devant sur la grille', 'tm_grid_h2h_rate', 'pct0', {show: h2h(0, 'tm_grid_won', 'tm_grid_lost'), zero: 1, skip: !(d.tm_grid_won + d.tm_grid_lost)}], ['Elo final', 'elo_final', 'num', {skip: one}], ['Elo le plus haut', 'elo_peak', 'num', {pb: 1, skip: one}], ['1re victoire', 'first_win_race', 'num', {show: v => fw != null ? `${gpn(R[E.r[fw]])} ${R[E.r[fw]].season}` : v, ins: fw != null ? `g|${E.r[fw]}` : `s|d:${di}|f|wins`}], ['Départs avant la 1re victoire', 'starts_before_first_win', 'num', {low: 1}], ['Années entre 1re et dernière victoire', 'win_span_years', 'dec1']]],
+    ['Coéquipiers et niveau', [['Devant en course', 'tm_race_h2h_rate', 'pct0', {show: h2h(0, 'tm_won', 'tm_lost'), zero: 1, skip: !(d.tm_won + d.tm_lost)}], ['Devant en course, casses exclues', 'tm_clean_h2h_rate', 'pct0', {show: h2h(0, 'tm_clean_won', 'tm_clean_lost'), zero: 1, skip: !(d.tm_clean_won + d.tm_clean_lost)}], ['Meilleur pic sur 3 saisons', 'peak3_rate', 'dec1', {show: v => `${num(v, 1)} pts par course, ${d.peak3_years}`}], ['Devant sur la grille', 'tm_grid_h2h_rate', 'pct0', {show: h2h(0, 'tm_grid_won', 'tm_grid_lost'), zero: 1, skip: !(d.tm_grid_won + d.tm_grid_lost)}], ['Elo final', 'elo_final', 'num', {skip: one}], ['Elo le plus haut', 'elo_peak', 'num', {pb: 1, skip: one}], ['1re victoire', 'first_win_race', 'num', {show: v => fw != null ? `${gpn(R[E.r[fw]])} ${R[E.r[fw]].season}` : v, ins: fw != null ? `g|${E.r[fw]}` : `s|d:${di}|f|wins`}], ['Départs avant la 1re victoire', 'starts_before_first_win', 'num', {low: 1}], ['Années entre 1re et dernière victoire', 'win_span_years', 'dec1']]],
   ]);
   const mine = TM.filter(t => t.driverId_a === PILOT || t.driverId_b === PILOT).sort((a, b) => b.season - a.season);
-  const mx = Math.max(1, ...mine.map(t => Math.max(t.race_a, t.race_b)));
+  const mx = Math.max(1, ...mine.map(t => Math.max(t.clean_a ?? t.race_a, t.clean_b ?? t.race_b)));
   $('ptw').hidden = !mine.length;
-  $('pt').innerHTML = mine.map(t => { const me = t.driverId_a === PILOT, a = me ? t.race_a : t.race_b, b = me ? t.race_b : t.race_a, other = me ? t.name_b : t.name_a;
+  $('pt').innerHTML = mine.map(t => { const me = t.driverId_a === PILOT, ca = t.clean_a ?? t.race_a, cb = t.clean_b ?? t.race_b, a = me ? ca : cb, b = me ? cb : ca, other = me ? t.name_b : t.name_a;
     return `<button class="mr" data-duel="${slug(t.driverId_a)}-vs-${slug(t.driverId_b)}" data-t="<b>${t.season}, ${esc(t.name_a)} et ${esc(t.name_b)}</b>${t.races} courses ensemble."><b class="${a > b ? 'w' : ''}">${a}</b><div class="l" style="--c:${tcol(t.constructorId)}"><i style="width:${a / mx * 100}%"></i></div><span class="k">${t.season} ${esc(last(other))}</span><div class="r" style="--c:var(--mut)"><i style="width:${b / mx * 100}%"></i></div><b class="${b > a ? 'w' : ''}">${b}</b></button>`; }).join('');
 }
 $('cg').addEventListener('pointerover', e => { const i = e.target.closest('i[data-ks]'); if (!i) return; const ks = i.dataset.ks.split(',').map(Number), c = CAT.find(x => x[0] === i.dataset.c), n = ks.length;
@@ -3140,12 +3140,13 @@ function drawDuel() {
   $('dp').textContent = `${selText('d')}. En surbrillance, le meilleur des deux ; les quatre dernières lignes portent sur toute la carrière.`;
   const at = new Map();
   for (let k = 0; k < NE; k++) { if (!okD(k) || E.o[k] === O.dns) continue; const di = E.d[k], side = di === dIdx[D1] ? 'a' : di === dIdx[D2] ? 'b' : null; if (!side) continue;
-    const m = at.get(E.r[k]) || {}; m[side] = Math.min(m[side] ?? 99, E.o[k] === O.classified ? E.f[k] : 99); at.set(E.r[k], m); }
-  const both = [...at.entries()].filter(([, m]) => m.a != null && m.b != null && !(m.a === 99 && m.b === 99));
+    const m = at.get(E.r[k]) || {}; m[side] = Math.min(m[side] ?? 99, E.o[k] === O.classified ? E.f[k] : 99); if (E.o[k] === O.mechanical) m.x = 1; at.set(E.r[k], m); }
+  /* une casse mécanique ne dit rien du pilote : la course ne compte pas */
+  const both = [...at.entries()].filter(([, m]) => m.a != null && m.b != null && !m.x && !(m.a === 99 && m.b === 99));
   const perS = new Map(); let wa = 0, wb = 0;
   both.forEach(([ri, m]) => { const s = R[ri].season, p = perS.get(s) || {a: 0, b: 0}; if (m.a < m.b) { p.a++; wa++; } else if (m.b < m.a) { p.b++; wb++; } perS.set(s, p); });
   $('dh').innerHTML = `<em>${esc(last(na))}</em> <em class="r">ou</em> <em>${esc(last(nb))}</em> <em class="r">?</em>`;
-  $('da').innerHTML = both.length ? `Sur les <b>${both.length}</b> courses disputées ensemble, ${esc(wa >= wb ? na : nb)} a fini devant <b>${Math.max(wa, wb)}</b> fois, contre ${Math.min(wa, wb)}.` : `Ils ne se sont jamais croisés en course sur cette période : restent leurs bilans.`;
+  $('da').innerHTML = both.length ? `Sur les <b>${both.length}</b> courses disputées ensemble sans casse, ${esc(wa >= wb ? na : nb)} a fini devant <b>${Math.max(wa, wb)}</b> fois, contre ${Math.min(wa, wb)}.` : `Ils ne se sont jamais croisés en course sur cette période : restent leurs bilans.`;
   $('ds').textContent = both.length ? `Courses terminées devant l'autre, saison par saison. En haut ${last(na)}, en bas ${last(nb)}.` : 'Aucune course commune.';
   const svg = $('dsvg'), W = svg.clientWidth, H = svg.clientHeight, ss = [...perS.entries()].sort((x, y) => x[0] - y[0]);
   if (!W || !ss.length) { svg.innerHTML = ''; return; }
@@ -3320,7 +3321,7 @@ const recVal = (r, v) => r.kind === 'pct' ? pct(v, 1) : r.kind === 'age' ? age(v
 {
   const groups = [...new Set(S.records.map(r => r.group))], gid = g => 'rg-' + groups.indexOf(g);
   const nmOf = r => x => r.table === 'seasons' ? DR[dIdx[x.name]]?.name || x.name : x.name;
-  const insOf = r => x => { const y = parseInt(x.sub, 10); return r.table === 'drivers' ? `s|d:${dIdx[x.id]}|f` : r.table === 'constructors' ? `s|t:${tIdx[x.id]}|f` : r.table === 'driver_seasons' ? `s|y:${y},d:${dIdx[x.id]}|f` : r.table === 'constructor_seasons' ? `s|y:${y},t:${tIdx[x.id]}|f` : r.table === 'seasons' ? `s|y:${x.id}|f` : `g|${rIdx.get(x.id)}`; };
+  const insOf = r => x => { const y = parseInt(x.sub, 10); return r.table === 'drivers' ? `s|d:${dIdx[x.id]}|f` : r.table === 'constructors' ? `s|t:${tIdx[x.id]}|f` : r.table === 'driver_seasons' ? `s|y:${y},d:${dIdx[x.id]}|f` : r.table === 'driver_peaks' ? `s|d:${dIdx[x.id]}|f` : r.table === 'constructor_seasons' ? `s|y:${y},t:${tIdx[x.id]}|f` : r.table === 'seasons' ? `s|y:${x.id}|f` : `g|${rIdx.get(x.id)}`; };
   /* la barre de chaque ligne : la longueur dit l'écart avec le record, que le record soit le plus grand ou le plus petit chiffre */
   const wOf = (r, v) => { const a = r.rows[0].value, b = r.rows.at(-1).value; return !a || !v ? 0 : a >= b ? v / a : a / v; };
   $('rg').innerHTML = groups.map(g => { const R = S.records.filter(r => r.group === g && r.rows.length);

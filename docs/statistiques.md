@@ -7,7 +7,8 @@ Les calculs sont dans `src/stats/catalog.py`. Ils sont écrits dans `exports/sta
 | Catégorie | Statistiques |
 |---|---|
 | Pilotes | départs, victoires, poles, podiums, points (sprints inclus), points recalculés au barème actuel, meilleurs tours, hat-tricks, premières lignes, titres et vice-titres, taux de victoire, de pole, de podium, conversion pole en victoire, grille et arrivée moyennes, places gagnées, victoire partie de plus loin, victoires à domicile, abandons (casse, accident), disqualifications, tours parcourus, séries (victoires, podiums, points, arrivées), âges (débuts, 1er podium, 1re pole, 1re victoire, 1er titre, dernière course), longévité, équipes, circuits gagnés, Elo final et record |
-| Coéquipiers | par saison et sur la carrière : devant en course, devant sur la grille, points, devant en qualifications (2003+) |
+| Coéquipiers | par saison et sur la carrière : devant en course, devant en course casses exclues (une course où l'un des deux casse ne compte pas), devant sur la grille, points, devant en qualifications (2003+). L'Indianapolis 500 (1950-1960) est écartée : ses engagés indépendants y sont rangés par châssis. |
+| Pic de carrière | meilleures trois saisons d'affilée de chaque pilote, en points par départ au barème actuel (15 départs minimum sur la période) |
 | Équipes | Grands Prix, victoires, doublés, podiums, poles, premières lignes monopolisées, meilleurs tours, points, titres constructeurs, pilotes employés et vainqueurs, séries de victoires, plus longue disette, meilleure saison, taux d'abandon et de casse |
 | Saisons | champion, marge, manche où le titre est joué (1991+), part des victoires du champion, vainqueurs et poleman différents, débutants, plus jeune et plus vieux vainqueur, efficacité de la pole, abandons |
 | Circuits | éditions, roi du circuit (pilote et équipe), victoires depuis la pole, victoire partie de plus loin, abandons |
