@@ -1562,25 +1562,26 @@ b,strong{font-weight:600}
 .cm.a{max-width:100%;width:100%;padding-left:30px;font-size:14.5px}
 .cm.a .k{color:var(--acc);font-weight:700}
 .cm.a p:first-child{font-size:15px}
-.rk{display:flex;flex-direction:column;margin-top:10px}
-.rk .r{display:grid;grid-template-columns:20px 1fr auto;align-items:baseline;column-gap:10px;padding:6px 0 7px;animation:cfu .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
-.rk .r+.r{box-shadow:0 -1px 0 var(--hair)}
-.rk .n{font:500 12px var(--fd);color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
-.rk .nm{min-width:0}
-.rk .v{font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
-.rk .top .v{color:var(--acc)}
-.rk .top .nm{font-weight:600}
-.rk .cb{display:block;grid-column:2/4;height:3px;margin-top:5px;border-radius:2px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow:hidden}
-.rk .cb i{display:block;height:100%;border-radius:2px;background:color-mix(in srgb,var(--acc) 55%,transparent);transform-origin:0 50%;animation:cbar .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0) * 45ms)}
-.rk .top .cb i{background:var(--acc)}
-.rk.yl .r{grid-template-columns:40px 1fr}
+.qk{display:flex;flex-direction:column;margin-top:10px}
+.qk .qr{display:grid;grid-template-columns:20px 1fr auto;align-items:baseline;column-gap:10px;padding:6px 0 7px;animation:cfu .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+.qk .qr+.qr{box-shadow:0 -1px 0 var(--hair)}
+.qk .qn{font:500 12px var(--fd);color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.qk .qm{min-width:0}
+.qk .qv{font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
+.qk .qt .qv{color:var(--acc)}
+.qk .qt .qm{font-weight:600}
+.qk .qb{display:block;grid-column:2/4;height:3px;margin-top:5px;border-radius:2px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow:hidden}
+.qk .qb i{display:block;height:100%;border-radius:2px;background:color-mix(in srgb,var(--acc) 55%,transparent);transform-origin:0 50%;animation:cbar .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0) * 45ms)}
+.qk .qt .qb i{background:var(--acc)}
+.qk.qy .qr{grid-template-columns:40px 1fr}
 .cm .lnk{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 13px;border-radius:99px;background:var(--soft);font:500 12.5px var(--f);color:var(--ink);transition:background .2s}
 .cm .lnk:hover{background:color-mix(in srgb,var(--acc) 20%,var(--soft));color:var(--ink)}
 .cm .lnk svg{width:13px;height:13px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @keyframes cbar{from{transform:scaleX(0)}}
-.rk.gl .r{display:flex;flex-direction:column;gap:2px;padding:7px 0}
-.rk.gl .dt{font-size:12.5px;color:var(--mut)}
-.rk.gl .mo .nm{font-size:12.5px;color:var(--mut)}
+.qk.qg .qr{display:flex;flex-direction:column;gap:2px;padding:7px 0}
+.qk.qg .qd{font-size:12.5px;color:var(--mut)}
+.qk.qg .qo .qm{font-size:12.5px;color:var(--mut)}
+#clog>*{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -4503,6 +4504,7 @@ BASE.push(
   ['grille de depart|grille', 'La **grille de départ** : l\'ordre des voitures au départ, fixé par les qualifications puis les pénalités. Deux voitures par rangée, en quinconce.'],
   ['week end de course|week end|weekend', 'Un **week-end de Grand Prix** : essais libres le vendredi (et le samedi matin), qualifications le samedi, course le dimanche. Lors des week-ends sprint : une seule séance d\'essais, qualification sprint et sprint, puis qualifications et course.'],
 );
+BASE.push(['pirelli|goodyear|bridgestone|michelin|fournisseur de pneus|fournisseur des pneus|manufacturier', '**Fournisseur des pneus** : **Pirelli**, seul fournisseur depuis 2011. Avant : Bridgestone seul de 2007 à 2010, une « guerre des pneus » Bridgestone contre Michelin de 2001 à 2006, et Goodyear, le plus titré de l\'histoire, jusqu\'en 1998.']);
 const DEFQ = /\b(c est quoi|qu est ce que?|qu est ce qu|que (veut dire|signifie)|definition|definis|ca veut dire|ca signifie|explique moi|explique|c est)\b/g;
 function baseFind(q) {
   for (const [re, t] of BASEQ) if (re.test(q.trim())) return typeof t === 'function' ? t() : t;
@@ -4551,9 +4553,10 @@ TECH.push(
   [[/garage|box/], 'Le **garage** (ou box) de chaque écurie est dans la voie des stands. Les voitures y sont préparées pendant le week-end, et les ingénieurs suivent la télémétrie depuis le muret des stands et l\'usine.'],
   [[/muret/], 'Le **muret des stands** sépare la voie des stands de la piste. Le directeur d\'équipe et les ingénieurs y suivent la course devant leurs écrans.'],
   [[/pneu|gomme/, /couleur|rouge|jaune|blanc|vert|bleu|type|sorte|difference|quels|combien de types/], '**Les pneus** (Pirelli) : pour le sec, des slicks tendres (bande rouge), médiums (jaune) et durs (blanche). Plus tendre = plus d\'adhérence mais usure plus rapide. Pour la pluie, intermédiaires (verte) et pluie (bleue). Pirelli apporte trois gommes par week-end, choisies parmi six.'],
+  [[/pneu|gomme/, /fournisseur|fournit|fourni|donne|fabrique|marque|qui fait|manufacturier|qui produit/], '**Fournisseur des pneus** : **Pirelli**, seul fournisseur depuis 2011. Avant : Bridgestone seul de 2007 à 2010, une « guerre des pneus » Bridgestone contre Michelin de 2001 à 2006, et Goodyear, le plus titré de l\'histoire, jusqu\'en 1998.'],
   [[/pneu|gomme/, /regle|obligatoire|doit|oblige/], '**Règle des pneus** : sur piste sèche, chaque pilote doit utiliser au moins deux types de gommes en course, donc s\'arrêter au moins une fois. La règle ne s\'applique pas si la course se court sur piste mouillée.'],
   [[/pneu|gomme/, /chauff|couverture|temperature|chaud|froid/], '**Température des pneus** : un pneu de F1 fonctionne bien autour de 100 °C. Avant de rouler, il est chauffé dans des couvertures chauffantes ; en piste, le pilote zigzague derrière la voiture de sécurité pour garder la chaleur.'],
-  [[/pneu|gomme/, /us|degrad|grain|blister|duree|tient/], '**Usure des pneus** : la gomme se dégrade (perte d\'adhérence), peut faire du « graining » (petits copeaux à la surface) ou du « blistering » (cloques dues à la chaleur). Gérer ses pneus est souvent la clé d\'une course.'],
+  [[/pneu|gomme/, /\busure|\buses?\b|degrad|grain|blister|combien de tours|tient/], '**Usure des pneus** : la gomme se dégrade (perte d\'adhérence), peut faire du « graining » (petits copeaux à la surface) ou du « blistering » (cloques dues à la chaleur). Gérer ses pneus est souvent la clé d\'une course.'],
   [[/pneu|gomme/, /taille|pouce|jante|largeur|dimension/], '**Taille des pneus** : jantes de 18 pouces depuis 2022 (13 pouces avant). En 2026, les pneus sont un peu plus étroits pour suivre des voitures plus petites.'],
   [[/hierarchie|organigramme|organisation|qui dirige|qui fait quoi|postes|metiers|roles/, /ecurie|equipe|team|f1/], '**Hiérarchie d\'une écurie** :\n- Le **propriétaire** ou le constructeur (Ferrari, Mercedes…) finance et fixe les objectifs.\n- Le **directeur d\'équipe** (team principal) dirige l\'écurie, recrute et représente l\'équipe face à la FIA.\n- Le **directeur technique** pilote la conception de la voiture, avec les chefs de l\'aérodynamique, du châssis et du moteur.\n- Sur la piste : le **directeur sportif**, le responsable de la **stratégie**, un **ingénieur de course** par pilote, et les **mécaniciens** sous un chef mécanicien.\n- Les **deux pilotes** titulaires, parfois un premier et un second pilote, et un **pilote de réserve** prêt à les remplacer.'],
   [[/premier pilote|second pilote|numero 1|numero 2|pilote numero/], '**Premier et second pilote** : la règle ne fait aucune différence, mais une écurie peut favoriser l\'un des deux quand le titre se joue, par des consignes d\'équipe. Le second peut alors céder sa place ou ralentir un rival.'],
@@ -4857,12 +4860,12 @@ function listHtml(items, lead) {
     if (lead && !rows.some(r => r.n === '1')) lead.names.forEach(nm => rows.unshift({n: '1', name: nm, v: lead.v}));
     rows.sort((a, b) => a.n - b.n);
     const max = Math.max(...rows.map(r => numOf(r.v))) || 1;
-    return `<div class="rk">${rows.map((r, i) => `<div class="r${r.n === '1' ? ' top' : ''}" style="--i:${Math.min(i + 1, 12)}"><span class="n">${esc(r.n)}</span><span class="nm">${mdl(r.name)}</span><span class="v">${esc(r.v)}</span><span class="cb"><i style="width:${Math.max(2, numOf(r.v) / max * 100).toFixed(1)}%"></i></span></div>`).join('')}</div>`;
+    return `<div class="qk">${rows.map((r, i) => `<div class="qr${r.n === '1' ? ' qt' : ''}" style="--i:${Math.min(i + 1, 12)}"><span class="qn">${esc(r.n)}</span><span class="qm">${mdl(r.name)}</span><span class="qv">${esc(r.v)}</span><span class="qb"><i style="width:${Math.max(2, numOf(r.v) / max * 100).toFixed(1)}%"></i></span></div>`).join('')}</div>`;
   }
   const yr = items.map(t => t.match(/^((?:19|20)\d\d)\s*:\s*(.+)$/));
-  if (yr.every(Boolean)) return `<div class="rk yl">${yr.map((m, i) => `<div class="r" style="--i:${Math.min(i + 1, 12)}"><span class="n">${m[1]}</span><span class="nm">${mdl(m[2])}</span></div>`).join('')}</div>`;
+  if (yr.every(Boolean)) return `<div class="qk qy">${yr.map((m, i) => `<div class="qr" style="--i:${Math.min(i + 1, 12)}"><span class="qn">${m[1]}</span><span class="qm">${mdl(m[2])}</span></div>`).join('')}</div>`;
   /* liste libre : l'essentiel avant la première virgule, le détail en second */
-  return `<div class="rk gl">${items.map((t, i) => { const k = t.indexOf(', '), more = /^et \d+ autres?$/.test(t); return `<div class="r${more ? ' mo' : ''}" style="--i:${Math.min(i + 1, 12)}"><span class="nm">${mdl(k > 0 && !more ? t.slice(0, k) : t)}</span>${k > 0 && !more ? `<span class="dt">${mdl(t.slice(k + 2))}</span>` : ''}</div>`; }).join('')}</div>`;
+  return `<div class="qk qg">${items.map((t, i) => { const k0 = t.indexOf('), '), k = k0 > 0 && k0 < 60 ? k0 + 1 : -1, more = /^et \d+ autres?$/.test(t); return `<div class="qr${more ? ' qo' : ''}" style="--i:${Math.min(i + 1, 12)}"><span class="qm">${mdl(k > 0 && !more ? t.slice(0, k) : t)}</span>${k > 0 && !more ? `<span class="qd">${mdl(t.slice(k + 2))}</span>` : ''}</div>`; }).join('')}</div>`;
 }
 const md = t => String(t).split(/\n{2,}/).map((block, bi) => {
   const lines = block.split('\n'), out = []; let list = [], lead = null;
