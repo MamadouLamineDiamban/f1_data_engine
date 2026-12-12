@@ -11,7 +11,7 @@
 ![FastF1](https://img.shields.io/badge/FastF1-télémétrie-E10600)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-2EA44F)](LICENSE)
 
-### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/a62f9f5186d4c69b44f50248974d8619674c3c41/web/stats.html)
+### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/d7bbd54bc06a360253a55b573a1a7e0a8ee42584/web/stats.html)
 
 ![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-12i.gif)
 
