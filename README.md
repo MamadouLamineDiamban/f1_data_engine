@@ -13,7 +13,7 @@
 
 ### [Ouvrir le site](https://raw.githack.com/MamadouLamineDiamban/f1_data_engine/master/web/stats.html)
 
-![JAMBAR F1 : volant des mesures, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-12c.gif)
+![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-12d.gif)
 
 | 1 172 | 26 037 | 793 | 268 | 26 | 74 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -30,7 +30,7 @@
 | **Validation** | 268 contrôles contre les références officielles : [264 exacts](docs/stats_verification.md), 4 écarts d'un ou deux départs, dus à une ambiguïté de la source et documentés. |
 | **Biais traités** | Barème de points unique pour comparer les époques. Casses mécaniques retirées des duels entre coéquipiers (aléa non imputable au pilote). Indianapolis 500 exclue des duels (engagés indépendants regroupés par châssis). Séries incomplètes signalées : meilleurs tours depuis 2004, qualifications depuis 2003. |
 | **Modèles** | Elo par confrontations deux à deux à chaque course (K = 6) : il note le couple pilote et voiture, et il est présenté comme tel. Pic de carrière en fenêtre glissante de 3 saisons, 15 départs minimum. |
-| **Restitution** | Agrégations croisées dans le navigateur sur 26 037 résultats stockés en colonnes typées, moins de 2 ms par filtre. Télémétrie rééchantillonnée tous les 10 m et rendue en 3D. Assistant qui interroge les fonctions de calcul : aucun chiffre n'est généré par le modèle de langage. |
+| **Restitution** | Agrégations croisées dans le navigateur sur 26 037 résultats stockés en colonnes typées, moins de 2 ms par filtre. Télémétrie rééchantillonnée tous les 10 m et rendue en 3D. Chiffre clé affiché en diodes, échantillonnées sur la police par rastérisation. Assistant qui interroge les fonctions de calcul : aucun chiffre n'est généré par le modèle de langage. |
 
 ## Ce que disent les données
 

@@ -1392,7 +1392,7 @@ b,strong{font-weight:600}
 @media(max-width:1180px){#nav .tab{padding:0 14px}.tool kbd{display:none}}
 @media(max-width:760px){.top{min-height:0;flex-wrap:wrap;padding-top:10px;gap:4px 8px}#kb{margin-left:auto}#nav{order:3;width:100%;margin-left:0;min-height:48px;overflow-x:auto}#nav .tab{padding:0 12px;font-size:13.5px}.ng::after{display:none}}
 /* accueil sans bandeau d'en-tête ; titres ramenés à une taille de lecture */
-#hd>:not(.wheel){display:none!important}
+#hd>:not(.mbar){display:none!important}
 #hd{display:block;padding:0;margin:8px 0 0}
 .t{font-size:calc(clamp(28px,2.9vw,44px)*var(--ts,1));line-height:1.06;letter-spacing:-.03em;margin:10px 0 14px}
 .t em{font-weight:600}
@@ -1424,42 +1424,41 @@ b,strong{font-weight:600}
 /* lignes pleines sous le menu (sans pointillés) */
 #nav .tab::after{height:2px;bottom:0;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);-webkit-mask:none;mask:none}
 .ng{height:3px;bottom:-.5px;border-radius:3px;-webkit-mask:none;mask:none}
-/* volant : boutons de mesure de part et d'autre d'un écran ; diodes de régime = part de la sélection dans le total historique */
+/* barre des mesures : chiffre choisi en diodes, mesures étalées sur la largeur, une couleur par mesure */
+:root{--m-wins:light-dark(#9A7410,#E8C766);--m-pod:light-dark(#5E6B7E,#B4C0D2);--m-pol:light-dark(#1F78B8,#38A4EC);--m-pts:light-dark(#1E8A55,#4FC48A);--m-dep:var(--ink);--m-fl:light-dark(#11857C,#2ED3C6);--m-abd:light-dark(#C23744,#F0646E)}
 .bar:not(.stuck) #mg{display:none}
-.wheel{display:grid;grid-template-columns:minmax(200px,1fr) minmax(380px,560px) minmax(200px,1fr);align-items:center;gap:28px}
-.wl,.wr{display:grid;gap:6px}
-.wl{justify-items:end}
-.wr{justify-items:start}
-.wb{display:flex;align-items:center;gap:12px;padding:6px 14px 6px 6px;border-radius:99px;color:var(--mut);text-align:left;transition:background .25s,color .25s}
-.wl .wb{flex-direction:row-reverse;padding:6px 6px 6px 14px;text-align:right}
-.wb i{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;font:700 11px/1 var(--fd,var(--f));font-stretch:var(--fst,100%);font-style:normal;letter-spacing:.04em;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,var(--bg));box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--bg) 60%,transparent);transition:background .25s,color .25s,transform .3s var(--spring,cubic-bezier(.2,.8,.2,1))}
-.wb span{display:grid;gap:2px}
-.wb b{font:600 18px/1 var(--fd,var(--f));font-stretch:var(--fst,100%);font-variant-numeric:tabular-nums;color:var(--ink)}
-.wb small{font:500 11.5px/1.1 var(--f)}
-.wb:hover{color:var(--ink)}
-.wb:hover i{background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
-.wb:active i{transform:scale(.92)}
-.wb[aria-pressed=true]{color:var(--ink)}
-.wb[aria-pressed=true] i{background:var(--acc);color:var(--bg);box-shadow:inset 0 -3px 0 color-mix(in srgb,#000 22%,transparent)}
-.wb[aria-pressed=true] b{color:var(--acc)}
-.wd{--spt:118px;--sph:64px;position:relative;padding:16px 22px 14px;border-radius:26px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));box-shadow:0 18px 40px -24px rgba(0,0,0,.55)}
-.wled{display:grid;grid-template-columns:repeat(15,1fr);gap:6px;margin:0 6px 14px}
-.wled i{height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 10%,transparent);transition:background .3s}
-.wled i.l1{background:color-mix(in srgb,var(--acc) 55%,var(--bg))}
-.wled i.l2{background:var(--acc)}
-.wled i.l3{background:var(--pur)}
-.wk{display:flex;justify-content:space-between;gap:12px;margin:0;font:500 12.5px/1.2 var(--f);color:var(--mut)}
-.wk .wn{color:var(--ink);font-weight:600}
-.wv{display:block;margin:6px 0 4px;font:700 clamp(40px,3.6vw,54px)/1 var(--fd,var(--f));font-stretch:var(--fst,100%);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
-.wsp{position:absolute;left:22px;right:22px;top:var(--spt);width:calc(100% - 44px);height:var(--sph);overflow:visible}
-.wd{padding-bottom:calc(var(--sph) + 34px)}
-.wsp .ml{fill:none;stroke:var(--acc);stroke-width:1.8;vector-effect:non-scaling-stroke}
-.wsp .ma{fill:var(--acc);opacity:.16}
-.wpk{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
-.wax{position:absolute;left:22px;right:22px;bottom:12px;display:flex;justify-content:space-between;margin:0;font:500 11px/1 var(--f);color:var(--mut)}
-.wax .wpt{color:var(--ink)}
-@media(max-width:1100px){.wheel{grid-template-columns:1fr;gap:14px}.wd{order:-1}.wl,.wr{display:flex;flex-wrap:wrap;justify-content:center;justify-items:initial}.wl .wb{flex-direction:row;padding:6px 14px 6px 6px;text-align:left}}
-@media(max-width:760px){.wl,.wr{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.wb{flex:none}.wb i{width:36px;height:36px}}
+.mbar{position:relative;height:52px;padding:18px 24px;border-radius:22px;background:color-mix(in srgb,var(--ink) 3%,var(--bg));user-select:none;-webkit-user-select:none;box-sizing:content-box}
+.mbar canvas{position:absolute;left:24px;top:18px;width:calc(100% - 48px);height:calc(100% - 36px);pointer-events:none}
+.mbar>div{position:absolute;top:18px}
+.mlab{left:24px;overflow:hidden;display:grid;gap:3px;margin-left:24px;white-space:nowrap;transition:left .5s cubic-bezier(.2,.8,.2,1),opacity .2s;margin-top:5px}
+.mlab>b{font:600 14px/16px var(--fd,var(--f));color:var(--ink)}
+.msay{transition:opacity .2s}
+.mlab.chg,.msay.chg,.mpod.chg{opacity:0}
+.mlab i{display:block;overflow:hidden;text-overflow:ellipsis;font:400 12px/14px var(--f);font-style:normal;color:var(--mut)}
+.mlab i::before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--c)}
+.mlab em{font-style:normal;font-weight:600;color:var(--ink)}
+.mlab em.au{color:var(--pur)}
+.mbar .nmb{font:inherit;color:inherit;padding:0;background:none}
+.mbar .nmb:hover{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.mpod{height:46px;display:none;align-items:center;gap:12px;margin-left:24px;transition:opacity .2s,left .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
+.mbar.pd .mpod{display:flex}
+.mpod span{flex:1;display:grid;gap:2px;min-width:0}
+.mpod b{font:600 17px/18px var(--fd,var(--f));font-variant-numeric:tabular-nums;color:var(--ink)}
+.mpod small{font:400 11.5px/1.2 var(--f);color:var(--mut);white-space:nowrap}
+.mpod em{font-style:normal;font-weight:700;color:var(--c);margin-right:5px}
+.mrow{right:24px;bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-left:24px}
+.mrow button{flex:none;display:grid;gap:2px;justify-items:start;color:var(--mut);text-align:left;white-space:nowrap;padding:0;background:none}
+.mrow b{font:300 21px/1 var(--fd,var(--f));font-variant-numeric:tabular-nums;color:var(--ink);transition:opacity .3s .34s,color .25s}
+.mrow small{font:400 11.5px/1.2 var(--f);transition:color .25s}
+.mrow .mk{display:block;width:13px;height:0;margin-top:3px;border-bottom:2px dotted var(--c);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.mrow button:hover small{color:var(--ink)}.mrow button:hover b{color:var(--c)}
+.mrow button[aria-pressed=true] b{opacity:.14;transition-delay:0s}
+.mrow button[aria-pressed=true] small{color:var(--c)}
+.mrow button[aria-pressed=true] .mk{width:100%}
+.mbar.two{height:102px}.mbar.two .mrow{top:72px}
+.mbar.sm .mlab{margin-top:0}
+@media(max-width:760px){.mbar{padding:14px 16px}.mbar canvas{left:16px;top:14px;width:calc(100% - 32px);height:calc(100% - 28px)}.mbar>div{top:14px}.mlab,.mpod,.mrow{margin-left:16px}
+ .mbar.sm{height:84px}.mbar.sm .mrow{top:50px;bottom:8px;right:16px;justify-content:flex-start;gap:20px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}}
 /* carte d'un côté, informations de l'autre : grille globe | colonne (continents puis circuit), commandes en haut du globe */
 @media(min-width:761px){
 .glb{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;height:620px}
@@ -1504,7 +1503,7 @@ b,strong{font-weight:600}
     </div>
     <div class="deck" id="deck">
       <div class="head" id="hd">
-        <div class="wheel" id="wheel" role="group" aria-label="Mesures"></div>
+        <div class="mbar" id="mbar" role="group" aria-label="Mesures"><canvas role="img"></canvas><div class="mlab" aria-live="polite"><b></b><span class="msay"></span></div><div class="mpod"></div><div class="mrow"></div></div>
         <div class="big" aria-live="polite"><b id="tv">0</b><button id="tu" title="Voir tous les chiffres"></button><button class="chip" id="play">Rejouer l'histoire</button></div>
         <p class="lede" id="ts"></p>
         <div class="hk" id="hk"></div>
@@ -2167,29 +2166,136 @@ function drawMeas(light) {
   if (!MTOP.includes(MES)) MXT = MES;
   const ks = MXT ? [...MTOP, MXT] : MTOP, mg = $('mg');
   if (mg.dataset.ks !== ks.join()) { mg.dataset.ks = ks.join(); mg.innerHTML = ks.map(k => `<button class="mq" data-m="${k}"><b></b><small>${MEAS[k].l}</small></button>`).join(''); }
-  for (const b of mg.children) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); count(b.firstChild, value(agg('all', k), M, 0, r, 1) ?? 0, x => fmtV(M, x, r), light ? 220 : 1400); } drawWheel(ks, light); }
-/* le volant : les mesures en boutons de part et d'autre d'un écran ; l'écran donne le chiffre choisi, sa courbe saison par saison,
-   et une rampe de diodes allumée selon la part de la sélection dans le total historique */
-const CODE = {wins: 'VIC', podiums: 'POD', poles: 'POL', points: 'PTS', starts: 'DEP', fl: 'MT', dnf: 'ABD'}, NLED = 15;
-function drawWheel(ks, light) {
-  const w = $('wheel'); if (!w) return; const code = k => CODE[k] || MEAS[k].l.normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
-  const btn = k => `<button class="wb" data-m="${k}"><i>${code(k)}</i><span><b></b><small>${MEAS[k].l}</small></span></button>`;
-  if (w.dataset.ks !== ks.join()) { w.dataset.ks = ks.join();
-    w.innerHTML = `<div class="wl">${ks.slice(0, 3).map(btn).join('')}</div><div class="wd" aria-live="polite"><div class="wled" aria-hidden="true">${'<i></i>'.repeat(NLED)}</div>`
-      + `<p class="wk"><span class="wn"></span><span class="ws"></span></p><b class="wv"></b><svg class="wsp" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="ma"/><path class="ml"/></svg>`
-      + `<i class="wpk" aria-hidden="true"></i><p class="wax"><span>${Y0}</span><span class="wpt"></span><span>${Y1}</span></p></div><div class="wr">${ks.slice(3).map(btn).join('')}</div>`; }
-  for (const b of w.querySelectorAll('.wb')) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); count(b.querySelector('b'), value(agg('all', k), M, 0, r, 1) ?? 0, x => fmtV(M, x, r), light ? 220 : 1400); }
-  const M = MEAS[MES], r = isRate(M), v = value(agg('all', MES), M, 0, r, 1) ?? 0, tot = value(agg('all', MES, {free: true}), M, 0, r, 1) ?? 0;
-  w.querySelector('.wn').textContent = M.l; count(w.querySelector('.wv'), v, x => fmtV(M, x, r), light ? 220 : 900);
-  const share = !r && !M.avg && !M.dist && !M.signed && tot > 0 ? Math.max(0, Math.min(1, v / tot)) : null, lit = share == null ? 0 : Math.round(share * NLED);
-  w.querySelector('.ws').textContent = share == null ? '' : share > 0.999 ? 'Toute l\'histoire' : `${pct(share, share < 0.1 ? 1 : 0)} du total historique`;
-  w.querySelectorAll('.wled i').forEach((el, i) => { el.className = i < lit ? (i < 5 ? 'l1' : i < 10 ? 'l2' : 'l3') : ''; });
-  const sv = w.querySelector('.wsp'), pk = w.querySelector('.wpk'), pt = w.querySelector('.wpt');
-  if (share == null) { sv.style.visibility = pk.style.visibility = 'hidden'; pt.textContent = ''; return; } sv.style.visibility = pk.style.visibility = '';
-  const a = agg('y', MES), ys = DIM.y.dom, vs = ys.map(y => a.nu[y] || 0), hi = Math.max(1e-9, ...vs), n = ys.length - 1; let im = 0; vs.forEach((x, i) => { if (x > vs[im]) im = i; });
-  const i0 = Math.max(0, vs.findIndex(x => x > 0)), P = i => [i / n * 100, 38 - vs[i] / hi * 34], line = vs.slice(i0).map((x, j) => (j ? 'L' : 'M') + P(i0 + j).map(q => q.toFixed(2)).join(' ')).join('');
-  sv.querySelector('.ml').setAttribute('d', line); sv.querySelector('.ma').setAttribute('d', line + `L100 40L${P(i0)[0].toFixed(2)} 40Z`);
-  const [px, py] = P(im); pk.style.left = `calc(22px + (100% - 44px) * ${(px / 100).toFixed(4)})`; pk.style.top = `calc(var(--spt) + ${py / 40} * var(--sph))`; pt.textContent = `Pic : ${fmtV(M, vs[im], false)} en ${ys[im]}`; }
+  for (const b of mg.children) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); count(b.firstChild, value(agg('all', k), M, 0, r, 1) ?? 0, x => fmtV(M, x, r), light ? 220 : 1400); } drawBar(ks, light); }
+/* barre des mesures : le chiffre choisi s'affiche en diodes, les autres mesures s'étalent sur la largeur. Au changement, les points
+   du petit chiffre gardent leur forme et rejoignent leur place dans le grand ; l'ancien fait le chemin inverse */
+const MCOL = {wins: '--m-wins', podiums: '--m-pod', poles: '--m-pol', points: '--m-pts', starts: '--m-dep', fl: '--m-fl', dnf: '--m-abd'};
+const MB = {cur: null, step: 0, pod: false, two: false, nw: 140, tick: 0, sheen: 0, vis: true, say: null, lines: []};
+const mcol = k => `var(${MCOL[k] || '--acc'})`;
+/* couleur CSS résolue (variables et light-dark compris) pour le canvas */
+const rgbOf = (() => { const el = document.createElement('i'); el.style.display = 'none'; document.body.append(el); return c => { el.style.color = c; return getComputedStyle(el).color; }; })();
+/* rastérise le texte dans la police d'affichage puis échantillonne une grille : une cellule allumée par point */
+function dotText(t, rows) {
+  const s = 4, x = dotText.x || (dotText.x = document.createElement('canvas').getContext('2d', {willReadFrequently: true})), R = rows + 3;
+  const fam = getComputedStyle(document.documentElement).getPropertyValue('--fd').trim() || 'Saira', font = `800 ${Math.round(rows * s / .7)}px ${fam}`;
+  x.font = font; const w = Math.ceil(x.measureText(t).width / s) + 1; x.canvas.width = w * s; x.canvas.height = R * s; x.font = font; x.fillStyle = '#fff'; x.fillText(t, 0, rows * s);
+  const d = x.getImageData(0, 0, w * s, R * s).data, pts = [];
+  for (let r = 0; r < R; r++) for (let c = 0; c < w; c++) { let a = 0; for (let yy = 0; yy < s; yy++) for (let xx = 0; xx < s; xx++) a += d[((r * s + yy) * w * s + c * s + xx) * 4 + 3]; if (a / (s * s) > 118) pts.push([c, r]); }
+  return {pts, cols: w};
+}
+/* moteur de points : ressort amorti vers la cible, traînée sur la trame, onde au changement, reflet sur le chiffre posé */
+function dotBoard(cv, o) {
+  const g = cv.getContext('2d'), P = [], R = o.rows + 3; let pi = o.pitch, raf = 0, W = 0, H = 0, C = 0, RA = 0, heat = new Float32Array(0), mx = null, my = null, sw = -999, nw = 0, gw = 0, wave = null, col = '#fff', tlx = 1.1;
+  const kick = () => { if (!raf && MB.vis) raf = requestAnimationFrame(frame); }, dpr = () => Math.min(2, devicePixelRatio || 1);
+  function size() { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * dpr()); cv.height = Math.round(H * dpr()); C = Math.ceil(W / pi); RA = Math.max(R, Math.floor((H - o.y0) / pi)); heat = new Float32Array(C * RA); kick(); }
+  function set(t, c, from, to, still) {
+    const sm = dotText(t, o.rows); nw = sm.cols * pi; sw = -999; col = c;
+    for (const q of P) { if (q.out) continue; q.out = 1;
+      if (to && !still) { q.tx = to.x + q.u * to.w; q.ty = to.b - (o.rows - q.r) * to.k; q.ts = .34; q.arr = 1; q.vy -= 1.6; q.d = (1 - q.u) * 7 + Math.random() * 3; }
+      else { q.ta = 0; q.a = still ? 0 : q.a; q.tx = q.x; q.ty = q.y; q.d = 0; } }
+    for (const [cc, r] of sm.pts) { const u = cc / sm.cols, tx = o.x0 + cc * pi + pi / 2, ty = o.y0 + r * pi + pi / 2;
+      P.push(still ? {x: tx, y: ty, tx, ty, u, r, col: c, a: 1, ta: 1, s: 1, ts: 1, vx: 0, vy: 0, d: 0}
+        : from ? {x: from.x + u * from.w, y: from.b - (o.rows - r) * from.k, tx, ty, u, r, col: c, a: 1, ta: 1, s: .34, ts: 1, vx: 0, vy: -1.6, d: u * 9 + Math.random() * 3}
+        : {x: tx + (Math.random() - .5) * 60, y: ty + (Math.random() - .5) * 40, tx, ty, u, r, col: c, a: 0, ta: 1, s: 1, ts: 1, vx: 0, vy: 0, d: Math.random() * 12}); }
+    if (still) gw = nw / pi + 2; kick(); return nw;
+  }
+  function frame() {
+    raf = 0; const ink = rgbOf('var(--ink)'); g.setTransform(dpr(), 0, 0, dpr(), 0, 0); g.clearRect(0, 0, W, H);
+    /* trame de diodes derrière le grand chiffre seulement ; le reste de la barre garde un fond lisse */
+    let moving = Math.abs(nw / pi + 2 - gw) > .05; gw += (nw / pi + 2 - gw) * .16; g.fillStyle = ink; g.globalAlpha = .075;
+    for (let c = 0; c < gw; c++) for (let r = 0; r < R; r++) g.fillRect(o.x0 + c * pi + pi / 2 - .6, o.y0 + r * pi + pi / 2 - .6, 1.2, 1.2);
+    g.fillStyle = col; for (let i = 0; i < heat.length; i++) { const h = heat[i]; if (h > .03) { heat[i] = h * .9; moving = true; g.globalAlpha = h * .75; g.fillRect(o.x0 + (i % C) * pi + pi / 2 - .9, o.y0 + ((i / C) | 0) * pi + pi / 2 - .9, 1.8, 1.8); } }
+    if (mx != null) { const c0 = Math.max(0, ((mx - 46) / pi) | 0), c1 = Math.min(Math.floor(gw) - 1, ((mx + 46) / pi) | 0); g.fillStyle = ink;
+      for (let c = c0; c <= c1; c++) for (let r = 0; r < R; r++) { const x = o.x0 + c * pi + pi / 2, y = o.y0 + r * pi + pi / 2, d = Math.hypot(x - mx, y - my); if (d < 46) { g.globalAlpha = (1 - d / 46) ** 2 * .22; g.fillRect(x - .7, y - .7, 1.4, 1.4); } } }
+    if (wave) { g.fillStyle = ink; const k = 1 - wave.r / W * .75;
+      for (const sd of [-1, 1]) { const cx = wave.x + sd * wave.r, c0 = Math.max(0, ((cx - 18) / pi) | 0), c1 = Math.min(C - 1, ((cx + 18) / pi) | 0);
+        for (let c = c0; c <= c1; c++) { const x = o.x0 + c * pi + pi / 2, a = (1 - Math.abs(x - cx) / 18) * .55 * k; if (a > .02) { g.globalAlpha = a; for (let r = 0; r < RA; r++) g.fillRect(x - .9, o.y0 + r * pi + pi / 2 - .9, 1.8, 1.8); } } }
+      wave.r += 20; moving = true; if (wave.r > W) wave = null; }
+    for (let i = P.length - 1; i >= 0; i--) { const q = P[i];
+      if (q.d > 0) { q.d--; moving = true; } else {
+        q.vx = (q.vx + (q.tx - q.x) * .085) * .77; q.vy = (q.vy + (q.ty - q.y) * .085) * .77; q.x += q.vx; q.y += q.vy; q.s += (q.ts - q.s) * .1;
+        if (Math.abs(q.vx) + Math.abs(q.vy) > 3) { const c = ((q.x - o.x0) / pi) | 0, r = ((q.y - o.y0) / pi) | 0; if (c >= 0 && c < C && r >= 0 && r < RA) heat[r * C + c] = Math.max(heat[r * C + c], .5); }
+        if (q.arr && Math.abs(q.tx - q.x) + Math.abs(q.ty - q.y) < 1.4) q.ta = 0; q.a += (q.ta - q.a) * .16; }
+      if (Math.abs(q.tx - q.x) + Math.abs(q.ty - q.y) > .12 || Math.abs(q.ta - q.a) > .02) moving = true; if (q.ta === 0 && q.a < .04) P.splice(i, 1); }
+    /* relief : deux couches en retrait, décalées à l'opposé du pointeur */
+    const ttx = mx == null ? 1.1 : Math.max(-1, Math.min(1, (o.x0 + nw / 2 - mx) / 240)) * 1.6; if (Math.abs(ttx - tlx) > .02) moving = true; tlx += (ttx - tlx) * .1;
+    let last = ''; const fs = c => { if (c !== last) { g.fillStyle = c; last = c; } };
+    for (const l of [2, 1]) for (const q of P) { if (q.s < .75) continue; fs(q.col); g.globalAlpha = (l === 2 ? .13 : .27) * Math.min(1, q.a); g.beginPath(); g.arc(q.x + tlx * l, q.y + 1.2 * l, pi * .4 * q.s, 0, 7); g.fill(); }
+    for (const q of P) { fs(q.col); g.globalAlpha = Math.max(0, Math.min(1, q.a)); g.beginPath(); g.arc(q.x, q.y, pi * .41 * q.s, 0, 7); g.fill(); }
+    if (sw > -900) { g.fillStyle = ink; for (const q of P) { if (q.out) continue; const b = Math.exp(-(((q.x - q.y * .5 - sw) / 20) ** 2)); if (b > .05) { g.globalAlpha = b * .9; g.beginPath(); g.arc(q.x, q.y, pi * .46, 0, 7); g.fill(); } }
+      sw += 6; moving = true; if (sw > o.x0 + nw + 70) sw = -999; }
+    g.globalAlpha = 1; if (moving || mx != null) kick();
+  }
+  return {set, size, kick, fit: () => { if (Math.abs(cv.clientWidth - W) > .5 || Math.abs(cv.clientHeight - H) > .5) size(); }, pitch: p => { if (p === pi) return false; pi = p; P.length = 0; gw = 0; size(); return true; }, flash: () => { sw = o.x0 - 50; kick(); }, ripple: (x, y) => { wave = {x, y, r: 0}; kick(); }, point: (x, y) => { mx = x; my = y; kick(); }};
+}
+/* une ligne si la rangée tient à droite du chiffre, deux sinon ; le podium des pilotes prend la place libre */
+function mbLayout() {
+  const el = $('mbar'), row = el.querySelector('.mrow'), W = el.querySelector('canvas').clientWidth, bs = [...row.children], rw = bs.reduce((a, b) => a + b.offsetWidth, 0) + (bs.length - 1) * 14;
+  const sm = W < 560, two = W < 428 + rw, pod = !sm && (two ? W - 428 >= 270 : W - 428 - rw - 60 >= 330); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
+  row.style.left = (two ? 0 : pod ? 768 : 428) + 'px'; MB.pod = pod; MB.two = two; mbPodAt();
+}
+function mbPodAt() { const el = $('mbar'), W = el.querySelector('canvas').clientWidth, pd = el.querySelector('.mpod'), l = MB.two ? MB.nw + 200 : 428;
+  pd.style.left = l + 'px'; pd.style.width = (MB.two ? W - l : 320) + 'px'; el.querySelector('.mlab').style.maxWidth = Math.max(0, W - MB.nw - 14) + 'px'; }
+/* position d'un petit chiffre de la rangée : ligne de base et pas vertical, pour que la nuée reprenne sa silhouette */
+function mbSlot(k) {
+  const el = $('mbar'), b = el.querySelector(`.mrow [data-m="${k}"] b`); if (!b) return null; const r = b.getBoundingClientRect(), R = el.querySelector('canvas').getBoundingClientRect(), fs = parseFloat(getComputedStyle(b).fontSize);
+  return {x: r.left - R.left, w: r.width, b: r.top - R.top + r.height * .5 + fs * .35, k: fs * .7 / 12};
+}
+/* textes de la légende : meneur (record sans filtre), puis les cinq premières écuries quand la mesure s'additionne */
+function mbLines(M, rated, v) {
+  const d = agg('d', MES, {ign: 0}), md = minDen(d, M, rated), top = [];
+  for (let i = 0; i < DR.length; i++) { const x = value(d, M, i, rated, md); if (x != null && (M.avg || x !== 0)) top.push([x, i]); }
+  top.sort((x, y) => M.low ? x[0] - y[0] : y[0] - x[0]);
+  const filt = FK.some(k => FIL[k].size), dr = i => `<button class="nmb" data-ins="s|d:${i}|">${esc(last(DR[i].name))}</button>`, lines = [];
+  if (top[0]) lines.push(`<i style="--c:var(--pur)">${filt ? 'En tête' : 'Record'} : ${dr(top[0][1])}, <em class="au">${fmtV(M, top[0][0], rated)}</em></i>`);
+  const pod = top.slice(0, 3).map(([x, i], j) => `<span><b>${fmtV(M, x, rated)}</b><small><em>${j + 1}</em>${dr(i)}</small></span>`).join('');
+  if (!rated && !M.avg && !M.dist && !M.signed && v > 0) {
+    const t = agg('t', MES, {ign: 0}), tt = []; let sum = 0;
+    for (let i = 0; i < TE.length; i++) { const x = value(t, M, i, false, 1); if (x > 0) { tt.push([x, i]); sum += x; } }
+    if (Math.abs(sum - v) / v < .02) { tt.sort((x, y) => y[0] - x[0]);
+      for (const [x, i] of tt.slice(0, 5)) lines.push(`<i style="--c:${tcol(TE[i].id)}"><button class="nmb" data-ins="s|t:${i}|">${esc(TE[i].name)}</button> : <em>${fmtV(M, x, false)}</em>, soit ${pct(x / v, 0)}</i>`); } }
+  return {lines, pod};
+}
+function mbSay(k, fast) {
+  const sy = $('mbar').querySelector('.msay'); sy.classList.add('chg'); clearTimeout(MB.say);
+  MB.say = setTimeout(() => { sy.innerHTML = MB.lines[k] || ''; sy.classList.remove('chg'); }, fast ? 80 : 220);
+}
+function drawBar(ks, light) {
+  const el = $('mbar'); if (!el) return; const row = el.querySelector('.mrow'), M = MEAS[MES], r = isRate(M), v = value(agg('all', MES), M, 0, r, 1) ?? 0, mo = motionOK() && !light;
+  if (row.dataset.ks !== ks.join()) { row.dataset.ks = ks.join(); row.innerHTML = ks.map(k => `<button data-m="${k}" style="--c:${mcol(k)}"><b></b><small>${MEAS[k].l}</small><i class="mk"></i></button>`).join(''); MB.cur = null; }
+  for (const b of row.children) { const k = b.dataset.m, Mk = MEAS[k], rk = isRate(Mk); b.setAttribute('aria-pressed', k === MES); count(b.firstChild, value(agg('all', k), Mk, 0, rk, 1) ?? 0, x => fmtV(Mk, x, rk), light ? 220 : 1400); }
+  if (!MB.board) { MB.board = dotBoard(el.querySelector('canvas'), {pitch: 3, rows: 12, x0: 0, y0: 3}); MB.board.size(); }
+  mbLayout(); MB.board.fit(); if (MB.board.pitch(el.querySelector('canvas').clientWidth < 560 ? 2 : 3)) MB.cur = null;
+  const txt = fmtV(M, v, r).replace(/[  ]/g, ' '), key = MES + '|' + txt, prev = MB.cur, pk = prev && prev.split('|')[0], from = prev && pk !== MES && mo ? mbSlot(MES) : null;
+  const {lines, pod} = mbLines(M, r, v); MB.lines = lines;
+  if (key !== prev) {
+    MB.cur = key; const w = MB.board.set(txt, rgbOf(mcol(MES)), from, from ? mbSlot(pk) : null, !mo); MB.nw = w;
+    el.querySelector('canvas').setAttribute('aria-label', `${M.l} : ${fmtV(M, v, r)}`);
+    if (from) MB.board.ripple(from.x + from.w / 2, from.b - 8);
+    const lab = el.querySelector('.mlab'), pd = el.querySelector('.mpod'); lab.classList.add('chg'); pd.classList.add('chg'); clearTimeout(MB.t);
+    MB.step = MB.pod && lines.length > 1 ? 1 : 0;
+    MB.t = setTimeout(() => { lab.firstChild.textContent = M.l; lab.lastChild.innerHTML = lines[MB.step] || ''; lab.style.left = (w + 14) + 'px'; MB.nw = w; lab.style.setProperty('--c', mcol(MES));
+      pd.style.setProperty('--c', mcol(MES)); pd.innerHTML = pod; lab.classList.remove('chg'); pd.classList.remove('chg'); mbPodAt(); }, from ? 200 : 0);
+    clearTimeout(MB.sheen); clearInterval(MB.tick);
+    if (mo) { MB.sheen = setTimeout(MB.board.flash, from ? 720 : 900);
+      MB.tick = setInterval(() => { if (document.hidden || !MB.vis || MB.lines.length < 2) return; const n = MB.lines.length; MB.step = (MB.step + 1) % n; if (MB.pod && !MB.step) MB.step = 1; mbSay(MB.step); if (!MB.step) MB.board.flash(); }, 3400); }
+  } else { el.querySelector('.mpod').innerHTML = pod; el.querySelector('.mlab').lastChild.innerHTML = lines[Math.min(MB.step, lines.length - 1)] || ''; }
+}
+function mbInit() {
+  const el = $('mbar'); if (!el) return;
+  el.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || !MB.board) return; const r = el.querySelector('canvas').getBoundingClientRect(); MB.board.point(e.clientX - r.left, e.clientY - r.top); mbWeight(e.clientX); });
+  el.addEventListener('pointerleave', () => { MB.board && MB.board.point(null, null); mbWeight(null); });
+  new IntersectionObserver(es => { MB.vis = es[0].isIntersecting; if (MB.vis && MB.board) MB.board.kick(); }).observe(el);
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!MB.board) return; MB.board.size(); MB.cur = null; drawMeas(true); }, 150); });
+  document.fonts && document.fonts.ready.then(() => { if (MB.board) { MB.cur = null; drawMeas(true); } });
+}
+/* graisse variable : les chiffres de la rangée s'épaississent près du pointeur */
+function mbWeight(x) {
+  const bs = $('mbar').querySelectorAll('.mrow button'); cancelAnimationFrame(MB.wr); MB.wx = x; MB.wp = MB.wp || {};
+  const step = () => { let mv = false; bs.forEach(b => { const k = b.dataset.m, r = b.firstChild.getBoundingClientRect(), near = MB.wx == null || k === MES ? 0 : Math.exp(-(((r.left + r.width / 2 - MB.wx) / 70) ** 2)), p = MB.wp[k] || 0, n = p + (near - p) * .16;
+    MB.wp[k] = n; if (Math.abs(near - n) > .004) mv = true; b.firstChild.style.fontVariationSettings = `'wght' ${Math.round(300 + 500 * n)},'wdth' ${(84 + 32 * n).toFixed(1)}`; }); if (mv) MB.wr = requestAnimationFrame(step); };
+  if (motionOK()) MB.wr = requestAnimationFrame(step);
+}
 /* selon la place de départ : le chiffre posé sur chaque colonne, et un titre qui dit l'essentiel */
 function startSay(p) {
   const mk = p.m || MES, M = MEAS[mk], box = p.b.querySelector('.ord'); if (!box) return; const lb = box.querySelector('.lbs');
@@ -2308,7 +2414,7 @@ function refresh(light) {
   if (VIEW === 'mur') { PANELS.forEach(p => { p.vis ? drawPanel(p) : (p.dirty = true); }); drawHead(light); drawChips(); if (!light) { drawTalk(); lights(); } }
   else if (VIEW === 'duel') drawDuel();
   if (INS.length) insDraw();
-  if (VIEW === 'mur' && !light && !PLAY) { const k = MES + '|' + selText(); if (LASTK && k !== LASTK) toast(LASTK.split('|')[0] !== MES); LASTK = k; }
+  if (VIEW === 'mur' && !light && !PLAY) { const k = MES + '|' + selText(); if (LASTK && k !== LASTK) { const mes = LASTK.split('|')[0] !== MES; if (!mes || !MB.vis) toast(mes); } LASTK = k; }
 }
 /* une notification courte, posée en haut à droite : ce qui vient de changer et ce que ça donne */
 let LASTK = '', TT = 0;
@@ -2320,7 +2426,7 @@ function toast(mes) {
   el.innerHTML = `<i></i><div><b>${esc(title)}</b><span>${body}</span></div>`; if (innerWidth > 760) el.style.top = Math.max(12, $('bar').getBoundingClientRect().bottom + 14) + 'px'; el.classList.remove('on'); el.offsetWidth; el.classList.add('on');
   clearTimeout(TT); TT = setTimeout(() => el.classList.remove('on'), 3600);
 }
-$('wheel').onclick = $('mg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
+mbInit(); $('mbar').onclick = $('mg').onclick = e => { if (e.target.closest('.nmb')) return; const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
 if ($('jump')) $('jump').onclick = e => { const b = e.target.closest('button[data-j]'); if (b) $('s-' + b.dataset.j)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.key != null ? FIL[b.dataset.dim].delete(+b.dataset.key) : FIL[b.dataset.dim].clear(); refresh(); };
 $('cmp').onclick = () => { CMPON = !CMPON; refresh(); };
