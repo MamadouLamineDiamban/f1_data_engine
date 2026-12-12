@@ -1649,7 +1649,7 @@ b,strong{font-weight:600}
 <script src="data/f1db.js"></script>
 <script src="data/geo.js"></script>
 <script src="data/flags.js"></script>
-<script src="data/tracks3d.js"></script>
+
 <script>
 {
 const S = window.STATS, DB = window.F1DB, $ = id => document.getElementById(id);
@@ -1660,7 +1660,9 @@ if (!S || !DB) { let n = 0; try { n = +sessionStorage.getItem('jambar-relance') 
 try { sessionStorage.removeItem('jambar-relance'); } catch (e) {}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T = n => { const t = S.tables[n]; return t ? t.rows.map(r => Object.fromEntries(t.columns.map((c, i) => [c, r[i]]))) : []; };
-const num = (v, n = 0) => v == null || Number.isNaN(v) ? 'n.d.' : Number(v).toLocaleString('fr-FR', {minimumFractionDigits: n, maximumFractionDigits: n});
+/* formateurs Intl mis en cache : toLocaleString en recrée un à chaque appel, coûteux sur des milliers de cellules */
+const NF = [];
+const num = (v, n = 0) => v == null || Number.isNaN(v) ? 'n.d.' : (NF[n] ||= new Intl.NumberFormat('fr-FR', {minimumFractionDigits: n, maximumFractionDigits: n})).format(v);
 const pct = (v, n = 1) => v == null ? 'n.d.' : num(v * 100, n) + ' %';
 const age = v => { if (v == null) return 'n.d.'; const y = Math.floor(v), d = Math.round((v - y) * 365.25); return `${y} ans et ${d} j`; };
 const pts = v => v == null ? 'n.d.' : num(v, v % 1 ? 1 : 0);
@@ -2196,7 +2198,11 @@ const MCOL = {wins: '--m-wins', podiums: '--m-pod', poles: '--m-pol', points: '-
 const MB = {cur: null, step: 0, pod: false, two: false, nw: 140, tick: 0, sheen: 0, vis: true, say: null, lines: []};
 const mcol = k => `var(${MCOL[k] || '--acc'})`;
 /* couleur CSS résolue (variables et light-dark compris) pour le canvas */
-const rgbOf = (() => { const el = document.createElement('i'); el.style.display = 'none'; document.body.append(el); return c => { el.style.color = c; return getComputedStyle(el).color; }; })();
+/* résultats mis en cache tant que le thème et les réglages ne changent pas : évite un recalcul de style à chaque image */
+const rgbOf = (() => { const el = document.createElement('i'), memo = new Map(), root = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)');
+  el.style.display = 'none'; document.body.append(el);
+  new MutationObserver(() => memo.clear()).observe(root, {attributes: true}); dark.addEventListener('change', () => memo.clear());
+  return c => { let v = memo.get(c); if (v === undefined) { el.style.color = c; v = getComputedStyle(el).color; memo.set(c, v); } return v; }; })();
 /* rastérise le texte dans la police d'affichage puis échantillonne une grille : une cellule allumée par point */
 function dotText(t, rows) {
   const s = 4, x = dotText.x || (dotText.x = document.createElement('canvas').getContext('2d', {willReadFrequently: true})), R = rows + 3;
@@ -3661,7 +3667,8 @@ addEventListener('keydown', e => {
 
 /* ---------- circuits en 3D : un vrai tour mesuré sur la voiture, à parcourir ---------- */
 const T3 = (() => {
-  const SRC = window.TRACKS3D || {}, sec = $('t3'), cv = $('t3cv');
+  let SRC = window.TRACKS3D || null, want = null;
+  const sec = $('t3'), cv = $('t3cv');
   if (!sec || !cv) return {show() {}};
   const ctx = cv.getContext('2d'), cache = new Map();
   const acc = a => { let s = 0; return a.map(v => (s += v)); };
@@ -3685,7 +3692,7 @@ const T3 = (() => {
 
   function load(id) {
     if (cache.has(id)) return cache.get(id);
-    const r = SRC[id]; if (!r) { cache.set(id, null); return null; }
+    const r = SRC?.[id]; if (!r) { if (SRC) cache.set(id, null); return null; }
     const n = r.n; let x = acc(r.x).map(v => v / 10), y = acc(r.y).map(v => v / 10); const z = acc(r.z).map(v => v / 10);
     /* le grand axe du circuit à l'horizontale : une rotation, jamais un miroir */
     let sxx = 0, syy = 0, sxy = 0; for (let i = 0; i < n; i++) { sxx += x[i] * x[i]; syy += y[i] * y[i]; sxy += x[i] * y[i]; }
@@ -3953,7 +3960,16 @@ const T3 = (() => {
     pr.addEventListener('pointerdown', e => { if (!t) return; const tx = e.target.closest('text[data-i]'); if (tx) { jump(+tx.dataset.i); return; } on = true; pr.setPointerCapture(e.pointerId); set(e); });
     pr.addEventListener('pointermove', e => { if (on) set(e); }); pr.addEventListener('pointerup', () => { on = false; }); pr.addEventListener('pointercancel', () => { on = false; }); }
 
+  /* les tracés 3D (230 Ko) ne sont chargés qu'à la première fiche de circuit, pas au démarrage */
+  function fetchSrc() {
+    if (fetchSrc.p) return; fetchSrc.p = 1;
+    const el = document.createElement('script'); el.src = 'data/tracks3d.js';
+    el.onload = () => { SRC = window.TRACKS3D || {}; if (want != null) show(want); };
+    el.onerror = () => { SRC = {}; fetchSrc.p = 0; };
+    document.head.append(el);
+  }
   function show(id) {
+    want = id; if (!SRC) { sec.hidden = true; t = null; fetchSrc(); return; }
     const nt = load(id); sec.hidden = !nt; if (!nt) { t = null; return; }
     if (t !== nt) { t = nt; cur = 0; playing = false; board = false; camFrom = null; yaw = 0.2; pitch = 0.82; zoom = 1; reveal = 1; intro = 0; lastI = -1; og = [0, 0, t.dz * t.kz / 2];
       seen = false; if (motionOK() && !navigator.webdriver) { reveal = 0; requestAnimationFrame(() => { const r = cv.getBoundingClientRect(); if (r.height && r.top < innerHeight - r.height * 0.35 && r.bottom > r.height * 0.35) start(); }); } }
