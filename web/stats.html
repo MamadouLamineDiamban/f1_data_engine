@@ -1207,6 +1207,44 @@ nav,.fnav{position:relative}
     :root[data-calm] .prog{display:none}
   }
 }
+/* r28 : le globe, carte du monde de l'accueil */
+.glb{position:relative;flex:1 1 auto;height:440px;min-height:420px;user-select:none;-webkit-user-select:none}
+.pn[data-g=map] .glb{height:auto}
+.glw{position:absolute;inset:0}
+.glc{display:block;width:100%;height:100%;outline:none;cursor:grab;touch-action:pan-y}
+.glc.drag{cursor:grabbing}.glc.pt{cursor:pointer}
+.glb .mpc{left:0;right:auto;top:auto;bottom:0;display:flex;gap:2px}
+.glr{position:absolute;left:0;top:0;width:150px;display:grid;gap:2px;pointer-events:none;transition:background .3s}
+.glr .k,.glt .k{margin:0 0 8px;font:400 9px var(--lab);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.glr button{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0 9px;font-size:13px;color:var(--mut);text-align:left;pointer-events:auto;transition:color .2s}
+.glr button b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.glr button i{position:absolute;left:0;bottom:3px;height:2px;min-width:2px;background:color-mix(in srgb,var(--ink) 28%,transparent);transition:width .5s,background .2s}
+.glr button:hover,.glr button[aria-pressed=true]{color:var(--ink)}
+.glr button:hover i,.glr button[aria-pressed=true] i{background:var(--acc)}
+.glx{position:absolute;right:0;top:0;bottom:0;width:290px;display:flex;flex-direction:column;justify-content:center;gap:4px;pointer-events:none;transition:background .3s}
+.glb.nox .glx{display:none}
+.glh{display:block;width:100%;height:150px}.glb.noh .glh{display:none}
+.glt .k{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px;color:var(--acc)}.glt .k button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--mut);pointer-events:auto;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--ink) 30%,transparent);transition:color .2s}.glt .k button:hover{color:var(--ink)}
+.glt h4{margin:0;font:italic 500 23px/1.12 var(--f);font-stretch:118%}
+.glt h4 .fl{margin-right:10px;vertical-align:2px}
+.gls{margin-top:4px;font-size:12.5px;color:var(--mut)}
+.glv{display:flex;align-items:baseline;gap:8px;margin:10px 0 8px}
+.glv b{font:italic 300 34px/1 var(--f);font-stretch:118%;font-variant-numeric:tabular-nums}
+.glv span{font-size:13px;color:var(--mut)}
+.glt ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:12.5px;line-height:1.4;color:var(--mut)}
+.gla{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;pointer-events:auto}.gla a,.gla button{flex:none}
+.gla a,.gla button{padding:6px 0;font:400 9.5px var(--lab);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--ink) 35%,transparent);transition:color .2s,box-shadow .2s}
+.gla a:hover,.gla button:hover{color:var(--acc);box-shadow:inset 0 -1px 0 var(--acc)}
+/* de près, le globe passe sous les deux colonnes : elles prennent un fond de verre */
+.glb.zm .glr,.glb.zm .glx{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:14px}
+.glb.zm .glr{padding:12px 14px;width:178px}.glb.zm .glx{padding:0 16px;top:8px;bottom:8px;width:306px}
+@media(max-width:900px){
+  .glb{display:flex;flex-direction:column;gap:14px;height:auto;min-height:0}
+  .glw{position:relative;inset:auto;height:min(88vw,400px)}
+  .glr{position:static;order:-1;width:auto;display:flex;flex-wrap:wrap;gap:2px 16px}.glr .k{flex-basis:100%;margin:0}.glr button{gap:6px;padding:5px 0 8px}
+  .glx{position:static;width:auto}.glh{height:180px}
+  .glb.zm .glr,.glb.zm .glx{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;width:auto}
+}
 /* r27 : le circuit en 3D, un vrai tour à parcourir */
 .t3h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
 .sec.t3 .t3h h3{margin-right:auto;font:italic 400 clamp(20px,2.1vw,30px)/1.12 var(--f);font-stretch:118%;letter-spacing:-.01em;text-transform:none;text-wrap:balance}
@@ -1292,7 +1330,7 @@ nav,.fnav{position:relative}
       <div class="mgs" id="mg" role="group" aria-label="Familles de mesures"></div>
       <span class="grow"></span>
             <button class="chip" id="cmp" hidden></button>
-      <nav class="jump" id="jump" aria-label="Sections"><button data-j="carrieres">Carrières</button><button data-j="course">Le départ</button><button data-j="comparer">Comparer</button></nav>
+      
       <div class="filrow" id="filrow" hidden><span class="k" id="filk">Filtré sur</span><span id="chips"></span><button class="lnk" id="rs">Tout effacer</button></div>
     </div>
     <div class="deck" id="deck">
@@ -1661,7 +1699,7 @@ const KINDS = [['y', 'Saisons'], ['d', 'Pilotes'], ['t', 'Écuries'], ['n', 'Nat
 const KOK = new Set(KINDS.map(k => k[0]));
 /* le mur tient en sept emplacements : chacun porte une famille de graphiques, un onglet par forme */
 const SLOTS = {who: ['Qui', [['Pilotes', ['d']], ['Écuries', ['t']], ['Nations', ['n']]]],
-  map: ['Où', [['Carte', ['map']], ['Tracés', ['trk']], ['Classement', ['c']]]],
+  map: ['Où', [['Globe', ['map']]]],
   time: ['Quand', [['Saisons', ['y']], ['Domination', ['river']], ['Records', ['rec']], ['Champions', ['reg']]]],
   /* sous le premier écran : des sections titrées, un graphique simple par emplacement, aucun onglet */
   c1: ['La course au total', [['', ['cum']]]], c2: ['Les plus longues séries', [['', ['strk']]]], c3: ['Décennie par décennie', [['', ['bump']]]],
@@ -1689,9 +1727,9 @@ const typeOf = p => p.ty || DIM[p.k]?.type || p.k;
 const pinOk = (p, k) => !p.pin || DIM[p.pin.dim].key[k] === p.pin.key, pinBit = p => p.pin ? BIT[p.pin.dim] : 0;
 const splitOf = p => CMP && p.k !== CMP.dim && p.pin?.dim !== CMP.dim && (typeOf(p) === 'rank' || typeOf(p) === 'ord') ? CMP : null;
 const panelOf = el => { const a = el.closest('.pn'); return a && PANELS.find(p => p.el === a); };
-function save() { try { localStorage.setItem('f1-atlas-mur11', JSON.stringify(PANELS.filter(p => p.g).map(({g, k, s, m, n, e, x, y, c2}) => ({g, k, s, m, n, e, x, y, c2})))); } catch {} }
+function save() { try { localStorage.setItem('f1-atlas-mur12', JSON.stringify(PANELS.filter(p => p.g).map(({g, k, s, m, n, e, x, y, c2}) => ({g, k, s, m, n, e, x, y, c2})))); } catch {} }
 function load() {
-  try { const a = JSON.parse(localStorage.getItem('f1-atlas-mur11') || 'null'); if (!Array.isArray(a) || !a.length) return null;
+  try { const a = JSON.parse(localStorage.getItem('f1-atlas-mur12') || 'null'); if (!Array.isArray(a) || !a.length) return null;
     return DEF.map(d => { const q = a.find(x => x && x.g === d.g); if (!q || !slotKinds(d.g).includes(q.k)) return {...d};
       return {g: d.g, k: q.k, route: d.route, ty: d.ty, s: d.s === 6 && q.s === 12 ? 12 : d.s, m: MEAS[q.m] ? q.m : undefined, n: q.n === 20 ? 20 : undefined,
         e: ['d', 't', 'n', 'c', 'p', 'tn'].includes(q.e) ? q.e : undefined, c2: ['y', 'x', 'g', 'f', 'a', 'mo', 'rd', 'e'].includes(q.c2) ? q.c2 : undefined, x: MEAS[q.x] ? q.x : undefined, y: MEAS[q.y] ? q.y : undefined}; });
@@ -1733,7 +1771,7 @@ function howOf(p) {
     case 'cum': return `Chaque ligne additionne les ${u} d'une carrière, saison après saison. Plus elle grimpe vite, plus le rythme est fort.`;
     case 'mat': return 'Un tableau : une ligne par nom, une colonne par période. Plus la case est vive, plus le chiffre est grand.';
     case 'bump': return 'Pour chaque décennie, les six premiers. Un trait suit ceux qui restent classés d\'une décennie à la suivante.';
-    case 'map': return `Chaque disque est ${UN[MLAY[p.e] ? p.e : 'c']}. Plus il est grand, plus il compte de ${u}.`;
+    case 'map': return `Chaque trait est ${UN[MLAY[p.e] ? p.e : 'c']}. Plus il est haut, plus il compte de ${u}.`;
     case 'trk': return `Le dessin de chaque circuit, rangé du plus au moins fourni en ${u}.`;
     case 'fun': return 'Un entonnoir : à chaque étape il reste moins de voitures, de l\'engagement jusqu\'à la victoire.';
     case 'strk': return 'Les plus longues suites de courses d\'affilée. Chaque petit carré est une course de la série.';
@@ -2087,7 +2125,7 @@ function toast(mes) {
   clearTimeout(TT); TT = setTimeout(() => el.classList.remove('on'), 3600);
 }
 $('mg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
-$('jump').onclick = e => { const b = e.target.closest('button[data-j]'); if (b) $('s-' + b.dataset.j)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
+if ($('jump')) $('jump').onclick = e => { const b = e.target.closest('button[data-j]'); if (b) $('s-' + b.dataset.j)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.key != null ? FIL[b.dataset.dim].delete(+b.dataset.key) : FIL[b.dataset.dim].clear(); refresh(); };
 $('cmp').onclick = () => { CMPON = !CMPON; refresh(); };
 $('rs').onclick = () => { stopPlay(); FK.forEach(d => FIL[d].clear()); RATE = false; refresh(); };
@@ -2171,8 +2209,8 @@ wall.addEventListener('click', e => {
     else if (act === 'rate') { RATE = a.dataset.v === '1'; refresh(); }
     else if (act === 'size') { p.s = p.s === 12 ? 6 : 12; save(); drawPanel(p); }
     else if (act === 'unpin') { p.pin = undefined; save(); drawPanel(p); }
-    else if (act === 'zone') { p.z = a.dataset.v; p.mv = zoneView(p.z); drawPanel(p); }
-    else if (act === 'route') { p.route = p.route === 0 ? Y1 : 0; drawPanel(p); }
+    else if (act === 'zone') Globe.zone(p, a.dataset.v);
+    else if (act === 'route') { p.route = p.route ? 0 : Y1; drawPanel(p); }
     else if (act === 'ry') { p.route = clampN((p.route || Y1) + +a.dataset.v, Y0, Y1); drawPanel(p); }
     else if (act === 'more') { p.n = p.n === 20 ? undefined : 20; save(); drawPanel(p); }
     else if (act === 'open') DIM[p.k].open(+rw.dataset.k);
@@ -2447,31 +2485,19 @@ function trackSVG(ci, o = {}) {
   const t = TRK[ci]; if (!t) return ''; const d = 'M' + t.p.replaceAll(' ', 'L') + 'Z';
   return `<svg class="trk${o.cls ? ' ' + o.cls : ''}" viewBox="-6 -6 112 112" aria-hidden="true"><path d="${d}" pathLength="1"/>${o.lap && !calm ? `<circle r="${o.dot || 2.6}"><animateMotion dur="${o.lap}s" repeatCount="indefinite" path="${d}"/></circle>` : ''}</svg>`;
 }
-const MAPF = {x0: -130, w: 290, t0: 64, h: 108}, ZONES = {w: ['Monde', -130, 160, 64, -44], e: ['Europe', -11, 31, 60, 35], n: ['Amérique du Nord', -125, -65, 52, 15], s: ['Asie et Golfe', 30, 146, 47, -3]};
+/* les régions du globe : nom, longitude et latitude du centre, grossissement */
+const ZONES = {w: ['Monde', 12, 22, 1], e: ['Europe', 9, 48, 3.3], n: ['Amériques', -80, 14, 1.3], s: ['Asie et Golfe', 88, 28, 1.6], a: ['Afrique', 18, 2, 1.7], o: ['Océanie', 136, -27, 2.1]};
 const REGS = [['Europe', 'e', ['UK', 'Italy', 'Germany', 'France', 'Spain', 'Belgium', 'Netherlands', 'Monaco', 'Austria', 'Hungary', 'Portugal', 'Sweden', 'Switzerland', 'Russia']], ['Amériques', 'n', ['USA', 'Canada', 'Mexico', 'Brazil', 'Argentina']],
-  ['Asie et Golfe', 's', ['Japan', 'China', 'Malaysia', 'Singapore', 'Korea', 'India', 'Bahrain', 'UAE', 'Saudi Arabia', 'Qatar', 'Azerbaijan', 'Turkey']], ['Afrique', 'w', ['South Africa', 'Morocco']], ['Océanie', 'w', ['Australia']]];
+  ['Asie et Golfe', 's', ['Japan', 'China', 'Malaysia', 'Singapore', 'Korea', 'India', 'Bahrain', 'UAE', 'Saudi Arabia', 'Qatar', 'Azerbaijan', 'Turkey']], ['Afrique', 'a', ['South Africa', 'Morocco']], ['Océanie', 'o', ['Australia']]];
 const regOf = c => REGS.findIndex(r => r[2].includes(c.country));
-/* les terres en trame de points : la forme des continents est échantillonnée une fois sur un canevas */
-let DOTS = null;
-function landDots() {
-  if (DOTS != null) return DOTS; DOTS = '';
-  try { const k = 4, st = 1.25, cv = document.createElement('canvas'); cv.width = MAPF.w * k; cv.height = MAPF.h * k; const cx = cv.getContext('2d', {willReadFrequently: true}); cx.scale(k, k); cx.translate(-(MAPF.x0 + 180), -(90 - MAPF.t0)); cx.fill(new Path2D(GEO.land));
-    const px = cx.getImageData(0, 0, cv.width, cv.height).data, out = [];
-    for (let y = st / 2; y < MAPF.h; y += st) { let run = -1; for (let x = st / 2; x < MAPF.w + st; x += st) { const on = x < MAPF.w && px[(Math.floor(y * k) * cv.width + Math.floor(x * k)) * 4 + 3] > 120;
-      if (on && run < 0) run = x; else if (!on && run >= 0) { out.push(`M${+(run + MAPF.x0 + 180).toFixed(2)} ${+(y + 90 - MAPF.t0).toFixed(2)}h${+(x - st - run + .01).toFixed(2)}`); run = -1; } } }
-    DOTS = out.join(''); } catch {}
-  return DOTS;
-}
-const mapXY = c => [(c.lon - MAPF.x0) / MAPF.w * 100, (MAPF.t0 - c.lat) / MAPF.h * 100];
 function circTip(ci) {
   const c = CI[ci], row = CIT.find(x => x.circuitId === c.id), top = row?.top_driver && DR[dIdx[row.top_driver]];
   return `${trackSVG(ci, {cls: 'tipk'})}<b>${esc(c.name)}</b>${esc(c.city)}, ${esc(PAYS[c.country] || c.country)}` + (row ? `<br>${row.races} Grands Prix, de ${row.first_season} à ${row.last_season}${top ? `<br>Roi du circuit : ${esc(top.name)}, ${row.top_driver_wins} victoires` : ''}${row.pole_win_rate != null ? `<br>${pct(row.pole_win_rate, 0)} des victoires depuis la pole` : ''}` : '');
 }
 addEventListener('pointermove', e => { const t = e.target.closest?.('[data-tc]'); if (t) showTip(e, circTip(+t.dataset.tc) + `<br><i>${esc(t.dataset.v)}</i>`); });
-/* ---------- la carte, cœur du mur : quatre couches, zoom libre, lecture de ce qui est dans le cadre ---------- */
 const NATXY = {'États-Unis': [-98, 39], Argentine: [-64, -34], Australie: [134, -25], Autriche: [14.5, 47.5], Belgique: [4.5, 50.6], 'Brésil': [-52, -10], 'Royaume-Uni': [-1.5, 52.5], Canada: [-98, 54], Chili: [-71, -33], Chine: [104, 35], Colombie: [-74, 4],
   'Tchéquie': [15.5, 49.8], Danemark: [10, 56], 'Pays-Bas': [5.3, 52.2], 'Allemagne de l\'Est': [13.6, 52.4], Finlande: [26, 62], France: [2.5, 46.5], Allemagne: [9.5, 50.6], Hongrie: [19.5, 47], Inde: [79, 22], 'Indonésie': [113, -2], Irlande: [-8, 53.3], Italie: [12.5, 42.8],
-  Japon: [138, 36.5], Liechtenstein: [9.55, 47.15], Malaisie: [102, 4], Mexique: [-102, 23.5], Monaco: [7.42, 43.74], 'Nouvelle-Zélande': [158, -41.5], Pologne: [19.4, 52], Portugal: [-8.2, 39.6], 'Rhodésie': [29.8, -19], Russie: [37.6, 55.7], 'Afrique du Sud': [24.5, -29],
+  Japon: [138, 36.5], Liechtenstein: [9.55, 47.15], Malaisie: [102, 4], Mexique: [-102, 23.5], Monaco: [7.42, 43.74], 'Nouvelle-Zélande': [172, -41.5], Pologne: [19.4, 52], Portugal: [-8.2, 39.6], 'Rhodésie': [29.8, -19], Russie: [37.6, 55.7], 'Afrique du Sud': [24.5, -29],
   Espagne: [-3.7, 40.2], 'Suède': [15.5, 60], Suisse: [8.2, 46.8], 'Thaïlande': [101, 15], Uruguay: [-56, -33], Venezuela: [-66, 7], 'Hong Kong': [114.2, 22.3]};
 const MLAY = {c: ['Circuits', 'circuits'], p: ['Pays hôtes', 'pays hôtes'], n: ['Nations des pilotes', 'nations de pilotes'], tn: ['Nations des écuries', 'nations d\'écuries']};
 let PXY = null;
@@ -2480,97 +2506,214 @@ const layXY = (lay, k) => { if (lay === 'c') { const c = CI[k]; return c.lat == 
   return NATXY[DIM[lay].lab(k)] || null; };
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 let MAPIN = INTRO;
-let MHR = 1;
-function zoneView(zk, hr = MHR) { const [, l0, l1, t, b] = ZONES[zk] || ZONES.w, z = Math.min(MAPF.w / (l1 - l0), hr * MAPF.h / (t - b)), cx = ((l0 + l1) / 2 - MAPF.x0) / MAPF.w, cy = (MAPF.t0 - (t + b) / 2) / MAPF.h; return {z, x: .5 - cx * z, y: hr / 2 - cy * z}; }
-/* applique la vue : translation en fractions de la carte, bornée pour ne jamais montrer de vide */
-function mapApply(p, anim) {
-  const mp = p.b.querySelector('.mp'); if (!mp) return; const mi = mp.firstChild, hr = mi.offsetHeight ? mp.clientHeight / mi.offsetHeight : 1; MHR = hr; if (p.mvd) { p.mvd = 0; if (Math.abs(hr - 1) > .01) p.mv = zoneView(ZONES[p.z] ? p.z : 'w', hr); } const v = p.mv ||= zoneView(p.z);
-  { const mn = hr; if (v.z < mn) { const cx = (.5 - v.x) / v.z, cy = (hr / 2 - v.y) / v.z; v.z = mn; v.x = .5 - cx * mn; v.y = hr / 2 - cy * mn; } }
-  v.z = clampN(v.z, hr, 40); v.x = v.z < 1 ? (1 - v.z) / 2 : clampN(v.x, 1 - v.z, 0); v.y = clampN(v.y, hr - v.z, 0); p.hr = hr;
-  mi.style.transition = anim ? '' : 'none'; mi.style.transform = `translate(${(v.x * 100).toFixed(3)}%,${(v.y * 100).toFixed(3)}%) scale(${v.z.toFixed(4)})`;
-  mp.style.setProperty('--z', Math.pow(v.z, .8).toFixed(3)); mp.style.setProperty('--s', v.z.toFixed(3)); mp.classList.toggle('zm', v.z > hr * 1.02);
-}
-function mapZoom(p, f, px, py, anim) {
-  const mp = p.b.querySelector('.mp'), v = p.mv, W = mp.clientWidth, Hm = mp.firstChild.offsetHeight, ax = (px ?? W / 2) / W, ay = (py ?? mp.clientHeight / 2) / Hm, z2 = clampN(v.z * f, (p.hr || 1), 40);
-  v.x = ax - (ax - v.x) / v.z * z2; v.y = ay - (ay - v.y) / v.z * z2; v.z = z2; p.z = null; mapApply(p, anim); mapLater(p);
-}
-let mapT = 0; const mapLater = p => { clearTimeout(mapT); mapT = setTimeout(() => mapSettle(p), 170); };
-/* une fois la vue posée : quels noms afficher, que contient le cadre, qui y mène */
-function mapSettle(p) {
-  const mp = p.b.querySelector('.mp'), S = p.ms; if (!mp || !S) return; const v = p.mv, W = mp.clientWidth, H = mp.clientHeight, Hm = mp.firstChild.offsetHeight, vis = [], boxes = [[W - 58, 0, 58, 170], [0, 0, 250, 62]]; let sum = 0, nv = 0;
-  S.items.forEach(it => { const sx = (it.x * v.z + v.x) * W, sy = (it.y * v.z + v.y) * Hm; it.in = sx >= 0 && sx <= W && sy >= 0 && sy <= H; it.sx = sx; it.sy = sy; if (it.in) { vis.push(it); if (it.v) { nv++; sum += it.v; } } });
-  vis.sort((a, b) => Math.abs(b.v || 0) - Math.abs(a.v || 0));
-  const lab = new Set(); for (const it of vis) { if (lab.size >= clampN(Math.round(W / 75), 8, 26) || !it.v) break; const kk = W < 700 ? .55 : 1, w = it.l.length * 7 + 26 * kk, left = it.sx + w > W - 8, bx = [left ? it.sx - w : it.sx, it.sy - 11, w, 22]; if (it.sy < 18 || boxes.some(b => bx[0] < b[0] + b[2] && b[0] < bx[0] + bx[2] && bx[1] < b[1] + b[3] && b[1] < bx[1] + bx[3])) continue; boxes.push(bx); lab.add(it); it.left = left; }
-  const nvis = vis.filter(it => it.v).length, near = S.lay === 'c' && v.z >= 5 && nvis > 0 && nvis <= 9;
-  S.items.forEach(it => { it.el.classList.toggle('lb', lab.has(it)); it.el.classList.toggle('lf', lab.has(it) && !!it.left); }); mp.classList.toggle('near', near);
-  const whole = v.z <= 1.02 && (p.hr || 1) <= 1.02, top = vis.filter(it => it.v).slice(0, 6), [, noun] = MLAY[S.lay];
-  mp.querySelector('.mps').innerHTML = whole ? `<b>Le monde entier</b>${S.add && S.tot ? `${num(nv)} ${noun}, ${fmtV(S.M, S.tot, false)} ${esc(unit(S.M, false))}` : `${num(nv)} ${noun}`}`
-    : `<b>Dans le cadre</b>${num(nv)} ${noun}${S.add && S.tot ? `, ${fmtV(S.M, sum, false)} ${esc(unit(S.M, false))}, soit ${pct(sum / S.tot, 0)} du total` : ''}`;
-  mp.querySelector('.mpl').innerHTML = top.map((it, i) => `<li><button data-fk="${S.lay}:${it.k}" data-fly="${it.k}"${S.lay === 'c' ? ` data-tc="${it.k}"` : ''} data-v="${fmtV(S.M, it.v, S.rated)} ${esc(unit(S.M, S.rated))}"><em>${i + 1}</em>${S.lay === 'c' ? trackSVG(it.k) || '<svg class="trk"></svg>' : `<i style="background:${DIM[S.lay].col(it.k)}"></i>`}<span>${esc(it.n)}</span><b>${fmtV(S.M, it.v, S.rated)}</b></button></li>`).join('') || '<li class="none">Rien dans ce cadre.</li>';
-}
-function drawMap(p) {
-  const lay = MLAY[p.e] ? p.e : 'c', D = DIM[lay], mk = p.m || MES, {rows, M, rated} = rank1(lay, mk, {pin: p.pin}), val = new Map(rows.map(r => [r.key, r.v])), mx = Math.max(1e-9, ...rows.map(r => Math.abs(r.v))), sel = FIL[lay];
-  if (!p.ro && window.ResizeObserver) { p.ro = new ResizeObserver(() => { const mp = p.b.querySelector('.mp'); if (p.k === 'map' && mp && p.mv && !mp.classList.contains('intro')) { mapApply(p, false); mapSettle(p); } }); p.ro.observe(p.b); }
-  const zk = ZONES[p.z] ? p.z : p.mv ? null : 'w'; if (!p.mv) { p.mv = zoneView(zk || 'w'); p.mvd = 1; p.z ??= 'w'; }
-  /* le calendrier d'une saison, tracé de manche en manche */
-  const ry = FIL.y.size === 1 ? [...FIL.y][0] : p.route === 0 ? 0 : p.route || Y1, legs = ry ? R.filter(r => r.season === ry).map(r => CI[r.ci]).filter(c => c.lat != null) : [];
-  let route = ''; for (let i = 1; i < legs.length; i++) { const a = legs[i - 1], c = legs[i], x1 = a.lon + 180, y1 = 90 - a.lat, x2 = c.lon + 180, y2 = 90 - c.lat, d = Math.hypot(x2 - x1, y2 - y1); route += `${i > 1 ? '' : `M${x1.toFixed(1)} ${y1.toFixed(1)}`}Q${((x1 + x2) / 2).toFixed(1)} ${((y1 + y2) / 2 - d * .2).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; }
-  /* la répartition par continent (circuits) ou la part du premier (nations) */
-  const add = !M.avg && !rated && !M.dist && !M.signed, reg = REGS.map(() => 0), ctry = new Set(); let tot = 0, rt = 0; rows.forEach(r => { tot += add ? r.v : 0; if (lay !== 'c') return; const c = CI[r.key], g = regOf(c); ctry.add(c.country); if (g >= 0 && add) { reg[g] += r.v; rt += r.v; } });
-  const best = reg.indexOf(Math.max(...reg)), RC = ['var(--acc)', 'var(--pur)', 'var(--blu)', 'var(--grn)', 'var(--amb)'], [, noun] = MLAY[lay], nameOf = k => lay === 'c' ? CI[k].city || CI[k].name : capF(D.lab(k));
-  if (p.g) p.x2.innerHTML = Object.entries(ZONES).map(([k, [l]]) => `<button class="chip" data-a="zone" data-v="${k}" aria-pressed="${k === zk}">${l}</button>`).join('');
-  else p.x2.innerHTML = `<label class="sel"><select data-a="e" aria-label="Ce que montre la carte">${Object.entries(MLAY).map(([k, [l]]) => `<option value="${k}"${k === lay ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`
-    + Object.entries(ZONES).map(([k, [l]]) => `<button class="chip" data-a="zone" data-v="${k}" aria-pressed="${k === zk}">${l}</button>`).join('')
-    + `<span class="grow"></span><button class="chip sq" data-a="ry" data-v="-1" aria-label="Saison précédente"${FIL.y.size === 1 || !ry || ry <= Y0 ? ' disabled' : ''}>‹</button><button class="chip" data-a="route" aria-pressed="${!!ry}"${FIL.y.size === 1 ? ' disabled' : ''}>Calendrier ${ry || Y1}</button><button class="chip sq" data-a="ry" data-v="1" aria-label="Saison suivante"${FIL.y.size === 1 || !ry || ry >= Y1 ? ' disabled' : ''}>›</button>`;
-  const old = p.b.querySelector('.mp'), prev = old?.firstChild.style.transform, pz = old?.style.getPropertyValue('--z'), items = [];
-  const mk2 = rows.map(r => ({r, xy: layXY(lay, r.key)})).filter(q => q.xy); if (lay === 'c') CI.forEach(c => { if (!val.has(c.i) && c.lat != null && c.lon != null) mk2.push({r: {key: c.i, v: 0}, xy: [c.lon, c.lat]}); });
-  mk2.sort((a, b) => Math.abs(b.r.v || 0) - Math.abs(a.r.v || 0));
-  p.b.innerHTML = `<div class="mpk"><div><b>${rows.length}</b><span>${noun} dans la sélection</span></div>${lay === 'c' ? `<div><b>${ctry.size}</b><span>pays hôtes</span></div>` : ''}`
-    + (lay === 'c' && add && rt ? `<div><b>${pct(reg[best] / rt, 0)}</b><span>des ${esc(unit(M, false))} en ${esc(REGS[best][0])}</span></div><div class="split"><p>${REGS.map((r, i) => reg[i] ? `<button data-a="zone" data-v="${r[1]}" style="flex:${reg[i]};--c:${RC[i]}" data-t="<b>${r[0]}</b>${fmtV(M, reg[i], false)} ${esc(unit(M, false))}, ${pct(reg[i] / rt, 0)}"></button>` : '').join('')}</p><span>${REGS.map((r, i) => reg[i] ? `<i style="--c:${RC[i]}"></i>${r[0]} ${pct(reg[i] / rt, 0)}` : '').filter(Boolean).join('<em></em>')}</span></div>`
-      : lay !== 'c' && add && tot && rows[0] ? `<div><b>${pct(rows[0].v / tot, 0)}</b><span>des ${esc(unit(M, false))} pour ${esc(nameOf(rows[0].key))}</span></div>${rows[2] ? `<div><b>${pct((rows[0].v + rows[1].v + rows[2].v) / tot, 0)}</b><span>pour les trois premiers</span></div>` : ''}` : '') + '</div>'
-    + `<div class="mp${p.big ? ' xl' : ''}" style="--z:${pz || 1};--s:${old?.style.getPropertyValue('--s') || 1}"><div class="mpi" style="transform:${prev || 'none'}"><svg viewBox="${MAPF.x0 + 180} ${90 - MAPF.t0} ${MAPF.w} ${MAPF.h}" preserveAspectRatio="none"><path class="land" d="${GEO.land}"/><path class="coast" d="${GEO.land}"/>${landDots() ? `<path class="dots" d="${landDots()}"/>` : ''}${route ? `<path class="route" d="${route}"/>` : ''}</svg>`
-    + mk2.map(({r, xy}, i) => { const v = r.v, s = v ? 8 + 38 * Math.sqrt(Math.abs(v) / mx) : 4, x = (xy[0] - MAPF.x0) / MAPF.w * 100, y = (MAPF.t0 - xy[1]) / MAPF.h * 100, n = nameOf(r.key), l = `${n}${v ? ' ' + fmtV(M, v, rated) : ''}`;
-      return `<button class="${v ? '' : 'z'}${sel.has(r.key) ? ' sel' : sel.size ? ' dim' : ''}${i || !v ? '' : ' hot'}" data-fk="${lay}:${r.key}" ${lay === 'c' ? `data-tc="${r.key}"` : `data-t="<b>${esc(n)}</b>${fmtV(M, v, rated)} ${esc(unit(M, rated))}, ${ordn(i + 1)} sur ${rows.length}"`} data-v="${fmtV(M, v ?? 0, rated)} ${esc(unit(M, rated))}" data-l="${esc(l)}" aria-label="${esc(n)}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--i:${Math.min(i, 40)}${lay === 'c' ? '' : `;--mc:${D.col(r.key)}`}">${lay === 'c' && v ? trackSVG(r.key) : ''}</button>`; }).join('') + '</div>'
-    + `<p class="mps"></p><ol class="mpl"></ol><div class="mpc"><button data-a="zin" title="Approcher" aria-label="Approcher">+</button><button data-a="zout" title="Reculer" aria-label="Reculer">−</button><button data-a="zfit" title="Revenir au monde entier" aria-label="Revenir au monde entier"><svg class="ic" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5"/><path d="M1.5 6h9M6 1.5c-2.4 2.6-2.4 6.4 0 9M6 1.5c2.4 2.6 2.4 6.4 0 9"/></svg></button><button data-a="big" title="${p.big ? 'Réduire la carte' : 'Agrandir la carte'}" aria-label="${p.big ? 'Réduire la carte' : 'Agrandir la carte'}" aria-pressed="${!!p.big}">${ICO.size}</button></div></div>`;
-  const els = p.b.querySelectorAll('.mpi>button'); mk2.forEach(({r, xy}, i) => items.push({el: els[i], k: r.key, v: r.v, x: (xy[0] - MAPF.x0) / MAPF.w, y: (MAPF.t0 - xy[1]) / MAPF.h, n: nameOf(r.key), l: els[i].dataset.l}));
-  p.ms = {items, lay, M, rated, add, tot};
-  const rtp = p.b.querySelector('.route'); if (rtp && p.rShown !== ry && !noMove()) { const L = rtp.getTotalLength(); rtp.style.strokeDasharray = L; rtp.animate([{strokeDashoffset: L}, {strokeDashoffset: 0}], {duration: 2800, delay: 250, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards'}).onfinish = () => { rtp.style.strokeDasharray = ''; }; } p.rShown = ry;
-  if (prev) p.b.offsetWidth; mapApply(p, !!prev); mapSettle(p);
-  /* à l'arrivée sur le site, la carte part de l'Europe puis recule sur le monde entier */
-  if (!prev && p.g === 'map' && !MAPIN && !noMove() && !FK.some(d => FIL[d].size) && p.mv.z < 1.5) { MAPIN = true; const to = {...p.mv}, mp0 = p.b.querySelector('.mp'); mp0.classList.add('intro'); p.mv = zoneView('e'); mapApply(p, false);
-    setTimeout(() => { const mp = p.b.querySelector('.mp'); if (!mp || p.k !== 'map') return; p.mv = to; p.b.offsetWidth; mapApply(p, true); setTimeout(() => { mp.classList.remove('intro'); mapSettle(p); }, 1950); }, 700); }
-  p.say = rows[0] ? `${B(nameOf(rows[0].key))} en tête sur la carte : ${fmtV(M, rows[0].v, rated)} ${unit(M, rated)}${lay === 'c' && add && rt ? `, et ${pct(reg[best] / rt, 0)} du total en ${esc(REGS[best][0])}` : rows[1] ? `, devant ${esc(nameOf(rows[1].key))}` : ''}` : 'Rien dans cette sélection';
-  p.ft.innerHTML = `<span>La taille du disque suit la mesure. ${ry ? `Le trait relie les ${legs.length} manches de ${ry} dans l'ordre du calendrier. ` : ''}Glissez pour déplacer, double-cliquez ou pincez pour approcher (Ctrl + molette à la souris). Le cadre résume ce qu'il contient ; touchez un disque pour filtrer la page et ouvrir son détail.</span>`;
-}
-/* gestes de la carte : glisser, pincer, molette, double-clic, boutons */
-{ const pts = new Map(); let drag = null, moved = false;
-  const P = e => { const mp = e.target.closest?.('.mp'); return mp ? [panelOf(mp), mp] : []; };
-  wall.addEventListener('pointerdown', e => { const [p, mp] = P(e); if (!p || e.button || e.target.closest('.mpc,.mpl')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false;
-    if (e.pointerType === 'touch' && pts.size === 1 && !mp.classList.contains('zm')) { drag = {p, mp, idle: true}; return; }
-    drag = {p, mp, x: e.clientX, y: e.clientY, d: 0}; if (pts.size === 2) { const [a, b] = [...pts.values()]; drag.d = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
-  addEventListener('pointermove', e => { if (!drag || !pts.has(e.pointerId)) return; const {p, mp} = drag, r = mp.getBoundingClientRect(), old = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size >= 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (drag.d) { moved = true; mp.classList.add('drag'); mapZoom(p, d / drag.d, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, false); } drag.d = d; return; }
-    if (drag.idle) return; const dx = e.clientX - old[0], dy = e.clientY - old[1]; if (!moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
-    if (!moved) { moved = true; mp.classList.add('drag'); hideTip(); try { mp.setPointerCapture(e.pointerId); } catch {} }
-    const v = p.mv; v.x += dx / mp.clientWidth; v.y += dy / mp.firstChild.offsetHeight; p.z = null; mapApply(p, false); });
-  const end = e => { pts.delete(e.pointerId); if (!drag) return; if (pts.size) { drag.d = 0; return; } const {p, mp} = drag; drag = null; mp.classList.remove('drag'); if (moved) { mapSettle(p); p.x2.querySelectorAll('[data-a=zone]').forEach(b => b.setAttribute('aria-pressed', 'false')); } };
-  addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  wall.addEventListener('click', e => { if (moved && e.target.closest('.mp')) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
-  { let pt = 0, pk = '';
-    (wall.parentNode || wall).addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const rw = e.target.closest('.pn[data-g=who] .rw'), p = rw && panelOf(rw), k = rw ? p.k + ':' + rw.dataset.k : ''; if (k === pk) return; pk = k; clearTimeout(pt);
-      pt = setTimeout(() => rw ? preview(p.k, +rw.dataset.k) : preview(null), rw ? 90 : 160); });
-    (wall.parentNode || wall).addEventListener('pointerleave', () => { pk = ''; clearTimeout(pt); preview(null); }); }
-  (wall.parentNode || wall).addEventListener('wheel', e => { const [p, mp] = P(e); if (!p || e.target.closest('.mpl')) return; const pinch = e.ctrlKey || e.metaKey; if (!pinch && !p.big && !mp.classList.contains('zm')) return;
-    const min = (p.hr || 1); if (!pinch && e.deltaY > 0 && p.mv.z <= min * 1.001) return; e.preventDefault(); const r = mp.getBoundingClientRect(); hideTip();
-    mapZoom(p, Math.exp(-e.deltaY * (pinch && Math.abs(e.deltaY) < 40 ? .012 : .0024)), e.clientX - r.left, e.clientY - r.top, false); p.x2.querySelectorAll('[data-a=zone]').forEach(b => b.setAttribute('aria-pressed', 'false')); }, {passive: false});
-  wall.addEventListener('dblclick', e => { const [p, mp] = P(e); if (!p || e.target.closest('.mpc,.mpl,.mpi>button')) return; e.preventDefault(); const r = mp.getBoundingClientRect(); mapZoom(p, e.shiftKey ? .5 : 2.2, e.clientX - r.left, e.clientY - r.top, true); });
-  wall.addEventListener('click', e => { const b = e.target.closest('.mpc button,[data-fly]'); if (!b) return; const p = panelOf(b); if (!p) return;
-    if (b.dataset.fly != null) { const it = p.ms?.items.find(q => q.k === +b.dataset.fly); if (it) { const z = Math.max(p.mv.z, 6), hr = p.hr || 1; p.mv = {z, x: .5 - it.x * z, y: hr / 2 - it.y * z}; p.z = null; } return; }
-    const a = b.dataset.a; e.stopPropagation();
-    if (a === 'zin') mapZoom(p, 1.8, null, null, true); else if (a === 'zout') mapZoom(p, 1 / 1.8, null, null, true);
-    else if (a === 'zfit') { p.z = 'w'; p.mv = zoneView('w'); drawPanel(p); }
-    else if (a === 'big') { p.big = !p.big; drawPanel(p); requestAnimationFrame(() => { mapApply(p, false); mapSettle(p); p.b.querySelector('.mp').scrollIntoView({behavior: noMove() ? 'auto' : 'smooth', block: 'center'}); }); } }, true);
-  let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; PANELS.forEach(p => { if (p.k === 'map' && p.vis && p.b.querySelector('.mp')) { mapApply(p, false); mapSettle(p); } }); }); }
+
+/* ---------- le globe : la carte du monde, à faire tourner ; chaque circuit y est planté à sa place ---------- */
+const Globe = (() => {
+  const RAD = Math.PI / 180, TAU = Math.PI * 2;
+  const vec = (lon, lat) => { const a = lon * RAD, b = lat * RAD, c = Math.cos(b); return [c * Math.sin(a), Math.sin(b), c * Math.cos(a)]; };
+  /* terres : les côtes (anneaux de points sur la sphère) et une trame de points posée sur les continents */
+  let LAND = null, DOT = null;
+  function geo() {
+    if (LAND) return; LAND = [];
+    for (const part of GEO.land.split('M')) { if (!part) continue; const pts = part.replace('Z', '').split('L'), ring = new Float32Array(pts.length * 4);
+      pts.forEach((q, i) => { const s = q.indexOf(' '), x = +q.slice(0, s), v = vec(x - 180, 90 - +q.slice(s + 1)); ring[i * 4] = v[0]; ring[i * 4 + 1] = v[1]; ring[i * 4 + 2] = v[2]; ring[i * 4 + 3] = x < 0.06 || x > 359.94 ? 1 : 0; }); LAND.push(ring); }
+    const out = [];
+    try { const k = 4, cv = document.createElement('canvas'); cv.width = 360 * k; cv.height = 180 * k; const cx = cv.getContext('2d', {willReadFrequently: true}); cx.scale(k, k); cx.fill(new Path2D(GEO.land));
+      const px = cx.getImageData(0, 0, cv.width, cv.height).data, st = 1.9; let row = 0;
+      for (let lat = -57; lat <= 84; lat += st, row++) { const m = Math.max(1, Math.round(360 * Math.cos(lat * RAD) / st)); for (let j = 0; j < m; j++) { const lon = -180 + (j + (row % 2) / 2) / m * 360, X = Math.min(cv.width - 1, Math.floor((lon + 180) * k)), Y = Math.min(cv.height - 1, Math.floor((90 - lat) * k)); if (px[(Y * cv.width + X) * 4 + 3] > 120) out.push(...vec(lon, lat)); } } } catch {}
+    DOT = new Float32Array(out);
+  }
+  /* couleurs lues dans le thème en cours */
+  let GC = null;
+  const cols = el => { if (GC) return GC; const pr = document.createElement('i'); pr.style.display = 'none'; el.append(pr); const get = e => { pr.style.color = e; return getComputedStyle(pr).color; }, cs = getComputedStyle(el);
+    GC = {ink: get('var(--ink)'), mut: get('var(--mut)'), bg: get('var(--bg)'), acc: get('var(--acc)'), gold: get('var(--pur)'), sea: get('color-mix(in srgb,var(--ink) 4.5%,var(--bg))'), f: cs.getPropertyValue('--f') || 'sans-serif', lab: cs.getPropertyValue('--lab') || 'sans-serif'}; pr.remove(); return GC; };
+  const live = new Set();
+  new MutationObserver(() => { GC = null; live.forEach(p => { p.gl.dirty = p.gl.hd = true; kick(p); }); }).observe(document.documentElement, {attributes: true});
+  const ease = k => k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+  const layout = g => { const wide = g.wide, l = wide ? 156 : 0, r = wide && !g.root.classList.contains('nox') ? 300 : 0; return {wide, cx: (l + g.W - r) / 2, cy: g.H / 2, R: Math.max(40, Math.min(g.H * 0.47, (g.W - l - r) * 0.49))}; };
+  const moving = () => { try { return motionOK() && !noMove(); } catch { return false; } };
+  /* sous un navigateur piloté (tests), rien ne bouge tout seul, sauf demande expresse (?vivant) */
+  const AUTO = !navigator.webdriver || /[?&]vivant\b/.test(location.search);
+  addEventListener('visibilitychange', () => { if (!document.hidden) live.forEach(p => kick(p)); });
+
+  /* la maquette d'un circuit : 220 points dans un carré de côté 1, relief compris quand un tour a été mesuré */
+  const MOD = new Map(), NM = 220;
+  function model(ci) {
+    if (MOD.has(ci)) return MOD.get(ci); let m = null; const id = CI[ci].id, t = window.__t3?.load?.(id) || null;
+    if (t) { const s = 1 / Math.max(t.ex, t.ey), p = new Float32Array(NM * 3), cl = new Uint8Array(NM); for (let i = 0; i < NM; i++) { const j = Math.floor(i * t.n / NM); p[i * 3] = t.x[j] * s; p[i * 3 + 1] = t.y[j] * s; p[i * 3 + 2] = t.z[j] * t.kz * s; cl[i] = t.cls.v[j]; } m = {p, cl, t, s, zr: t.dz * t.kz * s}; }
+    else if (TRK[ci]) { const raw = TRK[ci].p.split(' ').map(q => q.split(',').map(Number)); raw.push(raw[0]); const acc = [0]; for (let i = 1; i < raw.length; i++) acc.push(acc[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+      const xs = raw.map(q => q[0]), ys = raw.map(q => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2, s = 1 / Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), p = new Float32Array(NM * 3), cl = new Uint8Array(NM).fill(9); let k = 0;
+      for (let i = 0; i < NM; i++) { const d = i / NM * acc.at(-1); while (k < acc.length - 2 && acc[k + 1] < d) k++; const f = (d - acc[k]) / ((acc[k + 1] - acc[k]) || 1); p[i * 3] = (raw[k][0] + (raw[k + 1][0] - raw[k][0]) * f - mx) * s; p[i * 3 + 1] = -(raw[k][1] + (raw[k + 1][1] - raw[k][1]) * f - my) * s; }
+      m = {p, cl, t: null, s, zr: 0}; }
+    if (m) { m.rm = 0; for (let i = 0; i < NM; i++) m.rm = Math.max(m.rm, Math.hypot(m.p[i * 3], m.p[i * 3 + 1])); }
+    if (window.__t3) MOD.set(ci, m); return m;
+  }
+
+  function make(p) {
+    geo(); const root = document.createElement('div'); root.className = 'glb';
+    root.innerHTML = `<div class="glw"><canvas class="glc" tabindex="0" role="img" aria-label="Le globe des circuits"></canvas><div class="mpc"><button data-gb="in" title="Approcher" aria-label="Approcher">+</button><button data-gb="out" title="Reculer" aria-label="Reculer">−</button><button data-gb="fit" title="Revenir au monde entier" aria-label="Revenir au monde entier"><svg class="ic" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5"/><path d="M1.5 6h9M6 1.5c-2.4 2.6-2.4 6.4 0 9M6 1.5c2.4 2.6 2.4 6.4 0 9"/></svg></button></div></div><div class="glr"></div><div class="glx"><canvas class="glh" aria-hidden="true"></canvas><div class="glt"></div></div>`;
+    p.b.innerHTML = ''; p.b.append(root);
+    const cv = root.querySelector('.glc'), g = p.gl = {root, cv, ctx: cv.getContext('2d'), hc: root.querySelector('.glh'), lon: ZONES.w[1], lat: ZONES.w[2], k: 1, W: 0, H: 0, items: [], hover: null, sel: null, top: null, dirty: true, hd: true, raf: 0, on: true, vx: 0, vy: 0, idle: 0, h: {key: null, a: null, b: null, t0: 0, cur: 0, yaw: 0.5}, last: 0, rt: 0};
+    g.hx = g.hc.getContext('2d'); live.add(p);
+    const size = () => { const r = root.querySelector('.glw').getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); g.W = Math.round(r.width); g.H = Math.round(r.height); g.dpr = dpr; g.wide = getComputedStyle(root.querySelector('.glr')).position === 'absolute'; if (g.W && g.H) { cv.width = g.W * dpr; cv.height = g.H * dpr; }
+      const hr = g.hc.getBoundingClientRect(); g.hw = Math.round(hr.width); g.hh = Math.round(hr.height); if (g.hw && g.hh) { g.hc.width = g.hw * dpr; g.hc.height = g.hh * dpr; } g.dirty = g.hd = true; kick(p); };
+    g.size = size; if (window.ResizeObserver) new ResizeObserver(size).observe(root); else addEventListener('resize', size);
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { g.on = es[0].isIntersecting; if (g.on) { g.dirty = true; kick(p); } }).observe(root);
+    /* gestes : glisser pour tourner (avec élan), Ctrl + molette ou double-clic pour approcher, clic sur un circuit */
+    let drag = null, moved = false;
+    const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const near = (mx, my) => { let best = null, bd = 15 * 15; for (const it of g.items) { if (!it.on) continue; const d = Math.min((it.sx - mx) ** 2 + (it.sy - my) ** 2, (it.bx - mx) ** 2 + (it.by - my) ** 2); if (d < bd) { bd = d; best = it; } } return best; };
+    cv.addEventListener('pointerdown', e => { if (e.button) return; drag = {x: e.clientX, y: e.clientY, lon: g.lon, lat: g.lat, t: performance.now(), px: e.clientX, py: e.clientY}; moved = false; g.fly = null; g.vx = g.vy = 0; g.idle = performance.now(); try { cv.setPointerCapture(e.pointerId); } catch {} });
+    cv.addEventListener('pointermove', e => { const [mx, my] = pos(e); g.idle = performance.now();
+      if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!moved && Math.hypot(dx, dy) < 5) return; moved = true; cv.classList.add('drag'); hideTip(); const R = layout(g).R * g.k, now = performance.now(), dt = Math.max(1, now - drag.t);
+        g.vx = g.vx * 0.6 + 0.4 * -(e.clientX - drag.px) / R / RAD / Math.max(8, dt) * 1000; g.vy = e.pointerType === 'touch' ? 0 : g.vy * 0.6 + 0.4 * (e.clientY - drag.py) / R / RAD / Math.max(8, dt) * 1000; drag.t = now; drag.px = e.clientX; drag.py = e.clientY;
+        g.lon = drag.lon - dx / R / RAD; if (e.pointerType !== 'touch') g.lat = clampN(drag.lat + dy / R / RAD, -78, 78); p.z = null; zonePress(p); g.dirty = true; kick(p); return; }
+      if (e.pointerType !== 'mouse') return; const it = near(mx, my), k = it ? it.k : null; cv.classList.toggle('pt', !!it); if (k !== g.hover) { g.hover = k; g.dirty = true; feature(p); kick(p); } });
+    const up = e => { if (!drag) return; drag = null; cv.classList.remove('drag'); if (moved) { if (performance.now() - g.idle > 90 || !moving()) g.vx = g.vy = 0; g.vx = clampN(g.vx, -160, 160); g.vy = clampN(g.vy, -110, 110); kick(p); return; } const [mx, my] = pos(e), it = near(mx, my); if (it) toggle(g.lay, it.k, true); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { drag = null; cv.classList.remove('drag'); });
+    cv.addEventListener('pointerleave', () => { if (g.hover != null) { g.hover = null; g.dirty = true; feature(p); kick(p); } cv.classList.remove('pt'); });
+    cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); g.fly = null; g.k = clampN(g.k * Math.exp(-e.deltaY * (Math.abs(e.deltaY) < 40 ? 0.012 : 0.0024)), 1, 9); p.z = null; zonePress(p); g.dirty = true; kick(p); }, {passive: false});
+    cv.addEventListener('dblclick', e => { const [mx, my] = pos(e), ll = unproject(g, mx, my); if (!ll) return; e.preventDefault(); p.z = null; zonePress(p); flyTo(p, ll[0], ll[1], clampN(g.k * (e.shiftKey ? 0.5 : 2.2), 1, 9)); });
+    cv.addEventListener('keydown', e => { const d = {ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, 8], ArrowDown: [0, -8]}[e.key]; if (d) { e.preventDefault(); flyTo(p, g.lon + d[0] / g.k, clampN(g.lat + d[1] / g.k, -78, 78), g.k, 260); } else if (e.key === '+' || e.key === '=') flyTo(p, g.lon, g.lat, clampN(g.k * 1.6, 1, 9), 300); else if (e.key === '-') flyTo(p, g.lon, g.lat, clampN(g.k / 1.6, 1, 9), 300); });
+    root.addEventListener('click', e => { const b = e.target.closest('[data-gb]'); if (!b) return; e.stopPropagation(); const a = b.dataset.gb;
+      if (a === 'in') { p.z = null; zonePress(p); flyTo(p, g.lon, g.lat, clampN(g.k * 1.7, 1, 9), 420); } else if (a === 'out') { p.z = null; zonePress(p); flyTo(p, g.lon, g.lat, clampN(g.k / 1.7, 1, 9), 420); } else if (a === 'fit') zone(p, 'w');
+      else if (a === 'det') insOpen({t: 's', pins: [{dim: g.lay, key: +b.dataset.k}]}); else if (a === 'clr') toggle(g.lay, +b.dataset.k, true); });
+    return g;
+  }
+  const zonePress = p => p.gl.root.querySelectorAll('.glr button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === p.z));
+  function unproject(g, mx, my) { const L = layout(g), R = L.R * g.k, x = (mx - L.cx) / R, y = -(my - L.cy) / R, r2 = x * x + y * y; if (r2 > 1) return null; const z = Math.sqrt(1 - r2), a = g.lon * RAD, b = g.lat * RAD, y1 = y * Math.cos(b) + z * Math.sin(b), z1 = -y * Math.sin(b) + z * Math.cos(b), X = x * Math.cos(a) + z1 * Math.sin(a), Z = -x * Math.sin(a) + z1 * Math.cos(a); return [Math.atan2(X, Z) / RAD, Math.asin(clampN(y1, -1, 1)) / RAD]; }
+  function flyTo(p, lon, lat, k, ms = 1100) { const g = p.gl; g.vx = g.vy = 0; if (!moving()) { g.lon = lon; g.lat = lat; g.k = k; g.fly = null; g.dirty = true; kick(p); return; }
+    let d = ((lon - g.lon) % 360 + 540) % 360 - 180; g.fly = {t0: performance.now(), ms, a: [g.lon, g.lat, g.k], b: [g.lon + d, lat, k]}; kick(p); }
+  function zone(p, z) { const g = p.gl; if (!g || !ZONES[z]) return; p.z = z; zonePress(p); g.idle = performance.now(); flyTo(p, ZONES[z][1], ZONES[z][2], ZONES[z][3]); }
+
+  /* le circuit en vedette : celui qu'on survole, sinon celui qu'on a choisi, sinon le premier de la sélection */
+  function feature(p) {
+    const g = p.gl, key = g.lay !== 'c' ? null : g.hover ?? g.sel ?? g.top, h = g.h, tx = g.root.querySelector('.glt'); g.root.classList.toggle('nox', key == null); g.root.classList.toggle('noh', key != null && !model(key));
+    if (key == null) { h.key = null; tx.innerHTML = ''; return; }
+    if (key !== h.key) { h.a = h.b; h.b = model(key); h.t0 = performance.now(); h.cur = 0; h.key = key; h.need = !window.__t3; }
+    const c = CI[key], it = g.items.find(q => q.k === key), row = CIT.find(x => x.circuitId === c.id), top = row?.top_driver && DR[dIdx[row.top_driver]], t = h.b?.t, r = t?.r, rank = it && it.v ? g.items.filter(q => q.v).indexOf(it) + 1 : 0, n = g.items.filter(q => q.v).length, sel = g.sel === key;
+    const lap = r ? `${Math.floor(r.t / 60000)}:${((r.t % 60000) / 1000).toFixed(3).padStart(6, '0')}` : '';
+    const sig = [key, it?.v, rank, n, sel, !!t, g.M?.l, g.rated].join('|'); if (sig === h.sig) return; h.sig = sig;
+    tx.innerHTML = `<p class="k"><span>${sel ? 'Circuit choisi' : rank === 1 ? 'En tête' : rank ? `${ordn(rank)} sur ${n}` : 'Hors sélection'}</span>${sel ? `<button data-gb="clr" data-k="${key}">Retirer le filtre</button>` : ''}</p><h4>${flag(c.country)}${esc(c.city || c.name)}</h4><p class="gls">${esc(c.name)}, ${esc(PAYS[c.country] || c.country)}</p>`
+      + `<p class="glv"><b>${it && it.v ? fmtV(g.M, it.v, g.rated) : '0'}</b><span>${esc(it && it.v === 1 && !g.rated ? unit(g.M, false).replace(/s\b/g, '') : unit(g.M, g.rated))}${sel && rank ? `, ${ordn(rank)} sur ${n}` : ''}</span></p>`
+      + '<ul>' + (row ? `<li>${row.races} Grands Prix, de ${row.first_season} à ${row.last_season}</li>${top ? `<li>Roi du circuit : ${esc(top.name)}, ${row.top_driver_wins} victoires</li>` : ''}` : '') + (r ? `<li>Tour mesuré en ${r.year} : ${esc(r.name)}, ${lap}</li>` : '') + '</ul>'
+      + `<p class="gla"><a href="#circuit-${slug(c.id)}">Ouvrir la fiche</a><button data-gb="det" data-k="${key}">Tous les chiffres</button></p>`;
+    g.hd = true;
+  }
+
+  /* mise à jour des données : appelée à chaque changement de mesure ou de filtre */
+  function draw(p) {
+    const lay = MLAY[p.e] ? p.e : 'c', D = DIM[lay], mk = p.m || MES, {rows, M, rated} = rank1(lay, mk, {pin: p.pin}), val = new Map(rows.map(r => [r.key, r.v])), sel = FIL[lay];
+    let g = p.gl; const fresh = !g || !g.root.isConnected; if (fresh) g = make(p);
+    const nameOf = k => lay === 'c' ? CI[k].city || CI[k].name : capF(D.lab(k)), items = [];
+    rows.forEach(r => { const xy = layXY(lay, r.key); if (xy) items.push({k: r.key, v: r.v, n: nameOf(r.key), b: vec(xy[0], xy[1]), lon: xy[0], lat: xy[1], col: lay === 'c' ? null : D.col(r.key)}); });
+    if (lay === 'c') CI.forEach(c => { if (!val.has(c.i) && c.lat != null && c.lon != null) items.push({k: c.i, v: 0, n: nameOf(c.i), b: vec(c.lon, c.lat), lon: c.lon, lat: c.lat}); });
+    Object.assign(g, {lay, M, rated, items, mx: Math.max(1e-9, ...rows.map(r => Math.abs(r.v))), top: items[0]?.v ? items[0].k : null, selSet: sel});
+    /* le calendrier d'une saison, de manche en manche, quand la page est filtrée sur une seule saison */
+    const ry = FIL.y.size === 1 ? [...FIL.y][0] : p.route || 0, legs = ry ? R.filter(r => r.season === ry).map(r => CI[r.ci]).filter(c => c.lat != null) : [];
+    if (ry !== g.ry) { g.ry = ry; g.rt = performance.now(); } g.legs = legs.map(c => vec(c.lon, c.lat));
+    /* la part de chaque continent, et le raccourci pour y aller */
+    const add = !M.avg && !rated && !M.dist && !M.signed, reg = REGS.map(() => 0); let rt = 0; if (lay === 'c') rows.forEach(r => { const gi = regOf(CI[r.key]); if (gi >= 0 && add) { reg[gi] += r.v; rt += r.v; } });
+    const best = reg.indexOf(Math.max(...reg)), order = REGS.map((r, i) => i).sort((a, b) => reg[b] - reg[a]);
+    g.root.querySelector('.glr').innerHTML = `<p class="k">${rt ? 'Par continent' : 'Continents'}</p>` + order.map(i => `<button data-a="zone" data-v="${REGS[i][1]}" aria-pressed="${p.z === REGS[i][1]}"><span>${REGS[i][0]}</span>${rt ? `<b>${pct(reg[i] / rt, 0)}</b><i style="width:${(reg[i] / reg[best] * 100).toFixed(1)}%"></i>` : ''}</button>`).join('');
+    p.x2.innerHTML = p.g ? '' : `<label class="sel"><select data-a="e" aria-label="Ce que montre la carte">${Object.entries(MLAY).map(([k, [l]]) => `<option value="${k}"${k === lay ? ' selected' : ''}>${l}</option>`).join('')}</select></label><span class="grow"></span><button class="chip sq" data-a="ry" data-v="-1" aria-label="Saison précédente"${FIL.y.size === 1 || !ry || ry <= Y0 ? ' disabled' : ''}>‹</button><button class="chip" data-a="route" aria-pressed="${!!ry}"${FIL.y.size === 1 ? ' disabled' : ''}>Calendrier ${ry || Y1}</button><button class="chip sq" data-a="ry" data-v="1" aria-label="Saison suivante"${FIL.y.size === 1 || !ry || ry >= Y1 ? ' disabled' : ''}>›</button>`;
+    /* un circuit choisi : le globe s'y rend */
+    const one = sel.size === 1 ? [...sel][0] : null, was = g.sel; g.sel = one;
+    if (one != null && one !== was) { const it = items.find(q => q.k === one); if (it) { p.z = null; zonePress(p); flyTo(p, it.lon, it.lat, Math.max(g.k, 2.6)); } }
+    if (fresh) { g.size(); if (p.g === 'map' && !MAPIN && moving() && AUTO && !FK.some(d => FIL[d].size)) { MAPIN = true; g.lon = ZONES.w[1] - 95; g.lat = 4; flyTo(p, ZONES.w[1], ZONES.w[2], 1, 2200); } }
+    if (g.hover != null && !items.some(q => q.k === g.hover)) g.hover = null;
+    g.h.sig = null; feature(p); g.dirty = true; kick(p);
+    const [, noun] = MLAY[lay];
+    p.say = rows[0] ? `${B(nameOf(rows[0].key))} en tête sur le globe : ${fmtV(M, rows[0].v, rated)} ${unit(M, rated)}${lay === 'c' && rt ? `, et ${pct(reg[best] / rt, 0)} du total en ${esc(REGS[best][0])}` : rows[1] ? `, devant ${esc(nameOf(rows[1].key))}` : ''}` : 'Rien dans cette sélection';
+    p.ft.innerHTML = `<span>Chaque trait est planté à l'endroit ${lay === 'c' ? 'du circuit' : 'du pays'} et sa hauteur suit la mesure : ${rows.length} ${noun} dans la sélection. ${ry ? `L'arc relie les ${legs.length} manches de ${ry} dans l'ordre du calendrier. ` : ''}Le globe se fait tourner à la souris ou au doigt ; un double-clic approche.${lay === 'c' ? ' La maquette reprend le tracé du circuit en vedette ; quand un tour a été mesuré sur la voiture, elle montre aussi le relief, et sa couleur va du plus lent (sombre) au plus rapide (clair).' : ''}</span>`;
+  }
+
+  function kick(p) { const g = p.gl; if (!g || g.raf) return; g.raf = requestAnimationFrame(now => frame(p, now)); }
+  function frame(p, now) {
+    const g = p.gl; g.raf = 0; if (!g.root.isConnected) { live.delete(p); return; } if (!g.on || document.hidden || !g.W) return;
+    const dt = Math.max(0, Math.min(0.05, (now - g.last) / 1000 || 0)); g.last = now; let again = false; const mv = moving();
+    if (g.fly) { const f = g.fly, k = Math.min(1, (now - f.t0) / f.ms), e = ease(k); g.lon = f.a[0] + (f.b[0] - f.a[0]) * e; g.lat = f.a[1] + (f.b[1] - f.a[1]) * e; g.k = f.a[2] * Math.pow(f.b[2] / f.a[2], e); g.dirty = true; if (k < 1) again = true; else g.fly = null; }
+    else if (Math.abs(g.vx) + Math.abs(g.vy) > 0.4) { g.lon += g.vx * dt; g.lat = clampN(g.lat + g.vy * dt, -78, 78); const d = Math.exp(-dt * 3.2); g.vx *= d; g.vy *= d; g.dirty = true; again = true; }
+    else if (mv && AUTO && g.sel == null && g.hover == null && g.k < 1.25 && now - g.idle > 3500 && !g.root.matches(':hover')) { g.lon += dt * 2.6; g.dirty = true; again = true; }
+    else if (mv && g.sel == null && g.k < 1.25) again = true;
+    if (g.ry && mv && now - g.rt < 3200) { g.dirty = true; again = true; }
+    if (g.dirty) { g.dirty = false; const t0 = performance.now(); paint(p, now); g.cost = performance.now() - t0; }
+    if (g.h.key != null && g.hw) { const h = g.h, morph = now - h.t0 < 620; if (h.need && window.__t3) { h.need = false; h.b = model(h.key); h.sig = null; feature(p); g.hd = true; }
+      if (mv && AUTO) { h.yaw += dt * 0.16; if (h.b?.t) { const t = h.b.t, i = Math.min(t.n - 1, Math.floor(h.cur)); h.cur += dt / Math.max(1e-3, t.T[i + 1] - t.T[i]); if (!(h.cur < t.n)) h.cur = 0; } again = true; }
+      if (g.hd || morph || (mv && AUTO)) { g.hd = false; holo(p, now); if (morph) again = true; } }
+    if (again) kick(p);
+  }
+
+  function paint(p, now) {
+    const g = p.gl, c = g.ctx, C = cols(g.root), W = g.W, H = g.H, L = layout(g), R = L.R * g.k, cx = L.cx, cy = L.cy;
+    const a = g.lon * RAD, b = g.lat * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.clearRect(0, 0, W, H); c.lineJoin = c.lineCap = 'round';
+    g.root.classList.toggle('zm', g.k > 1.12);
+    /* la mer, puis les méridiens et parallèles tous les 30 degrés */
+    c.fillStyle = C.sea; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.globalAlpha = 0.16; c.lineWidth = 1; c.stroke();
+    const line = (pts, n) => { let on = false; for (let i = 0; i < n; i++) { const x = pts[i * 3], y = pts[i * 3 + 1], z = pts[i * 3 + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0) { on = false; continue; } const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (on) c.lineTo(sx, sy); else { c.moveTo(sx, sy); on = true; } } };
+    if (!g.grat) { g.grat = []; for (let lo = -180; lo < 180; lo += 30) { const q = []; for (let la = -84; la <= 84; la += 4) q.push(...vec(lo, la)); g.grat.push(new Float32Array(q)); } for (let la = -60; la <= 60; la += 30) { const q = []; for (let lo = -180; lo <= 180; lo += 4) q.push(...vec(lo, la)); g.grat.push(new Float32Array(q)); } }
+    c.globalAlpha = 0.07; c.beginPath(); for (const q of g.grat) line(q, q.length / 3); c.stroke();
+    /* les terres : trame de points de loin, côtes fines de près */
+    const kz = clampN((g.k - 1) / 1.7, 0, 1), da = 1 - kz * 0.85, r0 = Math.max(0.75, R * 0.0052) * (1 - kz * 0.35);
+    c.fillStyle = C.ink; c.globalAlpha = 0.46 * da; c.beginPath();
+    for (let i = 0; i < DOT.length; i += 3) { const x = DOT[i], y = DOT[i + 1], z = DOT[i + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0.03) continue; const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (sx < -3 || sx > W + 3 || sy < -3 || sy > H + 3) continue; const r = r0 * (0.4 + 0.6 * z2); c.moveTo(sx + r, sy); c.arc(sx, sy, r, 0, TAU); }
+    c.fill();
+    c.strokeStyle = C.ink; c.globalAlpha = 0.2 + 0.5 * kz; c.lineWidth = 1; c.beginPath();
+    for (const ring of LAND) { let on = false, pe = 0; const n = ring.length / 4; for (let i = 0; i <= n; i++) { const j = (i % n) * 4, x = ring[j], y = ring[j + 1], z = ring[j + 2], e = ring[j + 3], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0) { on = false; pe = e; continue; } const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (on && !(e && pe)) c.lineTo(sx, sy); else { c.moveTo(sx, sy); on = true; } pe = e; } }
+    c.stroke(); c.globalAlpha = 1;
+    /* le calendrier : des arcs au-dessus du globe, de manche en manche */
+    if (g.legs?.length > 1) { const n = g.legs.length - 1, prog = moving() ? clampN((now - g.rt - 250) / 2600, 0, 1) : 1, upto = prog * n; c.strokeStyle = C.gold; c.lineWidth = 1.2; c.globalAlpha = 0.8; c.beginPath(); let head = null;
+      for (let s = 0; s < n && s < upto; s++) { const A = g.legs[s], B2 = g.legs[s + 1], dot = clampN(A[0] * B2[0] + A[1] * B2[1] + A[2] * B2[2], -1, 1), om = Math.acos(dot), so = Math.sin(om) || 1, m = Math.max(4, Math.ceil(om / 0.05)), lim = Math.min(1, upto - s); let on = false;
+        for (let q = 0; q <= m; q++) { const tt = q / m; if (tt > lim + 1e-6) break; const wa = om < 1e-4 ? 1 - tt : Math.sin((1 - tt) * om) / so, wb = om < 1e-4 ? tt : Math.sin(tt * om) / so, lift = 1 + Math.sin(tt * Math.PI) * Math.min(0.1, om * 0.09), x = (A[0] * wa + B2[0] * wb) * lift, y = (A[1] * wa + B2[1] * wb) * lift, z = (A[2] * wa + B2[2] * wb) * lift, z1 = x * sa + z * ca, z2 = y * sb + z1 * cb, px = x * ca - z * sa, py = y * cb - z1 * sb;
+          if (z2 <= 0) { on = false; continue; } const sx = cx + R * px, sy = cy - R * py; if (on) c.lineTo(sx, sy); else { c.moveTo(sx, sy); on = true; } head = [sx, sy]; } }
+      c.stroke(); if (head && prog < 1) { c.fillStyle = C.gold; c.beginPath(); c.arc(head[0], head[1], 3, 0, TAU); c.fill(); } c.globalAlpha = 1; }
+    /* les circuits : un trait dont la hauteur suit la mesure */
+    const hk = 0.38 / Math.sqrt(g.k), any = g.selSet?.size > 0, feat = g.lay === 'c' ? g.h.key : g.hover;
+    for (const it of g.items) { const [x, y, z] = it.b, z1 = x * sa + z * ca; it.z = y * sb + z1 * cb; it.px = x * ca - z * sa; it.py = y * cb - z1 * sb; }
+    const order = g.items.slice().sort((p1, p2) => p1.z - p2.z);
+    for (const it of order) { const h = it.v ? hk * Math.abs(it.v) / g.mx : 0, rho = Math.hypot(it.px, it.py); let t0 = 0; it.on = false;
+      if (it.z <= 0) { if (!h || (1 + h) * rho <= 1) continue; t0 = (1 / rho - 1) / h; }
+      const s0 = 1 + t0 * h, bx = cx + R * it.px * s0, by = cy - R * it.py * s0, sx = cx + R * it.px * (1 + h), sy = cy - R * it.py * (1 + h); it.bx = bx; it.by = by; it.sx = sx; it.sy = sy;
+      if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) { if (bx < -20 || bx > W + 20 || by < -20 || by > H + 20) continue; } it.on = true;
+      const isSel = any && g.selSet.has(it.k), hot = it.k === feat || it.k === g.hover, col = isSel || hot ? C.ink : it.col || (it.k === g.top ? C.gold : C.acc);
+      if (!it.v) { c.fillStyle = C.mut; c.globalAlpha = hot ? 1 : 0.55; c.beginPath(); c.arc(bx, by, hot ? 3 : 1.7, 0, TAU); c.fill(); c.globalAlpha = 1; continue; }
+      c.globalAlpha = any && !isSel && !hot ? 0.35 : 1; c.strokeStyle = col; c.lineWidth = hot || isSel ? 3 : 2.2; c.beginPath(); c.moveTo(bx, by); c.lineTo(sx, sy); c.stroke();
+      c.fillStyle = col; c.beginPath(); c.arc(sx, sy, hot || isSel ? 4.5 : 3, 0, TAU); c.fill();
+      if (it.z > 0) { c.globalAlpha *= 0.55; c.beginPath(); c.arc(bx, by, 1.6, 0, TAU); c.fill(); } c.globalAlpha = 1; }
+    /* le circuit en vedette est cerclé */
+    { const it = g.items.find(q => q.k === feat); if (it?.on && it.z > 0) { c.strokeStyle = C.ink; c.lineWidth = 1.2; c.globalAlpha = 0.85; c.beginPath(); c.arc(cx + R * it.px, cy - R * it.py, 7, 0, TAU); c.stroke(); c.globalAlpha = 1; } }
+    /* les noms : les premiers de ce qui est visible, sans jamais se chevaucher */
+    const cand = g.items.filter(it => it.on && it.v), boxes = L.wide && g.k <= 1.12 ? [[0, 0, 150, 236], ...(g.root.classList.contains('nox') ? [] : [[W - 296, 0, 296, H]])] : [], max = clampN(Math.round(W / 105), 4, 12), first = cand.filter(it => it.k === feat || it.k === g.hover || (any && g.selSet.has(it.k))), xr = L.wide ? W - 300 : W, xl = L.wide ? 150 : 0; let nb = 0;
+    c.font = `500 12px ${C.f}`; c.textBaseline = 'middle'; c.lineWidth = 3.5; c.strokeStyle = C.bg;
+    for (const it of [...first, ...cand.filter(q => !first.includes(q))]) { if (nb >= max + first.length) break; const txt = `${it.n} ${fmtV(g.M, it.v, g.rated)}`, w = c.measureText(txt).width, left = it.sx + 9 + w > Math.min(W - 4, g.k > 1.12 ? W : xr + 6), bx = [left ? it.sx - 9 - w : it.sx + 9, it.sy - 8, w, 16];
+      if (bx[0] < Math.max(2, g.k > 1.12 ? 0 : xl - 40) || it.sy < 9 || it.sy > H - 9 || boxes.some(q => bx[0] < q[0] + q[2] + 4 && q[0] < bx[0] + bx[2] + 4 && bx[1] < q[1] + q[3] && q[1] < bx[1] + bx[3])) continue; boxes.push(bx); nb++;
+      c.globalAlpha = any && !g.selSet.has(it.k) && it.k !== g.hover ? 0.6 : 1; c.textAlign = 'left'; c.strokeText(txt, bx[0], it.sy); c.fillStyle = it.k === g.top && !it.col ? C.gold : C.ink; c.fillText(txt, bx[0], it.sy); }
+    c.globalAlpha = 1;
+  }
+
+  /* la maquette du circuit en vedette : elle tourne lentement, la voiture y refait son tour au vrai rythme */
+  function holo(p, now) {
+    const g = p.gl, h = g.h, c = g.hx, w = g.hw, hh = g.hh, C = cols(g.root), T = window.__t3; c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.clearRect(0, 0, w, hh); const m = h.b; if (!m) return;
+    const e = moving() && h.a ? ease(Math.min(1, (now - h.t0) / 600)) : 1, A = e < 1 ? h.a : null, sE = 0.62, cE = Math.sqrt(1 - sE * sE), cy0 = Math.cos(h.yaw), sy0 = Math.sin(h.yaw), zr = m.zr * e + (A ? A.zr * (1 - e) : 0);
+    const rm = m.rm * e + (A ? A.rm * (1 - e) : 0), s = Math.min((w - 36) / (2 * rm), (hh - 30) / (2 * rm * sE + zr * cE)), ox = w / 2, oy = hh / 2 + zr * cE * s / 2;
+    const P = [], G = []; for (let i = 0; i < NM; i++) { let x = m.p[i * 3], y = m.p[i * 3 + 1], z = m.p[i * 3 + 2]; if (A) { x = A.p[i * 3] + (x - A.p[i * 3]) * e; y = A.p[i * 3 + 1] + (y - A.p[i * 3 + 1]) * e; z = A.p[i * 3 + 2] + (z - A.p[i * 3 + 2]) * e; }
+      const X = x * cy0 - y * sy0, Y = x * sy0 + y * cy0; P.push([ox + X * s, oy + (Y * sE - z * cE) * s, Y]); G.push([ox + X * s, oy + Y * sE * s]); }
+    c.lineJoin = c.lineCap = 'round'; c.strokeStyle = C.ink; c.globalAlpha = 0.16; c.lineWidth = 1; c.beginPath(); G.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.stroke();
+    const order = Array.from({length: NM}, (_, i) => i).sort((i, j) => P[i][2] - P[j][2]), r5 = T?.colours?.().r5, cl = e > 0.5 || !A ? m.cl : A.cl, flat = zr * s < 5;
+    for (const i of order) { const j = (i + 1) % NM;
+      if (!flat) { c.globalAlpha = 0.085; c.fillStyle = C.ink; c.beginPath(); c.moveTo(P[i][0], P[i][1]); c.lineTo(P[j][0], P[j][1]); c.lineTo(G[j][0], G[j][1]); c.lineTo(G[i][0], G[i][1]); c.fill(); }
+      c.globalAlpha = 1; c.strokeStyle = cl[i] < 5 && r5 ? r5[cl[i]] : C.ink; c.lineWidth = 3.4; c.beginPath(); c.moveTo(P[i][0], P[i][1]); c.lineTo(P[j][0], P[j][1]); c.stroke(); }
+    /* la voiture, sur les circuits où un tour a été mesuré */
+    if (m.t && T?.car && e >= 1) { const t = m.t, n = t.n, cu = Math.min(n - 1e-6, Math.max(0, h.cur)), i = Math.floor(cu), f = cu - i, j = (i + 1) % n, k2 = (i + 3) % n, k0 = (i + n - 2) % n, sn = m.s, kz = t.kz;
+      const o = [(t.x[i] + (t.x[j] - t.x[i]) * f) * sn, (t.y[i] + (t.y[j] - t.y[i]) * f) * sn, (t.z[i] + (t.z[j] - t.z[i]) * f) * kz * sn]; let fx = t.x[k2] - t.x[k0], fy = t.y[k2] - t.y[k0], fz = (t.z[k2] - t.z[k0]) * kz; const fl = Math.hypot(fx, fy, fz) || 1;
+      const pr = (x, y, z) => { const X = x * cy0 - y * sy0, Y = x * sy0 + y * cy0; return [ox + X * s, oy + (Y * sE - z * cE) * s, 1000 - Y * cE - z * sE]; };
+      const er = [0, 1000 * cE, 1000 * sE], eye = [o[0] + er[1] * sy0, o[1] + er[1] * cy0, o[2] + er[2]];
+      T.car(c, pr, o, [fx / fl, fy / fl, fz / fl], 30 / (5.6 * s), eye, T.pal(t), C.ink); }
+  }
+  return {draw, zone, flyTo};
+})();
+function drawMap(p) { Globe.draw(p); }
 /* ---------- formes de la troisième vague : fleuve, crêtes, trajectoires ---------- */
 /* survol saison par saison : un filet vertical et la lecture exacte */
 const SCRUB = new WeakMap();
@@ -3209,6 +3352,7 @@ const T3 = (() => {
   const COMP = {SOFT: [226, 58, 58], MEDIUM: [240, 196, 48], HARD: [238, 238, 236], INTERMEDIATE: [60, 170, 92], WET: [52, 124, 214]};
   const LIGHT = (() => { const v = [-0.38, 0.46, 0.8], l = Math.hypot(...v); return v.map(a => a / l); })();
   const tone = (c, f) => f <= 1 ? `rgb(${Math.round(c[0] * f)},${Math.round(c[1] * f)},${Math.round(c[2] * f)})` : `rgb(${Math.round(c[0] + (255 - c[0]) * (f - 1) * 0.55)},${Math.round(c[1] + (255 - c[1]) * (f - 1) * 0.55)},${Math.round(c[2] + (255 - c[2]) * (f - 1) * 0.55)})`;
+  const palOf = tr => { const C = colours(), key = tr.r.teamId + '|' + tr.r.tyre; C.pal ||= {}; return C.pal[key] ||= {body: rgb(tcol(tr.r.teamId)), carbon: [44, 47, 56], tyre: [30, 31, 37], rim: [84, 88, 100], helmet: [240, 240, 236], dark: [10, 11, 15], band: COMP[tr.r.tyre] || [200, 200, 200]}; };
   /* dessine la voiture : pr = projection d'un point du monde, o = position, F = direction (unitaire), S = échelle, eye = position de l'œil */
   function drawCar(c2, pr, o, F, S, eye, pal, ink) {
     const hl = Math.hypot(F[0], F[1]) || 1, lx = -F[1] / hl, ly = F[0] / hl, ux = -F[2] * ly, uy = F[2] * lx, uz = F[0] * ly - F[1] * lx;
@@ -3325,7 +3469,7 @@ const T3 = (() => {
     ctx.globalAlpha = 1;
     /* la voiture : la monoplace du pilote, aux couleurs de son écurie, bande de pneu de la gomme utilisée */
     if (reveal >= 1) { const ps = pose(cur), p = proj(B, ps.o[0], ps.o[1], ps.o[2]); if (p[2] > 3) { const pxm = B.cam.f / p[2], S = board ? 1.7 : Math.max(1.7, (W < 600 ? 42 : 58) / (5.6 * pxm));
-      const key = t.r.teamId + '|' + t.r.tyre; C.pal ||= {}; const pal = C.pal[key] ||= {body: rgb(tcol(t.r.teamId)), carbon: [44, 47, 56], tyre: [30, 31, 37], rim: [84, 88, 100], helmet: [240, 240, 236], dark: [10, 11, 15], band: COMP[t.r.tyre] || [200, 200, 200]};
+      const pal = palOf(t);
       drawCar(ctx, (x, y, z) => proj(B, x, y, z), ps.o, ps.F, S, B.cam.c, pal, C.ink);
       if (!board) { const txt = `${Math.round(at(t.v, cur))} km/h`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `500 12px ${C.f}`; const tw = ctx.measureText(txt).width + 14, lx = Math.max(tw / 2 + 4, Math.min(W - tw / 2 - 4, p[0])), ly = Math.max(16, p[1] - S * pxm * 2.6 - 22);
         ctx.fillStyle = C.ink; ctx.beginPath(); ctx.roundRect(lx - tw / 2, ly - 10, tw, 20, 10); ctx.fill(); ctx.fillStyle = C.bg; ctx.fillText(txt, lx, ly + 0.5); } } }
@@ -3413,7 +3557,7 @@ const T3 = (() => {
     $('t3tot').textContent = lapT(r.t).replace(/\d\d$/, '');
     ui(); facts(); size(); profile(); hud(); need();
   }
-  return {show, get state() { return {id: t?.id, cost, cur, mode, playing, board, reveal, yaw, pitch, zoom, n: t?.n, W, H}; }, jump: i => jump(i), car: drawCar, P: () => P, hot: () => hot, intro: () => { seen = false; reveal = 0; start(); }};
+  return {show, get state() { return {id: t?.id, cost, cur, mode, playing, board, reveal, yaw, pitch, zoom, n: t?.n, W, H}; }, jump: i => jump(i), car: drawCar, load, colours, pal: palOf, P: () => P, hot: () => hot, intro: () => { seen = false; reveal = 0; start(); }};
 })();
 
 window.__t3 = T3;

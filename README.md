@@ -15,7 +15,7 @@ Toute la Formule 1, de 1950 à 2026 : une pipeline Python qui collecte, nettoie 
 
 ## Le site
 
-- **Vue d'ensemble** : classement, carte du monde et saisons, liés entre eux. Un clic sur un pilote, une écurie ou un circuit filtre toute la page.
+- **Vue d'ensemble** : classement, globe des circuits à faire tourner et saisons, liés entre eux. Un clic sur un pilote, une écurie ou un circuit filtre toute la page.
 - **Fiches** : chaque pilote, écurie, circuit et saison, et un duel entre deux pilotes.
 - **Circuits en 3D** : 26 circuits à parcourir sur un vrai tour mesuré sur la voiture (vitesse, freinages, rapports, relief).
 - **Records** : 83 records, chacun avec ses dix premiers.
