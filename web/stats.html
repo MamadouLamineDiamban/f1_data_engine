@@ -1486,6 +1486,15 @@ b,strong{font-weight:600}
 /* bande des chiffres parlants : même respiration que les autres sections, colonnes alignées en haut */
 .deck>.talk{margin-top:clamp(40px,5vw,72px)!important}
 .tkt{align-items:flex-start}
+/* chiffres clés des fiches : couleur de la mesure (comme la barre du haut), voyant pointillé et rang dans l'histoire */
+.figs button{position:relative;display:grid;align-content:start;gap:4px;padding:10px 12px 12px;margin:-10px -12px -12px;border-radius:16px;transition:background .25s,scale .3s var(--spring)}
+.figs button b,.figs button:first-child b{margin:0;color:var(--c,var(--ink))}
+.figs .fgl{display:block;white-space:nowrap;color:var(--ink);font-weight:500}
+.figs .fgl::after{content:'';display:block;width:14px;height:0;margin-top:6px;border-bottom:2px dotted var(--c,var(--mut));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.figs .fgr{font:400 11.5px/1.3 var(--f);color:var(--mut)}
+.figs button:hover{background:color-mix(in srgb,var(--c,var(--ink)) 12%,transparent)}
+.figs button:hover b{color:var(--c,var(--yel))}
+.figs button:hover .fgl::after{width:100%}
 </style>
 </head>
 <body>
@@ -2217,17 +2226,17 @@ function dotBoard(cv, o) {
     /* trame de diodes derrière le grand chiffre seulement ; le reste de la barre garde un fond lisse */
     let moving = Math.abs(nw / pi + 2 - gw) > .05; gw += (nw / pi + 2 - gw) * .16; g.fillStyle = ink; g.globalAlpha = .075;
     for (let c = 0; c < gw; c++) for (let r = 0; r < R; r++) g.fillRect(o.x0 + c * pi + pi / 2 - .6, o.y0 + r * pi + pi / 2 - .6, 1.2, 1.2);
-    g.fillStyle = col; for (let i = 0; i < heat.length; i++) { const h = heat[i]; if (h > .03) { heat[i] = h * .9; moving = true; g.globalAlpha = h * .75; g.fillRect(o.x0 + (i % C) * pi + pi / 2 - .9, o.y0 + ((i / C) | 0) * pi + pi / 2 - .9, 1.8, 1.8); } }
-    if (mx != null) { const c0 = Math.max(0, ((mx - 46) / pi) | 0), c1 = Math.min(Math.floor(gw) - 1, ((mx + 46) / pi) | 0); g.fillStyle = ink;
+    g.fillStyle = col; for (let i = 0; i < heat.length; i++) { const h = heat[i]; if (h > .03) { heat[i] = h * .9; moving = true; g.globalAlpha = h * .75; g.fillRect((i % C) * pi + pi / 2 - .9, o.y0 + ((i / C) | 0) * pi + pi / 2 - .9, 1.8, 1.8); } }
+    if (mx != null) { const c0 = Math.max(0, ((mx - o.x0 - 46) / pi) | 0), c1 = Math.min(Math.floor(gw) - 1, ((mx - o.x0 + 46) / pi) | 0); g.fillStyle = ink;
       for (let c = c0; c <= c1; c++) for (let r = 0; r < R; r++) { const x = o.x0 + c * pi + pi / 2, y = o.y0 + r * pi + pi / 2, d = Math.hypot(x - mx, y - my); if (d < 46) { g.globalAlpha = (1 - d / 46) ** 2 * .22; g.fillRect(x - .7, y - .7, 1.4, 1.4); } } }
     if (wave) { g.fillStyle = ink; const k = 1 - wave.r / W * .75;
       for (const sd of [-1, 1]) { const cx = wave.x + sd * wave.r, c0 = Math.max(0, ((cx - 18) / pi) | 0), c1 = Math.min(C - 1, ((cx + 18) / pi) | 0);
-        for (let c = c0; c <= c1; c++) { const x = o.x0 + c * pi + pi / 2, a = (1 - Math.abs(x - cx) / 18) * .55 * k; if (a > .02) { g.globalAlpha = a; for (let r = 0; r < RA; r++) g.fillRect(x - .9, o.y0 + r * pi + pi / 2 - .9, 1.8, 1.8); } } }
+        for (let c = c0; c <= c1; c++) { const x = c * pi + pi / 2, a = (1 - Math.abs(x - cx) / 18) * .55 * k; if (a > .02) { g.globalAlpha = a; for (let r = 0; r < RA; r++) g.fillRect(x - .9, o.y0 + r * pi + pi / 2 - .9, 1.8, 1.8); } } }
       wave.r += 20; moving = true; if (wave.r > W) wave = null; }
     for (let i = P.length - 1; i >= 0; i--) { const q = P[i];
       if (q.d > 0) { q.d--; moving = true; } else {
         q.vx = (q.vx + (q.tx - q.x) * .085) * .77; q.vy = (q.vy + (q.ty - q.y) * .085) * .77; q.x += q.vx; q.y += q.vy; q.s += (q.ts - q.s) * .1;
-        if (Math.abs(q.vx) + Math.abs(q.vy) > 3) { const c = ((q.x - o.x0) / pi) | 0, r = ((q.y - o.y0) / pi) | 0; if (c >= 0 && c < C && r >= 0 && r < RA) heat[r * C + c] = Math.max(heat[r * C + c], .5); }
+        if (Math.abs(q.vx) + Math.abs(q.vy) > 3) { const c = (q.x / pi) | 0, r = ((q.y - o.y0) / pi) | 0; if (c >= 0 && c < C && r >= 0 && r < RA) heat[r * C + c] = Math.max(heat[r * C + c], .5); }
         if (q.arr && Math.abs(q.tx - q.x) + Math.abs(q.ty - q.y) < 1.4) q.ta = 0; q.a += (q.ta - q.a) * .16; }
       if (Math.abs(q.tx - q.x) + Math.abs(q.ty - q.y) > .12 || Math.abs(q.ta - q.a) > .02) moving = true; if (q.ta === 0 && q.a < .04) P.splice(i, 1); }
     /* relief : deux couches en retrait, décalées à l'opposé du pointeur */
@@ -2239,16 +2248,17 @@ function dotBoard(cv, o) {
       sw += 6; moving = true; if (sw > o.x0 + nw + 70) sw = -999; }
     g.globalAlpha = 1; if (moving || mx != null) kick();
   }
-  return {set, size, kick, fit: () => { if (Math.abs(cv.clientWidth - W) > .5 || Math.abs(cv.clientHeight - H) > .5) size(); }, pitch: p => { if (p === pi) return false; pi = p; P.length = 0; gw = 0; size(); return true; }, flash: () => { sw = o.x0 - 50; kick(); }, ripple: (x, y) => { wave = {x, y, r: 0}; kick(); }, point: (x, y) => { mx = x; my = y; kick(); }};
+  return {set, size, kick, origin: x => { if (Math.abs(x - o.x0) < .5) return false; o.x0 = x; P.length = 0; gw = 0; kick(); return true; }, fit: () => { if (Math.abs(cv.clientWidth - W) > .5 || Math.abs(cv.clientHeight - H) > .5) size(); }, pitch: p => { if (p === pi) return false; pi = p; P.length = 0; gw = 0; size(); return true; }, flash: () => { sw = o.x0 - 50; kick(); }, ripple: (x, y) => { wave = {x, y, r: 0}; kick(); }, point: (x, y) => { mx = x; my = y; kick(); }};
 }
 /* une ligne si la rangée tient à droite du chiffre, deux sinon ; le podium des pilotes prend la place libre */
 function mbLayout() {
   const el = $('mbar'), row = el.querySelector('.mrow'), W = el.querySelector('canvas').clientWidth, bs = [...row.children], rw = bs.reduce((a, b) => a + b.offsetWidth, 0) + (bs.length - 1) * 6;
   const sm = W < 560, two = W < 428 + rw, pod = !sm && (two ? W - 428 >= 270 : W - 428 - rw - 60 >= 330); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
-  row.style.left = (two ? 0 : pod ? 768 : 428) + 'px'; MB.pod = pod; MB.two = two; mbPodAt();
+  /* une ligne : les mesures à gauche, le chiffre et sa légende dans les 428 px de droite ; deux lignes : le chiffre au-dessus */
+  row.style.left = '0px'; MB.pod = pod; MB.two = two; MB.rw = rw; MB.x0 = two ? 0 : Math.round((W - 428) / 3) * 3; mbPodAt();
 }
-function mbPodAt() { const el = $('mbar'), W = el.querySelector('canvas').clientWidth, pd = el.querySelector('.mpod'), l = MB.two ? MB.nw + 200 : 428;
-  pd.style.left = l + 'px'; pd.style.width = (MB.two ? W - l : 320) + 'px'; el.querySelector('.mlab').style.maxWidth = Math.max(0, W - MB.nw - 14) + 'px'; }
+function mbPodAt() { const el = $('mbar'), W = el.querySelector('canvas').clientWidth, pd = el.querySelector('.mpod'), l = MB.two ? MB.nw + 200 : MB.rw + 30;
+  pd.style.left = l + 'px'; pd.style.width = (MB.two ? W - l : Math.min(320, MB.x0 - l - 30)) + 'px'; el.querySelector('.mlab').style.maxWidth = Math.max(0, W - MB.x0 - MB.nw - 14) + 'px'; }
 /* position d'un petit chiffre de la rangée : ligne de base et pas vertical, pour que la nuée reprenne sa silhouette */
 function mbSlot(k) {
   const el = $('mbar'), b = el.querySelector(`.mrow [data-m="${k}"] b`); if (!b) return null; const r = b.getBoundingClientRect(), R = el.querySelector('canvas').getBoundingClientRect(), fs = parseFloat(getComputedStyle(b).fontSize);
@@ -2278,7 +2288,7 @@ function drawBar(ks, light) {
   if (row.dataset.ks !== ks.join()) { row.dataset.ks = ks.join(); row.innerHTML = ks.map(k => `<button data-m="${k}" style="--c:${mcol(k)}"><b></b><small>${MEAS[k].l}</small><i class="mk"></i></button>`).join(''); MB.cur = null; }
   for (const b of row.children) { const k = b.dataset.m, Mk = MEAS[k], rk = isRate(Mk); b.setAttribute('aria-pressed', k === MES); count(b.firstChild, value(agg('all', k), Mk, 0, rk, 1) ?? 0, x => fmtV(Mk, x, rk), light ? 220 : 1400); }
   if (!MB.board) { MB.board = dotBoard(el.querySelector('canvas'), {pitch: 3, rows: 12, x0: 0, y0: 3}); MB.board.size(); }
-  mbLayout(); MB.board.fit(); if (MB.board.pitch(el.querySelector('canvas').clientWidth < 560 ? 2 : 3)) MB.cur = null;
+  mbLayout(); MB.board.fit(); if (MB.board.origin(MB.x0)) MB.cur = null; if (MB.board.pitch(el.querySelector('canvas').clientWidth < 560 ? 2 : 3)) MB.cur = null;
   const txt = fmtV(M, v, r).replace(/[  ]/g, ' '), key = MES + '|' + txt, prev = MB.cur, pk = prev && prev.split('|')[0], from = prev && pk !== MES && mo ? mbSlot(MES) : null;
   const {lines, pod} = mbLines(M, r, v); MB.lines = lines;
   if (key !== prev) {
@@ -2287,7 +2297,7 @@ function drawBar(ks, light) {
     if (from) MB.board.ripple(from.x + from.w / 2, from.b - 8);
     const lab = el.querySelector('.mlab'), pd = el.querySelector('.mpod'); lab.classList.add('chg'); pd.classList.add('chg'); clearTimeout(MB.t);
     MB.step = MB.pod && lines.length > 1 ? 1 : 0;
-    MB.t = setTimeout(() => { lab.firstChild.textContent = M.l; lab.lastChild.innerHTML = lines[MB.step] || ''; lab.style.left = (w + 14) + 'px'; MB.nw = w; lab.style.setProperty('--c', mcol(MES));
+    MB.t = setTimeout(() => { lab.firstChild.textContent = M.l; lab.lastChild.innerHTML = lines[MB.step] || ''; lab.style.left = (MB.x0 + w + 14) + 'px'; MB.nw = w; lab.style.setProperty('--c', mcol(MES));
       pd.style.setProperty('--c', mcol(MES)); pd.innerHTML = pod; lab.classList.remove('chg'); pd.classList.remove('chg'); mbPodAt(); }, from ? 200 : 0);
     clearTimeout(MB.sheen); clearInterval(MB.tick);
     if (mo) { MB.sheen = setTimeout(MB.board.flash, from ? 720 : 900);
@@ -3244,7 +3254,7 @@ const facts = (tbl, row, id, groups) => groups.map(([t, items]) => { const li = 
   const txt = o.show ? o.show(v) : (KFMT[kind] || num)(v); return `<li${o.pb ? ' class="pb"' : ''}><button data-ins="${esc(o.ins || `t|${tbl}|${c}|${id}|${kind}|${o.low ? 1 : ''}|${l}`)}"><span>${l}</span><span>${esc(txt)}</span></button></li>`; }).join(''); return li ? `<li class="grp">${t}</li>` + li : ''; }).join('');
 function heroHTML(kicker, title, lede, stats, wallKey) {
   const w = String(title).split(' ');
-  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1><p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="figs">${stats.map(([v, l, ins]) => `<button data-ins="${esc(ins)}">${typeof v === 'string' ? `<b>${esc(v)}</b>` : `<b data-to="${v ?? 0}">0</b>`}${l}</button>`).join('')}</div>`;
+  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1><p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="figs">${stats.map(([v, l, ins, , o = {}]) => `<button data-ins="${esc(ins)}"${o.c ? ` style="--c:var(${o.c})"` : ''}>${typeof v === 'string' ? `<b>${esc(v)}</b>` : `<b data-to="${v ?? 0}">0</b>`}<span class="fgl">${l}</span>${o.r ? `<small class="fgr">${o.r}</small>` : ''}</button>`).join('')}</div>`;
 }
 const runCounts = root => root.querySelectorAll('b[data-to]').forEach(b => { b.dataset.v = 0; count(b, +b.dataset.to, v => num(Math.round(v)), 1000); });
 /* résultat d'un engagement, en cinq familles exclusives, du meilleur au pire */
@@ -3252,6 +3262,10 @@ const CAT = [['w', 'Victoires', 'victoire', 'victoires'], ['p', '2e ou 3e', 'foi
 const catOf = k => E.o[k] !== O.classified ? 'x' : E.f[k] === 1 ? 'w' : E.f[k] <= 3 ? 'p' : E.p[k] > 0 ? 's' : 'c';
 const gpn = r => CI[r.ci]?.city || String(r.name).replace(' Grand Prix', '');
 /* chiffres du haut : seulement ce qui existe, complété par des repères quand la carrière est courte */
+/* rang historique d'une valeur dans une table (pilotes ou écuries), ex aequo signalés ; couleur de la mesure comme dans la barre du haut */
+const histRank = (rows, col, v) => { if (!(v > 0)) return ''; let above = 0, same = 0; for (const r of rows) { const x = r[col] || 0; if (x > v) above++; else if (x === v) same++; }
+  return `${ordn(above + 1)} de l'histoire${same > 1 ? ', ex aequo' : ''}`; };
+const fig = (v, l, ins, keep, col, rows, c) => [v, l, ins, keep, {c, r: rows ? histRank(rows, col, v) : ''}];
 const pickFigs = (main, extra) => { const f = main.filter(x => x[0] || x[3]); for (const x of extra) { if (f.length >= 4) break; if (x[0]) f.push(x); } return f.slice(0, 6); };
 /* meilleurs résultats (pour qui n'a pas gagné) */
 const bestRuns = (ks, n = 5) => ks.filter(k => E.o[k] === O.classified).sort((a, b) => E.f[a] - E.f[b] || E.r[a] - E.r[b]).slice(0, n);
@@ -3286,7 +3300,8 @@ function drawPilot() {
   const lede2 = d.wins ? ` Une victoire tous les ${num(d.starts / d.wins, 1)} départs, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`
     : b0 != null ? ` Meilleure arrivée : ${ordn(E.f[b0])}, ${esc(gpn(R[E.r[b0]]))} ${R[E.r[b0]].season}.` + (d.starts === 1 ? ' Son seul Grand Prix.' : ` ${num(d.starts)} Grands Prix, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`)
     : d.starts === 1 ? ' Un seul Grand Prix, sans arriver au bout.' : ` ${num(d.starts)} Grands Prix, jamais à l'arrivée.`;
-  const figs = pickFigs([[d.wins, 'victoires', `s|d:${di}|f|wins`], [d.poles, 'poles', `s|d:${di}|f|poles`], [d.podiums, 'podiums', `s|d:${di}|f|podiums`], [d.titles, 'titres', `t|drivers|titles|${PILOT}|num||Titres mondiaux`], [d.points, 'points', `s|d:${di}|f|points`], [d.starts, d.starts > 1 ? 'départs' : 'départ', `s|d:${di}|f|starts`, 1]],
+  const figs = pickFigs([fig(d.wins, 'victoires', `s|d:${di}|f|wins`, 0, 'wins', DRT, '--m-wins'), fig(d.poles, 'poles', `s|d:${di}|f|poles`, 0, 'poles', DRT, '--m-pol'), fig(d.podiums, 'podiums', `s|d:${di}|f|podiums`, 0, 'podiums', DRT, '--m-pod'),
+    fig(d.titles, 'titres', `t|drivers|titles|${PILOT}|num||Titres mondiaux`, 0, 'titles', DRT, '--pur'), fig(d.points, 'points', `s|d:${di}|f|points`, 0, 'points', DRT, '--m-pts'), fig(d.starts, d.starts > 1 ? 'départs' : 'départ', `s|d:${di}|f|starts`, 1, 'starts', DRT, '--m-dep')],
     [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [d.best_championship ? ordn(d.best_championship) : null, 'au championnat', `s|d:${di}|f`], [d.seasons, d.seasons > 1 ? 'saisons' : 'saison', `s|d:${di}|f`], [d.laps, 'tours', `t|drivers|laps|${PILOT}|num||Tours parcourus`]]);
   /* écurie affichée : celle d'aujourd'hui s'il court encore, sinon celle où il a le plus couru */
   const lastT = E.t[ent.at(-1)], now = d.last_season === Y1, showT = now ? lastT : mainT, where = now && main.size > 1 ? 'aujourd\'hui chez ' : !now && main.size > 1 ? 'surtout chez ' : '';
@@ -3493,7 +3508,8 @@ function drawTeam() {
     + (c.wins ? `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}, dont ${num(c.winning_drivers)} vainqueur${c.winning_drivers > 1 ? 's' : ''}.`
       : `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}` + (b0 != null ? `, meilleure arrivée : ${ordn(E.f[b0])}, ${esc(gpn(R[E.r[b0]]))} ${R[E.r[b0]].season}.` : ', jamais à l\'arrivée.'));
   $('eh').innerHTML = heroHTML(`${flag(c.nationality) || `<span class="dot" style="background:${col}"></span>`}${esc(fr(c.nationality))}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`, c.name, lede,
-    pickFigs([[c.wins, 'victoires', `s|t:${ti}|f|wins`], [c.poles, 'poles', `s|t:${ti}|f|poles`], [c.podiums, 'podiums', `s|t:${ti}|f|podiums`], [c.one_twos, 'doublés', `t|constructors|one_twos|${TEAM}|num||Doublés`], [c.titles, 'titres', `t|constructors|titles|${TEAM}|num||Titres constructeurs`], [c.races, c.races > 1 ? 'Grands Prix' : 'Grand Prix', `s|t:${ti}|f|gp`, 1]],
+    pickFigs([fig(c.wins, 'victoires', `s|t:${ti}|f|wins`, 0, 'wins', COT, '--m-wins'), fig(c.poles, 'poles', `s|t:${ti}|f|poles`, 0, 'poles', COT, '--m-pol'), fig(c.podiums, 'podiums', `s|t:${ti}|f|podiums`, 0, 'podiums', COT, '--m-pod'),
+    fig(c.one_twos, 'doublés', `t|constructors|one_twos|${TEAM}|num||Doublés`, 0, 'one_twos', COT, '--m-fl'), fig(c.titles, 'titres', `t|constructors|titles|${TEAM}|num||Titres constructeurs`, 0, 'titles', COT, '--pur'), fig(c.races, c.races > 1 ? 'Grands Prix' : 'Grand Prix', `s|t:${ti}|f|gp`, 1, 'races', COT, '--m-dep')],
       [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [c.points, 'points', `s|t:${ti}|f|points`], [c.drivers, c.drivers > 1 ? 'pilotes' : 'pilote', `s|t:${ti}|f`], [c.seasons, c.seasons > 1 ? 'saisons' : 'saison', `s|t:${ti}|f`]]), 't:' + ti);
   runCounts($('eh'));
   /* saison par saison : la mesure la plus parlante qu'elle a (victoires, sinon podiums, sinon points) */
