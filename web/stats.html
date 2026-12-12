@@ -4144,38 +4144,103 @@ ${SEAS.filter(s => s.champion).map(s => `${s.season} ${DR[dIdx[s.champion]]?.nam
 Ce que la personne voit en ce moment : vue « ${VIEW} », sélection du mur : ${selText()}, mesure : ${MEAS[MES].l.toLowerCase()}.`;
 
 /* sans Claude (page ouverte hors de claude.ai) : un moteur local pour les questions simples */
-const LEX = [[/hat ?trick/, 'hat'], [/depuis la pole/, 'pw'], [/domicile/, 'hw'], [/victoire|gagn|vainqueur|remport|succes/, 'wins'], [/pole/, 'poles'], [/podium/, 'podiums'], [/meilleurs? tours?/, 'fl'], [/point/, 'points'], [/abandon/, 'dnf'], [/casse|panne|mecanique/, 'mech'], [/accident|crash/, 'acc'],
+const LEX = [[/hat ?trick/, 'hat'], [/(depuis|partant de|parti de|parti en) la pole/, 'pw'], [/domicile/, 'hw'], [/victoire|gagn|vainqueur|remport|succes/, 'wins'], [/pole/, 'poles'], [/podium/, 'podiums'], [/meilleurs? tours?/, 'fl'], [/point/, 'points'], [/abandon/, 'dnf'], [/casse|panne|mecanique/, 'mech'], [/accident|crash/, 'acc'],
   [/disqualif/, 'dsq'], [/premieres? lignes?/, 'front'], [/remontee/, 'come'], [/tours? (boucle|parcouru)/, 'laps'], [/depart|courses? disputee|grands? prix dispute|combien de (courses|gp|grands prix)/, 'starts'], [/deuxieme|second/, 'p2'], [/troisieme/, 'p3']];
-const LDIM = [[/quelle? (ecurie|equipe|constructeur)|par (ecurie|equipe)/, 'ecurie'], [/quel circuit|ou |par circuit|sur quel/, 'circuit'], [/quelle (saison|annee)|par (saison|annee)|quand/, 'saison'], [/quelle? (nation|pays)|par (nation|pays)/, 'nation_pilote'], [/quel age|par age/, 'age'], [/qui |quel pilote|quels pilotes|classement|top |meilleur|plus de |le plus/, 'pilote']];
+const LDIM = [[/quel(le)?s? (ecurie|equipe|constructeur)|par (ecurie|equipe)/, 'ecurie'], [/quel pays (organise|accueill|a organise|a accueilli)|pays hote|pays organisateur/, 'pays_hote'], [/quel circuit|^ ou |par circuit|sur quel/, 'circuit'], [/quelles? (saison|annee)|par (saison|annee)|quand/, 'saison'], [/quelle? (nation|pays)|par (nation|pays)/, 'nation_pilote'], [/quel age|par age/, 'age'], [/qui |quel pilote|quels pilotes|classement|top |meilleur|plus de |le plus/, 'pilote']];
+/* unité accordée : « 1 victoire », « 2 victoires » */
+const un = (M, v) => { const u = unit(M, false); return Math.abs(v) <= 1 ? u.replace(/(\p{L})s\b/gu, '$1') : u; };
+/* contexte de la dernière question chiffrée, pour les questions de suite */
+let LASTQ = null;
+/* adjectifs de nationalité -> nationalité des données (pilotes, ou écuries si la question parle d'écurie) */
+const ADJ = [[/\bfrancai/, 'French'], [/\ballemand/, 'German'], [/\b(britanni|anglais|ecossais|gallois)/, 'British'], [/\bbresilien/, 'Brazilian'], [/\bitalien/, 'Italian'], [/\bfinlandais/, 'Finnish'],
+  [/\bautrichien/, 'Austrian'], [/\bespagnol/, 'Spanish'], [/\baustralien/, 'Australian'], [/\b(neerlandais|hollandais)/, 'Dutch'], [/\bbelges?\b/, 'Belgian'], [/\bsuisses?\b/, 'Swiss'], [/\bargentin/, 'Argentine'],
+  [/\bamericain/, 'American'], [/\bcanadien/, 'Canadian'], [/\bsuedois/, 'Swedish'], [/\bneo zelandais/, 'New Zealander'], [/\bmexicain/, 'Mexican'], [/\bmonegasque/, 'Monegasque'], [/\bjaponais/, 'Japanese'],
+  [/\bpolonais/, 'Polish'], [/\bcolombien/, 'Colombian'], [/\bdanois/, 'Danish'], [/\brusses?\b/, 'Russian'], [/\bthailandais/, 'Thai'], [/\bchinois/, 'Chinese'], [/\bsud africain/, 'South African'],
+  [/\bportugais/, 'Portuguese'], [/\bvenezuelien/, 'Venezuelan'], [/\birlandais/, 'Irish'], [/\bhongrois/, 'Hungarian'], [/\bindiens?\b/, 'Indian'], [/\bchilien/, 'Chilean'], [/\bmalaisien/, 'Malaysian'],
+  [/\bindonesien/, 'Indonesian'], [/\btcheque/, 'Czech'], [/\buruguayen/, 'Uruguayan']];
+/* prénoms et surnoms courants -> pilote */
+const NICK = {schumi: 'michael_schumacher', lewis: 'hamilton', max: 'max_verstappen', seb: 'vettel', kimi: 'raikkonen', nando: 'alonso', checo: 'perez', mika: 'hakkinen', ayrton: 'senna', charles: 'leclerc', lando: 'norris'};
+const QENT = [['pilotes'], ['ecuries'], ['circuits', 'pays_hotes'], ['nations_pilotes'], ['nations_ecuries'], ['saison_min', 'saison_max']];
 function localAnswer(text) {
   const q = ' ' + nk(text) + ' ', f = {}, found = {d: [], t: [], c: []}, words = q.trim().split(' ');
-  const yrs2 = (q.match(/\b(19[5-9]\d|20[0-2]\d)\b/g) || []).map(Number).filter(y => y >= Y0 && y <= Y1);
+  const decM = q.match(/annees (19|20)?(\d0)\b/), yrs2 = (decM ? [] : (q.match(/\b(19[5-9]\d|20[0-2]\d)\b/g) || [])).map(Number).filter(y => y >= Y0 && y <= Y1);
   for (const dim of ['d', 't', 'c']) for (const x of LOOK[dim].slice().sort((a, b) => b.w - a.w)) { const w = x.n.split(' '), key = dim === 'd' ? w.at(-1) : dim === 't' ? (w[0] === 'team' && w[1] ? w[1] : w[0]) : null;
     const hit = dim === 'c' ? [CI[x.k].city, CI[x.k].id.replaceAll('_', ' ')].map(nk).some(s => s.length >= 3 && q.includes(' ' + s + ' ')) : q.includes(' ' + x.n + ' ') || (key.length >= 4 && words.includes(key));
     if (hit && !found[dim].some(k => (dim === 'd' ? nk(last(DR[k].name)) : '') === key) && found[dim].length < 2) found[dim].push(x.k); }
   { const W = (dim, k) => LOOK[dim][k].w, same = (k, t) => nk(TE[t].name).split(' ').includes(nk(last(DR[k].name))), full = k => q.includes(' ' + nk(DR[k].name) + ' '), d0 = found.d.slice();
     found.d = d0.filter(k => full(k) || !found.t.some(t => same(k, t) && W('t', t) > W('d', k))); found.t = found.t.filter(t => !d0.some(k => same(k, t) && (full(k) || W('d', k) >= W('t', t)))); }
+  for (const w of words) { const id = NICK[w], k = id != null ? dIdx[id] : null; if (k != null && !found.d.includes(k)) { found.d = found.d.filter(x => nk(last(DR[x].name)) !== w); found.d.unshift(k); found.d = found.d.slice(0, 2); } }
+  { const nat = (ADJ.find(([re]) => re.test(q)) || [])[1]; if (nat) { if (/ecurie|equipe|constructeur/.test(q) && TNATS.includes(nat)) f.nations_ecuries = [nat]; else if (NATS.includes(nat)) f.nations_pilotes = [nat]; } }
+  /* pays hôte nommé en français ou en anglais (« au Japon », « Grand Prix d'Italie ») : un seul circuit dans ce pays -> ce circuit, sinon tous ceux du pays */
+  let host = null;
+  if (!found.c.length && !/nation|nationalite/.test(q)) for (const n of CTRY) { const ks = [PAYS[n], n].filter(Boolean).map(nk); if (ks.some(k => k.length >= 3 && q.includes(' ' + k + ' '))) { host = n; break; } }
+  if (host) { const cs = CI.filter(c => c.country === host); if (cs.length === 1) found.c.push(cs[0].i); else f.pays_hotes = [host]; }
+  /* question de suite (« et à Suzuka ? ») : sans mesure ni axe, on reprend ceux de la question précédente */
+  const lead = /^(et|a|au|aux|en|sur|pour|chez|puis|maintenant|dans|avec)$/.test(words[0]), pron = /\b(ses|son|sa|leurs?|il|elle|lui)\b/.test(q);
+  const named = found.d.length || found.t.length || found.c.length || host || yrs2.length || decM || f.nations_pilotes || f.nations_ecuries;
+  const follow = LASTQ && lead && named && words.length <= 8 && !LEX.some(([re]) => re.test(q)) && !LDIM.some(([re]) => re.test(q));
   if (found.d.length) f.pilotes = found.d.map(k => DR[k].id); if (found.t.length) f.ecuries = found.t.map(k => TE[k].id); if (found.c.length) f.circuits = found.c.slice(0, 1).map(k => CI[k].id);
+  /* question de suite ou pronom (« et en 2020 ? », « et ses poles ? ») : on garde les éléments de la question précédente que la nouvelle ne remplace pas */
+  const carry = () => { if (!LASTQ) return; for (const g of QENT) if (!g.some(k => f[k] != null)) g.forEach(k => { if (LASTQ.f[k] != null) f[k] = LASTQ.f[k]; }); };
+
   if (yrs2.length === 1) { f.saison_min = /depuis|a partir/.test(q) ? yrs2[0] : /avant|jusqu/.test(q) ? Y0 : yrs2[0]; f.saison_max = /depuis|a partir/.test(q) ? Y1 : yrs2[0]; } else if (yrs2.length > 1) { f.saison_min = Math.min(...yrs2); f.saison_max = Math.max(...yrs2); }
-  const dec = q.match(/annees (19|20)?(\d0)\b/); if (dec && !yrs2.length) { const y = +(dec[1] || (+dec[2] >= 50 ? '19' : '20')) * 100 + +dec[2]; f.saison_min = y; f.saison_max = y + 9; }
-  const mk = (LEX.find(([re]) => re.test(q)) || [])[1], dimw = (LDIM.find(([re]) => re.test(q)) || [])[1], sel = () => setsText(toSets(f)), act = extra => ({vue: 'mur', filtres: f, mesure: mk || 'wins', ...extra});
+  const dec = decM; if (dec) { const y = +(dec[1] || (+dec[2] >= 50 ? '19' : '20')) * 100 + +dec[2]; f.saison_min = y; f.saison_max = y + 9; }
+  if ((follow || (pron && LASTQ)) && LASTQ) carry();
+  let mk = follow ? LASTQ.mk : (LEX.find(([re]) => re.test(q)) || [])[1], dimw = follow ? LASTQ.dimw : (LDIM.find(([re]) => re.test(q)) || [])[1]; const sel = () => setsText(toSets(f)), act = extra => ({vue: 'mur', filtres: f, mesure: mk || 'wins', ...extra});
+  /* déductions : « combien de courses » sur un lieu = Grands Prix organisés ; pays organisateur ; nationalité seule = classement de cette nationalité */
+  if (mk === 'starts' && !found.d.length && !found.t.length && !f.nations_pilotes && /course|grands? prix| gp /.test(q)) mk = 'gp';
+  if (dimw === 'pays_hote' && !mk) mk = 'gp';
+  if (!dimw && (f.nations_pilotes || f.nations_ecuries) && !found.d.length && !found.t.length) dimw = f.nations_ecuries ? 'ecurie' : 'pilote';
+  LASTQ = {mk: mk || 'wins', dimw, f: {...f}};
+  const place = f.circuits ? [need('c', f.circuits[0], 'Circuit')] : f.pays_hotes ? CI.filter(c => c.country === f.pays_hotes[0]).map(c => c.i) : null;
+  const winners = rs => rs.map(r => { for (let k = rFrom[r.i]; k < rFrom[r.i + 1]; k++) if (E.o[k] === O.classified && E.f[k] === 1) return {txt: `**${DR[E.d[k]].name}** (${TE[E.t[k]].name})`, y: r.season, ci: r.ci}; return null; }).filter(Boolean);
+  /* vainqueur d'une édition précise ou dernier vainqueur d'un lieu */
+  if (place && (mk === 'wins' || /gagne|vainqueur/.test(q)) && !found.d.length && !found.t.length) {
+    const rs = R.filter(r => place.includes(r.ci) && rFrom[r.i + 1] > rFrom[r.i]);
+    if (yrs2.length === 1 && /qui a gagne|vainqueur|gagnant/.test(q)) { const w = winners(rs.filter(r => r.season === yrs2[0])); if (w.length) return {text: w.map(x => `${CI[x.ci].name}, ${x.y} : victoire de ${x.txt}.`).join('\n'), show: act({mesure: 'wins'})}; }
+    if (/dernier|derniere|recemment/.test(q) && rs.length) { const w = winners(rs.slice(-3).reverse()); if (w.length) return {text: `Derniers vainqueurs, ${sel().replace(/^De \d+ à \d+, /, '')} :\n${w.map(x => `- ${x.y} : ${x.txt}`).join('\n')}`, show: act({mesure: 'wins'})}; }
+  }
+  /* classement des titres mondiaux (pilotes, ou constructeurs si la question parle d'écurie) */
+  if (/titre|titres|titre|champion/.test(q) && /plus|meilleur|classement|record|qui a|quel/.test(q) && !found.d.length && !found.t.length && !yrs2.length && !decM && !place) {
+    const team = /ecurie|equipe|constructeur/.test(q), L = (team ? Object.values(cStat) : Object.values(dStat)).filter(x => x.titles > 0).sort((a, b) => b.titles - a.titles).slice(0, 12);
+    const top = L.filter(x => x.titles === L[0].titles), nm = x => `**${x.name}**`;
+    return {text: `${top.length > 1 ? `${top.slice(0, -1).map(nm).join(', ')} et ${nm(top.at(-1))} sont à égalité en tête` : `${nm(L[0])} est en tête`} avec **${L[0].titles}** titres ${team ? 'constructeurs' : 'mondiaux'}.\n${L.slice(top.length).filter((x, i, A) => i < 3 || x.titles === A[2]?.titles).map(x => `- ${x.name} : ${x.titles}`).join('\n')}`, show: {vue: 'records'}}; }
+  /* un lieu seul (« Monaco », « Grand Prix des États-Unis ») : fiche résumée du circuit ou du pays */
+  if (place && !mk && !dimw && !found.d.length && !found.t.length && !yrs2.length && !decM) {
+    const rs = R.filter(r => place.includes(r.ci) && rFrom[r.i + 1] > rFrom[r.i]), last1 = winners(rs.slice(-1))[0], top = runStat({mesure: 'wins', par: 'pilote', filtres: f, limite: 3}).lignes;
+    if (place.length === 1) { const c = CI[place[0]], st = CIT.find(x => x.circuitId === c.id);
+      if (st) return {text: `**${c.name}** (${c.city}, ${PAYS[c.country] || c.country}) : **${st.races}** Grands Prix de ${st.first_season} à ${st.last_season}, ${st.different_winners} vainqueurs différents.\nRoi du circuit : **${DR[dIdx[st.top_driver]]?.name || st.top_driver}** (${st.top_driver_wins} victoires). Écurie la plus victorieuse : **${cStat[st.top_team]?.name || st.top_team}** (${st.top_team_wins}).${last1 ? `\nDernier vainqueur : ${last1.txt} en ${last1.y}.` : ''}`, show: {vue: 'circuit', nom: c.id}}; }
+    const cs = [...new Set(rs.map(r => r.ci))].map(i => [i, rs.filter(r => r.ci === i).length]).sort((a, b) => b[1] - a[1]);
+    return {text: `**${PAYS[f.pays_hotes[0]] || f.pays_hotes[0]}** : **${rs.length}** Grands Prix depuis ${rs[0]?.season}, sur ${cs.length} circuit${cs.length > 1 ? 's' : ''} (${cs.slice(0, 4).map(([i, n]) => `${CI[i].name} ${n}`).join(', ')}${cs.length > 4 ? '…' : ''}).\nLes plus victorieux : ${top.map(l => `${l.nom} ${fmtV(MEAS.wins, l.valeur, false)}`).join(', ')}.${last1 ? `\nDernier vainqueur : ${last1.txt} en ${last1.y}.` : ''}`, show: act({mesure: 'wins'})}; }
+  /* nombre de vainqueurs différents */
+  if (/(combien|nombre) de (pilotes|vainqueurs|gagnants)|vainqueurs differents/.test(q) && (mk === 'wins' || /vainqueur|gagnant|gagne/.test(q))) {
+    const n = withSets(toSets(f), () => { const a = agg('d', 'wins', {ign: 0}); let c = 0; for (let k = 0; k < a.nu.length; k++) if (a.nu[k] > 0) c++; return c; });
+    return {text: `${sel()} : **${num(n)}** pilotes différents ont gagné au moins un Grand Prix.`, show: act({mesure: 'wins'})}; }
+  /* deux écuries citées : comparaison */
+  if (found.t.length === 2 && !found.d.length && !yrs2.length && !place && (!mk || / vs | contre | ou |compar/.test(q))) { const [a, b] = found.t.map(k => cStat[TE[k].id]);
+    return {text: [a, b].map(c => `**${c.name}** : ${c.wins} victoires, ${c.poles} poles, ${c.podiums} podiums, ${c.titles || 0} titre(s) constructeurs en ${c.races} Grands Prix.`).join('\n'), show: act({mesure: mk || 'wins'})}; }
   if (/champion|titre/.test(q) && yrs2.length === 1 && !found.d.length) { const s = seasonOf[yrs2[0]]; if (s?.champion) return {text: `En **${s.season}**, le champion du monde est **${DR[dIdx[s.champion]]?.name}**, avec ${pts(s.champion_points)} points et ${s.champion_wins} victoires en ${s.races} courses${s.constructor_champion ? `. Écurie titrée : **${cStat[s.constructor_champion]?.name}**` : ''}.`, show: {vue: 'saison', saison: s.season}}; }
   if (/titre|champion/.test(q) && found.d.length === 1) { const d = dStat[DR[found.d[0]].id]; return {text: d.titles ? `**${d.name}** compte **${d.titles}** titre${d.titles > 1 ? 's' : ''} mondia${d.titles > 1 ? 'ux' : 'l'} (${String(d.title_years).replaceAll(',', ', ')}).` : `**${d.name}** n'a pas de titre mondial. Son meilleur rang au championnat : ${d.best_championship ? ordn(d.best_championship) : 'non classé'}.`, show: {vue: 'pilote', nom: d.driverId}}; }
   if (found.d.length === 2 && (!mk || / vs | contre | ou |duel|compar/.test(q))) { const r = runFiche({type: 'duel', nom: DR[found.d[0]].id, nom2: DR[found.d[1]].id}), [a, b] = found.d.map(k => DR[k].name);
     return {text: `**${a}** : ${r[a].wins} victoires, ${r[a].poles} poles, ${r[a].podiums} podiums, ${r[a].titles || 0} titre(s) en ${r[a].starts} départs.\n**${b}** : ${r[b].wins} victoires, ${r[b].poles} poles, ${r[b].podiums} podiums, ${r[b].titles || 0} titre(s) en ${r[b].starts} départs.\nSur les **${r.courses_disputees_ensemble}** courses disputées ensemble, ${last(a)} a fini devant ${r['devant_' + last(a)]} fois, ${last(b)} ${r['devant_' + last(b)]} fois.`, show: {vue: 'duel', nom: DR[found.d[0]].id, nom2: DR[found.d[1]].id}}; }
-  if (/record|plus (jeune|vieux|age|long|large|serre)|consecuti|affilee|sans jamais|en une saison|taux de|double|disette|elo/.test(q) && !found.d.length && !found.c.length && !yrs2.length) {
+  if (/record|plus (jeune|vieux|age|long|large|serre)|consecuti|affilee|sans jamais|sans (victoire|gagner|podium|pole)|en une saison|taux de|double|disette|elo/.test(q) && !found.d.length && !found.c.length && !yrs2.length) {
     const tk = words.filter(w => w.length > 3 && !['record', 'records', 'quel', 'quelle', 'quels', 'plus', 'pour', 'dans', 'avec', 'pilote', 'pilotes', 'histoire'].includes(w)).map(w => w.slice(0, 6)), team = /equipe|ecurie/.test(q); let best = null, bs = 0;
     for (const r of S.records) { const lab = nk(r.label), sc = tk.filter(t => lab.includes(t)).length + ((r.group === 'Équipes' || lab.includes('equipe')) === team ? .5 : 0); if (sc > bs) { bs = sc; best = r; } }
     if (best && bs >= 1) return {text: `**${best.label}**\n${recRows(best, 5).map(l => '- ' + l).join('\n')}`, show: {vue: 'records'}}; }
-  if (!mk && !dimw && found.d.length === 1 && !yrs2.length && !found.c.length) { const d = dStat[DR[found.d[0]].id]; return {text: `**${d.name}** (${fr(d.nationality)}, ${d.first_season} à ${d.last_season}) : **${d.wins}** victoires, ${d.poles} poles, ${d.podiums} podiums et ${pts(d.points)} points en ${d.starts} départs${d.titles ? `, ${d.titles} titre${d.titles > 1 ? 's' : ''}` : ''}.`, show: {vue: 'pilote', nom: d.driverId}}; }
-  if (!mk && !dimw && found.t.length === 1 && !yrs2.length) { const c = cStat[TE[found.t[0]].id]; return {text: `**${c.name}** (${c.first_season} à ${c.last_season}) : **${c.wins}** victoires, ${c.poles} poles, ${c.podiums} podiums en ${c.races} Grands Prix${c.titles ? `, ${c.titles} titre${c.titles > 1 ? 's' : ''} constructeurs` : ''}.`, show: {vue: 'ecurie', nom: c.constructorId}}; }
+  if (!mk && !dimw && found.d.length === 1 && !found.t.length && !yrs2.length && !found.c.length) { const d = dStat[DR[found.d[0]].id]; return {text: `**${d.name}** (${fr(d.nationality)}, ${d.first_season} à ${d.last_season}) : **${d.wins}** victoires, ${d.poles} poles, ${d.podiums} podiums et ${pts(d.points)} points en ${d.starts} départs${d.titles ? `, ${d.titles} titre${d.titles > 1 ? 's' : ''}` : ''}.`, show: {vue: 'pilote', nom: d.driverId}}; }
+  if (!mk && !dimw && found.t.length === 1 && !found.d.length && !yrs2.length && !place) { const c = cStat[TE[found.t[0]].id]; return {text: `**${c.name}** (${c.first_season} à ${c.last_season}) : **${c.wins}** victoires, ${c.poles} poles, ${c.podiums} podiums en ${c.races} Grands Prix${c.titles ? `, ${c.titles} titre${c.titles > 1 ? 's' : ''} constructeurs` : ''}.`, show: {vue: 'ecurie', nom: c.constructorId}}; }
   if (!mk && !dimw && yrs2.length === 1 && !found.d.length && !found.t.length && !found.c.length) { const s = seasonOf[yrs2[0]]; if (s) return {text: `**${s.season}** : ${s.races} courses, ${s.different_winners} vainqueurs différents. Champion : **${DR[dIdx[s.champion]]?.name || 'n.d.'}** (${s.champion_wins} victoires)${s.constructor_champion ? `, écurie titrée : ${cStat[s.constructor_champion]?.name}` : ''}.`, show: {vue: 'saison', saison: s.season}}; }
   if (!mk && !dimw && !found.d.length && !found.t.length && !found.c.length && !yrs2.length) return null;
   const m = mk || 'wins', M = MEAS[m];
-  if (dimw && !(dimw === 'pilote' && found.d.length)) { const r = runStat({mesure: m, par: dimw, filtres: f, limite: 5}); if (!r.lignes.length) return {text: `Aucun résultat pour « ${M.l.toLowerCase()} » sur cette sélection (${sel()}).`};
-    return {text: `${sel()}, **${r.lignes[0].nom}** arrive en tête avec **${fmtV(M, r.lignes[0].valeur, false)}** ${unit(M, false)}.\n${r.lignes.slice(1).map((l, i) => `- ${i + 2}. ${l.nom} : ${fmtV(M, l.valeur, false)}`).join('\n')}`, show: act()}; }
+  LASTQ = {mk: m, dimw, f: {...f}};
+  if (dimw && !(dimw === 'pilote' && found.d.length)) { const r = runStat({mesure: m, par: dimw, filtres: f, limite: 6}); if (!r.lignes.length) return {text: `Aucun résultat pour « ${M.l.toLowerCase()} » sur cette sélection (${sel()}).`};
+    const L = r.lignes, top = L.filter(l => l.valeur === L[0].valeur), v0 = `**${fmtV(M, L[0].valeur, false)}** ${un(M, L[0].valeur)}`;
+    const head = top.length > 1 ? `${top.slice(0, -1).map(l => `**${l.nom}**`).join(', ')} et **${top.at(-1).nom}** sont à égalité en tête avec ${v0}` : `**${L[0].nom}** arrive en tête avec ${v0}`;
+    if (L[0].valeur === 0) return {text: `Aucun résultat pour « ${M.l.toLowerCase()} » sur cette sélection (${sel()}).`};
+    const rest = L.slice(top.length, 5).filter(l => l.valeur !== 0); let rk = top.length;
+    return {text: `${sel()} : ${head}.${rest.length ? '\n' + rest.map((l, i) => { if (i === 0 || l.valeur !== rest[i - 1].valeur) rk = top.length + i + 1; return `- ${rk}. ${l.nom} : ${fmtV(M, l.valeur, false)}`; }).join('\n') : ''}`, show: act()}; }
   const r = runStat({mesure: m, filtres: f});
-  return {text: `${sel()} : **${fmtV(M, r.total, false)}** ${unit(M, false)}${r.departs && !M.st ? ` en ${num(r.departs)} départs` : ''}.`, show: act()};
+  return {text: `${sel()} : **${fmtV(M, r.total, false)}** ${un(M, r.total)}${r.departs && !M.st && !M.race ? ` en ${num(r.departs)} départs` : ''}.`, show: act()};
 }
 
 /* interface */
@@ -4194,7 +4259,7 @@ async function ask(text) {
   chatEl.classList.add('busy');
   const done = (html, show) => { chatEl.classList.remove('busy'); out.classList.remove('wait'); out.innerHTML = html + (show ? `<button class="lnk" data-show="${esc(JSON.stringify(show))}">Voir à l'écran</button>` : ''); logEl.scrollTop = logEl.scrollHeight; };
   const local = () => { let r = null; try { r = localAnswer(text); } catch (e) { r = {text: e.message}; }
-    done(md(r ? r.text : 'Je n\'ai pas compris la question. Citez un pilote, une écurie, un circuit ou une saison, et ce que vous cherchez : victoires, poles, podiums, points, abandons, titres, records.'), r?.show); };
+    done(md(r ? r.text : 'Je n\'ai pas trouvé de quoi répondre. Nommez un pilote, une écurie, un circuit, un pays ou une saison, avec ce que vous cherchez. Par exemple : « Qui a le plus gagné au Japon ? », « Poles de Senna à Monaco », « Champion 1988 ».'), r?.show); };
   if (!SAMPLE) return setTimeout(local, 260);
   const ctl = new AbortController(); BUSY = ctl; $('csend').textContent = 'Arrêter'; TURNS.push({role: 'user', content: text}); if (TURNS.length > 16) TURNS = TURNS.slice(-16); while (TURNS[0]?.role !== 'user') TURNS.shift();
   chatStep = t => { if (out.classList.contains('wait')) step.textContent = t; };
