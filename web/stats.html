@@ -1611,6 +1611,19 @@ b,strong{font-weight:600}
 #dst small,#drt small{color:var(--mut);font-size:11.5px;margin-left:4px}
 @media(max-width:600px){.mls{grid-template-columns:1fr 1fr;gap:20px 16px}.mls .my{font-size:20px}.did{grid-template-columns:1fr minmax(70px,.8fr) 1fr;gap:8px;font-size:12.5px}.did .k{font-size:10.5px}}
 .pho .phl{width:100%;aspect-ratio:4/5;border-radius:14px;background:var(--soft)}
+/* contrôle des photos (?photos) */
+.phck{position:fixed;inset:0;z-index:90;overflow:auto;padding:32px clamp(16px,4vw,56px);background:var(--bg);color:var(--ink)}
+.phck h1{font:600 28px var(--fd,var(--f));margin:0 0 6px}.phck>p{color:var(--mut);margin:0 0 22px;max-width:80ch}
+.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+.phg figure{margin:0}.phg img,.phg .phl{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:12px;background:var(--soft)}
+.phg figcaption{display:grid;gap:2px;margin-top:8px;font-size:13px}.phg figcaption span{font-size:12px;color:var(--mut)}.phg figcaption span.ok{color:var(--grn)}
+.phg small{font-size:10.5px;color:var(--mut);overflow-wrap:anywhere}
+
+.phr{display:grid;gap:14px}.prow{display:grid;grid-template-columns:130px repeat(6,minmax(0,120px));gap:10px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.prow .pn{display:grid;gap:3px;font-size:13px}.prow .pn small{color:var(--mut);font-size:11px}
+.prow figure{margin:0;position:relative}.prow img,.prow .phl{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:10px;background:var(--soft)}
+.prow .n{position:absolute;top:6px;left:6px;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.72);color:#fff;font:600 12px var(--f)}
+.prow small{display:block;margin-top:4px;font-size:10px;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -3429,14 +3442,17 @@ function pickRacePhoto(pages, name) {
     const w = ii.width || 1, h = ii.height || 1; if (w > h * 1.5 || Math.min(w, h) < 300) continue;       /* les plans très larges montrent surtout la voiture */
     const y = +(t.match(/\b(19[5-9]\d|20[0-4]\d)\b/) || [])[1] || 0;
     const sc = 3 + (h > w * 1.05 ? 1.5 : 0) + (/cropped|portrait/i.test(t) ? 1.5 : 0) + (/podium|winner|suit|overall|paddock|parade|grid/i.test(t) ? 1 : 0) + (p.src === 'page' ? .5 : 0) + (y ? Math.max(0, 1 - (now - y) / 25) : 0);
-    if (sc > bs) { bs = sc; best = {src, page: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_')).replace(/%3A/i, ':')}; } }
+    if (sc > bs) { bs = sc; best = {kind: 'course', file: t.replace(/^File:/, ''), src, page: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_')).replace(/%3A/i, ':')}; } }
   return best;
 }
 const PH_Q = 'format=json&origin=*&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=480';
 async function phPages(url, tag) { try { const r = await fetch(url); if (!r.ok) return null; return Object.values((await r.json()).query?.pages || {}).map(p => ({...p, src: tag})); } catch { return null; } }
-async function photoOf(title, name) {
+/* photo choisie et vérifiée à la main (PHOTO_PICK, fichier photopick.js) : prioritaire, sans recherche dans le navigateur */
+const pickedPhoto = id => { const p = typeof PHOTO_PICK !== 'undefined' && PHOTO_PICK[id]; return p ? {kind: 'choisie', src: p[0], file: p[1], x: p[2] ?? 50, page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p[1].replace(/ /g, '_'))} : null; };
+async function photoOf(title, name, id) {
+  const pk = id && pickedPhoto(id); if (pk) return pk;
   if (PHOTOS.has(title)) return PHOTOS.get(title);
-  const ck = 'jambar-photo2:' + title; try { const c = JSON.parse(localStorage.getItem(ck) || 'null'); if (c && Date.now() - c.at < 6048e5) { PHOTOS.set(title, c.v); return c.v; } } catch {}
+  const ck = 'jambar-photo3:' + title; try { const c = JSON.parse(localStorage.getItem(ck) || 'null'); if (c && Date.now() - c.at < 6048e5) { PHOTOS.set(title, c.v); return c.v; } } catch {}
   const nm = name || title.replace(/_/g, ' ').replace(/\s*\(.*\)$/, '');
   const sum = fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title)).catch(() => null);
   const [a, b] = await Promise.all([
@@ -3444,17 +3460,17 @@ async function photoOf(title, name) {
     phPages(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=50&${PH_Q}&gsrsearch=${encodeURIComponent(`"${nm}" filetype:bitmap`)}`, 'commons')]);
   let out = pickRacePhoto([...(a || []), ...(b || [])], nm), ok = !!(a || b);
   if (!out) try { const r = await sum; if (!r) throw 0;
-    if (r.ok) { const j = await r.json(), src = String(j.thumbnail?.source || ''), m = src.match(COMMONS); if (m) out = {src, page: 'https://commons.wikimedia.org/wiki/File:' + m[1]}; } else ok = ok && r.status === 404; } catch { ok = false; }
+    if (r.ok) { const j = await r.json(), src = String(j.thumbnail?.source || ''), m = src.match(COMMONS); if (m) out = {kind: 'principale', file: decodeURIComponent(m[1]).replace(/_/g, ' '), src, page: 'https://commons.wikimedia.org/wiki/File:' + m[1]}; } else ok = ok && r.status === 404; } catch { ok = false; }
   PHOTOS.set(title, out); if (ok) try { localStorage.setItem(ck, JSON.stringify({at: Date.now(), v: out})); } catch {}
   return out;
 }
 function drawPhoto(di, name, id = 'pho', ok = () => dIdx[PILOT] === di) {
-  const fig = $(id), w = DR[di].wiki; if (!fig) return; if (!w) { fig.hidden = true; return; }
+  const fig = $(id), w = DR[di].wiki, pk = pickedPhoto(DR[di].id); if (!fig) return; if (!w && !pk) { fig.hidden = true; return; }
   /* place réservée pendant la recherche : la page ne bouge pas quand la photo arrive */
   if (!PHOTOS.has(w) || PHOTOS.get(w)) { fig.innerHTML = '<div class="phl"></div>'; fig.hidden = false; }
-  photoOf(w, DR[di].name).then(ph => { if (!fig.isConnected || !ok()) return; if (!ph) { fig.hidden = true; fig.innerHTML = ''; return; }
+  photoOf(w, DR[di].name, DR[di].id).then(ph => { if (!fig.isConnected || !ok()) return; if (!ph) { fig.hidden = true; fig.innerHTML = ''; return; }
     /* l'image est chargée avant de remplacer la place réservée */
-    const img = new Image(); img.alt = name; img.referrerPolicy = 'no-referrer';
+    const img = new Image(); img.alt = name; img.referrerPolicy = 'no-referrer'; if (ph.x != null) img.style.objectPosition = `${ph.x}% 18%`;
     img.onerror = () => { if (ok()) { fig.hidden = true; fig.innerHTML = ''; } };
     img.onload = () => { if (!fig.isConnected || !ok()) return; fig.innerHTML = `<figcaption><a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a></figcaption>`; fig.prepend(img); fig.hidden = false;
       if (typeof motionOK === 'function' && motionOK()) img.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'}); };
@@ -3860,6 +3876,24 @@ addEventListener('keydown', e => {
   }
   if (VIEW === 'saison' && !typing) { if (e.key === 'ArrowLeft') stepSeason(-1); if (e.key === 'ArrowRight') stepSeason(1); }
 });
+
+/* contrôle des photos (stats.html?photos) : pour la grille actuelle et les champions, la photo affichée et cinq candidates de Wikimedia Commons, numérotées */
+const phScore = (t, w, h) => { const ft = fold(t); return (raceRe().test(ft) ? 3 : 0) + (h > w * 1.05 ? 2 : 0) + (/crop/.test(ft) ? 2 : 0) - (/\b(mp4|w\d\d|rb\d+|sf\d+|fw\d+|vf-?\d+|amr\d+|mcl\d+)\b/i.test(t) ? 3 : 0) - 2 * (t.match(/&|\band\b|\+|,|\bvs\b/gi) || []).length; };
+async function photoCheck() {
+  const ids = new Set([...DRT.filter(d => d.last_season === Y1).map(d => d.driverId), ...DRT.filter(d => d.titles > 0).map(d => d.driverId)]);
+  const L = DRT.filter(d => ids.has(d.driverId)).sort((a, b) => (b.last_season === Y1) - (a.last_season === Y1) || (b.titles || 0) - (a.titles || 0) || b.wins - a.wins);
+  const box = document.createElement('section'); box.className = 'phck';
+  box.innerHTML = `<h1>Photos des pilotes</h1><p>${L.length} pilotes : la grille ${Y1}, puis les champions. À gauche, la photo affichée aujourd'hui ; ensuite, les photos candidates de Wikimedia Commons, numérotées.</p><div class="phr"></div>`;
+  document.body.append(box); const g = box.querySelector('.phr');
+  const cell = (src, n, t, x) => `<figure><span class="n">${n}</span>${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy"${x != null ? ` style="object-position:${x}% 18%"` : ''}>` : '<div class="phl"></div>'}<small>${esc(t || '')}</small></figure>`;
+  for (const d of L) { const row = document.createElement('div'); row.className = 'prow'; g.append(row);
+    const cur = await photoOf(DR[dIdx[d.driverId]]?.wiki || '', d.name, d.driverId), key = fold(last(d.name)).replace(/[^a-z]/g, '');
+    let C = []; try { const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=60&${PH_Q}&gsrsearch=${encodeURIComponent(`"${d.name}" filetype:bitmap`)}`);
+      if (r.ok) C = Object.values((await r.json()).query?.pages || {}).map(p => ({t: String(p.title).replace(/^File:/, ''), ii: p.imageinfo?.[0]})).filter(c => c.ii && COMMONS.test(c.ii.thumburl || '') && !PH_SKIP.test(c.t) && fold(c.t).replace(/[^a-z]/g, '').includes(key) && Math.min(c.ii.width, c.ii.height) >= 250)
+        .map(c => ({...c, sc: phScore(c.t, c.ii.width, c.ii.height)})).sort((a, b) => b.sc - a.sc).slice(0, 5); } catch {}
+    row.innerHTML = `<div class="pn"><b>${esc(d.name)}</b><small>${esc(d.driverId)}</small></div>` + cell(cur?.src, 'Actuelle', cur ? `${cur.kind} : ${cur.file || ''}` : 'aucune', cur?.x) + C.map((c, i) => cell(c.ii.thumburl, i + 1, c.t)).join('');
+    await new Promise(r => setTimeout(r, 250)); }
+}
 /* ---------- repères des fiches : calculs partagés par les pages et par le copilote ---------- */
 const dFr = s => new Date(s).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}).replace(/^1 /, '1er ');
 const andJoin = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' et ' + L.at(-1) : L[0] || '';
@@ -3985,6 +4019,8 @@ function duelCommon(i1, i2) {
   return {races: L, A, B, mates, mt: [...mt].map(([t, ys]) => [t, [...ys].sort((a, b) => a - b)]), seas};
 }
 const milesHTML = M => M.map(m => `<li style="--c:var(${m.c})">${m.ins ? `<button data-ins="${esc(m.ins)}">` : '<div>'}<span class="my">${m.y}</span><span class="ml">${esc(m.l)}</span><span class="mt">${esc(m.t)}</span>${m.ins ? '</button>' : '</div>'}</li>`).join('');
+/* photos des pilotes choisies et vérifiées à l'œil sur Wikimedia Commons : vignette, nom du fichier, cadrage horizontal (%) */
+const PHOTO_PICK = {"hamilton": ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg/500px-Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg","Lewis Hamilton 2022 São Paulo Grand Prix (52498120773) (cropped).jpg",50],"max_verstappen": ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Max_Verstappen_2017_Malaysia_3_%28cropped%29.jpg/500px-Max_Verstappen_2017_Malaysia_3_%28cropped%29.jpg","Max Verstappen 2017 Malaysia 3 (cropped).jpg",50],"alonso": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/AlonsoCanada2011.jpg/500px-AlonsoCanada2011.jpg","AlonsoCanada2011.jpg",50],"norris": ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/FIA_F1_Austria_2021_Post_Qualifying_Scene_Lando_Norris_2_%28cropped%29.jpg/500px-FIA_F1_Austria_2021_Post_Qualifying_Scene_Lando_Norris_2_%28cropped%29.jpg","FIA F1 Austria 2021 Post Qualifying Scene Lando Norris 2 (cropped).jpg",50],"hadjar": ["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Isack_Hadjar_2022_%28cropped%29.JPG/500px-Isack_Hadjar_2022_%28cropped%29.JPG","Isack Hadjar 2022 (cropped).JPG",50],"hakkinen": ["https://upload.wikimedia.org/wikipedia/commons/0/0a/Mika_Hakkinen_DTM_Norisring_2009_%28cropped%29.jpg","Mika Hakkinen DTM Norisring 2009 (cropped).jpg",50]};
 
 /* ---------- circuits en 3D : un vrai tour mesuré sur la voiture, à parcourir ---------- */
 const T3 = (() => {
@@ -5623,6 +5659,7 @@ let rt, lw = innerWidth; addEventListener('resize', () => { if (innerWidth === l
 window.__atlas = {FIL, DIM, MEAS, agg, value, refresh, streaks, DR, TE, PANELS: () => PANELS, all: showAll, show: k => { const p = PANELS.find(q => q.g && slotKinds(q.g).includes(k)); if (!p) return null; if (p.k !== k) { setKind(p, k); drawPanel(p); } return p.el; }, set: (m, r) => { MES = m; RATE = !!r; refresh(); }};
 show();
 setTimeout(intro, 450);
+if (/[?&]photos\b/.test(location.search)) photoCheck();
 }
 </script>
 </body>
