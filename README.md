@@ -21,19 +21,24 @@
 
 </div>
 
-## Sous le capot
+## La démarche
 
-**Une collecte qui ne ment pas.** L'historique complet vient d'une API limitée à environ 500 requêtes par heure : reprises automatiques, et une réponse incomplète n'est jamais écrite. Sept schémas pandera valident chaque table avant le passage en Parquet.
+| Étape | Ce qui a été fait |
+|---|---|
+| **Collecte** | Historique 1950-2026 depuis une API plafonnée à ~500 requêtes/h : pagination, reprises sur erreur, écriture tout ou rien. Télémétrie FastF1 pour 26 circuits. |
+| **Qualité** | 7 schémas pandera (types, plages, unicité des clés) avant l'écriture en Parquet. 74 tests unitaires, intégration continue sur Python 3.12 et 3.13. |
+| **Validation** | 268 contrôles contre les références officielles : [264 exacts](docs/stats_verification.md), 4 écarts d'un ou deux départs, dus à une ambiguïté de la source et documentés. |
+| **Biais traités** | Barème de points unique pour comparer les époques. Casses mécaniques retirées des duels entre coéquipiers (aléa non imputable au pilote). Indianapolis 500 exclue des duels (engagés indépendants regroupés par châssis). Séries incomplètes signalées : meilleurs tours depuis 2004, qualifications depuis 2003. |
+| **Modèles** | Elo par confrontations deux à deux à chaque course (K = 6) : il note le couple pilote et voiture, et il est présenté comme tel. Pic de carrière en fenêtre glissante de 3 saisons, 15 départs minimum. |
+| **Restitution** | Agrégations croisées dans le navigateur sur 26 037 résultats stockés en colonnes typées, moins de 2 ms par filtre. Télémétrie rééchantillonnée tous les 10 m et rendue en 3D. Assistant qui interroge les fonctions de calcul : aucun chiffre n'est généré par le modèle de langage. |
 
-**Des chiffres audités.** 268 contrôles contre les sources officielles (champions, records, bilans de carrière) : 264 exacts, 4 à deux départs près, expliqués dans [le rapport](docs/stats_verification.md). Les règles métier sont écrites et testées : pole, voitures partagées des années 50, écuries regroupées par châssis.
+## Ce que disent les données
 
-**Un moteur d'analyse dans le navigateur.** Les 26 037 résultats tiennent en colonnes typées. Chaque clic croise pilote, écurie, circuit, nation et saison, puis recalcule tout en moins de 2 ms, sans serveur.
+- **La fiabilité a changé le sport.** Près d'un engagé sur deux abandonnait dans les années 1950 (48 % en moyenne par saison), contre 12,5 % dans les années 2020.
+- **La pole compte de plus en plus.** 38 % des victoires partaient de la pole entre 1950 et 1979, 53 % depuis 2010.
+- **À barème égal, Fangio reste au sommet.** Meilleur pic sur trois saisons : Fangio 1954-1956 (20,7 points par course), devant Verstappen 2021-2023 (20,4) et Hamilton 2018-2020 (19,9).
 
-**De la télémétrie en 3D.** Pour 26 circuits, un vrai tour mesuré sur la voiture : vitesse, freinage, rapports et relief, rééchantillonnés tous les 10 m. Le tour est choisi automatiquement : le plus rapide du week-end, chrono validé, tracé qui se referme. Le rendu 3D est fait main, en Canvas 2D.
-
-**Comparer les époques.** Classement Elo course par course, points ramenés au barème actuel, meilleur pic de chaque pilote sur trois saisons, duels entre coéquipiers sans les courses perdues sur casse mécanique.
-
-**Un assistant.** On pose sa question en français, la réponse est calculée par les fonctions du site : aucun chiffre inventé.
+**Outils** : Python, pandas, pandera, Parquet, FastF1, pytest, GitHub Actions, JavaScript, Canvas.
 
 ## La pipeline
 
@@ -64,4 +69,6 @@ Résultats : [Jolpica](https://github.com/jolpica/jolpica-f1). Télémétrie : [
 
 Limites : la 3D couvre les circuits courus en 2021 et 2022 (seules mesures en accès libre) ; meilleurs tours comptés depuis 2004, qualifications depuis 2003, arrêts au stand depuis 2012.
 
-MIT, voir [LICENSE](LICENSE).
+---
+
+Conçu et réalisé de bout en bout par [Mamadou Lamine Diamban](https://github.com/MamadouLamineDiamban), de la collecte des données jusqu'au site. Licence MIT.

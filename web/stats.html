@@ -7,14 +7,14 @@
 <meta name="claude:search" content="JAMBAR F1, statistiques de Formule 1 de 1950 à 2026. Des graphiques liés où chaque clic filtre et détaille : pilotes, écuries, saisons, circuits, records, carte du monde et tracés. On peut aussi poser une question en français et obtenir la réponse calculée sur les données. Thème sombre, tons sobres.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,100..900&display=swap">
 <style>
 :root{color-scheme:dark;
   --bg:light-dark(#EFF3F8,#161E2B);--pan:light-dark(#FBFDFF,#202A3A);--ink:light-dark(#101A28,#F0F4FA);--mut:light-dark(#465568,#BCC8D8);
   --hair:color-mix(in srgb,var(--ink) 17%,transparent);--soft:color-mix(in srgb,var(--ink) 8%,transparent);
   --acc:light-dark(#0B72B9,#38A4EC);--red:light-dark(#B3362E,#DE6A62);--pur:light-dark(#86690C,#E6CC7E);--grn:light-dark(#5B7F2B,#A9C97C);--yel:color-mix(in srgb,var(--acc) 60%,var(--ink));--blu:light-dark(#3D6A9E,#7FA3CF);--amb:light-dark(#8A6A1F,#C8B48A);
   --s0:var(--acc);--s1:var(--pur);--s2:var(--blu);--s3:var(--grn);--paper:var(--bg);
-  --f:'Sora','Inter',system-ui,sans-serif;--lab:'Sora','Inter',system-ui,sans-serif;--fd:'Sora','Inter',system-ui,sans-serif;--ts:.78;
+  --f:'Saira','Inter',system-ui,sans-serif;--lab:'Saira','Inter',system-ui,sans-serif;--fd:'Saira','Inter',system-ui,sans-serif;--ts:.94;--fst:110%;
   --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.077 20.4%,1.121,1.149 24.3%,1.159,1.163 27%,1.154,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=auto]{color-scheme:light dark}
@@ -1326,12 +1326,9 @@ nav,.fnav{position:relative}
 /* r29 : un style net et aéré. Une seule linéale serrée, grands titres droits, un mot en serif italique, formes rondes, surfaces douces sans bordure */
 html{letter-spacing:0}
 b,strong{font-weight:600}
-.top{position:relative;z-index:5;margin-top:14px;padding:7px 10px 7px 20px;border-radius:99px;background:color-mix(in srgb,var(--pan) 82%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 14px 34px -18px rgba(0,0,0,.35)}
 .logo{gap:10px;font:700 17px/1 var(--f);letter-spacing:-.035em}
 .lights{gap:4px}.lights i{width:5px;height:5px;border-radius:50%}
 .logo em{margin-left:0;padding:3px 8px;font-size:12px;font-weight:600;letter-spacing:0;border-radius:99px}
-.tab{padding:8px 15px;font:500 13.5px/1.2 var(--f)}
-.tool{font:500 13px/1.2 var(--f);padding:6px 10px}
 .tool kbd{font:500 11px var(--f);border-radius:6px}
 .fnav a,.tabs button{font:500 13px/1.2 var(--f)}
 .fnav .sn{font:500 13px/1.2 var(--f);letter-spacing:0;text-transform:none}
@@ -1356,7 +1353,7 @@ b,strong{font-weight:600}
 .search{border-radius:99px;padding-inline:20px}
 .cbl{border-radius:20px}
 .tkl,.sub{letter-spacing:0}
-@media(max-width:760px){.top{border-radius:22px;padding:8px 12px}.ins{top:0;right:0;bottom:0;border-radius:0}.t{font-size:calc(clamp(38px,11vw,60px)*var(--ts,1))}}
+@media(max-width:760px){.ins{top:0;right:0;bottom:0;border-radius:0}.t{font-size:calc(clamp(38px,11vw,60px)*var(--ts,1))}}
 .mq{border-radius:16px;padding:8px 18px 9px 16px}
 .mq b{letter-spacing:-.03em}.mq small{font:500 12px/1 var(--f)}
 .pod i{border-radius:12px 12px 0 0}
@@ -1364,15 +1361,37 @@ b,strong{font-weight:600}
 .deck .lede b,.deck .lede .nmb{font-weight:700}
 .rtop b,.figs b,.big b,.hk b,.gls b{font-variant-numeric:normal}
 .rnav button{font:500 13.5px/1.2 var(--f)}
-.t,.deck .lede,.big b,.figs b,.rtop b,.hk b,.rgroup h2,.ins h2,.logo,.glt h4,.mq b,.sec h3{font-family:var(--fd,var(--f))}
+.t,.deck .lede,.big b,.figs b,.rtop b,.hk b,.rgroup h2,.ins h2,.logo,.glt h4,.mq b,.sec h3{font-family:var(--fd,var(--f));font-stretch:var(--fst,100%)}
 .sgm.fnt{flex-wrap:wrap}.sgm.fnt button{font-size:13px}
 .glb{height:560px;min-height:520px}
 .glx{right:0;top:50%;bottom:auto;translate:0 -50%;padding:16px 18px 18px;border-radius:24px;background:color-mix(in srgb,var(--pan) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 24px 60px -24px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,var(--ink) 9%,transparent)}
 .glb.zm .glx{top:50%;bottom:auto;padding:16px 18px 18px;border-radius:24px;width:290px;background:color-mix(in srgb,var(--pan) 84%,transparent)}
 @media(max-width:900px){.glx,.glb.zm .glx{translate:none;top:auto}}
-:root[data-font=sora],:root[data-font=large],:root:not([data-font]){letter-spacing:-.022em}
-:root[data-font=sora] .rw .nm,:root[data-font=large] .rw .nm,:root:not([data-font]) .rw .nm{font-size:14px;letter-spacing:-.03em}
 .deck .lede{text-wrap:balance;max-width:17em}
+
+/* r30 : le menu est une piste de chronométrage. Les entrées sont des secteurs numérotés posés sur la ligne du bas ;
+   la page ouverte est le secteur allumé, et le repère (la voiture) y glisse d'une page à l'autre */
+.top{position:relative;z-index:5;display:flex;align-items:stretch;gap:12px 32px;margin:0;padding:0;min-height:68px;background:none;border-radius:0;box-shadow:inset 0 -1px 0 var(--hair)}
+.top .logo{align-self:center}
+#nav{position:relative;align-self:stretch;display:flex;align-items:stretch;gap:0;margin-left:auto;counter-reset:sec;overflow:visible}
+#nav .tab{position:relative;display:flex;align-items:center;gap:10px;padding:0 22px;font:500 14.5px/1 var(--f);letter-spacing:0;text-transform:none;color:var(--mut);background:none;border-radius:0;box-shadow:inset 1px 0 0 color-mix(in srgb,var(--ink) 9%,transparent);transition:color .25s}
+#nav .tab:first-of-type{box-shadow:none}
+#nav .tab::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);font:500 11px/1 var(--f);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--mut) 70%,transparent);transition:color .25s}
+#nav .tab:hover{color:var(--ink)}
+#nav .tab[aria-current]{color:var(--ink);font-weight:600;background:none}
+#nav .tab[aria-current]::before{color:var(--acc)}
+#nav .tab.off{opacity:.5;cursor:default}
+#nav .tab small{margin-left:-2px;font:500 10.5px/1 var(--f);letter-spacing:0;text-transform:none;color:var(--mut)}
+.ng{top:auto;bottom:0;height:2px;background:var(--acc);border-radius:0;clip-path:none;opacity:0}
+.ng::after{content:'';position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--bg)}
+.tool{align-self:center;display:grid;place-items:center;grid-auto-flow:column;gap:8px;height:38px;min-width:38px;padding:0 10px;border-radius:99px;font:500 12px var(--f);letter-spacing:0;text-transform:none;color:var(--mut);transition:color .2s,background .2s}
+.tool:hover,.tool[aria-expanded=true]{color:var(--ink);background:var(--soft)}
+.tool svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.tool kbd{font:500 11px var(--f);padding:3px 6px;border-radius:6px;background:var(--soft);color:var(--mut)}
+#kb{margin-left:8px}
+.fnav{margin-top:16px}
+@media(max-width:1180px){#nav .tab{padding:0 14px}.tool kbd{display:none}}
+@media(max-width:760px){.top{min-height:0;flex-wrap:wrap;padding-top:10px;gap:4px 8px}#kb{margin-left:auto}#nav{order:3;width:100%;margin-left:0;min-height:48px;overflow-x:auto}#nav .tab{padding:0 12px;font-size:13.5px}.ng::after{display:none}}
 </style>
 </head>
 <body>
@@ -1386,8 +1405,8 @@ b,strong{font-weight:600}
       <a class="tab" href="#records">Records</a>
       <span class="tab off" id="raceLink" aria-disabled="true">Une course<small>Bientôt</small></span>
     </nav>
-    <button class="tool" id="kb">Chercher<kbd>Ctrl K</kbd></button>
-    <button class="tool" id="th" aria-controls="set" aria-expanded="false">Réglages</button>
+    <button class="tool" id="kb" aria-label="Chercher" title="Chercher (Ctrl K)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg><kbd>Ctrl K</kbd></button>
+    <button class="tool" id="th" aria-controls="set" aria-expanded="false" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg></button>
   </header>
 
   <nav class="fnav" id="fnav" aria-label="Fiches" hidden><i class="fg" id="fg" aria-hidden="true"></i><span class="sn">Fiches</span><a href="#pilote">Pilotes</a><a href="#equipe">Écuries</a><a href="#circuit">Circuits</a><a href="#saison">Saisons</a><a href="#duel">Duel</a></nav>
@@ -3905,8 +3924,8 @@ window.__chat = {TOOLS, RULES, localAnswer, ask, runShow, use: fn => { SAMPLE = 
 const ACCS = {alpine: ['Bleu Alpine', '#0B72B9', '#38A4EC'], rouge: ['Rouge F1', '#C70500', '#FF3B30'], mclaren: ['Orange McLaren', '#B85500', '#FF8000'], merc: ['Turquoise Mercedes', '#00796E', '#27F4D2'], aston: ['Vert Aston Martin', '#006B5E', '#2FB894'], redbull: ['Bleu Red Bull', '#1F3D9A', '#5B8DEF'], jade: ['Jade', '#1C7A63', '#63BDA1'], or: ['Or pâle', '#86690C', '#E6CC7E'], rose: ['Rose', '#B4447A', '#F08DB5'], sable: ['Sable', '#7A6640', '#D9C7A3'], argent: ['Argent', '#4C5866', '#C9D1DA']};
 const TONES = {nuit: ['Nuit bleue', '#161E2B', '#EFF3F8'], graphite: ['Graphite', '#1E1F22', '#F6F6F4'], chaud: ['Brun chaud', '#1D1C19', '#F5F2EB'], noir: ['Noir profond', '#0D0D0E', '#FAFAF8']};
 /* polices : [nom affiché, titres, texte, familles à charger chez Google Fonts, échelle des grands titres] */
-const FONTS = {sora: ['Sora', 'Sora', 'Sora', 'Sora:wght@300..800', .78], large: ['Unbounded', 'Unbounded', 'Sora', 'Unbounded:wght@300..800&family=Sora:wght@300..800', .62], geologica: ['Geologica', 'Geologica', 'Geologica', 'Geologica:wght@300..800', .84], oxanium: ['Oxanium', 'Oxanium', 'Oxanium', 'Oxanium:wght@300..800', .9], titillium: ['Titillium', 'Titillium Web', 'Titillium Web', 'Titillium+Web:wght@300;400;600;700', 1], inter: ['Inter Tight', 'Inter Tight', 'Inter Tight', 'Inter+Tight:wght@300..800', 1]};
-const SET0 = {theme: 'dark', tone: 'nuit', acc: 'alpine', contrast: 'normal', teams: 'vif', motion: 'oui', font: 'sora'}, isHex = c => /^#[0-9a-f]{6}$/i.test(c);
+const FONTS = {saira: ['Saira', 'Saira', 'Saira', '', .94, '110%'], archivo: ['Archivo Expanded', 'Archivo', 'Archivo', 'Archivo:wdth,wght@62..125,100..900', .8, '125%'], exo: ['Exo 2', 'Exo 2', 'Exo 2', 'Exo+2:wght@300..800', .92, '100%'], chakra: ['Chakra Petch', 'Chakra Petch', 'Chakra Petch', 'Chakra+Petch:wght@300;400;500;600;700', .92, '100%'], kanit: ['Kanit', 'Kanit', 'Kanit', 'Kanit:wght@300;400;500;600;700', .92, '100%'], space: ['Space Grotesk', 'Space Grotesk', 'Space Grotesk', 'Space+Grotesk:wght@300..700', .9, '100%']};
+const SET0 = {theme: 'dark', tone: 'nuit', acc: 'alpine', contrast: 'normal', teams: 'vif', motion: 'oui', font: 'saira'}, isHex = c => /^#[0-9a-f]{6}$/i.test(c);
 let SET = {...SET0};
 try { const raw = localStorage.getItem('jambar-reglages'); if (raw) Object.assign(SET, JSON.parse(raw)); else { const old = localStorage.getItem('f1-atlas-theme'); if (old === 'light' || old === 'dark') SET.theme = old; } } catch {}
 function drawSet() {
@@ -3915,7 +3934,7 @@ function drawSet() {
     + `<h4>Thème</h4>${seg('theme', [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']])}`
     + `<h4>Ambiance du fond</h4><div class="sws">${Object.entries(TONES).map(([k, [l, d, c]]) => `<button data-s="tone:${k}" aria-pressed="${SET.tone === k}"><i><u style="background:${d}"></u><u style="background:${c}"></u></i>${l}</button>`).join('')}</div>`
     + `<h4>Couleur d'accent</h4><div class="sws">${Object.entries(ACCS).map(([k, [l, , d]]) => `<button data-s="acc:${k}" aria-pressed="${SET.acc === k}"><i style="--c:${d}"></i>${l}</button>`).join('')}<label aria-pressed="${own}"><input type="color" id="setc" value="${own ? esc(SET.acc) : ACCS.alpine[2]}" aria-label="Autre couleur">Autre</label></div>`
-    + `<h4>Police</h4><div class="sgm fnt">${Object.entries(FONTS).map(([k, f]) => `<button data-s="font:${k}" aria-pressed="${(FONTS[SET.font] ? SET.font : 'sora') === k}" style="font-family:'${f[1]}',sans-serif">${f[0]}</button>`).join('')}</div>`
+    + `<h4>Police</h4><div class="sgm fnt">${Object.entries(FONTS).map(([k, f]) => `<button data-s="font:${k}" aria-pressed="${(FONTS[SET.font] ? SET.font : 'saira') === k}" style="font-family:'${f[1]}',sans-serif;font-stretch:${f[5]}">${f[0]}</button>`).join('')}</div>`
     + `<h4>Couleurs des écuries</h4>${seg('teams', [['doux', 'Adoucies'], ['vif', 'Vives']])}`
     + `<h4>Lisibilité du texte</h4>${seg('contrast', [['normal', 'Normale'], ['fort', 'Renforcée']])}`
     + `<h4>Animations</h4>${seg('motion', [['oui', 'Oui'], ['non', 'Non']])}`
@@ -3925,15 +3944,15 @@ function applySet(redraw) {
   const r = document.documentElement, a = ACCS[SET.acc], c = isHex(SET.acc) ? SET.acc : null;
   r.dataset.theme = ['dark', 'light', 'auto'].includes(SET.theme) ? SET.theme : 'dark'; r.dataset.tone = TONES[SET.tone] ? SET.tone : 'nuit'; r.dataset.contrast = SET.contrast === 'fort' ? 'fort' : 'normal'; r.toggleAttribute('data-calm', SET.motion === 'non');
   if (a) r.style.setProperty('--acc', `light-dark(${a[1]},${a[2]})`); else if (c) r.style.setProperty('--acc', `light-dark(color-mix(in srgb,${c} 72%,#000),${c})`); else r.style.removeProperty('--acc');
-  { const k = FONTS[SET.font] ? SET.font : 'sora', f = FONTS[k], fam = n => `'${n}','Inter',system-ui,sans-serif`;
-    if (k !== 'sora' && !document.getElementById('gf-' + k)) document.head.append(Object.assign(document.createElement('link'), {id: 'gf-' + k, rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`}));
-    r.style.setProperty('--fd', fam(f[1])); r.style.setProperty('--f', fam(f[2])); r.style.setProperty('--lab', fam(f[2])); r.style.setProperty('--ts', f[4]); r.dataset.font = k; }
+  { const k = FONTS[SET.font] ? SET.font : 'saira', f = FONTS[k], fam = n => `'${n}','Inter',system-ui,sans-serif`;
+    if (f[3] && !document.getElementById('gf-' + k)) document.head.append(Object.assign(document.createElement('link'), {id: 'gf-' + k, rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`}));
+    r.style.setProperty('--fd', fam(f[1])); r.style.setProperty('--f', fam(f[2])); r.style.setProperty('--lab', fam(f[2])); r.style.setProperty('--ts', f[4]); r.style.setProperty('--fst', f[5]); r.dataset.font = k; }
   VIVID = SET.teams === 'vif';
   if (redraw) { try { localStorage.setItem('jambar-reglages', JSON.stringify(SET)); } catch {} PANELS.forEach(p => { p.dirty = true; }); refresh(); if (VIEW !== 'mur') show(); }
 }
 applySet(false);
 {
-  const el = $('set'), btn = $('th'), open = on => { if (on) drawSet(); el.classList.toggle('on', on); btn.setAttribute('aria-expanded', on); };
+  const el = $('set'), btn = $('th'), open = on => { if (on) { if (!$('gf-all')) document.head.append(Object.assign(document.createElement('link'), {id: 'gf-all', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=' + Object.values(FONTS).map(f => f[3]).filter(Boolean).join('&family=') + '&display=swap'})); drawSet(); } el.classList.toggle('on', on); btn.setAttribute('aria-expanded', on); };
   btn.onclick = e => { e.stopPropagation(); open(!el.classList.contains('on')); };
   el.onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-s]'); if (!b) return; const [k, v] = b.dataset.s.split(':'); if (k === 'close') return open(false); if (k === 'reset') SET = {...SET0}; else SET[k] = v; const run = () => { applySet(true); drawSet(); }; if (k !== 'motion' && vtOK()) { try { document.startViewTransition(run); return; } catch {} } run(); };
   el.addEventListener('input', e => { if (e.target.id === 'setc') { SET.acc = e.target.value; applySet(true); el.querySelectorAll('[data-s^="acc:"]').forEach(x => x.setAttribute('aria-pressed', false)); e.target.parentNode.setAttribute('aria-pressed', true); } });
