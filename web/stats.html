@@ -10,17 +10,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,100..900&display=swap">
 <style>
 :root{color-scheme:dark;
-  --bg:light-dark(#EFF3F8,#161E2B);--pan:light-dark(#FBFDFF,#202A3A);--ink:light-dark(#101A28,#F0F4FA);--mut:light-dark(#465568,#BCC8D8);
+  --bg:light-dark(#FAFAF8,#0D0D0E);--pan:light-dark(#FFFFFF,#17181A);--ink:light-dark(#111214,#F5F5F3);--mut:light-dark(#4E5156,#CDCFD3);
   --hair:color-mix(in srgb,var(--ink) 17%,transparent);--soft:color-mix(in srgb,var(--ink) 8%,transparent);
-  --acc:light-dark(#0B72B9,#38A4EC);--red:light-dark(#B3362E,#DE6A62);--pur:light-dark(#86690C,#E6CC7E);--grn:light-dark(#5B7F2B,#A9C97C);--yel:color-mix(in srgb,var(--acc) 60%,var(--ink));--blu:light-dark(#3D6A9E,#7FA3CF);--amb:light-dark(#8A6A1F,#C8B48A);
+  --acc:light-dark(#0A66A6,#38A4EC);--red:light-dark(#B3362E,#DE6A62);--pur:light-dark(#77590A,#E6CC7E);--grn:light-dark(#4C6B22,#A9C97C);--yel:color-mix(in srgb,var(--acc) 60%,var(--ink));--blu:light-dark(#3D6A9E,#7FA3CF);--amb:light-dark(#8A6A1F,#C8B48A);
   --s0:var(--acc);--s1:var(--pur);--s2:var(--blu);--s3:var(--grn);--paper:var(--bg);
   --f:'Saira','Inter',system-ui,sans-serif;--lab:'Saira','Inter',system-ui,sans-serif;--fd:'Saira','Inter',system-ui,sans-serif;--ts:.94;--fst:110%;
   --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.077 20.4%,1.121,1.149 24.3%,1.159,1.163 27%,1.154,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=auto]{color-scheme:light dark}
-:root[data-tone=graphite]{--bg:light-dark(#F6F6F4,#1E1F22);--pan:light-dark(#FFFFFF,#292A2E);--ink:light-dark(#17181A,#F4F5F6);--mut:light-dark(#52555A,#C5C8CD)}
-:root[data-tone=chaud]{--bg:light-dark(#F5F2EB,#1D1C19);--pan:light-dark(#FFFDF8,#282622);--ink:light-dark(#1B1915,#F7F3EB);--mut:light-dark(#575146,#C9C2B4)}
+/* ambiances : fonds sombres profonds et peu teintés, fonds clairs presque blancs, pour que les couleurs des écuries et des mesures gardent leur éclat */
+:root[data-tone=nuit]{--bg:light-dark(#F4F7FB,#0E1420);--pan:light-dark(#FFFFFF,#172030);--ink:light-dark(#0E1826,#F0F4FA);--mut:light-dark(#45536A,#BCC8D8)}
+:root[data-tone=graphite]{--bg:light-dark(#F6F6F5,#141518);--pan:light-dark(#FFFFFF,#1E2024);--ink:light-dark(#17181A,#F4F5F6);--mut:light-dark(#50535A,#C5C8CD)}
+:root[data-tone=chaud]{--bg:light-dark(#F8F5EF,#14130F);--pan:light-dark(#FFFEFB,#1F1D19);--ink:light-dark(#1B1915,#F7F3EB);--mut:light-dark(#575146,#C9C2B4)}
 :root[data-tone=noir]{--bg:light-dark(#FAFAF8,#0D0D0E);--pan:light-dark(#FFFFFF,#17181A);--ink:light-dark(#111214,#F5F5F3);--mut:light-dark(#4E5156,#CDCFD3)}
+:root[data-tone=minuit]{--bg:light-dark(#F3F5FA,#070B14);--pan:light-dark(#FFFFFF,#0F1522);--ink:light-dark(#0B1220,#EEF2F9);--mut:light-dark(#465269,#B8C2D4)}
+:root[data-tone=ardoise]{--bg:light-dark(#F2F4F5,#12171B);--pan:light-dark(#FFFFFF,#1B2227);--ink:light-dark(#141B20,#EEF2F4);--mut:light-dark(#4A5862,#BAC5CC)}
+:root[data-tone=vert]{--bg:light-dark(#F2F6F3,#0D1612);--pan:light-dark(#FFFFFF,#16211C);--ink:light-dark(#12201A,#EEF4F0);--mut:light-dark(#46594F,#B6C8BE)}
+:root[data-tone=glacier]{--bg:light-dark(#F0F6F8,#0C171C);--pan:light-dark(#FFFFFF,#14222A);--ink:light-dark(#0F1F26,#ECF5F8);--mut:light-dark(#435A64,#B3C9D2)}
 :root[data-contrast=fort]{--mut:color-mix(in srgb,var(--ink) 88%,var(--bg));--hair:color-mix(in srgb,var(--ink) 26%,transparent)}
 :root[data-calm] *,:root[data-calm] *::before,:root[data-calm] *::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}
 *{box-sizing:border-box;margin:0}
@@ -844,7 +850,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .hwb{display:block}
 .pn[data-g]:not(.hw) :is(.how,.ft){display:none}
 .say{margin-bottom:12px}
-.under .k{opacity:.7}
+.under .k{opacity:1}
 .say .lk{font:inherit;font-weight:600;color:var(--acc);box-shadow:0 1px 0 currentColor}
 /* les mesures courantes en un clic, le reste derrière « Plus » */
 .bar .mgs{gap:2px;margin-right:12px}
@@ -940,7 +946,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .pn[data-g=map] header .xtra{flex-wrap:nowrap;gap:2px}
 .pn[data-g=map] header .xtra .chip{background:none;clip-path:none;padding:6px 9px}
 .pn[data-g=map] header .xtra .chip[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inset 0 -1px 0 var(--acc)}
-.hwb{width:18px;height:18px;padding:0;border-radius:50%;font:500 11px/18px var(--f);letter-spacing:0;text-align:center;opacity:.7}
+.hwb{width:18px;height:18px;padding:0;border-radius:50%;font:500 11px/18px var(--f);letter-spacing:0;text-align:center;opacity:1}
 .hwb:hover,.hwb[aria-pressed=true]{opacity:1}
 @media(min-width:1181px){.mq{padding:8px 22px 9px 18px}.mq b{font-size:25px}.mq small{font-size:10.5px}.bar.stuck .mq b{font-size:17px}}
 @media(max-width:760px){.pn[data-g=map] header .xtra{order:8;flex:1 0 100%;overflow-x:auto;scrollbar-width:none}}
@@ -1379,7 +1385,7 @@ b,strong{font-weight:600}
 #nav .tab:hover{color:var(--ink)}
 #nav .tab[aria-current]{color:var(--ink);font-weight:600;background:none}
 #nav .tab[aria-current]::before{color:var(--acc)}
-#nav .tab.off{opacity:.5;cursor:default}
+#nav .tab.off{opacity:.72;cursor:default}
 #nav .tab small{margin-left:-2px;font:500 10.5px/1 var(--f);letter-spacing:0;text-transform:none;color:var(--mut)}
 .ng{top:auto;bottom:0;height:2px;background:var(--acc);border-radius:0;clip-path:none;opacity:0}
 .ng::after{content:'';position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--bg)}
@@ -1425,7 +1431,7 @@ b,strong{font-weight:600}
 #nav .tab::after{height:2px;bottom:0;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);-webkit-mask:none;mask:none}
 .ng{height:3px;bottom:-.5px;border-radius:3px;-webkit-mask:none;mask:none}
 /* barre des mesures : chiffre choisi en diodes, mesures étalées sur la largeur, une couleur par mesure */
-:root{--m-wins:light-dark(#9A7410,#E8C766);--m-pod:light-dark(#5E6B7E,#B4C0D2);--m-pol:light-dark(#1F78B8,#38A4EC);--m-pts:light-dark(#1E8A55,#4FC48A);--m-dep:var(--ink);--m-fl:light-dark(#11857C,#2ED3C6);--m-abd:light-dark(#C23744,#F0646E)}
+:root{--m-wins:light-dark(#7A5B00,#E8C766);--m-pod:light-dark(#4C5869,#B4C0D2);--m-pol:light-dark(#14659E,#38A4EC);--m-pts:light-dark(#16734A,#4FC48A);--m-dep:var(--ink);--m-fl:light-dark(#0C6E66,#2ED3C6);--m-abd:light-dark(#B02A38,#F0646E)}
 .bar:not(.stuck) #mg{display:none}
 .mbar{position:relative;height:104px;padding:18px 24px;border-radius:22px;background:color-mix(in srgb,var(--ink) 3%,var(--bg));user-select:none;-webkit-user-select:none;box-sizing:content-box}
 .mbar canvas{position:absolute;left:24px;top:18px;width:calc(100% - 48px);height:calc(100% - 36px);pointer-events:none}
@@ -1457,7 +1463,7 @@ b,strong{font-weight:600}
 .mrow button:active{transform:scale(.96)}
 .mrow button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .mrow button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);cursor:default}
-.mrow button[aria-pressed=true] b{color:var(--c);opacity:.55;transition-delay:0s}
+.mrow button[aria-pressed=true] b{color:var(--c);opacity:1;transition-delay:0s}
 .mrow button[aria-pressed=true] small{color:var(--ink);font-weight:600}
 .mrow button[aria-pressed=true] .mk{width:100%}
 .mbar:not(.two) .mpod{top:76px;height:40px}.mbar:not(.two) .mpod b{font-size:15px;line-height:16px}
@@ -2229,9 +2235,9 @@ function dotBoard(cv, o) {
     if (still) gw = nw / pi + 2; kick(); return nw;
   }
   function frame() {
-    raf = 0; const ink = rgbOf('var(--ink)'); g.setTransform(dpr(), 0, 0, dpr(), 0, 0); g.clearRect(0, 0, W, H);
+    raf = 0; const ink = rgbOf('var(--ink)'), lt = (ink.match(/\d+/g) || [255]).slice(0, 3).reduce((a, b) => a + +b, 0) < 300; g.setTransform(dpr(), 0, 0, dpr(), 0, 0); g.clearRect(0, 0, W, H);
     /* trame de diodes derrière le grand chiffre seulement ; le reste de la barre garde un fond lisse */
-    let moving = Math.abs(nw / pi + 2 - gw) > .05; gw += (nw / pi + 2 - gw) * .16; g.fillStyle = ink; g.globalAlpha = .075;
+    let moving = Math.abs(nw / pi + 2 - gw) > .05; gw += (nw / pi + 2 - gw) * .16; g.fillStyle = ink; g.globalAlpha = lt ? .05 : .075;
     for (let c = 0; c < gw; c++) for (let r = 0; r < R; r++) g.fillRect(o.x0 + c * pi + pi / 2 - .6, o.y0 + r * pi + pi / 2 - .6, 1.2, 1.2);
     g.fillStyle = col; for (let i = 0; i < heat.length; i++) { const h = heat[i]; if (h > .03) { heat[i] = h * .9; moving = true; g.globalAlpha = h * .75; g.fillRect((i % C) * pi + pi / 2 - .9, o.y0 + ((i / C) | 0) * pi + pi / 2 - .9, 1.8, 1.8); } }
     if (mx != null) { const c0 = Math.max(0, ((mx - o.x0 - 46) / pi) | 0), c1 = Math.min(Math.floor(gw) - 1, ((mx - o.x0 + 46) / pi) | 0); g.fillStyle = ink;
@@ -2249,8 +2255,9 @@ function dotBoard(cv, o) {
     /* relief : deux couches en retrait, décalées à l'opposé du pointeur */
     const ttx = mx == null ? 1.1 : Math.max(-1, Math.min(1, (o.x0 + nw / 2 - mx) / 240)) * 1.6; if (Math.abs(ttx - tlx) > .02) moving = true; tlx += (ttx - tlx) * .1;
     let last = ''; const fs = c => { if (c !== last) { g.fillStyle = c; last = c; } };
-    for (const l of [2, 1]) for (const q of P) { if (q.s < .75) continue; fs(q.col); g.globalAlpha = (l === 2 ? .13 : .27) * Math.min(1, q.a); g.beginPath(); g.arc(q.x + tlx * l, q.y + 1.2 * l, pi * .4 * q.s, 0, 7); g.fill(); }
-    for (const q of P) { fs(q.col); g.globalAlpha = Math.max(0, Math.min(1, q.a)); g.beginPath(); g.arc(q.x, q.y, pi * .41 * q.s, 0, 7); g.fill(); }
+    /* relief décalé : seulement sur fond sombre, sur fond clair il brouille le chiffre */
+    if (!lt) for (const l of [2, 1]) for (const q of P) { if (q.s < .75) continue; fs(q.col); g.globalAlpha = (l === 2 ? .13 : .27) * Math.min(1, q.a); g.beginPath(); g.arc(q.x + tlx * l, q.y + 1.2 * l, pi * .4 * q.s, 0, 7); g.fill(); }
+    for (const q of P) { fs(q.col); g.globalAlpha = Math.max(0, Math.min(1, q.a)); g.beginPath(); g.arc(q.x, q.y, pi * (lt ? .45 : .41) * q.s, 0, 7); g.fill(); }
     if (sw > -900) { g.fillStyle = ink; for (const q of P) { if (q.out) continue; const b = Math.exp(-(((q.x - q.y * .5 - sw) / 20) ** 2)); if (b > .05) { g.globalAlpha = b * .9; g.beginPath(); g.arc(q.x, q.y, pi * .46, 0, 7); g.fill(); } }
       sw += 6; moving = true; if (sw > o.x0 + nw + 70) sw = -999; }
     g.globalAlpha = 1; if (moving || mx != null) kick();
@@ -4199,11 +4206,11 @@ if (window.claude?.use) window.claude.use('sample').then(async fn => { if (!fn) 
 window.__chat = {TOOLS, RULES, localAnswer, ask, runShow, use: fn => { SAMPLE = fn; chatMode(); }};
 
 /* ---------- réglages : thème, ambiance du fond, couleur d'accent ---------- */
-const ACCS = {alpine: ['Bleu Alpine', '#0B72B9', '#38A4EC'], rouge: ['Rouge F1', '#C70500', '#FF3B30'], mclaren: ['Orange McLaren', '#B85500', '#FF8000'], merc: ['Turquoise Mercedes', '#00796E', '#27F4D2'], aston: ['Vert Aston Martin', '#006B5E', '#2FB894'], redbull: ['Bleu Red Bull', '#1F3D9A', '#5B8DEF'], jade: ['Jade', '#1C7A63', '#63BDA1'], or: ['Or pâle', '#86690C', '#E6CC7E'], rose: ['Rose', '#B4447A', '#F08DB5'], sable: ['Sable', '#7A6640', '#D9C7A3'], argent: ['Argent', '#4C5866', '#C9D1DA']};
-const TONES = {nuit: ['Nuit bleue', '#161E2B', '#EFF3F8'], graphite: ['Graphite', '#1E1F22', '#F6F6F4'], chaud: ['Brun chaud', '#1D1C19', '#F5F2EB'], noir: ['Noir profond', '#0D0D0E', '#FAFAF8']};
+const ACCS = {alpine: ['Bleu Alpine', '#0A66A6', '#38A4EC'], rouge: ['Rouge F1', '#C70500', '#FF3B30'], mclaren: ['Orange McLaren', '#A34B00', '#FF8000'], merc: ['Turquoise Mercedes', '#00796E', '#27F4D2'], aston: ['Vert Aston Martin', '#006B5E', '#2FB894'], redbull: ['Bleu Red Bull', '#1F3D9A', '#5B8DEF'], jade: ['Jade', '#1C7A63', '#63BDA1'], or: ['Or pâle', '#86690C', '#E6CC7E'], rose: ['Rose', '#B4447A', '#F08DB5'], sable: ['Sable', '#7A6640', '#D9C7A3'], argent: ['Argent', '#4C5866', '#C9D1DA']};
+const TONES = {noir: ['Noir profond', '#0D0D0E', '#FAFAF8'], minuit: ['Minuit', '#070B14', '#F3F5FA'], nuit: ['Nuit bleue', '#0E1420', '#F4F7FB'], ardoise: ['Ardoise', '#12171B', '#F2F4F5'], graphite: ['Graphite', '#141518', '#F6F6F5'], vert: ['Vert anglais', '#0D1612', '#F2F6F3'], glacier: ['Glacier', '#0C171C', '#F0F6F8'], chaud: ['Brun chaud', '#14130F', '#F8F5EF']};
 /* polices : [nom affiché, titres, texte, familles à charger chez Google Fonts, échelle des grands titres] */
 const FONTS = {saira: ['Saira', 'Saira', 'Saira', '', .94, '110%'], archivo: ['Archivo Expanded', 'Archivo', 'Archivo', 'Archivo:wdth,wght@62..125,100..900', .8, '125%'], exo: ['Exo 2', 'Exo 2', 'Exo 2', 'Exo+2:wght@300..800', .92, '100%'], chakra: ['Chakra Petch', 'Chakra Petch', 'Chakra Petch', 'Chakra+Petch:wght@300;400;500;600;700', .92, '100%'], kanit: ['Kanit', 'Kanit', 'Kanit', 'Kanit:wght@300;400;500;600;700', .92, '100%'], space: ['Space Grotesk', 'Space Grotesk', 'Space Grotesk', 'Space+Grotesk:wght@300..700', .9, '100%']};
-const SET0 = {theme: 'dark', tone: 'nuit', acc: 'alpine', contrast: 'normal', teams: 'vif', motion: 'oui', font: 'saira'}, isHex = c => /^#[0-9a-f]{6}$/i.test(c);
+const SET0 = {theme: 'dark', tone: 'noir', acc: 'alpine', contrast: 'normal', teams: 'vif', motion: 'oui', font: 'saira'}, isHex = c => /^#[0-9a-f]{6}$/i.test(c);
 let SET = {...SET0};
 try { const raw = localStorage.getItem('jambar-reglages'); if (raw) Object.assign(SET, JSON.parse(raw)); else { const old = localStorage.getItem('f1-atlas-theme'); if (old === 'light' || old === 'dark') SET.theme = old; } } catch {}
 function drawSet() {
@@ -4220,7 +4227,7 @@ function drawSet() {
 }
 function applySet(redraw) {
   const r = document.documentElement, a = ACCS[SET.acc], c = isHex(SET.acc) ? SET.acc : null;
-  r.dataset.theme = ['dark', 'light', 'auto'].includes(SET.theme) ? SET.theme : 'dark'; r.dataset.tone = TONES[SET.tone] ? SET.tone : 'nuit'; r.dataset.contrast = SET.contrast === 'fort' ? 'fort' : 'normal'; r.toggleAttribute('data-calm', SET.motion === 'non');
+  r.dataset.theme = ['dark', 'light', 'auto'].includes(SET.theme) ? SET.theme : 'dark'; r.dataset.tone = TONES[SET.tone] ? SET.tone : 'noir'; r.dataset.contrast = SET.contrast === 'fort' ? 'fort' : 'normal'; r.toggleAttribute('data-calm', SET.motion === 'non');
   if (a) r.style.setProperty('--acc', `light-dark(${a[1]},${a[2]})`); else if (c) r.style.setProperty('--acc', `light-dark(color-mix(in srgb,${c} 72%,#000),${c})`); else r.style.removeProperty('--acc');
   { const k = FONTS[SET.font] ? SET.font : 'saira', f = FONTS[k], fam = n => `'${n}','Inter',system-ui,sans-serif`;
     if (f[3] && !document.getElementById('gf-' + k)) document.head.append(Object.assign(document.createElement('link'), {id: 'gf-' + k, rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`}));
