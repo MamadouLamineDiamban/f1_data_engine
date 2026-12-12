@@ -4489,6 +4489,20 @@ const BASEQ = [
 ];
 BASEQ.push([/^combien (de |d )?(ecuries|constructeurs|equipes)( ont couru| y a t il eu| au total| en tout| depuis 1950)*$/, () => `**${num(TE.length)}** écuries ont couru en championnat depuis ${Y0}. En 2026, elles sont 11.`],
   [/^combien (de |d )?pilotes( ont couru| y a t il eu| au total| en tout| depuis 1950)*$/, () => `**${num(DR.length)}** pilotes ont couru en championnat depuis ${Y0}.`]);
+BASE.push(
+  ['essais hivernaux|essai hivernal|essais d hiver|essais de pre saison|essais pre saison|tests hivernaux|test hivernaux|essais de presaison', 'Les **essais hivernaux** (ou essais de pré-saison) : quelques jours de roulage en février, avant la première course, pour découvrir la nouvelle voiture et la fiabiliser. Ces dernières années, ils se tiennent à Bahreïn ; en 2026, une première séance a aussi eu lieu à Barcelone. Ce sont les seuls essais sur piste autorisés en plus des week-ends de course.'],
+  ['essais libres|essai libre|essais libre|fp1|fp2|fp3|el1|el2|el3|free practice', 'Les **essais libres** : séances d\'une heure, le vendredi et le samedi matin (EL1, EL2, EL3), où les écuries règlent la voiture et testent les pneus. Les temps ne comptent pas. Lors d\'un week-end sprint, il n\'y a qu\'une séance.'],
+  ['sprint|sprints|course sprint|week end sprint', 'Le **sprint** : une course courte d\'environ 100 km, sans arrêt obligatoire, le samedi de six week-ends par saison. Il a sa propre qualification et donne des points aux huit premiers (8 au vainqueur). La course du dimanche reste la principale.'],
+  ['qualification|qualifications|qualif|qualifs', 'Les **qualifications** fixent la grille de départ, le samedi : trois phases (Q1, Q2, Q3). Les plus lents sont éliminés en Q1, puis en Q2, et les dix restants se disputent la pole en Q3.'],
+  ['intersaison|treve|saison morte', 'L\'**intersaison** : de décembre à février, entre la dernière course et les essais hivernaux. Les écuries construisent la nouvelle voiture et changent parfois de pilotes.'],
+  ['presentation|presentations|lancement|lancement des voitures|presentation des voitures', 'Les **présentations** : en janvier et février, chaque écurie dévoile sa nouvelle voiture et sa livrée, souvent avant de rouler aux essais hivernaux.'],
+  ['essais d apres saison|test d abu dhabi|essais jeunes pilotes|test jeunes pilotes', 'Les **essais d\'après-saison** : juste après la dernière course à Abou Dabi, une journée pour essayer les pneus de l\'année suivante et faire rouler de jeunes pilotes.'],
+  ['calendrier|le calendrier', 'Le **calendrier** : 24 Grands Prix par saison aujourd\'hui, de mars à décembre, de l\'Australie à Abou Dabi. Le site montre tous les circuits sur le globe de l\'accueil.'],
+  ['tour de reconnaissance', 'Le **tour de reconnaissance** : avant le départ, les pilotes quittent la voie des stands et font un tour pour rejoindre leur place sur la grille.'],
+  ['tour de formation', 'Le **tour de formation** : un tour juste avant le départ, derrière la voiture de pointe ou en file, pour chauffer pneus et freins. Les voitures reprennent ensuite leur place pour le départ arrêté.'],
+  ['grille de depart|grille', 'La **grille de départ** : l\'ordre des voitures au départ, fixé par les qualifications puis les pénalités. Deux voitures par rangée, en quinconce.'],
+  ['week end de course|week end|weekend', 'Un **week-end de Grand Prix** : essais libres le vendredi (et le samedi matin), qualifications le samedi, course le dimanche. Lors des week-ends sprint : une seule séance d\'essais, qualification sprint et sprint, puis qualifications et course.'],
+);
 const DEFQ = /\b(c est quoi|qu est ce que?|qu est ce qu|que (veut dire|signifie)|definition|definis|ca veut dire|ca signifie|explique moi|explique|c est)\b/g;
 function baseFind(q) {
   for (const [re, t] of BASEQ) if (re.test(q.trim())) return typeof t === 'function' ? t() : t;
@@ -4497,7 +4511,64 @@ function baseFind(q) {
   /* un mot de mesure seul (« victoires ») reste une question de chiffres, sauf demande de définition */
   if (!asked && /^(victoires?|podiums?|points?|departs?|abandons?|poles?|titres?|saisons?|circuits?|pilotes?|ecuries?|constructeurs?|courses?|grands? prix|gp|records?)$/.test(rem)) return null;
   for (const [keys, t] of BASE) if (keys.split('|').includes(rem)) return t;
+  /* faute de frappe sur le terme (« onoplace ») */
+  if (asked && rem.length >= 5) for (const [keys, t] of BASE) if (keys.split('|').some(k => k.length >= 5 && lev(rem, k) <= (rem.length >= 8 ? 2 : 1))) return t;
   return null;
+}
+/* la voiture, le pilote, la course : chaque sujet est reconnu par plusieurs indices, le plus d'indices l'emporte */
+const TECH = [
+  [[/volant/, /enlev|retir|detach|amovible|demont|sort|deboit/], 'Oui, le **volant s\'enlève**. C\'est obligatoire : sans lui, le pilote ne pourrait ni entrer ni sortir du cockpit. Il se déclipse d\'un geste sur un moyeu à dégagement rapide, et la FIA exige qu\'un pilote puisse sortir de sa voiture en 5 secondes.'],
+  [[/volant/, /bouton|fonction|sert|ecran|molette|palette|prix|coute/], 'Le **volant** est un petit ordinateur : un écran, une vingtaine de boutons et molettes (radio, limiteur de vitesse des stands, répartition du freinage, modes moteur), et des palettes à l\'arrière pour passer les rapports et embrayer au départ.'],
+  [[/rentr|entr|mont|install|assoi|sort/, /voiture|monoplace|cockpit|baquet|f1/], 'Pour **entrer dans la voiture**, le pilote retire le volant, enjambe le cockpit en prenant appui sur ses bords, glisse les jambes vers l\'avant et s\'assoit presque allongé dans son baquet. Puis on remet le volant et un mécanicien serre le harnais à six points.'],
+  [[/siege|baquet/], 'Le **baquet** (le siège) est en carbone, moulé sur le corps du pilote. Après un accident, on peut l\'extraire avec le pilote dedans pour protéger sa colonne vertébrale.'],
+  [[/ceinture|harnais/], 'Le pilote est attaché par un **harnais à six points** : deux sur les épaules, deux à la taille, deux entre les jambes. Il le libère d\'une seule boucle.'],
+  [[/combinaison|casque|gants|bottes|ignifug|equipement/], '**Équipement du pilote** : combinaison, gants, bottes et sous-vêtements ignifugés, qui résistent aux flammes une dizaine de secondes ; casque en carbone homologué par la FIA ; HANS sur les épaules pour retenir la tête en cas de choc.'],
+  [[/poids|pese|lourd|kg|kilo/, /voiture|monoplace|f1/], '**Poids** : une F1 pèse au minimum 800 kg avec le pilote en 2025, et 768 kg depuis le règlement 2026.'],
+  [[/vitesse|vite|km h|rapide/, /max|maximale|pointe|f1|voiture|atteint|roule/], '**Vitesse** : environ 350 km/h en pointe sur les circuits les plus rapides (Monza, Las Vegas, Mexico) et de 0 à 100 km/h en environ 2,6 secondes.'],
+  [[/puissance|chevaux|\bch\b|\bcv\b/], '**Puissance** : plus de 1 000 ch au total de 2014 à 2025, en réunissant le V6 turbo et les moteurs électriques. Depuis 2026, environ la moitié vient de l\'électrique.'],
+  [[/boite|rapports|vitesses de la boite/], '**Boîte de vitesses** : 8 rapports avant, semi-automatique, commandée par des palettes au volant, avec des passages en quelques millisecondes.'],
+  [[/frein/], '**Freins** : disques et plaquettes en carbone, qui dépassent 1 000 °C. Au freinage, le pilote subit jusqu\'à 5 à 6 g.'],
+  [[/force g|forces g|\bg\b|acceleration laterale/], '**Forces g** : jusqu\'à 5 à 6 g en virage rapide et au freinage. La tête et le casque pèsent alors plus de 30 kg pour le cou, d\'où l\'entraînement spécifique des pilotes.'],
+  [[/perd|chaleur|transpir|physique|sportif|entrain|muscl|cardiaque|fatig/, /pilote|course|corps/], '**Effort physique** : en course, le cœur d\'un pilote bat souvent entre 160 et 180 pulsations par minute, et il peut perdre 2 à 4 kg d\'eau dans les courses chaudes comme Singapour. Les pilotes travaillent surtout le cou, l\'endurance et les réflexes.'],
+  [[/arret|stand|pit/, /duree|combien de temps|secondes|rapide|record|mecaniciens/], '**Arrêt au stand** : changer les quatre pneus prend 2 à 3 secondes, avec une vingtaine de mécaniciens. Le record est de 1,80 seconde, par McLaren au Qatar en 2023.'],
+  [[/carburant|essence|consomm|reservoir|plein/], '**Carburant** : de 2014 à 2025, 100 kg au maximum par course avec un débit limité. Depuis 2026, le carburant est 100 % durable et c\'est l\'énergie qui est limitée. Pas de ravitaillement depuis 2010.'],
+  [[/radio/], '**Radio** : le pilote parle à son ingénieur de course pendant toute la séance. Une partie des échanges est diffusée à la télévision.'],
+  [[/cout|prix|combien coute|cher/, /voiture|monoplace|f1/], '**Coût** : une F1 vaut plus de 10 millions d\'euros, et le plafond budgétaire limite les dépenses d\'une écurie à environ 135 millions de dollars par an, hors salaires des pilotes.'],
+  [[/salaire|combien gagne|gagne combien|paye|paie/], '**Salaires** : ils ne sont pas publiés. Les meilleurs pilotes toucheraient plusieurs dizaines de millions par an ; ces salaires sont hors du plafond budgétaire.'],
+  [[/combien|nombre/, /personnes|employes|salaries|mecaniciens|travaillent|membres/], '**Effectifs** : une grande écurie emploie environ un millier de personnes à l\'usine. Sur un Grand Prix, le nombre de membres opérationnels est limité, une soixantaine.'],
+  [[/devenir|comment on devient|parcours|carriere/, /pilote/], '**Devenir pilote de F1** : du karting dès l\'enfance, puis Formule 4, Formule 3 et Formule 2, et 40 points de superlicence sur trois ans. Il faut aussi avoir 18 ans et trouver une écurie, souvent via une académie de jeunes pilotes.'],
+  [[/age/, /minimum|mini|jeune|faut|avoir/], '**Âge minimum** : 18 ans pour la superlicence, depuis 2016. Max Verstappen avait débuté à 17 ans en 2015, juste avant ce changement.'],
+  [[/etincelle/], '**Les étincelles** viennent des patins en titane sous le fond de la voiture, qui frottent la piste quand elle est basse. Ils remplacent depuis 2015 des patins qui ne donnaient pas ce spectacle.'],
+  [[/combien|nombre|jeux|trains/, /pneu/], '**Pneus par week-end** : 13 jeux de pneus pour le sec sur un week-end classique, plus des pneus intermédiaires et pluie.'],
+  [[/combien|nombre/, /moteur/], '**Moteurs par saison** : chaque pilote dispose d\'un nombre limité d\'éléments moteur (4 moteurs thermiques en 2025). Au-delà, il recule sur la grille.'],
+  [[/drapeau/, /couleur|signif|liste|quels|differents|tous/], '**Drapeaux** : vert (piste libre), jaune (danger, pas de dépassement), rouge (séance arrêtée), bleu (laisser passer un plus rapide), damier (arrivée), noir (disqualification), noir et blanc (avertissement), noir à rond orange (problème mécanique), rayé jaune et rouge (piste glissante), blanc (véhicule lent).'],
+  [[/pluie|mouille|humide|averse/], '**Sous la pluie** : pneus intermédiaires (bande verte) ou pluie (bande bleue). La direction de course peut faire rouler derrière la voiture de sécurité ou suspendre la course si la visibilité est trop faible.'],
+  [[/combien/, /tours/, /course|grand prix/], '**Nombre de tours** : chaque course compte assez de tours pour dépasser 305 km, sauf Monaco (78 tours, environ 260 km).'],
+  [[/duree|combien de temps|dure/, /course|grand prix/], '**Durée** : environ une heure et demie. Une course ne peut pas dépasser 2 heures de roulage, ni 3 heures en comptant les interruptions.'],
+];
+TECH.push(
+  [[/stand|pit|arret/, /qui|role|mecanicien|equipe|comment|fonctionne|deroule|se passe/], '**Un arrêt au stand** : la voiture entre dans la voie des stands à vitesse limitée (en général 80 km/h) et s\'arrête devant son garage. Une vingtaine de mécaniciens l\'attendent : trois par roue (un au pistolet, un qui retire la roue, un qui pose la neuve), deux aux crics avant et arrière, d\'autres qui tiennent la voiture ou règlent l\'aileron avant. Un feu ou un signal libère le pilote, en 2 à 3 secondes.'],
+  [[/garage|box/], 'Le **garage** (ou box) de chaque écurie est dans la voie des stands. Les voitures y sont préparées pendant le week-end, et les ingénieurs suivent la télémétrie depuis le muret des stands et l\'usine.'],
+  [[/muret/], 'Le **muret des stands** sépare la voie des stands de la piste. Le directeur d\'équipe et les ingénieurs y suivent la course devant leurs écrans.'],
+  [[/pneu|gomme/, /couleur|rouge|jaune|blanc|vert|bleu|type|sorte|difference|quels|combien de types/], '**Les pneus** (Pirelli) : pour le sec, des slicks tendres (bande rouge), médiums (jaune) et durs (blanche). Plus tendre = plus d\'adhérence mais usure plus rapide. Pour la pluie, intermédiaires (verte) et pluie (bleue). Pirelli apporte trois gommes par week-end, choisies parmi six.'],
+  [[/pneu|gomme/, /regle|obligatoire|doit|oblige/], '**Règle des pneus** : sur piste sèche, chaque pilote doit utiliser au moins deux types de gommes en course, donc s\'arrêter au moins une fois. La règle ne s\'applique pas si la course se court sur piste mouillée.'],
+  [[/pneu|gomme/, /chauff|couverture|temperature|chaud|froid/], '**Température des pneus** : un pneu de F1 fonctionne bien autour de 100 °C. Avant de rouler, il est chauffé dans des couvertures chauffantes ; en piste, le pilote zigzague derrière la voiture de sécurité pour garder la chaleur.'],
+  [[/pneu|gomme/, /us|degrad|grain|blister|duree|tient/], '**Usure des pneus** : la gomme se dégrade (perte d\'adhérence), peut faire du « graining » (petits copeaux à la surface) ou du « blistering » (cloques dues à la chaleur). Gérer ses pneus est souvent la clé d\'une course.'],
+  [[/pneu|gomme/, /taille|pouce|jante|largeur|dimension/], '**Taille des pneus** : jantes de 18 pouces depuis 2022 (13 pouces avant). En 2026, les pneus sont un peu plus étroits pour suivre des voitures plus petites.'],
+  [[/hierarchie|organigramme|organisation|qui dirige|qui fait quoi|postes|metiers|roles/, /ecurie|equipe|team|f1/], '**Hiérarchie d\'une écurie** :\n- Le **propriétaire** ou le constructeur (Ferrari, Mercedes…) finance et fixe les objectifs.\n- Le **directeur d\'équipe** (team principal) dirige l\'écurie, recrute et représente l\'équipe face à la FIA.\n- Le **directeur technique** pilote la conception de la voiture, avec les chefs de l\'aérodynamique, du châssis et du moteur.\n- Sur la piste : le **directeur sportif**, le responsable de la **stratégie**, un **ingénieur de course** par pilote, et les **mécaniciens** sous un chef mécanicien.\n- Les **deux pilotes** titulaires, parfois un premier et un second pilote, et un **pilote de réserve** prêt à les remplacer.'],
+  [[/premier pilote|second pilote|numero 1|numero 2|pilote numero/], '**Premier et second pilote** : la règle ne fait aucune différence, mais une écurie peut favoriser l\'un des deux quand le titre se joue, par des consignes d\'équipe. Le second peut alors céder sa place ou ralentir un rival.'],
+  [[/pilote de reserve|reserviste|troisieme pilote|pilote d essai/], 'Le **pilote de réserve** remplace un titulaire malade ou blessé. Il travaille souvent au simulateur. Les écuries doivent aussi faire rouler des jeunes pilotes lors de certaines séances d\'essais libres.'],
+  [[/simulateur/], 'Le **simulateur** reproduit la voiture et chaque circuit. Pilotes et ingénieurs y préparent les réglages avant le week-end, faute d\'essais privés.'],
+  [[/telemetrie|capteurs|donnees de la voiture/], 'La **télémétrie** : des centaines de capteurs envoient en direct la vitesse, les températures, les pressions et l\'usure à l\'équipe, au garage comme à l\'usine.'],
+);
+TECH.push(
+  [[/essai|test/, /hiver|pre saison|presaison|avant la saison|fevrier/], 'Les **essais hivernaux** : quelques jours de roulage en février, avant la première course, pour découvrir la nouvelle voiture et la fiabiliser. Ces dernières années à Bahreïn ; en 2026, aussi à Barcelone.'],
+  [[/essai|essais/, /libre|vendredi/], 'Les **essais libres** : séances d\'une heure, le vendredi et le samedi matin, pour régler la voiture et tester les pneus. Les temps ne comptent pas.'],
+);
+function techFind(q) {
+  let best = null, bs = 0;
+  for (const [res, t] of TECH) { const sc = res.filter(re => re.test(q)).length; if (sc === res.length && sc > bs) { bs = sc; best = t; } }
+  return best;
 }
 /* culture F1 : écuries, affaires et moments marquants, innovations, organisation, sanctions.
    Chaque entrée : [sujet, texte, true si le sujet seul suffit (sinon il faut une question d'histoire)] */
@@ -4596,6 +4667,19 @@ function localAnswer(text) {
   const q = ' ' + nk(text) + ' ', hit = encyFind(q), culture = hit && hit.txt, measure = /combien|nombre|le plus|plus de|record|classement|qui a gagne|vainqueur|victoires|poles|podiums|points|titres|taux/.test(q);
   /* notions de base et termes du site */
   { const b = baseFind(q); if (b && !GLOSS.some(([re]) => re.test(q) && /\b(drs|dnf|dsq|vsc|halo|hat|sprint|pole|undercut|overcut|parc ferme|q1|q2|q3)\b/.test(q))) return {text: b}; }
+  /* la voiture, le pilote, la course (sans nom propre ni mesure) */
+  /* victoires en sprint : comptées à part dans les tables pilotes et écuries */
+  if (/sprints?\b/.test(q) && /victoire|gagne|vainqueur/.test(q)) {
+    dataAnswer(q.replace(/\b(en |des |de |les )?sprints?\b/g, ' '));
+    const f = LASTQ?.f || {}, rowsD = DRT.filter(d => d.sprint_wins > 0), rowsT = COT.filter(c => c.sprint_wins > 0);
+    if (f.pilotes?.length === 1 && dStat[f.pilotes[0]]) { const d = dStat[f.pilotes[0]]; return {text: `**${d.name}** : **${d.sprint_wins || 0}** ${pl(d.sprint_wins || 0, 'victoire')} en sprint (depuis 2021).`}; }
+    if (f.ecuries?.length === 1 && cStat[f.ecuries[0]]) { const c = cStat[f.ecuries[0]]; return {text: `**${c.name}** : **${c.sprint_wins || 0}** ${pl(c.sprint_wins || 0, 'victoire')} en sprint (depuis 2021).`}; }
+    const team = /ecurie|equipe|constructeur/.test(q), rows = (team ? rowsT : rowsD).sort((a, b) => b.sprint_wins - a.sprint_wins).slice(0, 6);
+    if (rows.length) return {text: `Victoires en sprint, depuis 2021 :\n` + rows.map(x => `- ${rows.findIndex(y => y.sprint_wins === x.sprint_wins) + 1}. ${x.name} : ${x.sprint_wins}`).join('\n')};
+  }
+  const counted = /\b(victoires?|poles?|podiums?|titres?|abandons?|departs?|hat tricks?|doubles)\b/.test(q);
+  { const t = techFind(q); if (t && !counted) return {text: t}; }
+  if (counted && /sous la pluie|par temps de pluie|mouille|meteo/.test(q)) return {text: 'La météo de chaque course n\'est pas dans les données : je ne peux pas compter les résultats sous la pluie.'};
   /* faute de frappe sur un nom (circuit, ville, pilote, écurie) : corrigée avant l'analyse */
   const fq = fixTypos(q);
   if (fq !== q) { const r0 = localAnswer(fq); if (r0) return r0; }
@@ -4808,7 +4892,7 @@ async function ask(text) {
   chatEl.classList.add('busy');
   const done = (html, show, extra = '') => { chatEl.classList.remove('busy'); out.classList.remove('wait'); out.innerHTML = html + extra + (show ? `<button class="lnk" data-show="${esc(JSON.stringify(show))}">Voir à l'écran<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></button>` : ''); toQ(out); };
   const local = () => { let r = null; try { r = localAnswer(text); } catch (e) { r = {text: e.message}; }
-    done(md(r ? r.text : 'Je n\'ai pas trouvé. Essayez avec un pilote, une écurie, un circuit ou une saison, par exemple « Qui a le plus gagné au Japon ? ».'), r?.show, moreHtml(r)); };
+    done(md(r ? r.text : 'Je n\'ai pas encore la réponse à cette question. Je connais les chiffres de chaque Grand Prix, le règlement année par année, l\'histoire des écuries et le vocabulaire de la F1 : essayez de la poser autrement.'), r?.show, moreHtml(r)); };
   if (!SAMPLE) return setTimeout(local, 260);
   const ctl = new AbortController(); BUSY = ctl; $('csend').classList.add('stop'); $('csend').setAttribute('aria-label', 'Arrêter'); TURNS.push({role: 'user', content: text}); if (TURNS.length > 16) TURNS = TURNS.slice(-16); while (TURNS[0]?.role !== 'user') TURNS.shift();
   chatStep = t => { if (out.classList.contains('wait')) step.textContent = t; };
