@@ -19,7 +19,7 @@ def fetch_page(endpoint, limit=100, offset=0, retries=5):
 
     for attempt in range(retries):
         try:
-            # Rate limiting delay
+            # Delai entre deux requetes (limite de debit de l'API)
             time.sleep(0.8)
 
             response = requests.get(url, timeout=20)
@@ -90,7 +90,7 @@ def get_all(endpoint):
     limit = 100
     offset = 0
 
-    # Mapping complet Table/List pour le standard Ergast/Jolpica
+    # Cles Table/List des reponses Ergast/Jolpica
     mapping = {
         "drivers": ("DriverTable", "Drivers"),
         "circuits": ("CircuitTable", "Circuits"),
@@ -103,7 +103,7 @@ def get_all(endpoint):
         "constructorstandings": ("StandingsTable", "StandingsLists")
     }
 
-    # On recupere le type de ressource (ex: 'results' si l'endpoint est '2026/results')
+    # Type de ressource : 'results' pour l'endpoint '2026/results'
     resource_type = endpoint.split('/')[-1]
     table_key, list_key = mapping.get(resource_type, (f"{resource_type.capitalize()}Table", resource_type.capitalize()))
 
@@ -145,7 +145,6 @@ def save_raw_json(data, resource_path):
     """
     file_path = RAW_DATA_DIR / f"{resource_path}.json"
 
-    # Creation automatique des sous-dossiers
     file_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Ecriture atomique : fichier temporaire puis renommage.
@@ -188,7 +187,7 @@ def run_main_ingestion(refresh_years=None):
     Par defaut, la derniere saison connue de l'API et l'annee civile en cours,
     pour ne pas figer une saison inachevee.
     """
-    # 1. Global reference data
+    # 1. Referentiels globaux
     print("=== Phase 1: Reference Data ===")
     # 'seasons' est toujours rafraichi : c'est lui qui fait apparaitre une nouvelle saison
     always_refresh = {"seasons"}
@@ -200,7 +199,7 @@ def run_main_ingestion(refresh_years=None):
         else:
             print(f"{target} already exists, skipping.")
 
-    # 2. Granular resources (Season by season)
+    # 2. Ressources saison par saison
     print("\n=== Phase 2: Results and Standings (Per Season) ===")
 
     with open(RAW_DATA_DIR / "seasons.json", "r") as f:
@@ -222,7 +221,7 @@ def run_main_ingestion(refresh_years=None):
 
         print(f"\nSeason {year}{' (refresh)' if year in refresh_years else ''} : {', '.join(todo)}")
         try:
-            # On collecte tout avant d'ecrire quoi que ce soit pour la saison
+            # Saison collectee en entier avant toute ecriture
             collected = {path: get_all(endpoint) for path, endpoint in todo.items()}
         except IngestionError as e:
             print(f"[ECHEC] Season {year} : {e}. Aucun fichier ecrit.")
@@ -231,7 +230,7 @@ def run_main_ingestion(refresh_years=None):
         for path, data in collected.items():
             save_raw_json(data, path)
 
-        # Cooldown between seasons
+        # Pause entre deux saisons (limite de debit)
         time.sleep(2)
 
     if failed:

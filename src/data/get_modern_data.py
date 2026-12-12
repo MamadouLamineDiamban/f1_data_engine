@@ -9,8 +9,8 @@ from src.data.get_historical_data import save_raw_json
 
 def get_session_results(year, round_num, session_type='R'):
     """
-    Fetches results for a specific session (R=Race, Q=Qualifying, etc.)
-    and saves it in a format compatible with our pipeline.
+    Resultats d'une seance (R = course, Q = qualifications...) via FastF1,
+    au format Jolpica attendu par le reste de la pipeline.
     """
     enable_fastf1_cache()
     try:
@@ -22,8 +22,7 @@ def get_session_results(year, round_num, session_type='R'):
             print(f"FastF1 : aucun resultat pour {year} Rd {round_num}")
             return None
 
-        # Data transformation to reflect Jolpica-like structure for downstream compatibility
-        # Note: Minimal structure to avoid breaking process_historical_data.py
+                # Format Jolpica minimal : le traitement historique s'applique tel quel
         race_data = {
             "season": str(year),
             "round": str(round_num),
@@ -72,17 +71,17 @@ def get_session_results(year, round_num, session_type='R'):
 
 def update_modern_results(year):
     """
-    Iterates through the season schedule and fetches available race results.
+    Parcourt le calendrier de la saison et ajoute les courses deja disputees.
     """
     enable_fastf1_cache()
     schedule = fastf1.get_event_schedule(year)
-    # Filter for Championship Grands Prix (RoundNumber > 0)
+    # Grands Prix du championnat uniquement (RoundNumber 0 = essais hivernaux)
     rounds = schedule[schedule['RoundNumber'] > 0]
 
     for _, event in rounds.iterrows():
         round_num = event['RoundNumber']
 
-        # Check if race has occurred
+        # Courses deja disputees
         if pd.to_datetime(event['EventDate']).tz_localize(None) < pd.Timestamp.now():
             data = get_session_results(year, round_num)
             if data:
@@ -90,13 +89,13 @@ def update_modern_results(year):
                 output_file = RAW_DATA_DIR / "results" / f"results_{year}.json"
                 output_file.parent.mkdir(parents=True, exist_ok=True)
 
-                # Load existing if available
+                # Fusion avec les manches deja enregistrees
                 existing_data = []
                 if output_file.exists():
                     with open(output_file, "r") as f:
                         existing_data = json.load(f)
 
-                # Update avoiding duplicate rounds
+                # Une manche n'est ajoutee qu'une fois
                 existing_rounds = [r['round'] for r in existing_data]
                 if str(round_num) not in existing_rounds:
                     existing_data.extend(data)
@@ -104,5 +103,5 @@ def update_modern_results(year):
                     print(f"Season {year} Rd {round_num} added.")
 
 if __name__ == "__main__":
-    # On tente de recuperer les premiers GP de 2025
+    # Mise a jour de la saison 2025
     update_modern_results(2025)

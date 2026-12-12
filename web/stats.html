@@ -110,7 +110,7 @@ nav::-webkit-scrollbar,.talk::-webkit-scrollbar,.mgs::-webkit-scrollbar,.mls::-w
 .tk[data-go]:hover b{color:var(--yel)}
 .tk:not([data-go]){cursor:default}
 
-/* le mur */
+/* graphiques */
 .wall{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:64px 48px;margin-top:40px}
 .pn{grid-column:span var(--span,4);min-width:0;position:relative}
 .pn header select,.pn header .ib{opacity:.75}
@@ -404,7 +404,7 @@ tr.click{cursor:pointer;transition:color .15s}tr.click:hover{color:var(--yel)}
 .tip b{display:block;font-weight:600}
 .tip b::first-letter{text-transform:uppercase}
 
-/* tout se touche : le panneau de détail */
+/* panneau de détail */
 [data-ins],[data-fk],[data-duel]{cursor:pointer}
 .mr b[data-ins]:hover,.rec li[data-ins]:hover span,.crow[data-ins]:hover .pos{color:var(--yel)}
 .nmb{font:inherit;font-weight:500;color:var(--ink);box-shadow:0 1px 0 var(--hair);transition:color .2s}
@@ -832,7 +832,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 @media(max-width:1180px){.deck{gap:40px 24px}.deck>.head,.deck .pn,.deck .pn[data-g]{grid-column:1/-1;grid-row:auto}.deck>.talk{grid-row:auto}.deck .big b{font-size:min(112px,calc(150cqw/var(--n,5)))}
   .pn[data-g=map] .mp{margin-inline:calc(-1*clamp(16px,3vw,40px))}}
 
-/* r13 : un seul bloc sous le poste de pilotage, un titre puis le graphique, l'aide sur demande */
+/* un seul bloc sous le poste de pilotage, un titre puis le graphique, l'aide sur demande */
 .deck .pn[data-g=more]{grid-column:1/-1}
 .pn[data-g] [data-a=size]{display:none}
 .pn[data-g=more] .tabs button{padding:7px 12px 9px;font-size:13px}
@@ -907,13 +907,13 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 }
 @media(min-width:1181px) and (max-height:820px){.view>.bar{margin-top:-12px}.deck{margin-top:10px;row-gap:16px}.deck .pn.pn[data-g=time] .ord.tall{height:112px}}
 @media(min-width:1181px) and (max-width:1400px){.pn[data-g=who] .rw:not(:hover) .act{display:none}}
-/* revue à 1260 px : rien de trop haut, rien de coupé, pas de légende en double */
+/* écrans de 1260 px : hauteurs bornées, pas de légende en double */
 .pn.w .ht{max-width:620px}
 .rdg{--rh:46px}
 .pn[data-g] .ord .mx{display:none}
 .ck svg{overflow:visible;margin:10px 30px}
 @media(max-width:760px){.bar .mgs{flex:1 1 100%;min-width:0;margin-right:0;overflow-x:auto;scrollbar-width:none}.bar #play{display:none}}
-/* r14 : la rangée du haut affiche déjà les chiffres, plus aucun menu à ouvrir */
+/* la rangée du haut affiche déjà les chiffres, plus aucun menu à ouvrir */
 .bar .mgs{gap:0;margin-right:12px}
 .mq{flex:none;display:grid;justify-items:start;gap:3px;padding:6px 18px 7px 16px;border-radius:99px;transition:background .2s,color .2s,transform .35s var(--spring)}
 .mq b{font:600 19px/1 var(--f);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -933,7 +933,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 @media(max-width:1000px){.al{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.al{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.mq{padding:6px 14px 7px 12px}.mq b{font-size:16px}}
-/* r15 : le tableau de bord devient la tête de page, les réglages de carte se réduisent à quatre zones */
+/* le tableau de bord devient la tête de page, les réglages de carte se réduisent à quatre zones */
 .deck .big #tv,.bar .mini{display:none}
 .deck .big #tu{margin-top:2px;pointer-events:none}
 .deck .lede{margin-top:10px}
@@ -947,7 +947,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .tabs[hidden]{display:none}
 .pn[data-g=c1] .lc{height:250px}
 .bar.stuck{background:color-mix(in srgb,var(--bg) 95%,transparent)}
-/* r16 : une page en sections titrées, une idée par section, des raccourcis dans la barre */
+/* une page en sections titrées, une idée par section, des raccourcis dans la barre */
 .deck .sec{grid-column:1/-1;order:2;margin-top:56px;scroll-margin-top:96px}
 .sec .k{color:var(--acc)}
 .sec h2{margin:10px 0 0;font:600 clamp(26px,2.7vw,40px)/1.08 var(--f);letter-spacing:-.01em;text-wrap:balance}
@@ -965,7 +965,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .big #play:hover,.big #play[aria-pressed=true]{color:var(--ink);background:none}
 .jump{margin-right:0}
 .pn[data-g=c4] .ord{height:230px;margin-top:28px}
-/* r17 : en-tête en titre + chiffres clés, carte calée sur le classement, frise des saisons pleine largeur, décennies plus lisibles */
+/* en-tête en titre + chiffres clés, carte calée sur le classement, frise des saisons pleine largeur, décennies plus lisibles */
 .deck>.head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k k" "t f";align-items:end;column-gap:48px}
 .deck>.head .big{grid-area:k}
 .deck .lede{grid-area:t;margin-top:10px;font:600 clamp(22px,2.1vw,30px)/1.18 var(--f);letter-spacing:-.005em;color:var(--ink);text-wrap:balance}
@@ -1007,7 +1007,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .bh span{letter-spacing:0}
 .rvr span{transform:translate(-50%,calc(-100% - 5px));font-weight:500}
 .rvr .tk{stroke:var(--hair);opacity:1}.rvr .tk.hf{stroke:var(--mut)}
-/* r18 : frise plus haute, reste du plateau en gris clair, moyenne mise en évidence partout */
+/* frise plus haute, reste du plateau en gris clair, moyenne mise en évidence partout */
 .ord.ld .cs i{background:color-mix(in srgb,var(--ink) 17%,transparent);opacity:1}
 .ord.ld .cs b.dim i{opacity:.4}
 @media(min-width:1181px){.deck .pn.pn[data-g=time] .ord.tall{height:300px}.deck .pn[data-g=time] .rvr{height:300px}}
@@ -1015,7 +1015,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .ord .av{border-top:1.5px solid var(--acc)}
 .av span,.ord .av span,.pn[data-g=time] .ord .av span{position:absolute;right:0;left:auto;bottom:5px;padding:3px 7px;font-size:11.5px;font-weight:500;line-height:1;color:var(--bg);background:var(--acc);text-shadow:none;white-space:nowrap}
 .rvr .tk.hf{stroke-dasharray:none;stroke:var(--hair)}
-/* r19 : à la façon des pages Apple, apparitions douces, grands espaces entre sections, notifications discrètes */
+/* à la façon des pages Apple, apparitions douces, grands espaces entre sections, notifications discrètes */
 .deck .sec{margin-top:clamp(64px,8vw,128px);margin-bottom:8px}
 .deck .sec h2{margin-top:12px;font-size:clamp(28px,3vw,44px)}
 @media(prefers-reduced-motion:no-preference){
@@ -1031,7 +1031,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .toast b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 .toast span{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mut)}
 @media(max-width:760px){.toast{top:auto;bottom:16px;left:16px;right:16px;max-width:none}}
-/* r20 : les filtres actifs ont leur propre ligne, bien visible, sous les chiffres */
+/* les filtres actifs ont leur propre ligne, bien visible, sous les chiffres */
 .filrow{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:6px;padding:10px 0 2px;box-shadow:inset 0 1px 0 var(--hair)}
 .filrow[hidden]{display:none}
 .filrow .k{color:var(--acc);margin-right:4px}
@@ -1044,13 +1044,13 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 body.playing .filrow{display:none!important}
 @media(prefers-reduced-motion:no-preference){.filrow:not([hidden]){animation:rise .5s cubic-bezier(.16,1,.3,1) both}}
 .toast{top:150px}
-/* r21 : le bloc Quand prend le même grand espace que les sections */
+/* le bloc Quand prend le même grand espace que les sections */
 @media(min-width:1181px){.deck .pn[data-g=time]{margin-top:clamp(40px,5vw,72px)}.deck>.talk{margin-top:8px}}
 @media(max-width:1180px){.deck .pn[data-g=time]{margin-top:24px}}
 .ord.ld .cs,.ord.ld .lbs{top:8px}.ord.ld svg{top:8px;height:calc(100% - 28px)}
-/* r22 : « Une course » en attente */
+/* onglet « Une course » désactivé */
 .tab.off{cursor:default;opacity:.45;display:inline-flex;align-items:baseline;gap:8px}.tab.off:hover{background:none;color:inherit}.tab.off small{font:500 9px var(--lab);letter-spacing:0;color:var(--acc)}
-/* r23 : records à la façon d'Apple, quatre chiffres à la une, familles en sections, lignes lisibles */
+/* records à la façon d'Apple, quatre chiffres à la une, familles en sections, lignes lisibles */
 .rtops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin:48px 0 8px}
 .rtop{display:grid;gap:6px;text-align:left;padding:0}
 .rtop b{font:600 clamp(40px,4.4vw,64px)/1 var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--pur);white-space:nowrap}
@@ -1081,7 +1081,7 @@ body.playing .filrow{display:none!important}
 @media(max-width:900px){.rtops{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}}
 @media(max-width:760px){.rec .h{grid-template-columns:minmax(0,1fr) auto}.rec .lbl{grid-column:1/-1}.rnav{gap:4px 18px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.rnav button{white-space:nowrap}}
 table tfoot td{padding-top:14px;border:0}
-/* r24 : fiche pilote, cases sobres et lisibles, rang en colonnes */
+/* fiche pilote, cases sobres et lisibles, rang en colonnes */
 .cells{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}
 .g{display:inline-block;width:12px;height:12px;border-radius:3px;transform:none;background:color-mix(in srgb,var(--ink) 16%,transparent)}
 .cells .g{width:auto;height:18px}
@@ -1099,7 +1099,7 @@ table tfoot td{padding-top:14px;border:0}
 #psvg rect{transition:opacity .2s}#psvg g:hover rect{opacity:1}
 .hb .tr{height:8px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:2px}
 .hb .tr i{top:0;height:8px;border-radius:2px;clip-path:none}
-/* r25 fiches : saison par saison, listes adaptées aux carrières courtes */
+/* fiches : saison par saison, listes adaptées aux carrières courtes */
 .sec[hidden]{display:none}
 .score{display:grid;gap:6px}
 .skeys{display:flex;flex-wrap:wrap;gap:8px 20px;margin:2px 0 16px;font-size:13px;color:var(--mut)}
@@ -1159,7 +1159,7 @@ a.hb:hover span{color:var(--yel)}
 .pho a{color:inherit;text-decoration:none;box-shadow:0 1px 0 var(--hair);transition:color .2s}
 .pho a:hover{color:var(--ink)}
 @media(max-width:700px){#ph:has(.pho:not([hidden])){grid-template-columns:minmax(0,1fr)}.pho{order:-1;width:112px;margin-bottom:18px}.pho figcaption{text-align:left}}
-/* r26 mouvement : petits gestes courts, jamais plus d'une seconde, coupés par le réglage « Animations » */
+/* mouvement : petits gestes courts, jamais plus d'une seconde, coupés par le réglage « Animations » */
 nav,.fnav{position:relative}
 .ng{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);border-radius:99px;opacity:0;pointer-events:none;transition:transform .6s var(--spring),width .45s cubic-bezier(.16,1,.3,1),opacity .25s}
 #nav .tab{position:relative;z-index:1;transition:color .3s,scale .3s var(--spring)}
@@ -1222,7 +1222,7 @@ nav,.fnav{position:relative}
     :root[data-calm] .prog{display:none}
   }
 }
-/* r28 : le globe, carte du monde de l'accueil */
+/* le globe, carte du monde de l'accueil */
 .glb{position:relative;flex:1 1 auto;height:440px;min-height:420px;user-select:none;-webkit-user-select:none}
 .pn[data-g=map] .glb{height:auto}
 .glw{position:absolute;inset:0}
@@ -1260,7 +1260,7 @@ nav,.fnav{position:relative}
   .glx{position:static;width:auto}.glh{height:180px}
   .glb.zm .glr,.glb.zm .glx{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;width:auto}
 }
-/* r27 : le circuit en 3D, un vrai tour à parcourir */
+/* le circuit en 3D, un vrai tour à parcourir */
 .t3h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
 .sec.t3 .t3h h3{margin-right:auto;font:600 clamp(20px,2.1vw,30px)/1.12 var(--f);letter-spacing:-.01em;text-transform:none;text-wrap:balance}
 .t3h h3 em{font-style:inherit;color:var(--acc)}
@@ -1307,7 +1307,7 @@ nav,.fnav{position:relative}
 .figs.t3f button{line-height:1.5}
 .t3src{margin-top:18px;font-size:13px;color:var(--mut)}.t3src a{color:var(--ink);box-shadow:inset 0 -1px 0 var(--hair)}.t3src a:hover{color:var(--yel)}
 @media(max-width:900px){.t3w{grid-template-columns:minmax(0,1fr);gap:16px}.t3c{height:300px;min-height:0;margin-bottom:52px}.t3h .tabs button{padding-inline:4px;letter-spacing:0}.t3h h3{flex-basis:100%}.t3key{top:calc(100% + 8px);bottom:auto;max-width:100%;font-size:10.5px;gap:3px 10px}.t3bt{bottom:8px}.t3v{margin:8px 0 12px}.t3v b{font-size:56px}.t3hud dl{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.t3hud dl div{flex-direction:column;gap:2px}.t3hud dd{text-align:left}.figs.t3f{grid-template-columns:repeat(2,minmax(0,1fr))}.t3pw{height:120px}}
-/* r27 : liste de pilotes du champ de recherche */
+/* liste de pilotes du champ de recherche */
 .pkf.cb::after{content:'';position:absolute;right:17px;top:50%;width:7px;height:7px;margin-top:-6px;box-shadow:inset -1.5px -1.5px 0 var(--mut);rotate:45deg;pointer-events:none;transition:rotate .35s var(--spring),margin .35s var(--spring)}
 .pkf.cb:has(.cbl:not([hidden]))::after{rotate:225deg;margin-top:-2px}
 .pkf.cb .search{padding-right:40px;text-overflow:ellipsis}
@@ -1323,7 +1323,7 @@ nav,.fnav{position:relative}
 .cbl h6:not(:first-child){margin-top:6px;box-shadow:inset 0 1px 0 var(--hair);padding-top:12px}
 .vs .pkf{width:min(280px,40%)}.vs .pkf .search{width:100%}
 
-/* r29 : un style net et aéré. Une seule linéale serrée, grands titres droits, un mot en serif italique, formes rondes, surfaces douces sans bordure */
+/* style : une famille de caractères, grands titres droits, formes rondes, surfaces sans bordure */
 html{letter-spacing:0}
 b,strong{font-weight:600}
 .logo{gap:10px;font:700 17px/1 var(--f);letter-spacing:-.035em}
@@ -1369,8 +1369,7 @@ b,strong{font-weight:600}
 @media(max-width:900px){.glx,.glb.zm .glx{translate:none;top:auto}}
 .deck .lede{text-wrap:balance;max-width:17em}
 
-/* r30 : le menu est une piste de chronométrage. Les entrées sont des secteurs numérotés posés sur la ligne du bas ;
-   la page ouverte est le secteur allumé, et le repère (la voiture) y glisse d'une page à l'autre */
+/* menu : entrées numérotées sur une ligne de base ; le repère glisse vers l'entrée active */
 .top{position:relative;z-index:5;display:flex;align-items:stretch;gap:12px 32px;margin:0;padding:0;min-height:68px;background:none;border-radius:0;box-shadow:inset 0 -1px 0 var(--hair)}
 .top .logo{align-self:center}
 #nav{position:relative;align-self:stretch;display:flex;align-items:stretch;gap:0;margin-left:auto;counter-reset:sec;overflow:visible}
@@ -1588,7 +1587,7 @@ const LIV = {ferrari: '#E8002D', mercedes: '#00B8A0', red_bull: '#3671C6', mclar
   lotus_f1: '#B8962E', stewart: '#9A9A9A', hesketh: '#9A9A9A', wolf: '#55524A', eagle: '#1F4E9C', porsche: '#9A9A9A',
   kurtis_kraft: '#7A7A9A', lancia: '#2357A6', gordini: '#3264C8', talbot: '#2A4D9E'};
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 30% 56%)`; };
-/* couleurs d'écurie adoucies vers un gris chaud : elles identifient sans crier */
+/* couleurs d'écurie adoucies vers un gris chaud : lisibles sans dominer le graphique */
 const soft = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, sa = 0;
   if (d) { sa = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; }
   return `hsl(${Math.round(h * 60)} ${Math.round(Math.min(sa, .62) * 62)}% ${Math.round(Math.min(.62, Math.max(.44, l)) * 100)}%)`; };
@@ -1780,7 +1779,7 @@ function selText(skip) {
   return parts.join(', ');
 }
 
-/* ---------- le mur : des graphiques qui se filtrent entre eux ---------- */
+/* ---------- graphiques liés : chaque sélection filtre les autres ---------- */
 const KINDS = [['y', 'Saisons'], ['d', 'Pilotes'], ['t', 'Écuries'], ['n', 'Nations des pilotes'], ['c', 'Circuits'], ['p', 'Pays hôtes'], ['g', 'Grille de départ'], ['f', 'Place à l\'arrivée'],
   ['a', 'Âge des pilotes'], ['x', 'Décennies'], ['o', 'Issue de la course'], ['h', 'À domicile ou ailleurs'], ['mo', 'Mois par mois'], ['rd', 'Manche de la saison'], ['e', 'Expérience du pilote'], ['b', 'Génération des pilotes'], ['tn', 'Nations des écuries'],
   ['heat', 'Départ contre arrivée, case par case'], ['scat', 'Nuage de points'], ['rows', 'Les courses derrière le chiffre'], ['pod', 'Podium'], ['code', 'Code-barres des Grands Prix'], ['rec', 'Le fil du record'],
@@ -1788,7 +1787,7 @@ const KINDS = [['y', 'Saisons'], ['d', 'Pilotes'], ['t', 'Écuries'], ['n', 'Nat
   ['strk', 'Les plus longues séries'], ['dist', 'Combien en comptent combien'], ['rev', 'Le rythme de la sélection'], ['reg', 'Les règnes des champions'],
   ['river', 'Qui domine, saison après saison'], ['ridge', 'Les carrières, saison par saison'], ['flow', 'Du départ à l\'arrivée, en rubans'], ['multi', 'Toutes les mesures côte à côte'], ['tous', 'Tous les chiffres']];
 const KOK = new Set(KINDS.map(k => k[0]));
-/* le mur tient en sept emplacements : chacun porte une famille de graphiques, un onglet par forme */
+/* sept emplacements : chacun porte une famille de graphiques, un onglet par forme */
 const SLOTS = {who: ['Qui', [['Pilotes', ['d']], ['Écuries', ['t']], ['Nations', ['n']]]],
   map: ['Où', [['Globe', ['map']]]],
   time: ['Quand', [['Saisons', ['y']], ['Domination', ['river']], ['Records', ['rec']], ['Champions', ['reg']]]],
@@ -2093,7 +2092,7 @@ function startSay(p) {
   lb.innerHTML = dom.map((k, i) => { const x = a.nu[k] || 0; return x && x / hi > (small ? .3 : .012) ? `<span style="left:${((i + .5) / dom.length * 100).toFixed(2)}%;top:auto;bottom:calc(${(x / hi * 100).toFixed(1)}% + 1px)">${x >= hi ? `<b>${fmtV(M, x, false)}</b>` : fmtV(M, x, false)}</span>` : ''; }).join('');
   if (tot) p.say = `${B(pct((a.nu[1] || 0) / tot, 0))} des ${esc(unit(M, false))} partent de la pole, ${B(pct(t10 / tot, 0))} des dix premières places`;
 }
-/* quand une mesure tient en une à trois cases de la grille ou de l'arrivée, le graphique n'apprend rien : on le dit et on propose mieux */
+/* quand une mesure tient en une à trois cases de la grille ou de l'arrivée, le graphique n'apporte rien : message explicite et mesure plus pertinente proposée */
 function dullOf(p) {
   if (p.k !== 'g' && p.k !== 'f') return ''; const mk = p.m || MES, M = MEAS[mk]; if (M.avg || M.dist) return '';
   const a = agg(p.k, mk, {pin: p.pin}); let nz = 0; for (const k of DIM[p.k].dom) if (a.nu[k]) nz++; if (!nz || nz > 3) return '';
@@ -2740,7 +2739,6 @@ const Globe = (() => {
     const a = g.lon * RAD, b = g.lat * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
     c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.clearRect(0, 0, W, H); c.lineJoin = c.lineCap = 'round';
     g.root.classList.toggle('zm', g.k > 1.12);
-    /* la mer, puis les méridiens et parallèles tous les 30 degrés */
     /* un halo en aplat autour du globe, puis la mer */
     c.strokeStyle = C.halo; c.globalAlpha = 0.1; c.lineWidth = 9; c.beginPath(); c.arc(cx, cy, R + 5, 0, TAU); c.stroke(); c.globalAlpha = 0.05; c.lineWidth = 12; c.beginPath(); c.arc(cx, cy, R + 15, 0, TAU); c.stroke(); c.globalAlpha = 1;
     c.fillStyle = C.sea; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.globalAlpha = 0.16; c.lineWidth = 1; c.stroke();
@@ -2823,7 +2821,7 @@ const Globe = (() => {
   return {draw, zone, flyTo};
 })();
 function drawMap(p) { Globe.draw(p); }
-/* ---------- formes de la troisième vague : fleuve, crêtes, trajectoires ---------- */
+/* ---------- séries temporelles : bandes par saison, trajectoires ---------- */
 /* survol saison par saison : un filet vertical et la lecture exacte */
 const SCRUB = new WeakMap();
 addEventListener('pointermove', e => { const el = e.target.closest?.('.scrub'), f = el && SCRUB.get(el); if (!f) return; const r = el.getBoundingClientRect(), i = Math.max(0, Math.min(NY - 1, Math.floor((e.clientX - r.left) / r.width * NY)));
@@ -3706,7 +3704,7 @@ const T3 = (() => {
 })();
 
 window.__t3 = T3;
-/* ---------- demander : un assistant qui interroge les mêmes chiffres que le mur ---------- */
+/* ---------- demander : un assistant qui interroge les mêmes chiffres que les graphiques ---------- */
 const QDIM = {total: 'all', pilote: 'd', ecurie: 't', saison: 'y', circuit: 'c', nation_pilote: 'n', pays_hote: 'p', grille: 'g', arrivee: 'f', age: 'a', decennie: 'x', issue: 'o', domicile: 'h', mois: 'mo', manche: 'rd', experience: 'e', generation: 'b', nation_ecurie: 'tn'};
 const OUTK = ['classe', 'casse', 'accident', 'autre', 'disqualifie', 'non_partant'];
 const nk = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();

@@ -20,7 +20,7 @@ def fetch_season_pitstops(season):
     Leve IngestionError si une requete echoue ou si le nombre d'arrets
     collectes pour une course differe du total annonce par l'API.
     """
-    # First get the number of rounds in this season
+    # Nombre de manches de la saison
     schedule = fetch_page(f"{season}", limit=100)
     try:
         races = schedule['MRData']['RaceTable']['Races']
@@ -116,7 +116,7 @@ def run_pitstop_ingestion(refresh_years=None):
             # Ecriture atomique, uniquement si la saison est complete
             save_raw_json(season_data, f"pitstops/pitstops_{season}")
             print(f"  Saved {len(season_data)} stops to {cache_file}")
-            time.sleep(1)  # Cooldown between seasons
+            time.sleep(1)  # pause entre deux saisons (limite de debit)
 
         all_data.extend(season_data)
 
@@ -136,14 +136,14 @@ def load_raw_pitstops():
 
 
 def process_pitstops(raw_data):
-    """Convert raw pit stop data to a clean Parquet file."""
+    """Arrets aux stands bruts -> pitstops.parquet (duree en secondes, noms des pilotes)."""
     df = pd.DataFrame(raw_data)
 
     if df.empty:
         print("No pit stop data to process.")
         return df
 
-    # Parse duration to seconds
+    # Duree en secondes
     def parse_duration(d):
         try:
             parts = str(d).split(':')
@@ -158,13 +158,11 @@ def process_pitstops(raw_data):
 
     df['duration_seconds'] = df['duration'].apply(parse_duration)
 
-    # Merge with driver names
+    # Noms complets des pilotes
     drivers_df = pd.read_parquet(PROCESSED_DATA_DIR / "drivers.parquet")
-    # Use 'full_name' as it's the correct column in drivers.parquet
     driver_name_map = dict(zip(drivers_df['driverId'], drivers_df['full_name']))
     df['driver_fullname'] = df['driverId'].map(driver_name_map)
 
-    # Save
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     out_path = PROCESSED_DATA_DIR / "pitstops.parquet"
     df.to_parquet(out_path, index=False)

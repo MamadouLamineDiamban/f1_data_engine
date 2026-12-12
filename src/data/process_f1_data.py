@@ -27,7 +27,7 @@ def wiki_title(url):
 
 def process_drivers():
     """
-    Cleans and optimizes driver data for the processed layer.
+    Pilotes : nettoyage et typage pour la couche processed.
     """
     print("Processing drivers...")
     with open(RAW_DATA_DIR / "drivers.json", "r", encoding="utf-8") as f:
@@ -35,16 +35,16 @@ def process_drivers():
 
     df = pd.DataFrame(data)
 
-    # Transformation: Merge to full name
+    # Nom complet
     df['full_name'] = df['givenName'] + " " + df['familyName']
 
     # Titre de la page Wikipedia du pilote (sert a afficher sa photo libre de droits sur la page de stats)
     df['wiki'] = df['url'].map(wiki_title) if 'url' in df.columns else None
 
-    # Cleaning: Removing technical/redundant columns
+    # Colonnes techniques ou redondantes
     df = df.drop(columns=['url', 'givenName', 'familyName'], errors='ignore')
 
-    # Typing: Date conversion
+    # Typage des dates
     df['dateOfBirth'] = pd.to_datetime(df['dateOfBirth'])
 
     # Validation avant ecriture : un echec n'ecrit rien
@@ -58,16 +58,16 @@ def process_drivers():
 
 def process_circuits():
     """
-    Flattens and cleans circuit data.
+    Circuits : aplatissement et nettoyage.
     """
     print("Processing circuits...")
     with open(RAW_DATA_DIR / "circuits.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    # Transformation: Flattening nested 'Location' structure
+    # Aplatissement de la structure 'Location'
     df = pd.json_normalize(data, sep='_')
 
-    # Column remapping
+    # Renommage des colonnes
     rename_cols = {
         'Location_lat': 'latitude',
         'Location_long': 'longitude',
@@ -79,7 +79,7 @@ def process_circuits():
     # Nettoyage
     df = df.drop(columns=['url'], errors='ignore')
 
-    # Typing: coordonnees en nombres (l'API les renvoie en texte)
+    # Coordonnees en nombres (l'API les renvoie en texte)
     df['latitude'] = pd.to_numeric(df['latitude'], errors='coerce')
     df['longitude'] = pd.to_numeric(df['longitude'], errors='coerce')
 
@@ -93,8 +93,8 @@ def process_circuits():
 
 def process_results():
     """
-    Merges all available results files and flattens entries.
-    This is the core analytical table.
+    Resultats : fusion de tous les fichiers bruts, une ligne par pilote et par course.
+    Table centrale de l'analyse.
     """
     print("Processing results (Batch merging)...")
     # Tri : ordre de lecture deterministe quel que soit le systeme de fichiers
@@ -109,7 +109,7 @@ def process_results():
             races = json.load(f)
 
         for race in races:
-            # Base information for the Grand Prix
+            # Informations du Grand Prix
             race_info = {
                 'season': race.get('season'),
                 'round': race.get('round'),
@@ -118,13 +118,13 @@ def process_results():
                 'circuitId': race.get('Circuit', {}).get('circuitId')
             }
 
-            # Result entry for each driver in the Grand Prix
+            # Une ligne par pilote engage
             results = race.get('Results', [])
             for res in results:
-                # Joining GP info with driver performance
+                # Contexte du Grand Prix + resultat du pilote
                 row = {**race_info, **res}
 
-                # Flattening Driver and Constructor nested structures
+                # Aplatissement des structures Driver et Constructor
                 if 'Driver' in row:
                     row['driverId'] = row['Driver'].get('driverId')
                     row['driver_fullname'] = f"{row['Driver'].get('givenName')} {row['Driver'].get('familyName')}"
@@ -135,14 +135,14 @@ def process_results():
                     row['constructor_name'] = row['Constructor'].get('name')
                     del row['Constructor']
 
-                # Cleaning Time dictionaries (extracting plain strings/values)
+                # Temps : dictionnaires ramenes a des valeurs simples
                 if 'Time' in row and isinstance(row['Time'], dict):
                     row['time_millis'] = row['Time'].get('millis')
                     row['time_text'] = row['Time'].get('time')
                     del row['Time']
 
                 if 'FastestLap' in row:
-                    # On pourrait extraire plus ici, mais on simplifie pour le moment
+                    # Seuls le rang et le temps du meilleur tour sont conserves
                     row['fastest_lap_rank'] = row['FastestLap'].get('rank')
                     row['fastest_lap_time'] = row['FastestLap'].get('Time', {}).get('time')
                     del row['FastestLap']
@@ -151,7 +151,7 @@ def process_results():
 
     df = pd.DataFrame(all_rows)
 
-    # Final type casting
+    # Typage final
     df['season'] = df['season'].astype(int)
     df['round'] = df['round'].astype(int)
     df['points'] = df['points'].astype(float)
@@ -170,7 +170,7 @@ def process_results():
 
 def process_constructors():
     """
-    Cleans constructor data.
+    Constructeurs : nettoyage.
     """
     print("Processing constructors...")
     with open(RAW_DATA_DIR / "constructors.json", "r", encoding="utf-8") as f:

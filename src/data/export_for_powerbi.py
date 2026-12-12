@@ -5,8 +5,8 @@ from src.config import EXPORT_DIR, PROCESSED_DATA_DIR
 
 def calculate_elo_ratings(df):
     """
-    Calculates Elo ratings for all drivers chronologically.
-    Returns a dataframe with driverId and their final Elo rating.
+    Elo des pilotes, calcule course apres course dans l'ordre chronologique.
+    Renvoie un DataFrame driverId, Elo final.
     """
     K_FACTOR = 6
     INITIAL_ELO = 1500
@@ -14,7 +14,7 @@ def calculate_elo_ratings(df):
     races_chrono = df[df['position'].notna() & (df['position'] > 0)].sort_values(['date', 'season', 'round'])
     race_keys = races_chrono.groupby(['season', 'round']).first().reset_index()[['season', 'round', 'date']].values
 
-    elo_ratings = {}  # driverId -> current Elo
+    elo_ratings = {}  # driverId -> Elo courant
     elo_history = []
 
     def expected_score(ra, rb):
@@ -55,7 +55,7 @@ def calculate_elo_ratings(df):
 
 def export_master_dataset():
     """
-    Consolidates all datasets into a single denormalized CSV for Power BI.
+    Table unique denormalisee (CSV) pour Power BI.
     """
     print("Loading data...")
     results = pd.read_parquet(PROCESSED_DATA_DIR / "results.parquet")
@@ -63,15 +63,12 @@ def export_master_dataset():
     constructors = pd.read_parquet(PROCESSED_DATA_DIR / "constructors.parquet")
     circuits = pd.read_parquet(PROCESSED_DATA_DIR / "circuits.parquet")
 
-    # Standardize column names for merge if needed
-    # (Assuming columns are already clean based on previous work)
-
     print("Merging core datasets...")
-    # Join results with drivers
+    # Jointure resultats x pilotes
     master = results.merge(drivers, on='driverId', how='left', suffixes=('', '_drv'))
-    # Join with constructors
+    # Jointure avec les constructeurs
     master = master.merge(constructors, on='constructorId', how='left', suffixes=('', '_const'))
-    # Join with circuits
+    # Jointure avec les circuits
     master = master.merge(circuits, on='circuitId', how='left', suffixes=('', '_circ'))
 
     print("Calculating Elo ratings...")
@@ -82,19 +79,17 @@ def export_master_dataset():
     pitstop_path = PROCESSED_DATA_DIR / "pitstops.parquet"
     if pitstop_path.exists():
         pitstops = pd.read_parquet(pitstop_path)
-        # Calculate avg pit stop duration per driver per race
+        # Duree moyenne des arrets par pilote et par course
         avg_pits = pitstops.groupby(['season', 'round', 'driverId'])['duration_seconds'].mean().reset_index()
         avg_pits.columns = ['season', 'round', 'driverId', 'avg_pit_stop_duration']
         master = master.merge(avg_pits, on=['season', 'round', 'driverId'], how='left')
     else:
         print("Warning: pitstops.parquet not found. Skipping pit stop metrics.")
 
-    # Create exports directory
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     output_file = EXPORT_DIR / "f1_master_dataset.csv"
 
-    # Final cleanup before export
-    # Convert numerical columns for Power BI
+    # Types numeriques attendus par Power BI
     master['season'] = master['season'].astype(int)
     master['round'] = master['round'].astype(int)
 

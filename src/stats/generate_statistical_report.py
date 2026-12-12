@@ -54,8 +54,8 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from pathlib import Path
 
-# -- Resolve the project root robustly regardless of kernel launch directory --
-# Walk up until we find a directory containing 'data/processed'
+# Project root: first parent directory containing data/processed,
+# whatever the kernel's working directory
 _cwd = Path().resolve()
 _project_root = _cwd
 for _candidate in [_cwd] + list(_cwd.parents):
@@ -1003,7 +1003,7 @@ one_two_stats.head(15)[['constructor_name', 'one_two_count', 'wins', 'one_two_pc
     ))
     cells.append(nbf.v4.new_code_cell(r"""
 # Max points per season (modern scoring: 25 pts/race max)
-# We use 26 as the max per race to account for the 1 bonus fastest lap point
+# 26 per race: 25 for the win plus the fastest-lap bonus point
 MAX_PTS_PER_RACE = 26
 
 gps_per_season_map = df.groupby('season')['round'].max().to_dict()
@@ -1061,21 +1061,10 @@ modern_eff.head(20)[['season', 'driver_fullname', 'points', 'max_available', 'pt
     cells.append(nbf.v4.new_markdown_cell(
         "## 16. Weather Impact — Rain Races\n\n"
         "*Wet weather transforms Formula 1. More chaos, more upsets, more legends born. "
-        "Here we compare dry vs wet race statistics using a curated list of historically confirmed wet races.*"
+        "Weather is not recorded in the race data: disrupted races (rain, crashes) are flagged with a chaos index built from the DNF rate and position changes.*"
     ))
     cells.append(nbf.v4.new_code_cell(r"""
-# Curated set of confirmed wet races (source: StatsF1, Wikipedia)
-# Format: (season, round) — major rain-affected GPs from 1950-2025
-WET_RACES = {
-    (1968, 6), (1968, 10),  # Nurburgring, Rouen
-    (1971, 7),  # Zandvoort
-    (1976, 1), (1976, 11),  # Brazil, Fuji
-    (1978, 14),  # Watkins Glen
-    (1981, 15),  # Caesars Palace ... too many, let's use status-based heuristic instead
-}
-
-# Better approach: identify "chaotic" races via high DNF rate as a proxy for weather
-# Wet races typically have much higher DNF rates and position shuffles
+# Proxy for disrupted races: wet or incident-heavy GPs show higher DNF rates and position changes
 race_stats = df.groupby(['season', 'round', 'raceName']).agg(
     starters     = ('position', 'count'),
     finishers    = ('is_dnf', lambda x: (~x).sum()),

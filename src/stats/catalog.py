@@ -62,7 +62,7 @@ NATIONALITY_COUNTRY = {
 
 
 # Avant 1980, l'API nomme une equipe par son chassis et son moteur (lotus-climax, cooper-maserati...).
-# Les statistiques officielles comptent par constructeur (le chassis) : on regroupe sous le chassis.
+# Les statistiques officielles comptent par constructeur (le chassis) : regroupement sous le chassis.
 CHASSIS_ALIASES = {"lotus": "team_lotus"}
 
 
