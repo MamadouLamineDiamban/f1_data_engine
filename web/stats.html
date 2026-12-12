@@ -7,14 +7,14 @@
 <meta name="claude:search" content="JAMBAR F1, statistiques de Formule 1 de 1950 à 2026. Des graphiques liés où chaque clic filtre et détaille : pilotes, écuries, saisons, circuits, records, carte du monde et tracés. On peut aussi poser une question en français et obtenir la réponse calculée sur les données. Thème sombre, tons sobres.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..800&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300..800&display=swap">
 <style>
 :root{color-scheme:dark;
   --bg:light-dark(#EFF3F8,#161E2B);--pan:light-dark(#FBFDFF,#202A3A);--ink:light-dark(#101A28,#F0F4FA);--mut:light-dark(#465568,#BCC8D8);
   --hair:color-mix(in srgb,var(--ink) 17%,transparent);--soft:color-mix(in srgb,var(--ink) 8%,transparent);
   --acc:light-dark(#0B72B9,#38A4EC);--red:light-dark(#B3362E,#DE6A62);--pur:light-dark(#86690C,#E6CC7E);--grn:light-dark(#5B7F2B,#A9C97C);--yel:color-mix(in srgb,var(--acc) 60%,var(--ink));--blu:light-dark(#3D6A9E,#7FA3CF);--amb:light-dark(#8A6A1F,#C8B48A);
   --s0:var(--acc);--s1:var(--pur);--s2:var(--blu);--s3:var(--grn);--paper:var(--bg);
-  --f:'Inter Tight','Inter',system-ui,sans-serif;--lab:'Inter Tight','Inter',system-ui,sans-serif;--ser:'Instrument Serif','Iowan Old Style',Georgia,serif;
+  --f:'Sora','Inter',system-ui,sans-serif;--lab:'Sora','Inter',system-ui,sans-serif;--fd:'Sora','Inter',system-ui,sans-serif;--ts:.78;
   --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.077 20.4%,1.121,1.149 24.3%,1.159,1.163 27%,1.154,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=auto]{color-scheme:light dark}
@@ -1336,8 +1336,9 @@ b,strong{font-weight:600}
 .fnav a,.tabs button{font:500 13px/1.2 var(--f)}
 .fnav .sn{font:500 13px/1.2 var(--f);letter-spacing:0;text-transform:none}
 .k{font:500 13px/1.3 var(--f);color:var(--mut)}
-.t{font:650 clamp(42px,6.4vw,104px)/.94 var(--f);letter-spacing:-.046em;word-spacing:.04em;text-transform:none;margin:14px 0 20px}
-.t em,.t em.r{font:400 1.03em/.9 var(--ser);font-style:italic;letter-spacing:-.025em}
+.t{font:300 clamp(42px,6.4vw,104px)/.96 var(--f);font-size:calc(clamp(42px,6.4vw,104px)*var(--ts,1));letter-spacing:-.05em;word-spacing:.04em;text-transform:none;margin:14px 0 20px}
+.t em{font-style:normal;font-weight:700}
+.t em.r{font-weight:300}
 .t em.r{color:var(--acc)}
 .lede{font-size:clamp(16px,1.25vw,18px);line-height:1.45;letter-spacing:-.01em}
 .big b{font:650 clamp(64px,9.6vw,148px)/.86 var(--f);letter-spacing:-.062em}
@@ -1355,14 +1356,23 @@ b,strong{font-weight:600}
 .search{border-radius:99px;padding-inline:20px}
 .cbl{border-radius:20px}
 .tkl,.sub{letter-spacing:0}
-@media(max-width:760px){.top{border-radius:22px;padding:8px 12px}.ins{top:0;right:0;bottom:0;border-radius:0}.t{font-size:clamp(38px,11vw,60px)}}
+@media(max-width:760px){.top{border-radius:22px;padding:8px 12px}.ins{top:0;right:0;bottom:0;border-radius:0}.t{font-size:calc(clamp(38px,11vw,60px)*var(--ts,1))}}
 .mq{border-radius:16px;padding:8px 18px 9px 16px}
 .mq b{letter-spacing:-.03em}.mq small{font:500 12px/1 var(--f)}
 .pod i{border-radius:12px 12px 0 0}
-.deck .lede{font:650 clamp(32px,4.2vw,66px)/1 var(--f);letter-spacing:-.042em;word-spacing:.05em;margin-top:8px}
-.deck .lede .nmb{font:400 1.04em/1 var(--ser);font-style:italic;letter-spacing:-.025em}
+.deck .lede{font:300 clamp(30px,3.9vw,62px)/1.02 var(--f);font-size:calc(clamp(30px,3.9vw,62px)*var(--ts,1)*1.1);letter-spacing:-.045em;word-spacing:.04em;margin-top:8px}
+.deck .lede b,.deck .lede .nmb{font-weight:700}
 .rtop b,.figs b,.big b,.hk b,.gls b{font-variant-numeric:normal}
 .rnav button{font:500 13.5px/1.2 var(--f)}
+.t,.deck .lede,.big b,.figs b,.rtop b,.hk b,.rgroup h2,.ins h2,.logo,.glt h4,.mq b,.sec h3{font-family:var(--fd,var(--f))}
+.sgm.fnt{flex-wrap:wrap}.sgm.fnt button{font-size:13px}
+.glb{height:560px;min-height:520px}
+.glx{right:0;top:50%;bottom:auto;translate:0 -50%;padding:16px 18px 18px;border-radius:24px;background:color-mix(in srgb,var(--pan) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 24px 60px -24px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,var(--ink) 9%,transparent)}
+.glb.zm .glx{top:50%;bottom:auto;padding:16px 18px 18px;border-radius:24px;width:290px;background:color-mix(in srgb,var(--pan) 84%,transparent)}
+@media(max-width:900px){.glx,.glb.zm .glx{translate:none;top:auto}}
+:root[data-font=sora],:root[data-font=large],:root:not([data-font]){letter-spacing:-.022em}
+:root[data-font=sora] .rw .nm,:root[data-font=large] .rw .nm,:root:not([data-font]) .rw .nm{font-size:14px;letter-spacing:-.03em}
+.deck .lede{text-wrap:balance;max-width:17em}
 </style>
 </head>
 <body>
@@ -1867,7 +1877,7 @@ function buildWall(list) {
 }
 
 function drawRank(p) {
-  const dim = p.k, D = DIM[dim], M = MEAS[p.m || MES], sp = splitOf(p), nS = sp ? sp.keys.length : 1, n = p.n || (p.g === 'who' ? 10 : 8), rated = isRate(M);
+  const dim = p.k, D = DIM[dim], M = MEAS[p.m || MES], sp = splitOf(p), nS = sp ? sp.keys.length : 1, n = p.n || (p.g === 'who' ? 14 : 8), rated = isRate(M);
   const a = agg(dim, p.m || MES, {pin: p.pin, split: sp}), minD = minDen(a, M, rated), rows = [];
   for (let key = 0; key < D.size; key++) { const v = []; let any = false, best = null, sum = 0;
     for (let s = 0; s < nS; s++) { const x = value(a, M, key * nS + s, rated, minD); v.push(x); if (x != null && (M.avg || x !== 0)) { any = true; sum += x; if (best == null || (M.low ? x < best : x > best)) best = x; } }
@@ -1897,7 +1907,7 @@ function drawRank(p) {
     { const sp = el.querySelector('.spk path'); let d = ''; if (sk && sx1 >= sx0) sp.parentNode.setAttribute('viewBox', `${sx0} 0 ${sx1 - sx0 + 1} 16`); if (sk) { let y0 = -1, y1 = 0; for (let y = 0; y < NY; y++) if (sk.nu[r.key * NY + y]) { if (y0 < 0) y0 = y; y1 = y; } if (y0 >= 0) { d = `M${y0} 16`; for (let y = y0; y <= y1; y++) { const v = (16 - sk.nu[r.key * NY + y] / smx * 15).toFixed(1); d += `L${y} ${v}L${y + 1} ${v}`; } d += `L${y1 + 1} 16Z`; } } sp.setAttribute('d', d); }
     requestAnimationFrame(() => { el.style.opacity = ''; el.style.transform = `translateY(${i * H}px)`; });
   });
-  p.ft.innerHTML = (rows.length > (p.g === 'who' ? 10 : 8) ? `<button class="lnk" data-a="more">${p.n === 20 ? `Revenir aux ${p.g === 'who' ? 10 : 8} premiers` : `Voir les ${Math.min(20, rows.length)} premiers sur ${num(rows.length)}`}</button>` : '')
+  p.ft.innerHTML = (rows.length > (p.g === 'who' ? 14 : 8) ? `<button class="lnk" data-a="more">${p.n === 20 ? `Revenir aux ${p.g === 'who' ? 14 : 8} premiers` : `Voir les ${Math.min(20, rows.length)} premiers sur ${num(rows.length)}`}</button>` : '')
     + (M.avg || rated ? `<span>Au moins ${minD} ${M.avg && !M.low ? 'arrivées classées' : 'départs'} pour figurer.</span>` : '') + (!rows.length ? '<span>Rien dans cette sélection.</span>' : '');
 }
 
@@ -2588,11 +2598,11 @@ const Globe = (() => {
   /* couleurs lues dans le thème en cours */
   let GC = null;
   const cols = el => { if (GC) return GC; const pr = document.createElement('i'); pr.style.display = 'none'; el.append(pr); const get = e => { pr.style.color = e; return getComputedStyle(pr).color; }, cs = getComputedStyle(el);
-    GC = {ink: get('var(--ink)'), mut: get('var(--mut)'), bg: get('var(--bg)'), acc: get('var(--acc)'), gold: get('var(--pur)'), sea: get('color-mix(in srgb,var(--ink) 4.5%,var(--bg))'), f: cs.getPropertyValue('--f') || 'sans-serif', lab: cs.getPropertyValue('--lab') || 'sans-serif'}; pr.remove(); return GC; };
+    GC = {ink: get('var(--ink)'), mut: get('var(--mut)'), bg: get('var(--bg)'), acc: get('var(--acc)'), gold: get('var(--pur)'), sea: get('color-mix(in srgb,var(--acc) 10%,var(--bg))'), land: get('color-mix(in srgb,var(--ink) 19%,var(--bg))'), halo: get('color-mix(in srgb,var(--acc) 55%,var(--bg))'), f: cs.getPropertyValue('--f') || 'sans-serif', lab: cs.getPropertyValue('--lab') || 'sans-serif'}; pr.remove(); return GC; };
   const live = new Set();
   new MutationObserver(() => { GC = null; live.forEach(p => { p.gl.dirty = p.gl.hd = true; kick(p); }); }).observe(document.documentElement, {attributes: true});
   const ease = k => k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-  const layout = g => { const wide = g.wide, l = wide ? 156 : 0, r = wide && !g.root.classList.contains('nox') ? 300 : 0; return {wide, cx: (l + g.W - r) / 2, cy: g.H / 2, R: Math.max(40, Math.min(g.H * 0.47, (g.W - l - r) * 0.49))}; };
+  const layout = g => { const wide = g.wide, l = wide ? 156 : 0, r = wide && !g.root.classList.contains('nox') ? 300 : 0; return {wide, cx: (l + g.W - r) / 2, cy: g.H / 2, R: Math.max(40, Math.min(g.H * 0.465, (g.W - l - r) * 0.49))}; };
   const moving = () => { try { return motionOK() && !noMove(); } catch { return false; } };
   /* sous un navigateur piloté (tests), rien ne bouge tout seul, sauf demande expresse (?vivant) */
   const AUTO = !navigator.webdriver || /[?&]vivant\b/.test(location.search);
@@ -2712,18 +2722,36 @@ const Globe = (() => {
     c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.clearRect(0, 0, W, H); c.lineJoin = c.lineCap = 'round';
     g.root.classList.toggle('zm', g.k > 1.12);
     /* la mer, puis les méridiens et parallèles tous les 30 degrés */
+    /* un halo en aplat autour du globe, puis la mer */
+    c.strokeStyle = C.halo; c.globalAlpha = 0.1; c.lineWidth = 9; c.beginPath(); c.arc(cx, cy, R + 5, 0, TAU); c.stroke(); c.globalAlpha = 0.05; c.lineWidth = 12; c.beginPath(); c.arc(cx, cy, R + 15, 0, TAU); c.stroke(); c.globalAlpha = 1;
     c.fillStyle = C.sea; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill(); c.strokeStyle = C.ink; c.globalAlpha = 0.16; c.lineWidth = 1; c.stroke();
     const line = (pts, n) => { let on = false; for (let i = 0; i < n; i++) { const x = pts[i * 3], y = pts[i * 3 + 1], z = pts[i * 3 + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0) { on = false; continue; } const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (on) c.lineTo(sx, sy); else { c.moveTo(sx, sy); on = true; } } };
     if (!g.grat) { g.grat = []; for (let lo = -180; lo < 180; lo += 30) { const q = []; for (let la = -84; la <= 84; la += 4) q.push(...vec(lo, la)); g.grat.push(new Float32Array(q)); } for (let la = -60; la <= 60; la += 30) { const q = []; for (let lo = -180; lo <= 180; lo += 4) q.push(...vec(lo, la)); g.grat.push(new Float32Array(q)); } }
     c.globalAlpha = 0.07; c.beginPath(); for (const q of g.grat) line(q, q.length / 3); c.stroke();
+    /* les terres en aplat : chaque contour est coupé à l'horizon puis refermé le long du bord du globe */
+    c.globalAlpha = 1; c.fillStyle = C.land; c.beginPath();
+    for (const ring of LAND) { const n = ring.length / 4; let j = (n - 1) * 4, x = ring[j], y = ring[j + 1], z = ring[j + 2], z1 = x * sa + z * ca, ppx = x * ca - z * sa, ppy = y * cb - z1 * sb, pz = y * sb + z1 * cb, started = false, exitA = null, firstA = null;
+      const rim = (a0, a1) => { let d = a1 - a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const m = Math.max(1, Math.ceil(Math.abs(d) / 0.08)); for (let q = 1; q <= m; q++) { const an = a0 + d * q / m; c.lineTo(cx + R * Math.cos(an), cy - R * Math.sin(an)); } };
+      for (let i = 0; i < n; i++) { j = i * 4; x = ring[j]; y = ring[j + 1]; z = ring[j + 2]; z1 = x * sa + z * ca; const px = x * ca - z * sa, py = y * cb - z1 * sb, z2 = y * sb + z1 * cb;
+        if ((z2 > 0) !== (pz > 0)) { const t = pz / (pz - z2), an = Math.atan2(ppy + (py - ppy) * t, ppx + (px - ppx) * t), ex = cx + R * Math.cos(an), ey = cy - R * Math.sin(an);
+          if (z2 > 0) { if (exitA != null) { rim(exitA, an); exitA = null; } else { firstA = an; c.moveTo(ex, ey); started = true; } }
+          else { if (started) c.lineTo(ex, ey); else { c.moveTo(ex, ey); started = true; } exitA = an; } }
+        if (z2 > 0) { const sx = cx + R * px, sy = cy - R * py; if (started) c.lineTo(sx, sy); else { c.moveTo(sx, sy); started = true; } }
+        ppx = px; ppy = py; pz = z2; }
+      if (exitA != null && firstA != null) rim(exitA, firstA); if (started) c.closePath(); }
+    c.fill();
     /* les terres : trame de points de loin, côtes fines de près */
     const kz = clampN((g.k - 1) / 1.7, 0, 1), da = 1 - kz * 0.85, r0 = Math.max(0.75, R * 0.0052) * (1 - kz * 0.35);
-    c.fillStyle = C.ink; c.globalAlpha = 0.46 * da; c.beginPath();
+    c.fillStyle = C.ink; c.globalAlpha = 0.3 * da; c.beginPath();
     for (let i = 0; i < DOT.length; i += 3) { const x = DOT[i], y = DOT[i + 1], z = DOT[i + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0.03) continue; const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (sx < -3 || sx > W + 3 || sy < -3 || sy > H + 3) continue; const r = r0 * (0.4 + 0.6 * z2); c.moveTo(sx + r, sy); c.arc(sx, sy, r, 0, TAU); }
     c.fill();
-    c.strokeStyle = C.ink; c.globalAlpha = 0.2 + 0.5 * kz; c.lineWidth = 1; c.beginPath();
+    c.strokeStyle = C.ink; c.globalAlpha = 0.34 + 0.36 * kz; c.lineWidth = 1; c.beginPath();
     for (const ring of LAND) { let on = false, pe = 0; const n = ring.length / 4; for (let i = 0; i <= n; i++) { const j = (i % n) * 4, x = ring[j], y = ring[j + 1], z = ring[j + 2], e = ring[j + 3], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0) { on = false; pe = e; continue; } const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (on && !(e && pe)) c.lineTo(sx, sy); else { c.moveTo(sx, sy); on = true; } pe = e; } }
     c.stroke(); c.globalAlpha = 1;
+    /* du volume sans dégradé : deux croissants d'ombre en aplat, du côté opposé à la lumière */
+    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip(); c.fillStyle = '#04080f';
+    for (const [o, al] of [[0.1, 0.1], [0.24, 0.09]]) { c.globalAlpha = al; c.beginPath(); c.rect(cx - R - 2, cy - R - 2, 2 * R + 4, 2 * R + 4); c.arc(cx - R * o, cy - R * o * 0.8, R, 0, TAU, true); c.fill('evenodd'); }
+    c.restore(); c.globalAlpha = 1;
     /* le calendrier : des arcs au-dessus du globe, de manche en manche */
     if (g.legs?.length > 1) { const n = g.legs.length - 1, prog = moving() ? clampN((now - g.rt - 250) / 2600, 0, 1) : 1, upto = prog * n; c.strokeStyle = C.gold; c.lineWidth = 1.2; c.globalAlpha = 0.8; c.beginPath(); let head = null;
       for (let s = 0; s < n && s < upto; s++) { const A = g.legs[s], B2 = g.legs[s + 1], dot = clampN(A[0] * B2[0] + A[1] * B2[1] + A[2] * B2[2], -1, 1), om = Math.acos(dot), so = Math.sin(om) || 1, m = Math.max(4, Math.ceil(om / 0.05)), lim = Math.min(1, upto - s); let on = false;
@@ -3116,7 +3144,7 @@ function drawDuel() {
   const both = [...at.entries()].filter(([, m]) => m.a != null && m.b != null && !(m.a === 99 && m.b === 99));
   const perS = new Map(); let wa = 0, wb = 0;
   both.forEach(([ri, m]) => { const s = R[ri].season, p = perS.get(s) || {a: 0, b: 0}; if (m.a < m.b) { p.a++; wa++; } else if (m.b < m.a) { p.b++; wb++; } perS.set(s, p); });
-  $('dh').innerHTML = `${esc(last(na))} <em class="r">ou</em> ${esc(last(nb))} ?`;
+  $('dh').innerHTML = `<em>${esc(last(na))}</em> <em class="r">ou</em> <em>${esc(last(nb))}</em> <em class="r">?</em>`;
   $('da').innerHTML = both.length ? `Sur les <b>${both.length}</b> courses disputées ensemble, ${esc(wa >= wb ? na : nb)} a fini devant <b>${Math.max(wa, wb)}</b> fois, contre ${Math.min(wa, wb)}.` : `Ils ne se sont jamais croisés en course sur cette période : restent leurs bilans.`;
   $('ds').textContent = both.length ? `Courses terminées devant l'autre, saison par saison. En haut ${last(na)}, en bas ${last(nb)}.` : 'Aucune course commune.';
   const svg = $('dsvg'), W = svg.clientWidth, H = svg.clientHeight, ss = [...perS.entries()].sort((x, y) => x[0] - y[0]);
@@ -3875,7 +3903,9 @@ window.__chat = {TOOLS, RULES, localAnswer, ask, runShow, use: fn => { SAMPLE = 
 /* ---------- réglages : thème, ambiance du fond, couleur d'accent ---------- */
 const ACCS = {alpine: ['Bleu Alpine', '#0B72B9', '#38A4EC'], rouge: ['Rouge F1', '#C70500', '#FF3B30'], mclaren: ['Orange McLaren', '#B85500', '#FF8000'], merc: ['Turquoise Mercedes', '#00796E', '#27F4D2'], aston: ['Vert Aston Martin', '#006B5E', '#2FB894'], redbull: ['Bleu Red Bull', '#1F3D9A', '#5B8DEF'], jade: ['Jade', '#1C7A63', '#63BDA1'], or: ['Or pâle', '#86690C', '#E6CC7E'], rose: ['Rose', '#B4447A', '#F08DB5'], sable: ['Sable', '#7A6640', '#D9C7A3'], argent: ['Argent', '#4C5866', '#C9D1DA']};
 const TONES = {nuit: ['Nuit bleue', '#161E2B', '#EFF3F8'], graphite: ['Graphite', '#1E1F22', '#F6F6F4'], chaud: ['Brun chaud', '#1D1C19', '#F5F2EB'], noir: ['Noir profond', '#0D0D0E', '#FAFAF8']};
-const SET0 = {theme: 'dark', tone: 'nuit', acc: 'alpine', contrast: 'normal', teams: 'vif', motion: 'oui'}, isHex = c => /^#[0-9a-f]{6}$/i.test(c);
+/* polices : [nom affiché, titres, texte, familles à charger chez Google Fonts, échelle des grands titres] */
+const FONTS = {sora: ['Sora', 'Sora', 'Sora', 'Sora:wght@300..800', .78], large: ['Unbounded', 'Unbounded', 'Sora', 'Unbounded:wght@300..800&family=Sora:wght@300..800', .62], geologica: ['Geologica', 'Geologica', 'Geologica', 'Geologica:wght@300..800', .84], oxanium: ['Oxanium', 'Oxanium', 'Oxanium', 'Oxanium:wght@300..800', .9], titillium: ['Titillium', 'Titillium Web', 'Titillium Web', 'Titillium+Web:wght@300;400;600;700', 1], inter: ['Inter Tight', 'Inter Tight', 'Inter Tight', 'Inter+Tight:wght@300..800', 1]};
+const SET0 = {theme: 'dark', tone: 'nuit', acc: 'alpine', contrast: 'normal', teams: 'vif', motion: 'oui', font: 'sora'}, isHex = c => /^#[0-9a-f]{6}$/i.test(c);
 let SET = {...SET0};
 try { const raw = localStorage.getItem('jambar-reglages'); if (raw) Object.assign(SET, JSON.parse(raw)); else { const old = localStorage.getItem('f1-atlas-theme'); if (old === 'light' || old === 'dark') SET.theme = old; } } catch {}
 function drawSet() {
@@ -3884,6 +3914,7 @@ function drawSet() {
     + `<h4>Thème</h4>${seg('theme', [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']])}`
     + `<h4>Ambiance du fond</h4><div class="sws">${Object.entries(TONES).map(([k, [l, d, c]]) => `<button data-s="tone:${k}" aria-pressed="${SET.tone === k}"><i><u style="background:${d}"></u><u style="background:${c}"></u></i>${l}</button>`).join('')}</div>`
     + `<h4>Couleur d'accent</h4><div class="sws">${Object.entries(ACCS).map(([k, [l, , d]]) => `<button data-s="acc:${k}" aria-pressed="${SET.acc === k}"><i style="--c:${d}"></i>${l}</button>`).join('')}<label aria-pressed="${own}"><input type="color" id="setc" value="${own ? esc(SET.acc) : ACCS.alpine[2]}" aria-label="Autre couleur">Autre</label></div>`
+    + `<h4>Police</h4><div class="sgm fnt">${Object.entries(FONTS).map(([k, f]) => `<button data-s="font:${k}" aria-pressed="${(FONTS[SET.font] ? SET.font : 'sora') === k}" style="font-family:'${f[1]}',sans-serif">${f[0]}</button>`).join('')}</div>`
     + `<h4>Couleurs des écuries</h4>${seg('teams', [['doux', 'Adoucies'], ['vif', 'Vives']])}`
     + `<h4>Lisibilité du texte</h4>${seg('contrast', [['normal', 'Normale'], ['fort', 'Renforcée']])}`
     + `<h4>Animations</h4>${seg('motion', [['oui', 'Oui'], ['non', 'Non']])}`
@@ -3893,6 +3924,9 @@ function applySet(redraw) {
   const r = document.documentElement, a = ACCS[SET.acc], c = isHex(SET.acc) ? SET.acc : null;
   r.dataset.theme = ['dark', 'light', 'auto'].includes(SET.theme) ? SET.theme : 'dark'; r.dataset.tone = TONES[SET.tone] ? SET.tone : 'nuit'; r.dataset.contrast = SET.contrast === 'fort' ? 'fort' : 'normal'; r.toggleAttribute('data-calm', SET.motion === 'non');
   if (a) r.style.setProperty('--acc', `light-dark(${a[1]},${a[2]})`); else if (c) r.style.setProperty('--acc', `light-dark(color-mix(in srgb,${c} 72%,#000),${c})`); else r.style.removeProperty('--acc');
+  { const k = FONTS[SET.font] ? SET.font : 'sora', f = FONTS[k], fam = n => `'${n}','Inter',system-ui,sans-serif`;
+    if (k !== 'sora' && !document.getElementById('gf-' + k)) document.head.append(Object.assign(document.createElement('link'), {id: 'gf-' + k, rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`}));
+    r.style.setProperty('--fd', fam(f[1])); r.style.setProperty('--f', fam(f[2])); r.style.setProperty('--lab', fam(f[2])); r.style.setProperty('--ts', f[4]); r.dataset.font = k; }
   VIVID = SET.teams === 'vif';
   if (redraw) { try { localStorage.setItem('jambar-reglages', JSON.stringify(SET)); } catch {} PANELS.forEach(p => { p.dirty = true; }); refresh(); if (VIEW !== 'mur') show(); }
 }
