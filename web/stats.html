@@ -3908,9 +3908,16 @@ async function photoCheck() {
   mark();
   for (const d of L) { const row = document.createElement('div'); row.className = 'prow'; g.append(row);
     const cur = await photoOf(DR[dIdx[d.driverId]]?.wiki || '', d.name, d.driverId), key = fold(last(d.name)).replace(/[^a-z]/g, '');
-    let C = []; try { const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=100&${PH_Q}&gsrsearch=${encodeURIComponent(`"${d.name}" filetype:bitmap`)}`);
-      if (r.ok) C = Object.values((await r.json()).query?.pages || {}).map(p => ({t: String(p.title).replace(/^File:/, ''), ii: p.imageinfo?.[0]})).filter(c => c.ii && COMMONS.test(c.ii.thumburl || '') && !PH_SKIP.test(c.t) && fold(c.t).replace(/[^a-z]/g, '').includes(key) && Math.min(c.ii.width, c.ii.height) >= 250)
-        .map(c => ({...c, sc: phScore(c.t, c.ii.width, c.ii.height)})).sort((a, b) => b.sc - a.sc).slice(0, 14); } catch {}
+    /* trois sources : la catégorie Commons du pilote (surtout des portraits), une recherche de portraits, une recherche générale */
+    const api = q => `https://commons.wikimedia.org/w/api.php?action=query&${PH_Q}&${q}`, srch = t => api(`generator=search&gsrnamespace=6&gsrlimit=60&gsrsearch=${encodeURIComponent(t)}`);
+    const src = [[api(`generator=categorymembers&gcmtype=file&gcmlimit=100&gcmtitle=${encodeURIComponent('Category:' + d.name)}`), 4], [srch(`"${d.name}" (cropped OR portrait OR podium OR paddock OR helmet) filetype:bitmap`), 2], [srch(`"${d.name}" filetype:bitmap`), 0]];
+    const seen = new Map();
+    for (const [u, bonus] of src) { try { const r = await fetch(u); if (!r.ok) continue;
+      for (const p of Object.values((await r.json()).query?.pages || {})) { const t = String(p.title).replace(/^File:/, ''), ii = p.imageinfo?.[0];
+        if (!ii || seen.has(t) || !COMMONS.test(ii.thumburl || '') || PH_SKIP.test(t) || Math.min(ii.width, ii.height) < 250 || !/jpe?g|png|webp/i.test(ii.mime || t)) continue;
+        if (!bonus && !fold(t).replace(/[^a-z]/g, '').includes(key)) continue;
+        seen.set(t, {t, ii, sc: phScore(t, ii.width, ii.height) + bonus + (ii.height > ii.width ? 2 : ii.width > ii.height * 1.3 ? -2 : 0)}); } } catch {} }
+    const C = [...seen.values()].sort((a, b) => b.sc - a.sc).slice(0, 14);
     row.innerHTML = `<div class="pnm"><b>${esc(d.name)}</b><small>${esc(d.driverId)}</small></div><div class="pcs">` + cell(d.driverId, cur?.src, 'Actuelle', cur ? (cur.file || '') : 'aucune', cur?.x) + C.map((c, i) => cell(d.driverId, c.ii.thumburl, i + 1, c.t)).join('') + (C.length ? '' : '<p class="pno">Aucune autre photo trouvée.</p>') + '</div>';
     mark(); await new Promise(r => setTimeout(r, 250)); }
 }
