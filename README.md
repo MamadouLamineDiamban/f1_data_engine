@@ -13,7 +13,7 @@
 
 ### [Ouvrir le site](https://raw.githack.com/MamadouLamineDiamban/f1_data_engine/master/web/stats.html)
 
-![JAMBAR F1 : globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1.gif)
+![JAMBAR F1 : chiffres et courbes par saison, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1.gif)
 
 | 1 172 | 26 037 | 793 | 268 | 26 | 74 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -67,7 +67,7 @@ Le dépôt contient déjà les données du site : il suffit d'ouvrir `web/stats.
 
 Résultats : [Jolpica](https://github.com/jolpica/jolpica-f1). Télémétrie : [FastF1](https://github.com/theOehrly/Fast-F1). Tracés : [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits). Fond de carte : Natural Earth. Drapeaux : [country-flag-icons](https://github.com/catamphetamine/country-flag-icons). Photos : Wikimedia Commons, créditées sur chaque fiche.
 
-Limites : la 3D couvre les circuits courus en 2021 et 2022 (seules mesures en accès libre) ; meilleurs tours comptés depuis 2004, qualifications depuis 2003, arrêts au stand depuis 2012.
+Limites : la 3D couvre les circuits courus en 2021 et 2022 (seules mesures en accès libre) ; tracés 2D pour 40 circuits sur 78, les anciens étant placés sur une carte locale ; meilleurs tours comptés depuis 2004, qualifications depuis 2003, arrêts au stand depuis 2012.
 
 ---
 
