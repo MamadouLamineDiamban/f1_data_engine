@@ -1513,6 +1513,47 @@ b,strong{font-weight:600}
 
 /* période affichée pendant le rejeu de l'histoire : pastille fixe en bas de l'écran */
 .pyr{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:28px!important;translate:-50% 0;z-index:60!important;padding:10px 20px!important;border-radius:999px;background:var(--ink)!important;color:var(--bg)!important;font:600 18px/1 var(--f)!important;font-style:normal!important;letter-spacing:0!important;opacity:1!important;-webkit-text-stroke:0!important;box-shadow:0 8px 28px color-mix(in srgb,#000 30%,transparent);pointer-events:none}
+
+/* copilote : panneau plus net, réponses par blocs, suites proposées */
+.chat{transform:translateY(14px) scale(.97);transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .22s,visibility 0s .3s,right .45s cubic-bezier(.2,.8,.2,1)}
+.chat.on{transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .22s,right .45s cubic-bezier(.2,.8,.2,1)}
+.chat header{gap:11px;padding:14px 14px 12px 18px}
+.chat header .bot{width:30px;height:30px}
+.chat header b{font:600 15px/1.2 var(--fd);letter-spacing:0;text-transform:none}
+.chat header small{margin-top:2px;font-size:12px}
+#clog{gap:14px;padding:18px 18px 10px}
+.cm.hi{display:flex;flex-direction:column;gap:6px;padding:14px 2px 4px;animation:cfu .5s cubic-bezier(.2,.8,.2,1) both}
+.cm.hi b{font:600 24px/1.15 var(--fd);letter-spacing:-.01em}
+.cm.hi span{font-size:13.5px;color:var(--mut)}
+.cm.sg{flex-direction:column;align-items:flex-start;gap:6px;animation:none}
+.cm.sg .chip{padding:10px 14px;border-radius:12px;font:400 13.5px/1.3 var(--f);background:var(--soft);animation:cfu .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0) * 55ms)}
+.cm.sg .chip:hover{background:color-mix(in srgb,var(--acc) 20%,var(--soft));color:var(--ink)}
+.cm.u{padding:9px 15px;background:color-mix(in srgb,var(--acc) 24%,var(--soft));color:var(--ink);border-radius:18px 18px 6px 18px;animation:cin .32s cubic-bezier(.2,.8,.2,1) both}
+.cm.a{max-width:94%;animation:none}
+.cm.a p{margin:0}
+.cm.a p+p{margin-top:10px}
+.cm.a p,.cm.a .li{animation:cfu .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+.cm .nt{display:block;margin-top:10px;font-size:12px;color:var(--mut)}
+.cm .fu{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;animation:cfu .38s cubic-bezier(.2,.8,.2,1) .18s both}
+.cm .fu button{padding:6px 12px;border-radius:99px;font:500 12.5px var(--f);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);transition:background .2s}
+.cm .fu button:hover{background:color-mix(in srgb,var(--acc) 24%,transparent)}
+.cm .lnk{font-size:13px}
+.cm .wd i{background:var(--acc)}
+#cform{align-items:center;gap:8px;padding:10px 12px 12px;box-shadow:none}
+#cin{padding:12px 18px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .2s}
+#cin:focus{outline:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 70%,transparent)}
+#csend{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--acc);color:var(--bg);transition:opacity .2s,transform .2s}
+#csend:active{transform:scale(.92)}
+#csend svg{width:18px;height:18px}
+#csend .go{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#csend .sq{fill:currentColor;display:none}
+#csend.stop .go{display:none}#csend.stop .sq{display:block}
+#cform:has(#cin:placeholder-shown) #csend:not(.stop){opacity:.4}
+@keyframes cfu{from{opacity:0;transform:translateY(6px)}}
+@keyframes cin{from{opacity:0;transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.chat .cm,.chat .cm *{animation:none!important}}
+[data-calm] .chat .cm,[data-calm] .chat .cm *{animation:none!important}
+#clog{position:relative}
 </style>
 </head>
 <body>
@@ -1657,9 +1698,9 @@ b,strong{font-weight:600}
 <aside class="set" id="set" aria-label="Réglages"></aside>
 <button class="ask" id="ask" aria-controls="chat" aria-label="Poser une question au copilote"><svg class="bot" viewBox="0 0 48 48" aria-hidden="true"><path class="an" d="M24 9.5V4.6"/><circle class="ad" cx="24" cy="3.6" r="2"/><circle class="bl" cx="7.6" cy="28" r="2.8"/><circle class="bl" cx="40.4" cy="28" r="2.8"/><path class="sh" d="M8 27.5C8 17 15 9 24 9s16 8 16 18.5V33c0 4.4-3.6 8-8 8H16c-4.4 0-8-3.6-8-8z"/><path class="st" d="M22.600 9.100h2.800v8.400h-2.800z"/><rect class="vz" x="11" y="19.500" width="26" height="12" rx="6"/><rect class="ey" x="16.500" y="23.300" width="4.400" height="4.400" rx="2.200"/><rect class="ey" x="27.100" y="23.300" width="4.400" height="4.400" rx="2.200"/><path class="vt" d="M20 36.200h8M21.500 38.600h5"/></svg><span><small>Le copilote</small>Poser une question</span></button>
 <section class="chat" id="chat" aria-label="Poser une question aux données">
-  <header><svg class="bot" viewBox="0 0 48 48" aria-hidden="true"><path class="an" d="M24 9.5V4.6"/><circle class="ad" cx="24" cy="3.6" r="2"/><circle class="bl" cx="7.6" cy="28" r="2.8"/><circle class="bl" cx="40.4" cy="28" r="2.8"/><path class="sh" d="M8 27.5C8 17 15 9 24 9s16 8 16 18.5V33c0 4.4-3.6 8-8 8H16c-4.4 0-8-3.6-8-8z"/><path class="st" d="M22.600 9.100h2.800v8.400h-2.800z"/><rect class="vz" x="11" y="19.500" width="26" height="12" rx="6"/><rect class="ey" x="16.500" y="23.300" width="4.400" height="4.400" rx="2.200"/><rect class="ey" x="27.100" y="23.300" width="4.400" height="4.400" rx="2.200"/><path class="vt" d="M20 36.200h8M21.500 38.600h5"/></svg><div><b>Le copilote</b><small id="cmode"></small></div><span class="grow"></span><button class="chip" id="cdeep" hidden></button><button class="ib" id="cclose" aria-label="Fermer">✕</button></header>
+  <header><svg class="bot" viewBox="0 0 48 48" aria-hidden="true"><path class="an" d="M24 9.5V4.6"/><circle class="ad" cx="24" cy="3.6" r="2"/><circle class="bl" cx="7.6" cy="28" r="2.8"/><circle class="bl" cx="40.4" cy="28" r="2.8"/><path class="sh" d="M8 27.5C8 17 15 9 24 9s16 8 16 18.5V33c0 4.4-3.6 8-8 8H16c-4.4 0-8-3.6-8-8z"/><path class="st" d="M22.600 9.100h2.800v8.400h-2.800z"/><rect class="vz" x="11" y="19.500" width="26" height="12" rx="6"/><rect class="ey" x="16.500" y="23.300" width="4.400" height="4.400" rx="2.200"/><rect class="ey" x="27.100" y="23.300" width="4.400" height="4.400" rx="2.200"/><path class="vt" d="M20 36.200h8M21.500 38.600h5"/></svg><div><b>Copilote</b><small id="cmode"></small></div><span class="grow"></span><button class="chip" id="cdeep" hidden></button><button class="ib" id="cclose" aria-label="Fermer">✕</button></header>
   <div id="clog" aria-live="polite"></div>
-  <form id="cform"><input id="cin" placeholder="Qui a gagné le plus souvent à Monaco ?" aria-label="Votre question" autocomplete="off" maxlength="400"><button id="csend">Envoyer</button></form>
+  <form id="cform"><input id="cin" placeholder="Posez votre question" aria-label="Votre question" autocomplete="off" maxlength="400"><button id="csend" aria-label="Envoyer"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M10 15.5V4.5M5 9.5l5-5 5 5"/><rect class="sq" x="6" y="6" width="8" height="8" rx="1.6"/></svg></button></form>
 </section>
 <div class="tip" id="tip" role="status"></div>
 <div class="boot" id="boot" role="status"><i></i><span>Chargement des données</span></div>
@@ -4213,7 +4254,7 @@ const GLOSS = [
 /* règlement : grands changements, avec leur date et leur raison */
 const RULEKB = [
   [/bareme|systeme de points|(change|evolu|modifi).*\bpoints\b|\bpoints\b.*(change|evolu|modifi)|attribution des points|points (changent|ont change)|evolution des points/, '**Le barème des points a souvent changé.**\n- 1950 à 1959 : 8, 6, 4, 3, 2 aux cinq premiers, plus 1 point pour le meilleur tour.\n- 1960 : un point pour le 6e. 1961 : la victoire passe à 9 points.\n- 1991 : 10 points pour la victoire, pour mieux récompenser le fait de gagner.\n- 2003 : 10, 8, 6, 5, 4, 3, 2, 1 aux huit premiers, pour garder le championnat ouvert plus longtemps.\n- 2010 : 25, 18, 15, 12, 10, 8, 6, 4, 2, 1 aux dix premiers, avec des plateaux plus fournis.\n- 2014 : points doublés à la dernière course, abandonné dès 2015.\n- 2019 à 2024 : un point pour le meilleur tour (si le pilote finit dans les dix), supprimé en 2025.\nPour comparer les époques, le site calcule aussi les points au barème actuel.'],
-  [/ravitaill|refuel/, '**Ravitaillement en course** : autorisé de 1994 à 2009 (il l\'avait déjà été au début des années 1980), puis interdit en 2010. Raisons : coût du matériel, sécurité (incendies aux stands, comme Verstappen père à Hockenheim en 1994) et stratégies jugées trop prévisibles.'],
+  [/ravitaill|refuel/, '**Ravitaillement en course** : interdit de 1984 à 1993, autorisé de 1994 à 2009, de nouveau interdit depuis 2010. Raisons : coût du matériel, sécurité (incendies aux stands, comme Verstappen père à Hockenheim en 1994) et stratégies jugées trop prévisibles.'],
   [/turbo/, '**Les moteurs turbo** arrivent avec Renault en 1977 et dominent les années 1980, avec plus de 1 000 ch en qualifications. Ils sont interdits en 1989 pour réduire puissance et coûts, puis reviennent en 2014 avec les V6 turbo hybrides.'],
   [/effet de sol|ground effect|fond plat|jupe/, '**Effet de sol** : exploité par Lotus en 1977 et 1978, il plaque la voiture au sol grâce à son fond. Les jupes coulissantes sont interdites en 1981 et le fond plat est imposé en 1983, car les vitesses en virage devenaient dangereuses. Il revient en 2022 avec des fonds profilés, pour que les voitures puissent se suivre de plus près et dépasser.'],
   [/\bdrs\b|aileron mobile/, '**DRS** : introduit en 2011 pour faciliter les dépassements, qui étaient devenus rares avec la sensibilité des voitures à l\'air turbulent. Il est supprimé en 2026 au profit de l\'aérodynamique active, avec des ailerons qui changent de position en ligne droite pour toutes les voitures.'],
@@ -4231,6 +4272,123 @@ const RULEKB = [
   [/limite de vitesse.*stand|vitesse (dans la )?voie des stands/, '**Voie des stands** : la vitesse y est limitée, en général à 80 km/h, depuis le milieu des années 1990, pour la sécurité des mécaniciens.'],
   [/securite|morts?|accident mortel|imola 1994|senna.*(mort|accident)/, '**Sécurité** : après la mort de Roland Ratzenberger et d\'Ayrton Senna à Imola en 1994, la FIA a renforcé les règles : cockpits plus hauts, crash-tests plus durs, puissance réduite, circuits modifiés. Jules Bianchi, décédé des suites de son accident au Japon en 2014, est le dernier pilote mort après un Grand Prix.'],
 ];
+/* chronologie du règlement : chaque grand changement, l'année où il s'applique et sa raison */
+const REGTL = [
+  [1950, ['Création du championnat du monde. Moteurs de 1,5 litre à compresseur ou 4,5 litres atmosphériques.', 'Points aux cinq premiers (8, 6, 4, 3, 2) et 1 point pour le meilleur tour. Deux pilotes peuvent se partager une voiture et ses points.', 'Les 500 Miles d\'Indianapolis comptent pour le championnat, jusqu\'en 1960.']],
+  [1952, ['Faute de voitures de F1 en nombre suffisant, le championnat se court en 1952 et 1953 avec les règles de la Formule 2 (2 litres).']],
+  [1954, ['Nouvelle formule : 2,5 litres atmosphériques ou 750 cm³ à compresseur.']],
+  [1958, ['Création du championnat des constructeurs.', 'Carburant du commerce obligatoire, fin des mélanges à base d\'alcool.', 'Courses raccourcies (300 à 500 km), et une voiture partagée ne rapporte plus de points.']],
+  [1960, ['Le meilleur tour ne rapporte plus de point, le 6e en marque un.']],
+  [1961, ['Moteurs de 1,5 litre pour réduire les vitesses, arceau de sécurité obligatoire.', 'La victoire passe à 9 points.']],
+  [1966, ['« Retour de la puissance » : 3 litres atmosphériques ou 1,5 litre suralimenté.']],
+  [1968, ['Le parrainage commercial est autorisé : les voitures quittent les couleurs nationales.']],
+  [1969, ['Les grands ailerons montés sur les suspensions sont interdits après plusieurs accidents, dont celui de Montjuïc.']],
+  [1981, ['Jupes coulissantes interdites et garde au sol minimale pour limiter l\'effet de sol.', 'Premiers Accords Concorde entre la fédération, les écuries et le détenteur des droits.']],
+  [1983, ['Fond plat obligatoire : fin des voitures à effet de sol, jugées trop rapides en virage.']],
+  [1984, ['Ravitaillement en course interdit, réservoir limité à 220 litres.']],
+  [1985, ['Crash-test frontal obligatoire.']],
+  [1986, ['Seuls les moteurs turbo sont autorisés, carburant limité à 195 litres.']],
+  [1987, ['Retour des moteurs atmosphériques de 3,5 litres, turbos bridés par une soupape de pression.']],
+  [1988, ['Turbos encore bridés (2,5 bars, 150 litres), pieds du pilote obligatoirement derrière l\'axe des roues avant.']],
+  [1989, ['Turbos interdits : seuls les 3,5 litres atmosphériques restent, pour réduire puissance et coûts.']],
+  [1991, ['La victoire passe à 10 points et tous les résultats comptent, pour mieux récompenser le fait de gagner.']],
+  [1993, ['Voiture de sécurité utilisée de façon permanente, pneus arrière plus étroits.']],
+  [1994, ['Aides électroniques interdites : antipatinage, suspension active, ABS.', 'Ravitaillement de nouveau autorisé.', 'Après Imola : limitation de vitesse dans la voie des stands, planche sous la voiture et appui réduit en cours de saison.']],
+  [1995, ['Moteurs de 3 litres atmosphériques, carburant normalisé, poids minimum mesuré avec le pilote.']],
+  [1996, ['Protections latérales autour de la tête du pilote.', 'Une seule séance de qualification et règle des 107 % pour éliminer les voitures trop lentes.']],
+  [1998, ['Voitures plus étroites (1,80 m) et pneus rainurés, pour réduire l\'adhérence et les vitesses en virage.']],
+  [2000, ['Moteurs V10 imposés.']],
+  [2001, ['Antipatinage de nouveau autorisé, car son interdiction était impossible à contrôler.']],
+  [2003, ['Barème 10, 8, 6, 5, 4, 3, 2, 1 aux huit premiers, pour garder le championnat ouvert.', 'Qualification sur un tour lancé, parc fermé entre qualification et course.', 'Consignes d\'équipe qui faussent le résultat interdites, après l\'Autriche 2002. HANS (protection de la nuque) obligatoire.']],
+  [2004, ['Un seul moteur pour tout le week-end, pour réduire les coûts.']],
+  [2005, ['Un moteur pour deux week-ends, et plus de changement de pneus en course sauf crevaison.']],
+  [2006, ['Moteurs V8 de 2,4 litres pour réduire la puissance.', 'Qualification à élimination en trois phases (Q1, Q2, Q3). Changement de pneus de nouveau autorisé.']],
+  [2007, ['Fournisseur de pneus unique (Bridgestone), deux types de gommes obligatoires en course.', 'Développement des moteurs gelé pour réduire les coûts.']],
+  [2008, ['Boîtier électronique standard pour tous, ce qui supprime l\'antipatinage.']],
+  [2009, ['Retour des pneus slicks, système de récupération d\'énergie (KERS), aérodynamique simplifiée pour faciliter les dépassements.', 'Essais privés interdits pendant la saison.']],
+  [2010, ['Ravitaillement interdit (coûts, sécurité).', 'Barème 25, 18, 15, 12, 10, 8, 6, 4, 2, 1 aux dix premiers.']],
+  [2011, ['DRS pour aider les dépassements, Pirelli fournisseur unique, double diffuseur interdit.', 'Retour de la règle des 107 %, consignes d\'équipe de nouveau autorisées.']],
+  [2012, ['Échappements soufflés fortement limités.']],
+  [2014, ['V6 turbo hybrides de 1,6 litre avec récupération d\'énergie au freinage et à l\'échappement.', '100 kg de carburant par course et débit limité.', 'Numéros de course permanents, points de pénalité sur la superlicence (12 points = une course de suspension), points doublés à la dernière course.']],
+  [2015, ['Voiture de sécurité virtuelle (VSC), après l\'accident de Jules Bianchi. Fin des points doublés.']],
+  [2016, ['Qualification à élimination toutes les 90 secondes, abandonnée après deux courses.']],
+  [2017, ['Voitures et pneus plus larges, plus d\'appui : les voitures gagnent plusieurs secondes au tour.']],
+  [2018, ['Halo obligatoire pour protéger la tête des pilotes.']],
+  [2019, ['Aileron avant simplifié pour mieux se suivre, 1 point pour le meilleur tour (s\'il est fait dans les dix).']],
+  [2021, ['Plafond budgétaire, premières courses sprint.', 'Temps de soufflerie réparti selon le classement : moins pour les premiers.']],
+  [2022, ['Retour de l\'effet de sol pour que les voitures se suivent de plus près, jantes de 18 pouces, carburant E10.', 'Points en sprint pour les huit premiers.']],
+  [2023, ['Le sprint a sa propre qualification.']],
+  [2025, ['Fin du point du meilleur tour.']],
+  [2026, ['Voitures plus courtes, plus étroites et plus légères (768 kg minimum).', 'Aérodynamique active : ailerons ouverts en ligne droite et fermés en virage, le DRS disparaît. Un mode dépassement donne plus d\'énergie électrique au poursuivant.', 'Moteur : moitié de la puissance électrique environ, suppression du MGU-H, carburant 100 % durable. Arrivée d\'Audi, de Ford avec Red Bull, de Honda avec Aston Martin, et de Cadillac, onzième écurie.']],
+];
+const regYear = y => { const e = REGTL.find(([a]) => a === y); return e ? `**Règlement ${y}**\n` + e[1].map(l => '- ' + l).join('\n') : null; };
+const regDecade = d => REGTL.filter(([y]) => y >= d && y < d + 10).map(([y, ls]) => `**${y}** : ${ls.join(' ')}`).join('\n\n');
+/* réponses courtes aux questions de date (« depuis quand… ») ; le détail reste dans RULEKB et GLOSS */
+const SINCE = [
+  [/\bdrs\b|aileron mobile/, 'Le DRS est apparu en **2011**, pour faciliter les dépassements. Il disparaît en 2026 avec l\'aérodynamique active.'],
+  [/\bhalo\b/, 'Le halo est obligatoire depuis **2018**.'],
+  [/ravitaill/, 'Le ravitaillement est interdit depuis **2010**. Il était autorisé de 1994 à 2009.'],
+  [/turbo/, 'Le turbo arrive en 1977, est interdit en **1989** et revient en **2014** avec les moteurs hybrides.'],
+  [/hybride|\bv6\b|\bers\b|mgu/, 'Les moteurs hybrides sont en place depuis **2014**.'],
+  [/\bkers\b/, 'Le KERS, première récupération d\'énergie, apparaît en **2009**.'],
+  [/effet de sol|ground effect|fond plat/, 'L\'effet de sol est interdit en 1983 (fond plat) et revient en **2022**.'],
+  [/plafond budgetaire|cost cap|budget/, 'Le plafond budgétaire existe depuis **2021**.'],
+  [/\bvsc\b|virtuelle/, 'La voiture de sécurité virtuelle existe depuis **2015**.'],
+  [/voiture de securite|safety car/, 'La voiture de sécurité est utilisée de façon permanente depuis **1993**.'],
+  [/sprint/, 'Les courses sprint existent depuis **2021**.'],
+  [/\bq1\b|\bq2\b|\bq3\b|elimination/, 'Les qualifications en trois phases (Q1, Q2, Q3) existent depuis **2006**.'],
+  [/pirelli|manufacturier unique/, 'Pirelli est le fournisseur unique depuis **2011**.'],
+  [/slick/, 'Les pneus slicks sont revenus en **2009**, après les pneus rainurés de 1998 à 2008.'],
+  [/bareme|points/, 'Le barème actuel (25, 18, 15, 12, 10, 8, 6, 4, 2, 1) date de **2010**.'],
+  [/consignes|ordres d equipe|team orders/, 'Les consignes d\'équipe sont de nouveau autorisées depuis **2011**, après une interdiction de 2003 à 2010.'],
+  [/\bhans\b/, 'Le HANS, qui protège la nuque, est obligatoire depuis **2003**.'],
+  [/107/, 'La règle des 107 % date de **1996** ; supprimée en 2003, elle revient en 2011.'],
+  [/vitesse.*stand|stand.*vitesse/, 'La vitesse est limitée dans la voie des stands depuis **1994**.'],
+  [/points? de penalite|superlicence/, 'Les points de pénalité sur la superlicence existent depuis **2014**.'],
+  [/numero/, 'Les numéros de course permanents existent depuis **2014**.'],
+  [/parc ferme/, 'Le parc fermé entre qualification et course existe depuis **2003**.'],
+  [/championnat (des )?constructeurs/, 'Le championnat des constructeurs existe depuis **1958**.'],
+  [/meilleur tour/, 'Le meilleur tour a rapporté 1 point de 1950 à 1959, puis de 2019 à 2024.'],
+  [/aero(dynamique)? active|mode depassement/, 'L\'aérodynamique active et le mode dépassement arrivent en **2026**.'],
+  [/antipatinage|traction control/, 'L\'antipatinage est interdit depuis **2008** (déjà interdit de 1994 à 2000).'],
+];
+/* grandes villes (noms français et locaux, latitude, longitude) : une ville sans circuit est ramenée au circuit le plus proche */
+const GAZ = `Berlin:52.52:13.40;Munich,München,Munchen:48.14:11.58;Hambourg,Hamburg:53.55:9.99;Cologne,Köln,Koln:50.94:6.96;Francfort,Frankfurt:50.11:8.68;Stuttgart:48.78:9.18;Nuremberg,Nürnberg,Nurnberg:49.45:11.08;Düsseldorf,Dusseldorf:51.23:6.78;Dortmund:51.51:7.47;Leipzig:51.34:12.37;Dresde,Dresden:51.05:13.74;Hanovre,Hannover:52.37:9.73;Brême,Bremen:53.08:8.80;Essen:51.46:7.01;Mannheim:49.49:8.47;Heidelberg:49.40:8.69;Karlsruhe:49.01:8.40;Bonn:50.74:7.10;Coblence,Koblenz:50.36:7.59;
+Paris:48.86:2.35;Lyon:45.76:4.84;Marseille:43.30:5.37;Toulouse:43.60:1.44;Nice:43.70:7.27;Nantes:47.22:-1.55;Strasbourg:48.57:7.75;Montpellier:43.61:3.88;Bordeaux:44.84:-0.58;Lille:50.63:3.06;Toulon:43.12:5.93;Nevers:46.99:3.16;Grenoble:45.19:5.72;Rennes:48.11:-1.68;Avignon:43.95:4.81;
+Rome,Roma:41.90:12.50;Milan,Milano:45.46:9.19;Turin,Torino:45.07:7.69;Naples,Napoli:40.85:14.27;Florence,Firenze:43.77:11.26;Bologne,Bologna:44.49:11.34;Venise,Venezia:45.44:12.32;Gênes,Genes,Genova:44.41:8.93;Palerme,Palermo:38.12:13.36;Maranello:44.53:10.86;Modène,Modena:44.65:10.93;Vérone,Verona:45.44:10.99;
+Madrid:40.42:-3.70;Valence,Valencia:39.47:-0.38;Séville,Sevilla:37.39:-5.98;Malaga:36.72:-4.42;Bilbao:43.26:-2.93;Saragosse,Zaragoza:41.65:-0.89;
+Londres,London:51.51:-0.13;Manchester:53.48:-2.24;Birmingham:52.49:-1.89;Leeds:53.80:-1.55;Glasgow:55.86:-4.25;Édimbourg,Edimbourg,Edinburgh:55.95:-3.19;Northampton:52.24:-0.90;Oxford:51.75:-1.26;Bristol:51.45:-2.59;Cardiff:51.48:-3.18;Dublin:53.35:-6.26;Belfast:54.60:-5.93;
+Bruxelles,Brussels:50.85:4.35;Anvers,Antwerpen:51.22:4.40;Liège,Liege:50.63:5.57;Gand,Gent:51.05:3.72;Charleroi:50.41:4.44;Namur:50.47:4.87;
+Amsterdam:52.37:4.90;Rotterdam:51.92:4.48;La Haye:52.08:4.30;Haarlem:52.38:4.64;Utrecht:52.09:5.12;Eindhoven:51.44:5.47;
+Vienne,Wien:48.21:16.37;Graz:47.07:15.44;Salzbourg,Salzburg:47.81:13.04;Linz:48.31:14.29;Innsbruck:47.27:11.40;
+Genève,Geneve,Geneva:46.20:6.14;Zurich:47.38:8.54;Berne,Bern:46.95:7.45;Lausanne:46.52:6.63;Bâle,Bale,Basel:47.56:7.59;
+Lisbonne,Lisboa,Lisbon:38.72:-9.14;Porto:41.15:-8.61;Faro:37.02:-7.93;
+Stockholm:59.33:18.07;Göteborg,Goteborg:57.71:11.97;Malmö,Malmo:55.60:13.00;Copenhague,Copenhagen:55.68:12.57;Oslo:59.91:10.75;Helsinki:60.17:24.94;
+Varsovie,Warszawa:52.23:21.01;Prague,Praha:50.08:14.44;Brno:49.20:16.61;Moscou,Moskva:55.76:37.62;Saint-Pétersbourg,Saint Petersbourg:59.93:30.34;Sotchi:43.60:39.73;Athènes,Athenes:37.98:23.73;Ankara:39.93:32.86;Kiev,Kyiv:50.45:30.52;Bucarest:44.43:26.10;
+Riyad,Riyadh:24.71:46.68;Dubaï,Dubai:25.20:55.27;Doha:25.29:51.53;Manama:26.23:50.59;Djeddah:21.49:39.19;
+Tokyo:35.68:139.69;Osaka:34.69:135.50;Nagoya:35.18:136.91;Kyoto:35.01:135.77;Pékin,Pekin,Beijing:39.90:116.40;Hong Kong:22.32:114.17;Séoul,Seoul:37.57:126.98;New Delhi,Delhi:28.61:77.21;Bombay,Mumbai:19.08:72.88;Bangkok:13.76:100.50;Jakarta:-6.21:106.85;Hanoï,Hanoi:21.03:105.85;Manille,Manila:14.60:120.98;
+Sydney:-33.87:151.21;Brisbane:-27.47:153.03;Perth:-31.95:115.86;Auckland:-36.85:174.76;
+New York:40.71:-74.01;Los Angeles:34.05:-118.24;Chicago:41.88:-87.63;San Francisco:37.77:-122.42;Houston:29.76:-95.37;Atlanta:33.75:-84.39;Boston:42.36:-71.06;Washington:38.91:-77.04;Orlando:28.54:-81.38;Seattle:47.61:-122.33;Denver:39.74:-104.99;Toronto:43.65:-79.38;Vancouver:49.28:-123.12;Québec,Quebec:46.81:-71.21;Mexico:19.43:-99.13;
+Brasilia:-15.79:-47.88;Rio:-22.91:-43.17;Córdoba,Cordoba:-31.42:-64.18;Santiago:-33.45:-70.67;Lima:-12.05:-77.04;Bogota:4.71:-74.07;
+Johannesburg:-26.20:28.05;Le Cap,Cape Town:-33.92:18.42;Rabat:34.02:-6.84;Marrakech:31.63:-8.01;Alger:36.75:3.06;Tunis:36.81:10.18;Le Caire,Cairo:30.04:31.24;Dakar:14.72:-17.47;Lagos:6.52:3.38;Nairobi:-1.29:36.82;Abidjan:5.36:-4.01`.split(';').map(s => { const [n, la, lo] = s.trim().split(':'); const v = n.split(','); return {name: v[0], keys: v.map(nk), lat: +la, lon: +lo}; });
+const km = (a, b) => { const r = Math.PI / 180, d = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); };
+/* distance d'édition, pour les fautes de frappe */
+const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
+let VOCAB = null, KNOWN = null;
+/* mots des questions (tirés des lexiques) : jamais corrigés en nom propre */
+const known = () => KNOWN ||= new Set([...[LEX, LDIM, GLOSS, RULEKB, SINCE, ENCY].flatMap(a => a.map(x => x[0].source)), HISTQ.source, 'victoires victoire combien depuis gagne gagnes premiere premier derniere dernier course courses saison saisons pilote pilotes ecurie ecuries circuit circuits champion champions titres podiums poles points meilleur meilleurs quelle quelles quels comment pourquoi contre plus moins entre toutes alors encore avant apres annee annees jamais toujours combien partant arrive arrivee classement record records histoire'].join(' ').match(/[a-z]{5,}/g));
+const fixTypos = q => { const V = vocab(), K = known(); return ' ' + q.trim().split(' ').map(w => { if (w.length < 5 || K.has(w) || V.includes(w)) return w; let b = null, bd = 9; for (const v of V) { const d = lev(w, v); if (d < bd) { bd = d; b = v; } } return bd <= (w.length >= 8 ? 2 : 1) ? b : w; }).join(' ') + ' '; };
+const vocab = () => VOCAB ||= [...new Set([...CI.flatMap(c => [c.city, ...c.name.split(' '), ...c.id.split('_')]), ...DR.map(d => last(d.name)), ...TE.flatMap(t => t.name.split(' ')), ...Object.values(PAYS), ...GAZ.flatMap(g => g.keys)].map(nk).flatMap(s => s.split(' ')).filter(w => w.length >= 5))];
+/* ville sans circuit : circuit au nom proche dans un rayon de 500 km, sinon le plus proche */
+function cityHint(q) {
+  if (CI.some(c => [c.city, c.id.replaceAll('_', ' ')].map(nk).some(s => s.length >= 3 && q.includes(' ' + s + ' ')))) return null;
+  const g = GAZ.find(x => x.keys.some(k => q.includes(' ' + k + ' '))); if (!g) return null;
+  const ok = CI.filter(c => c.lat != null), near = ok.map(c => ({c, d: km(g, c)})).sort((a, b) => a.d - b.d);
+  const pre = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; }, key = g.keys.find(k => q.includes(' ' + k + ' '));
+  const GEN = /^(park|parc|circuit|autodromo|autodromo|internacional|international|grand|prix|street|city|road|raceway|speedway|motor|nazionale|national|ring)$/;
+  const alike = near.find(x => x.d < 500 && [x.c.city, ...x.c.name.split(' '), ...x.c.id.split('_')].map(nk).filter(s => !GEN.test(s)).some(s => pre(s, key.split(' ')[0]) >= 3));
+  return {g, key, near: near[0], pick: alike || near[0]};
+}
 /* culture F1 : écuries, affaires et moments marquants, innovations, organisation, sanctions.
    Chaque entrée : [sujet, texte, true si le sujet seul suffit (sinon il faut une question d'histoire)] */
 const ENCY = [
@@ -4326,24 +4484,33 @@ const NICK = {schumi: 'michael_schumacher', lewis: 'hamilton', max: 'max_verstap
 const QENT = [['pilotes'], ['ecuries'], ['circuits', 'pays_hotes'], ['nations_pilotes'], ['nations_ecuries'], ['saison_min', 'saison_max']];
 function localAnswer(text) {
   const q = ' ' + nk(text) + ' ', hit = encyFind(q), culture = hit && hit.txt, measure = /combien|nombre|le plus|plus de|record|classement|qui a gagne|vainqueur|victoires|poles|podiums|points|titres|taux/.test(q);
+  /* faute de frappe sur un nom (circuit, ville, pilote, écurie) : corrigée avant l'analyse */
+  const fq = fixTypos(q);
+  if (fq !== q) { const r0 = localAnswer(fq); if (r0) return r0; }
+  /* ville sans circuit : on répond pour le circuit le plus plausible et on le dit */
+  const ch = cityHint(q);
+  if (ch) {
+    const c = ch.pick.c, d = Math.round(ch.pick.d / 10) * 10, r2 = dataAnswer(q.replace(' ' + ch.key + ' ', ' ' + nk(c.city) + ' '));
+    const head = ch.pick.d < 60 ? `${ch.g.name} : je prends **${c.name}**, à ${d} km.` : `Aucun Grand Prix à ${ch.g.name}.` + (ch.pick !== ch.near ? ` Vous pensiez sûrement au **${c.name}**.` : ` Le circuit le plus proche est **${c.name}**, à environ ${d} km.`);
+    return {...(r2 || {}), text: head + (r2?.text ? '\n\n' + r2.text : '')};
+  }
   /* « qui est Prost », « parle-moi de Senna » : même réponse que le nom seul */
   const prev = LASTQ, r = dataAnswer(text.replace(/^\s*(qui (est|était|etait)|parle[- ]moi d[eu]?|présente[- ]moi|presente[- ]moi)\s+/i, ''));
   /* récit d'abord quand la question porte sur l'histoire ; le chiffre s'y ajoute s'il dit quelque chose de plus */
   if (culture && !measure && hit.solo) {
     const hist = HISTQ.test(q), card = r && r.text && r.text.startsWith('**') && !r.text.includes('\n');
-    const keep = r && r.text && (hit.strong ? !hist && r.text.length > 80 : card);
-    return {text: keep ? r.text + '\n\n' + culture : culture};
+    if (r && r.text && hit.strong && !hist && r.text.length > 80) return {...r, more: [{l: 'L\'histoire', t: culture}]};
+    return card ? {text: culture, more: [{l: 'Les chiffres', t: r.text}], show: r.show} : {text: culture};
   }
   /* nom d'écurie seul : la fiche chiffrée, puis son histoire */
-  if (culture && !measure && r && r.text && r.text.startsWith('**') && !r.text.includes('\n')) return {...r, text: r.text + '\n\n' + culture};
+  if (culture && !measure && r && r.text && r.text.startsWith('**') && !r.text.includes('\n')) return {...r, more: [{l: 'Son histoire', t: culture}]};
   if (r) {
     /* meilleurs tours renseignés à partir de 2004 seulement : on le signale quand la sélection commence avant */
-    if (LASTQ && LASTQ !== prev && ['fl', 'hat'].includes(LASTQ.mk) && before2004(LASTQ.f) && r.text) r.text += '\n\nLes meilleurs tours ne sont connus qu\'à partir de 2004 dans ces données : avant, le compte est incomplet.';
+    if (LASTQ && LASTQ !== prev && ['fl', 'hat'].includes(LASTQ.mk) && before2004(LASTQ.f) && r.text) r.note = 'Meilleurs tours connus depuis 2004 seulement : compte incomplet avant.';
     return r;
   }
   if (culture && hit.solo) return {text: culture};
-  const g = defText(q);
-  return g ? {text: g} : null;
+  return defText(q);
 }
 /* la sélection couvre-t-elle des courses antérieures à 2004 ? */
 function before2004(f) {
@@ -4355,16 +4522,22 @@ function before2004(f) {
 /* définition et histoire réglementaire d'un même terme, réunies quand les deux existent */
 function defText(q) {
   const g = GLOSS.find(([re]) => re.test(q)), h = RULEKB.find(([re]) => re.test(q));
-  return g && h ? g[1] + '\n\n' + h[1] : (g || h || [])[1] || null;
+  return g && h ? {text: g[1], more: [{l: 'Histoire et raisons', t: h[1]}]} : g || h ? {text: (g || h)[1]} : null;
 }
 function dataAnswer(text) {
   const q = ' ' + nk(text) + ' ', f = {}, found = {d: [], t: [], c: []}, words = q.trim().split(' ');
+  /* règlement : date d'un changement, règlement d'une année, règlement actuel, chronologie complète */
+  if (/depuis quand|quand (a|est|ont|sont|le|la|les|il|elle)|en quelle annee|a quelle date|ca date|date de/.test(q)) { const sh = SINCE.find(([re]) => re.test(q)); if (sh) { const full = RULEKB.find(([re]) => re.test(q)) || GLOSS.find(([re]) => re.test(q)); return {text: sh[1], more: full ? [{l: 'En savoir plus', t: full[1]}] : []}; } }
+  { const regW = /reglement|reglementation|regles?\b|nouveautes?|qu est ce qui (a )?change|changements?/.test(q), ys = (q.match(/\b(19[5-9]\d|20[0-2]\d)\b/g) || []).map(Number), last = REGTL.at(-1)[0];
+    if (/(toutes? les|chronologie|historique|histoire|liste|tous les|chaque).*(regle|reglement|changement)|evolution du reglement/.test(q)) return {text: `Le règlement a connu **${REGTL.length}** grandes étapes depuis ${REGTL[0][0]}. Choisissez une période.`, more: [1950, 1960, 1980, 1990, 2000, 2010, 2020].map((d, i, a) => ({l: d === 1960 ? 'Années 1960 et 1970' : `Années ${d}`, t: d === 1960 ? regDecade(1960) + '\n\n' + regDecade(1970) : regDecade(d)}))};
+    if (regW && /dernier|derniere|actuel|actuelle|en vigueur|en cours|nouvelle|nouveau|aujourd hui/.test(q) && !ys.length) return {text: regYear(last), more: [{l: 'Le règlement précédent', t: regYear(2022)}]};
+    if (regW && ys.length === 1 && !/pourquoi/.test(q)) { const y = ys[0], prev = REGTL.filter(([a]) => a <= y).at(-1); return {text: regYear(y) || `Pas de changement majeur du règlement en ${y}.${prev ? ` Le précédent date de ${prev[0]} :\n\n` + regYear(prev[0]) : ''}`}; } }
   /* règlement : changements de règles et leurs raisons */
   const ruleQ = /regle|reglement|pourquoi|interdit|autorise|depuis quand|change|histoire|evolution|origine|introdu|suppr/.test(q);
   if (ruleQ) { const g = RULEKB.find(([re]) => re.test(q)); if (g) return {text: g[1]}; }
   /* question de définition : « c'est quoi le DRS ? », « que veut dire DNF » */
-  if (/c est quoi|qu est ce qu|que (veut dire|signifie)|definition|definis|explique|ca veut dire|comment marche|comment fonctionne|parle moi/.test(q)) { const g = defText(q); if (g) return {text: g}; }
-  if (words.length <= 3 && GLOSS.some(([re]) => re.test(q)) && !/\d/.test(q)) return {text: defText(q)};
+  if (/c est quoi|qu est ce qu|que (veut dire|signifie)|definition|definis|explique|ca veut dire|comment marche|comment fonctionne|parle moi/.test(q)) { const g = defText(q); if (g) return g; }
+  if (words.length <= 3 && GLOSS.some(([re]) => re.test(q)) && !/\d/.test(q)) return defText(q);
   const yNow = /cette (annee|saison)|saison (en cours|actuelle)|\bactuel/.test(q) ? Y1 : /(l an|l annee|la saison) (derniere|dernier|passee)/.test(q) ? Y1 - 1 : null;
   const decM = q.match(/annees (19|20)?(\d0)\b/), yrs2 = (decM ? [] : (q.match(/\b(19[5-9]\d|20[0-2]\d)\b/g) || [])).map(Number).filter(y => y >= Y0 && y <= Y1);
   for (const dim of ['d', 't', 'c']) for (const x of LOOK[dim].slice().sort((a, b) => b.w - a.w)) { const w = x.n.split(' '), key = dim === 'd' ? w.at(-1) : dim === 't' ? (w[0] === 'team' && w[1] ? w[1] : w[0]) : null;
@@ -4475,22 +4648,27 @@ function dataAnswer(text) {
 /* interface */
 const chatEl = $('chat'), logEl = $('clog'), cin = $('cin');
 let SAMPLE = null, TURNS = [], BUSY = null, DEEP = false;
-const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, '')}</span>` : l).join('<br>').replace(/<\/span><br>/g, '</span>');
-const SUGG = ['Qui a le plus de victoires à Monaco ?', 'Senna ou Prost ?', 'Combien de poles pour Ferrari depuis 2000 ?', 'Quel est le plus jeune vainqueur ?', 'Pourquoi le ravitaillement est interdit ?'];
+const mdl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, '')}</span>` : l).join('<br>').replace(/<\/span><br>/g, '</span>');
+/* rendu en paragraphes ; chaque bloc apparaît à son tour (--i) */
+const md = t => { let n = 0; return String(t).split(/\n{2,}/).map(p => `<p>${mdl(p)}</p>`).join('').replace(/<p>|<span class="li">/g, m => m.slice(0, -1) + ` style="--i:${Math.min(n++, 12)}">`); };
+const MORE = [];
+const moreHtml = r => (r?.note ? `<small class="nt">${esc(r.note)}</small>` : '') + (r?.more?.length ? `<div class="fu">${r.more.map(m => `<button data-fu="${MORE.push(m) - 1}">${esc(m.l)}</button>`).join('')}</div>` : '');
+const SUGG = ['Qui a le plus gagné à Monaco ?', 'Senna ou Prost ?', 'C\'est quoi le DRS ?', 'Pourquoi le ravitaillement est interdit ?'];
+const toQ = out => { const u = out.previousElementSibling; logEl.scrollTop = u ? u.offsetTop - 12 : logEl.scrollHeight; };
 function bubble(cls, html) { const d = document.createElement('div'); d.className = 'cm ' + cls; d.innerHTML = html; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; return d; }
-function chatMode() { $('cmode').textContent = SAMPLE ? 'Assistant IA, chaque chiffre vérifié sur les données' : 'Réponses calculées sur les données du site'; $('cdeep').hidden = !SAMPLE; $('cdeep').setAttribute('aria-pressed', DEEP); $('cdeep').textContent = DEEP ? 'Approfondi' : 'Rapide'; }
-function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('a', md(`Bonjour. Je connais chaque Grand Prix depuis ${Y0} : **${num(S.races)} courses**, **${num(DR.length)} pilotes**, **${num(NY)} saisons**.\nDemandez-moi un palmarès, un duel ou un record, mais aussi une règle et pourquoi elle a changé, l'histoire d'une écurie, une affaire célèbre ou un terme du jargon. Chaque chiffre est calculé sur les données du site.`)); bubble('sg', SUGG.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
+function chatMode() { $('cmode').textContent = SAMPLE ? 'Mode IA, chiffres vérifiés' : `${num(S.races)} Grands Prix, ${Y0} à ${Y1}`; $('cdeep').hidden = !SAMPLE; $('cdeep').setAttribute('aria-pressed', DEEP); $('cdeep').textContent = DEEP ? 'Approfondi' : 'Rapide'; }
+function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('hi', `<b>Une question sur la F1 ?</b><span>Chiffres, règles, histoire.</span>`); bubble('sg', SUGG.map((s, i) => `<button class="chip" style="--i:${i}" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
 function chatClose() { chatEl.classList.remove('on'); $('ask').classList.remove('off'); }
 const ERRS = {rate_limited: 'Trop de questions à la suite, ou limite d\'usage atteinte. Réessayez un peu plus tard.', session_expired: 'Votre session a expiré : reconnectez-vous puis reposez la question.', refused: 'Je ne peux pas répondre à cette demande. Reformulez-la autour des données F1.', prompt_too_large: 'La conversation est devenue trop longue : je repars de zéro.'};
 async function ask(text) {
   text = String(text).trim(); if (!text || BUSY) return; cin.value = ''; logEl.querySelector('.sg')?.remove(); bubble('u', esc(text));
   const out = bubble('a wait', '<span class="wd"><i></i><i></i><i></i></span><small></small>'), step = out.querySelector('small');
   chatEl.classList.add('busy');
-  const done = (html, show) => { chatEl.classList.remove('busy'); out.classList.remove('wait'); out.innerHTML = html + (show ? `<button class="lnk" data-show="${esc(JSON.stringify(show))}">Voir à l'écran</button>` : ''); logEl.scrollTop = logEl.scrollHeight; };
+  const done = (html, show, extra = '') => { chatEl.classList.remove('busy'); out.classList.remove('wait'); out.innerHTML = html + extra + (show ? `<button class="lnk" data-show="${esc(JSON.stringify(show))}">Voir à l'écran</button>` : ''); toQ(out); };
   const local = () => { let r = null; try { r = localAnswer(text); } catch (e) { r = {text: e.message}; }
-    done(md(r ? r.text : 'Je n\'ai pas trouvé de quoi répondre. Nommez un pilote, une écurie, un circuit, un pays ou une saison, avec ce que vous cherchez. Par exemple : « Qui a le plus gagné au Japon ? », « Poles de Senna à Monaco », « Champion 1988 ».'), r?.show); };
+    done(md(r ? r.text : 'Je n\'ai pas trouvé. Essayez avec un pilote, une écurie, un circuit ou une saison, par exemple « Qui a le plus gagné au Japon ? ».'), r?.show, moreHtml(r)); };
   if (!SAMPLE) return setTimeout(local, 260);
-  const ctl = new AbortController(); BUSY = ctl; $('csend').textContent = 'Arrêter'; TURNS.push({role: 'user', content: text}); if (TURNS.length > 16) TURNS = TURNS.slice(-16); while (TURNS[0]?.role !== 'user') TURNS.shift();
+  const ctl = new AbortController(); BUSY = ctl; $('csend').classList.add('stop'); $('csend').setAttribute('aria-label', 'Arrêter'); TURNS.push({role: 'user', content: text}); if (TURNS.length > 16) TURNS = TURNS.slice(-16); while (TURNS[0]?.role !== 'user') TURNS.shift();
   chatStep = t => { if (out.classList.contains('wait')) step.textContent = t; };
   try {
     const res = await SAMPLE([{role: 'user', content: RULES()}, ...TURNS], {cache: false, signal: ctl.signal, tools: TOOLS, modelTier: DEEP ? 'default' : 'quick', onText: ({text: t}) => { out.classList.remove('wait'); out.innerHTML = md(t); logEl.scrollTop = logEl.scrollHeight; }});
@@ -4500,13 +4678,19 @@ async function ask(text) {
     if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'tools_unavailable'].includes(e?.code)) { SAMPLE = null; chatMode(); local(); }
     else if (e?.code === 'cancelled') done(e.text ? md(e.text) : '<small>Arrêté.</small>');
     else { if (e?.code === 'prompt_too_large') TURNS = []; done((e?.text ? md(e.text) + '<br>' : '') + `<small>${ERRS[e?.code] || 'La réponse n\'est pas arrivée. Reposez la question dans un instant.'}</small>`); }
-  } finally { BUSY = null; chatStep = () => {}; $('csend').textContent = 'Envoyer'; }
+  } finally { BUSY = null; chatStep = () => {}; $('csend').classList.remove('stop'); $('csend').setAttribute('aria-label', 'Envoyer'); }
 }
 setTimeout(() => $('ask').classList.add('mini'), 6000);
 $('ask').onclick = chatOpen; $('cclose').onclick = chatClose;
 $('cdeep').onclick = () => { DEEP = !DEEP; chatMode(); };
 $('cform').onsubmit = e => { e.preventDefault(); if (BUSY) return BUSY.abort(); ask(cin.value); };
-logEl.onclick = e => { const q = e.target.closest('[data-q]'); if (q) return ask(q.dataset.q); const s = e.target.closest('[data-show]'); if (s) { try { runShow(JSON.parse(s.dataset.show)); } catch {} if (innerWidth < 760) chatClose(); } };
+/* suite proposée : la question s'affiche, la réponse déjà connue suit sans recalcul */
+function more(btn) {
+  const m = MORE[+btn.dataset.fu]; if (!m || BUSY) return; btn.closest('.fu')?.remove(); logEl.querySelector('.sg')?.remove();
+  bubble('u', esc(m.l)); const out = bubble('a wait', '<span class="wd"><i></i><i></i><i></i></span>');
+  setTimeout(() => { out.classList.remove('wait'); out.innerHTML = md(m.t); toQ(out); }, 240);
+}
+logEl.onclick = e => { const q = e.target.closest('[data-q]'); if (q) return ask(q.dataset.q); const mo = e.target.closest('[data-fu]'); if (mo) return more(mo); const s = e.target.closest('[data-show]'); if (s) { try { runShow(JSON.parse(s.dataset.show)); } catch {} if (innerWidth < 760) chatClose(); } };
 addEventListener('keydown', e => { if (e.key === 'Escape' && chatEl.classList.contains('on') && !INS.length && !$('pal').classList.contains('on')) chatClose(); });
 if (window.claude?.use) window.claude.use('sample').then(async fn => { if (!fn) return; const lim = await fn.limits().catch(() => null); if (lim && !lim.tools) return; SAMPLE = fn; chatMode(); }).catch(() => {});
 
