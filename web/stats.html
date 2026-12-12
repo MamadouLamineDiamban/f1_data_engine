@@ -4872,13 +4872,20 @@ function dataAnswer(text) {
   const far = /fond d[eu] (la )?grille|(plus|tres) loin (sur la grille|au depart)?|derniere (place|ligne)|plus bas sur la grille|de loin/.test(q), pit = /des stands|voie des stands|pit ?lane/.test(q);
   const yes = /est ce|t il|t elle|deja|quelqu/.test(q) ? 'Oui, ' : '';
   if ((gm || far || pit) && (mk === 'wins' || /gagne|remport|victoire|vainqueur/.test(q))) {
-    const n = gm ? +gm[1] : null, ys = f.saison_min != null ? [f.saison_min, f.saison_max] : [Y0, Y1], dset = found.d.length ? new Set(found.d) : null;
-    const hits = []; for (let k = 0; k < NE; k++) { if (E.o[k] !== O.classified || E.f[k] !== 1) continue; const r = R[E.r[k]], g = eG[k];
-      if (r.season < ys[0] || r.season > ys[1] || (dset && !dset.has(E.d[k])) || (place && !place.includes(r.ci))) continue;
-      if (n != null ? g === n : pit ? g === 0 : g > 0) hits.push({k, g, r}); }
+    const n = gm ? +gm[1] : null, ys = f.saison_min != null ? [f.saison_min, f.saison_max] : [Y0, Y1], dset = found.d.length ? new Set(found.d) : null, tset = found.t.length ? new Set(found.t) : null, nats = f.nations_pilotes ? new Set(f.nations_pilotes) : null;
+    /* « 8e ou plus », « au moins 8e » : 8e ou plus loin ; « 8e ou mieux », « dans les 8 premiers » : 8e ou devant */
+    const cmp = n == null ? null : /ou (plus|pire|au dela|derriere|plus loin|plus bas)|au moins|minimum|et plus|ou moins bien|(au dela|derriere) (de la |du )?\d/.test(q) ? 'ge' : /ou mieux|ou devant|ou plus haut|dans les \d+ premiers|top \d/.test(q) ? 'le' : 'eq';
+    const okG = g => n != null ? (cmp === 'ge' ? g >= n : cmp === 'le' ? g >= 1 && g <= n : g === n) : pit ? g === 0 : g > 0, who = dset || tset || nats;
+    const hitsAll = [], hits = []; for (let k = 0; k < NE; k++) { if (E.o[k] !== O.classified || E.f[k] !== 1) continue; const r = R[E.r[k]], g = eG[k];
+      if (r.season < ys[0] || r.season > ys[1] || (place && !place.includes(r.ci)) || !okG(g)) continue; hitsAll.push({k, g, r});
+      if ((dset && !dset.has(E.d[k])) || (tset && !tset.has(E.t[k])) || (nats && !nats.has(DR[E.d[k]].nat))) continue; hits.push({k, g, r}); }
+    const whoTxt = who ? [...found.d.map(k => DR[k].name), ...found.t.map(k => TE[k].name), ...(f.nations_pilotes || []).map(n => { const k = Object.keys(FRNAT).find(x => FRNAT[x] === n), a = NATACC[k] || k || fr(n); return 'des pilotes ' + a + (/s$/.test(a) ? '' : 's'); })].join(', ') : '', where = cmp === 'ge' ? `${ordn(n)} ou plus loin` : cmp === 'le' ? `${ordn(n)} ou mieux` : ordn(n);
     const line = h => `- ${DR[E.d[h.k]].name} (${TE[E.t[h.k]].name}), ${h.g ? ordn(h.g) + ' sur la grille' : 'parti des stands'}, ${CI[h.r.ci].name} ${h.r.season}`;
-    if (n != null) { if (!hits.length) return {text: `Personne n'a gagné en partant ${ordn(n)} sur cette sélection (${sel()}).`}; const L = hits.slice().reverse();
-      return {text: `${yes}**${hits.length}** victoire${hits.length > 1 ? 's' : ''} en partant ${ordn(n)} sur la grille.\n${L.slice(0, 8).map(line).join('\n')}${L.length > 8 ? `\n- et ${L.length - 8} autres` : ''}`, show: act({mesure: 'wins', filtres: {...f, grille_min: n, grille_max: n}})}; }
+    if (n != null) { const ord = L => L.slice().sort((a, b) => (cmp === 'ge' ? b.g - a.g : 0) || b.r.i - a.r.i), list = L => `${ord(L).slice(0, 8).map(line).join('\n')}${L.length > 8 ? `\n- et ${L.length - 8} autres` : ''}`;
+      const others = who && hitsAll.length > hits.length ? {l: `Tous les vainqueurs partis ${where} (${hitsAll.length})`, t: `**${hitsAll.length}** ${pl(hitsAll.length, 'victoire')} en partant ${where} sur la grille, tous pilotes confondus.\n${list(hitsAll)}`} : null;
+      const fl = {...f, grille_min: n, grille_max: cmp === 'ge' ? 30 : n}; if (cmp === 'le') fl.grille_min = 1;
+      if (!hits.length) return {text: `${yes ? 'Non : ' : ''}${whoTxt ? `**${whoTxt}** n'a jamais gagné` : 'Personne n\'a gagné'} en partant ${where}${f.saison_min != null ? ` (${sel()})` : ''}.${others ? ` D'autres l'ont fait : **${hitsAll.length}** ${pl(hitsAll.length, 'victoire')} au total.` : ''}`, more: others ? [others] : undefined};
+      return {text: `${yes}**${hits.length}** ${pl(hits.length, 'victoire')}${whoTxt ? ` pour **${whoTxt}**` : ''} en partant ${where} sur la grille.\n${list(hits)}${others ? `\n\nD'autres l'ont fait aussi : **${hitsAll.length}** ${pl(hitsAll.length, 'victoire')} au total.` : ''}`, show: act({mesure: 'wins', filtres: fl}), more: others ? [others] : undefined}; }
     if (pit) { if (!hits.length) return {text: 'Aucune victoire en partant des stands dans les données.'}; return {text: `${yes}**${hits.length}** victoire${hits.length > 1 ? 's' : ''} en partant des stands.\n${hits.slice(-8).reverse().map(line).join('\n')}`}; }
     hits.sort((a, b) => b.g - a.g || b.r.season - a.r.season);
     if (!hits.length) return {text: `Aucune victoire sur cette sélection (${sel()}).`};
