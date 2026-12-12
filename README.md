@@ -30,7 +30,7 @@
 | **Validation** | 268 contrôles contre les références officielles : [264 exacts](docs/stats_verification.md), 4 écarts d'un ou deux départs, dus à une ambiguïté de la source et documentés. |
 | **Biais traités** | Barème de points unique pour comparer les époques. Casses mécaniques retirées des duels entre coéquipiers (aléa non imputable au pilote). Indianapolis 500 exclue des duels (engagés indépendants regroupés par châssis). Séries incomplètes signalées : meilleurs tours depuis 2004, qualifications depuis 2003. |
 | **Modèles** | Elo par confrontations deux à deux à chaque course (K = 6) : il note le couple pilote et voiture, et il est présenté comme tel. Pic de carrière en fenêtre glissante de 3 saisons, 15 départs minimum. |
-| **Restitution** | Agrégations croisées dans le navigateur sur 26 037 résultats stockés en colonnes typées, moins de 2 ms par filtre. Télémétrie rééchantillonnée tous les 10 m et rendue en 3D. Chiffre clé affiché en diodes, échantillonnées sur la police par rastérisation. Assistant qui interroge les fonctions de calcul : aucun chiffre n'est généré par le modèle de langage. |
+| **Restitution** | Agrégations croisées dans le navigateur sur 26 037 résultats stockés en colonnes typées, moins de 2 ms par filtre. Télémétrie rééchantillonnée tous les 10 m et rendue en 3D. Chiffre clé affiché en diodes, échantillonnées sur la police par rastérisation. Assistant qui interroge les fonctions de calcul : aucun chiffre n'est généré par le modèle de langage. Sans modèle, un analyseur maison comprend le jargon et les surnoms, et répond aussi sur l'histoire du règlement, des écuries et des grandes affaires. |
 
 ## Ce que disent les données
 
