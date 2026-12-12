@@ -1391,6 +1391,15 @@ b,strong{font-weight:600}
 .fnav{margin-top:16px}
 @media(max-width:1180px){#nav .tab{padding:0 14px}.tool kbd{display:none}}
 @media(max-width:760px){.top{min-height:0;flex-wrap:wrap;padding-top:10px;gap:4px 8px}#kb{margin-left:auto}#nav{order:3;width:100%;margin-left:0;min-height:48px;overflow-x:auto}#nav .tab{padding:0 12px;font-size:13.5px}.ng::after{display:none}}
+/* accueil sans bandeau d'en-tête ; titres ramenés à une taille de lecture */
+#hd{height:0;min-height:0;padding:0;margin:0;overflow:hidden;visibility:hidden;border:0}
+.t{font-size:calc(clamp(28px,2.9vw,44px)*var(--ts,1));line-height:1.06;letter-spacing:-.03em;margin:10px 0 14px}
+.t em{font-weight:600}
+.rtop b{font-size:clamp(30px,3vw,44px)}
+.rgroup h2{font-size:clamp(20px,1.8vw,26px)}
+.ins h2{font-size:24px}
+@media(max-width:760px){.t{font-size:calc(clamp(26px,7vw,34px)*var(--ts,1))}}
+.sec h2{font-size:clamp(22px,2vw,30px)}
 </style>
 </head>
 <body>
