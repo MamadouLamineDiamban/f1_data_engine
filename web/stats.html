@@ -4407,7 +4407,7 @@ let VOCAB = null, KNOWN = null;
 const known = () => KNOWN ||= new Set([...[LEX, LDIM, GLOSS, RULEKB, SINCE, ENCY].flatMap(a => a.map(x => x[0].source)), HISTQ.source, 'victoires victoire combien depuis gagne gagnes premiere premier derniere dernier course courses saison saisons pilote pilotes ecurie ecuries circuit circuits champion champions titres podiums poles points meilleur meilleurs quelle quelles quels comment pourquoi contre plus moins entre toutes alors encore avant apres annee annees jamais toujours combien partant arrive arrivee classement record records histoire'].join(' ').match(/[a-z]{5,}/g));
 /* adjectif de nationalité, au pluriel ou au féminin : jamais corrigé vers un nom de lieu */
 const isNat = w => { const b = w.replace(/(nes|ne|es|e|s)$/, ''); return Object.keys(FRNAT).some(k => k === w || k === b || k.replace(/(n|e)$/, '') === b) || ADJ.some(([re]) => re.test(' ' + w + ' ')); };
-const fixTypos = q => { const V = vocab(), K = known(); return ' ' + q.trim().split(' ').map(w => { if (w.length < 5 || K.has(w) || V.includes(w) || isNat(w)) return w; let b = null, bd = 9; for (const v of V) { const d = lev(w, v); if (d < bd) { bd = d; b = v; } } return bd <= (w.length >= 8 ? 2 : 1) ? b : w; }).join(' ') + ' '; };
+const fixTypos = q => { const V = vocab(), K = known(); return ' ' + q.trim().split(' ').map(w => { if (w.length < 5 || K.has(w) || V.includes(w) || isNat(w)) return w; let b = null, bd = 9; for (const v of V) { if (w === v + 'e' || w === v + 's' || w === v + 'es') continue; const d = lev(w, v); if (d < bd) { bd = d; b = v; } } return bd <= (w.length >= 8 ? 2 : 1) ? b : w; }).join(' ') + ' '; };
 const vocab = () => VOCAB ||= [...new Set([...CI.flatMap(c => [c.city, ...c.name.split(' '), ...c.id.split('_')]), ...DR.map(d => last(d.name)), ...TE.flatMap(t => t.name.split(' ')), ...Object.values(PAYS), ...CI.map(c => c.country), ...GAZ.flatMap(g => g.keys)].map(nk).flatMap(s => s.split(' ')).filter(w => w.length >= 5))];
 /* ville sans circuit : circuit au nom proche dans un rayon de 500 km, sinon le plus proche */
 function cityHint(q) {
@@ -4486,8 +4486,13 @@ const BASE = [
 const BASEQ = [
   [/(qui a (cree|invente|fonde)|par qui|createur|qui est a l origine).*(f1|formule 1|championnat)|(f1|formule 1|championnat).*(cree|creee|invente|fonde) par/, 'Le **championnat du monde de Formule 1** a été créé par la **FIA**, la fédération internationale de l\'automobile, qui a défini la « Formule 1 » en 1946. Le premier Grand Prix du championnat a eu lieu à Silverstone le 13 mai 1950.'],
   [/pourquoi.*(f1|formule 1|championnat).*(cree|creee|existe|invente)|(origine|naissance|debut|histoire) de la (f1|formule 1)|(quand|depuis quand).*(f1|formule 1).*(existe|cree|creee|commence)/, 'Des Grands Prix existent depuis **1906** (Grand Prix de l\'Automobile Club de France, au Mans). Après la guerre, la FIA fixe en 1946 un règlement commun, la « Formule 1 », puis crée en **1950** un championnat du monde pour réunir ces courses sous les mêmes règles et désigner un champion. Le premier, Giuseppe Farina, gagne la toute première course à Silverstone avec Alfa Romeo.'],
-  [/pourquoi.*(formule|f1).*(s appelle|nom)|pourquoi (on dit|le nom) formule/, 'On parle de « **formule** » car c\'est l\'ensemble des règles (moteur, poids, dimensions) que toutes les voitures doivent suivre. Le « 1 » en fait la catégorie la plus haute, au-dessus de la F2 et de la F3.'],
-  [/premier (grand prix|gp|course)|premiere course de f1/, 'Le premier Grand Prix du championnat du monde a eu lieu à **Silverstone**, le 13 mai 1950. Victoire de **Giuseppe Farina** sur Alfa Romeo.'],
+  [/(pourquoi|d ou vient|origine).*(appel|nom|dit|mot).*grands? prix|(pourquoi|d ou vient|origine).*grands? prix.*(appel|nom)|nom (de )?grand prix/, 'Le nom « **Grand Prix** » vient du français : en 1906, l\'Automobile Club de France organise près du Mans le premier « Grand Prix », du nom de la grosse récompense promise au vainqueur. Le terme est resté pour les grandes courses, puis pour chaque manche du championnat.'],
+  [/(pourquoi|d ou vient|origine).*(pole position|\bpole\b)|pole.*(pourquoi|d ou vient|origine).*(nom|appel)/, 'La **pole position** vient des courses de chevaux : la meilleure place de départ était le long du poteau (« pole ») de la corde intérieure, le chemin le plus court.'],
+  [/(pourquoi|d ou vient|origine).*paddock/, 'Le **paddock** vient aussi des courses de chevaux : c\'est l\'enclos où l\'on préparait les chevaux avant la course. En F1, c\'est la zone réservée derrière les stands.'],
+  [/(pourquoi|d ou vient|origine).*(ecurie|scuderia)/, 'On parle d\'**écurie** car les premières équipes de course étaient vues comme des écuries de chevaux de course. Le mot italien **Scuderia** (Ferrari) a le même sens.'],
+  [/(pourquoi|d ou vient|origine).*monoplace/, '**Monoplace** veut dire « une seule place » : la voiture n\'a qu\'un siège, celui du pilote, au centre.'],
+  [/pourquoi.*(formule|f1).*(s appelle|appel|nom)|pourquoi (on dit|le nom) formule|^ *pourquoi (la )?(formule (1|un)|f1) *$|(d ou vient|origine).*(nom|mot).*(formule|f1)/, 'On parle de « **formule** » car c\'est l\'ensemble des règles (moteur, poids, dimensions) que toutes les voitures doivent suivre. Le « 1 » en fait la catégorie la plus haute, au-dessus de la F2 et de la F3.'],
+  [/^ *(c est quoi |quel (est|etait|fut) )?(le )?premier (grand prix|gp|course)( de (la )?(f1|formule 1|l histoire|championnat( du monde)?))? *$|premiere course de f1/, 'Le premier Grand Prix du championnat du monde a eu lieu à **Silverstone**, le 13 mai 1950. Victoire de **Giuseppe Farina** sur Alfa Romeo.'],
   [/^combien (de |d )?(ecuries|equipes|pilotes)( y a t il| il y a| sont| au depart)*( en f1| en formule 1| actuellement| aujourd hui| cette saison| sur la grille)+$/, 'En 2026, **11 écuries** et donc **22 pilotes**, avec l\'arrivée de Cadillac.'],
 ];
 BASEQ.push([/^combien (de |d )?(ecuries|constructeurs|equipes)( ont couru| y a t il eu| au total| en tout| depuis 1950)*$/, () => `**${num(TE.length)}** écuries ont couru en championnat depuis ${Y0}. En 2026, elles sont 11.`],
@@ -4596,7 +4601,7 @@ TECH.push(
   [[/pneu|gomme/, /\busure|\buses?\b|degrad|grain|blister|combien de tours|tient/], '**Usure des pneus** : la gomme se dégrade (perte d\'adhérence), peut faire du « graining » (petits copeaux à la surface) ou du « blistering » (cloques dues à la chaleur). Gérer ses pneus est souvent la clé d\'une course.'],
   [[/pneu|gomme/, /taille|pouce|jante|largeur|dimension/], '**Taille des pneus** : jantes de 18 pouces depuis 2022 (13 pouces avant). En 2026, les pneus sont un peu plus étroits pour suivre des voitures plus petites.'],
   [[/hierarchie|organigramme|organisation|qui dirige|qui fait quoi|postes|metiers|roles/, /ecurie|equipe|team|f1/], '**Hiérarchie d\'une écurie** :\n- Le **propriétaire** ou le constructeur (Ferrari, Mercedes…) finance et fixe les objectifs.\n- Le **directeur d\'équipe** (team principal) dirige l\'écurie, recrute et représente l\'équipe face à la FIA.\n- Le **directeur technique** pilote la conception de la voiture, avec les chefs de l\'aérodynamique, du châssis et du moteur.\n- Sur la piste : le **directeur sportif**, le responsable de la **stratégie**, un **ingénieur de course** par pilote, et les **mécaniciens** sous un chef mécanicien.\n- Les **deux pilotes** titulaires, parfois un premier et un second pilote, et un **pilote de réserve** prêt à les remplacer.'],
-  [[/premier pilote|second pilote|numero 1|numero 2|pilote numero/], '**Premier et second pilote** : la règle ne fait aucune différence, mais une écurie peut favoriser l\'un des deux quand le titre se joue, par des consignes d\'équipe. Le second peut alors céder sa place ou ralentir un rival.'],
+  [[/premier pilote|second pilote|numero 1|numero 2|pilote numero/, /^(?!.*(gagn|victoire|vainqueur|pole|champion|titre|podium|point|course|grand prix)).*/], '**Premier et second pilote** : la règle ne fait aucune différence, mais une écurie peut favoriser l\'un des deux quand le titre se joue, par des consignes d\'équipe. Le second peut alors céder sa place ou ralentir un rival.'],
   [[/pilote de reserve|reserviste|troisieme pilote|pilote d essai/], 'Le **pilote de réserve** remplace un titulaire malade ou blessé. Il travaille souvent au simulateur. Les écuries doivent aussi faire rouler des jeunes pilotes lors de certaines séances d\'essais libres.'],
   [[/simulateur/], 'Le **simulateur** reproduit la voiture et chaque circuit. Pilotes et ingénieurs y préparent les réglages avant le week-end, faute d\'essais privés.'],
   [[/telemetrie|capteurs|donnees de la voiture/], 'La **télémétrie** : des centaines de capteurs envoient en direct la vitesse, les températures, les pressions et l\'usure à l\'équipe, au garage comme à l\'usine.'],
@@ -4625,6 +4630,10 @@ TECH.push(
   [[/essai|test/, /2026|2027|combien de jours|bahrein|barcelone/], '**Essais de pré-saison 2026** : une séance d\'essai à Barcelone, puis deux essais officiels de trois jours à Bahreïn. À partir de 2027, il n\'y aura plus qu\'un seul essai de pré-saison.'],
   [[/duree|combien de temps|jusqu a quand|combien d annees/, /reglement|regles|reglementation/], 'Le **règlement 2026** est prévu pour cinq saisons, jusqu\'en 2030.'],
   [[/plus lent|lent|temps au tour|chrono/, /2026|nouvelle|nouvelles voitures/], 'Les voitures de 2026 devaient être **1 à 2 secondes plus lentes** au tour que celles de 2025, selon les circuits, avec moins d\'appui et plus de gestion d\'énergie.'],
+);
+TECH.push(
+  [[/comment (marche|fonctionne)|fonctionnement|c est quoi|explique/, /moteur|unite de puissance|power unit|bloc/], '**Moteur d\'une F1** (l\'« unité de puissance ») : un V6 turbo de 1,6 litre placé derrière le pilote, associé à un moteur électrique (le MGU-K) et à une batterie.\n- En 2026, le moteur thermique donne environ 400 kW et l\'électrique 350 kW : presque moitié-moitié.\n- L\'électrique se recharge au freinage et quand le pilote lève le pied, puis rend cette énergie en accélération.\n- Le carburant est 100 % durable depuis 2026.\n- Chaque pilote n\'a droit qu\'à un nombre limité de moteurs par saison : au-delà, il recule sur la grille.'],
+  [[/construi|fabriqu|conception|concoit|concu|assembl|comment (on )?(fait|faire) une/, /f1|voiture|monoplace|formule|chassis/], '**Fabrication d\'une F1** : chaque écurie doit concevoir et fabriquer son propre châssis, c\'est la règle des constructeurs ; le moteur, lui, peut être acheté.\n- **Conception** : simulation numérique de l\'air (CFD) et soufflerie sur maquette à l\'échelle 60 % au maximum, avec des heures limitées : plus une écurie est bien classée, moins elle en a.\n- **Châssis** : une coque en fibre de carbone (la monocoque) où s\'assoit le pilote, faite de couches de tissu de carbone cuites sous pression dans un autoclave.\n- **Homologation** : la coque doit réussir les crash-tests de la FIA avant de rouler ; le halo en titane protège la tête depuis 2018.\n- **Assemblage** : moteur, boîte de vitesses, suspensions et ailerons sont fixés à la coque. Les pièces sont produites dans l\'usine de l\'écurie et sans cesse améliorées pendant la saison.'],
 );
 function techFind(q) {
   let best = null, bs = 0;
@@ -4725,6 +4734,9 @@ const DBIO = {
 const NICK = {schumi: 'michael_schumacher', lewis: 'hamilton', max: 'max_verstappen', seb: 'vettel', kimi: 'raikkonen', nando: 'alonso', checo: 'perez', mika: 'hakkinen', ayrton: 'senna', charles: 'leclerc', lando: 'norris'};
 const QENT = [['pilotes'], ['ecuries'], ['circuits', 'pays_hotes'], ['nations_pilotes'], ['nations_ecuries'], ['saison_min', 'saison_max']];
 function localAnswer(text) {
+  text = String(text).replace(/\bd e(la|le|les|s)\b/gi, 'de $1');
+  /* origine d'un nom (« pourquoi on l'appelle… », « d'où vient le mot… ») : avant toute lecture chiffrée */
+  { const qn = ' ' + nk(text) + ' '; if (/pourquoi (on )?(l |le |la )?(appel|dit|nom)|d ou vient|origine (du|de ce) (nom|mot)|pourquoi ce nom|signification du nom/.test(qn)) { const b = BASEQ.find(([re, t]) => typeof t === 'string' && re.test(qn)); if (b) return {text: b[1]}; } }
   const q = ' ' + nk(text) + ' ', hit = encyFind(q), culture = hit && hit.txt, measure = /combien|nombre|le plus|plus de|record|classement|qui a gagne|vainqueur|victoires|poles|podiums|points|titres|taux/.test(q);
   /* dernier Grand Prix d'une saison, dernier du championnat */
   { const yq = (q.match(/\b(19[5-9]\d|20[0-2]\d)\b/) || [])[1], lastOf = y => { for (let i = R.length - 1; i >= 0; i--) if ((!y || R[i].season === +y) && rFrom[i + 1] > rFrom[i]) return R[i]; return null; };
@@ -4740,7 +4752,7 @@ function localAnswer(text) {
   /* existence d'une nationalité (« y a-t-il déjà eu un pilote sénégalais ? ») */
   { const ne = natExist(q); if (ne) return ne; }
   /* directeur d'une écurie, motoriste d'une écurie */
-  if (/directeur|patron|chef|team principal|dirige|boss|moteur|motoriste/.test(q)) { const t = TE.find(t => (BOSS[t.id] || ENGINE26[t.id]) && new RegExp('\\b' + nk(t.name).split(' ')[0] + '\\b').test(q)); if (t) return {text: /moteur|motoriste/.test(q) ? `**${t.name}** court en 2026 avec un moteur **${ENGINE26[t.id] || 'non renseigné'}**.` : `**${t.name}** est dirigée en 2026 par **${BOSS[t.id]}**.`}; }
+  if (/directeur|patron|chef|team principal|dirige|boss|moteur|motoriste/.test(q) && !/casse|panne|abandon|fiabil|combien/.test(q)) { const t = TE.find(t => (BOSS[t.id] || ENGINE26[t.id]) && new RegExp('\\b' + nk(t.name).split(' ')[0] + '\\b').test(q)); if (t) return {text: /moteur|motoriste/.test(q) ? `**${t.name}** court en 2026 avec un moteur **${ENGINE26[t.id] || 'non renseigné'}**.` : `**${t.name}** est dirigée en 2026 par **${BOSS[t.id]}**.`}; }
   /* notions de base et termes du site */
   { const b = baseFind(q); if (b && !GLOSS.some(([re]) => re.test(q) && /\b(drs|dnf|dsq|vsc|halo|hat|sprint|pole|undercut|overcut|parc ferme|q1|q2|q3)\b/.test(q))) return {text: b}; }
   /* la voiture, le pilote, la course (sans nom propre ni mesure) */
@@ -4782,7 +4794,24 @@ function localAnswer(text) {
     return r;
   }
   if (culture && hit.solo) return {text: culture};
-  return defText(q);
+  return defText(q) || related(q);
+}
+/* dernier recours : sujets dont le mot-clé ressemble à un mot de la question (« essai » -> essais libres, hivernaux…) */
+const STOPW = new Set('quoi quel quelle quels quelles comment pourquoi combien est sont etait cette ceci cela dans avec pour plus moins tous toutes tout faire fait font peut quand entre leur leurs elle elles nous vous formule les des une un'.split(' '));
+function related(q) {
+  const stems = q.trim().split(' ').filter(w => w.length >= 4 && !STOPW.has(w) && w !== 'f1').map(w => w.replace(/(aux|eaux|s|x)$/, '').replace(/(ion|ions|ement|ees|ee|es|e)$/, '')).filter(w => w.length >= 4);
+  if (!stems.length) return null;
+  const src = [...BASE, ...BASEQ.filter(x => typeof x[1] === 'string'), ...TECH.map(([r, t]) => [{source: r.map(x => x.source).join(' ')}, t]), ...GLOSS, ...RULEKB, ...ENCY];
+  const seen = new Set(), hits = [];
+  for (const [re, t] of src) { const rs = re?.source || '', n = stems.filter(w => rs.includes(w)).length; if (!n || typeof t !== 'string') continue; const l = (t.match(/\*\*([^*]{3,60})\*\*/) || [])[1] || t.slice(0, 40); if (seen.has(nk(l))) continue; seen.add(nk(l)); hits.push({n, l: l.charAt(0).toUpperCase() + l.slice(1), t}); }
+  if (!hits.length) return null;
+  hits.sort((a, b) => b.n - a.n);
+  if (hits.length === 1) return {text: hits[0].t};
+  /* un sujet qui porte exactement le mot demandé passe en premier, les autres en suite */
+  const raw = q.trim().split(' ').map(w => w.replace(/s$/, '')), exact = hits.findIndex(h => raw.includes(nk(h.l).replace(/^(les?|la|l|un|une) /, '').replace(/s$/, '')));
+  if (exact >= 0) { const [h] = hits.splice(exact, 1); return {text: h.t, more: hits.slice(0, 4).map(({l, t}) => ({l, t}))}; }
+  const word = q.trim().split(' ').filter(w => w.length >= 4 && !STOPW.has(w)).at(-1);
+  return {text: `En F1, « ${word} » peut désigner plusieurs choses. Laquelle vous intéresse ?`, more: hits.slice(0, 5).map(({l, t}) => ({l, t}))};
 }
 /* la sélection couvre-t-elle des courses antérieures à 2004 ? */
 function before2004(f) {
@@ -4842,6 +4871,33 @@ function dataAnswer(text) {
   if (yrs2.length === 1) { f.saison_min = /depuis|a partir/.test(q) ? yrs2[0] : /avant|jusqu/.test(q) ? Y0 : yrs2[0]; f.saison_max = /depuis|a partir/.test(q) ? Y1 : yrs2[0]; } else if (yrs2.length > 1) { f.saison_min = Math.min(...yrs2); f.saison_max = Math.max(...yrs2); }
   const dec = decM; if (dec) { const y = +(dec[1] || (+dec[2] >= 50 ? '19' : '20')) * 100 + +dec[2]; f.saison_min = y; f.saison_max = y + 9; }
   if ((follow || (pron && LASTQ)) && LASTQ) carry();
+  /* « premier » / « dernier » : victoire, pole, podium, points, Grand Prix, circuit, titre, avec les filtres de la question */
+  { const od = /\bpremi(er|ere)s?\b|\b1(er|ere)\b|\bdebut|inaugur|plus ancien|\bfirst\b/.test(q) ? 1 : /\bderni(er|ere)s?\b|plus recent|\blast\b/.test(q) ? -1 : 0;
+    const kind = /victoire|gagne|vainqueur|succes|remport/.test(q) ? 'win' : /\bpoles?\b/.test(q) ? 'pole' : /podium/.test(q) ? 'pod' : /titre|champion/.test(q) ? 'title' : /\bcircuits?\b|\btracks?\b/.test(q) ? 'circ' : /\bpoints?\b/.test(q) ? 'pts' : /grand prix|\bgp\b|course|depart|debut/.test(q) ? 'race' : null;
+    const plc = f.circuits ? [need('c', f.circuits[0], 'Circuit')] : f.pays_hotes ? CI.filter(c => c.country === f.pays_hotes[0]).map(c => c.i) : null;
+    const dS = found.d.length ? new Set(found.d) : null, tS = found.t.length ? new Set(found.t) : null, nS = f.nations_pilotes ? new Set(f.nations_pilotes) : null, y0 = f.saison_min ?? Y0, y1 = f.saison_max ?? Y1;
+    const plcTxt = plc ? (f.circuits ? ` à ${CI[plc[0]].city}` : ` (${PAYS[f.pays_hotes[0]] || f.pays_hotes[0]})`) : '';
+    const who = [...found.d.map(k => DR[k].name), ...found.t.map(k => TE[k].name), ...(f.nations_pilotes || []).map(n => { const k = Object.keys(FRNAT).find(x => FRNAT[x] === n); return 'un pilote ' + (NATACC[k] || k || fr(n)); })].join(' et ');
+    const dt = r => new Date(r.date).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}), W = od > 0 ? 'Premi' : 'Derni';
+    const win1 = r => { for (let k = rFrom[r.i]; k < rFrom[r.i + 1]; k++) if (E.o[k] === O.classified && E.f[k] === 1) return {txt: `**${DR[E.d[k]].name}** (${TE[E.t[k]].name})`}; return null; };
+    const res = k => E.o[k] === O.classified ? (E.f[k] === 1 ? 'vainqueur' : `${E.f[k]}e`) : OUT[E.o[k]];
+    if (od && kind && !(kind === 'race' && !who && !plc && !yrs2.length)) {
+      if (kind === 'title') { const L = SEAS.filter(s => s.season >= y0 && s.season <= y1 && (tS && !dS ? tS.has(tIdx[s.constructor_champion]) : s.champion && (!dS || dS.has(dIdx[s.champion])) && (!nS || nS.has(DR[dIdx[s.champion]]?.nat)) && (!tS || tS.has(tIdx[DSEAS.find(d => d.season === s.season && d.driverId === s.champion)?.constructorId])))).sort((a, b) => od * (a.season - b.season));
+        const s = L[0]; if (!s) return {text: `${who ? `**${who}** n'a` : 'Personne n\'a'} jamais été champion du monde${yrs2.length ? ` (${sel()})` : ''}.`};
+        if (tS && !dS) return {text: `${W}er titre des constructeurs de **${who}** : **${s.season}**.`, show: {vue: 'saison', saison: s.season}};
+        const ds = DSEAS.find(d => d.season === s.season && d.driverId === s.champion); return {text: `${W}er titre${who ? ` de ${who}` : ' de champion du monde'} : **${s.season}**, **${DR[dIdx[s.champion]]?.name}** avec ${ds?.team || '?'}.`, show: {vue: 'saison', saison: s.season}}; }
+      if (kind === 'circ') { const fr1 = new Map(); for (const r of R) if (r.season >= y0 && r.season <= y1 && rFrom[r.i + 1] > rFrom[r.i] && (!plc || plc.includes(r.ci)) && !fr1.has(r.ci)) fr1.set(r.ci, r);
+        const L = [...fr1.values()].sort((a, b) => od * (a.i - b.i)), r = L[0]; if (!r) return null; const c = CI[r.ci], w = win1(r);
+        return {text: `${W}${od > 0 ? 'er' : 'er'} circuit ${od > 0 ? 'du championnat' : 'arrivé au calendrier'}${plcTxt} : **${c.name}** (${c.city}, ${PAYS[c.country] || c.country}), premier Grand Prix le ${dt(r)}.${w ? ` Victoire de ${w.txt}.` : ''}`, show: {vue: 'circuit', nom: c.id}}; }
+      const hit = []; for (let k = 0; k < NE; k++) { const r = R[E.r[k]]; if (r.season < y0 || r.season > y1 || (plc && !plc.includes(r.ci)) || (dS && !dS.has(E.d[k])) || (tS && !tS.has(E.t[k])) || (nS && !nS.has(DR[E.d[k]].nat))) continue;
+        if (kind === 'win' ? E.o[k] === O.classified && E.f[k] === 1 : kind === 'pole' ? E.pl[k] : kind === 'pod' ? E.o[k] === O.classified && E.f[k] <= 3 : kind === 'pts' ? E.p[k] > 0 : E.o[k] !== O.dns) hit.push(k); }
+      const lab = {win: 'victoire', pole: 'pole', pod: 'podium', pts: 'points', race: 'Grand Prix'}[kind], fem = ['win', 'pole'].includes(kind);
+      const head = `${W}${fem ? 'ère' : 'er'}${kind === 'pts' ? 's' : ''} ${lab}${who ? ` de ${who}` : ''}${plcTxt}`;
+      if (!hit.length) return {text: `${who ? `**${who}** n'a` : 'Personne n\'a'} jamais ${{win: 'gagné', pole: 'fait de pole', pod: 'fait de podium', pts: 'marqué de points', race: 'couru'}[kind]}${plcTxt}${yrs2.length ? ` (${sel()})` : ''}.`};
+      const k = od > 0 ? hit[0] : hit.at(-1), r = R[E.r[k]], c = CI[r.ci];
+      if (kind === 'race' && !dS && !tS && !nS) { const w = win1(r); return {text: `${head} : ${f.circuits ? `le **${dt(r)}**` : `**${c.name}**, le ${dt(r)}`}.${w ? ` Victoire de ${w.txt}.` : ''}`, show: {vue: 'course', saison: r.season, manche: r.round}}; }
+      return {text: `${head} : **${DR[E.d[k]].name}** (${TE[E.t[k]].name}), ${c.name}, le ${dt(r)}${kind === 'race' || kind === 'pts' ? `, ${res(k)}${kind === 'pts' ? ` (${pts(E.p[k])} ${pl(E.p[k], 'point')})` : ''}` : ''}${kind !== 'race' && !dS ? '' : `, parti ${eG[k] ? ordn(eG[k]) : 'des stands'}`}.`, show: {vue: 'course', saison: r.season, manche: r.round}};
+    } }
   /* titres de champion d'un pilote ou d'une écurie, nommé ou repris de la question précédente */
   if (/titre|champion/.test(q) && !/combien de (pilotes|ecuries)|qui|quel|plus de|record/.test(q) && !yrs2.length && ((f.pilotes?.length === 1 && !f.ecuries) || (f.ecuries?.length === 1 && !f.pilotes))) {
     const isD = !!f.pilotes, id = (f.pilotes || f.ecuries)[0], ys = SEAS.filter(s => (isD ? s.champion : s.constructor_champion) === id).map(s => s.season), nm = isD ? DR[dIdx[id]]?.name : cStat[id]?.name || TE[tIdx[id]]?.name;
