@@ -1,7 +1,7 @@
 # Raccourcis pour la pipeline. Tout passe par python -m src.pipeline.
 PYTHON ?= python
 
-.PHONY: install install-dev test lint pipeline offline rebuild clean dashboard dashboard-race stats verify geo flags
+.PHONY: install install-dev test lint pipeline offline rebuild clean dashboard dashboard-race stats verify geo flags tracks3d
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -50,6 +50,11 @@ geo:
 # Drapeaux des nationalités et des pays de web/stats.html -> web/data/flags.js. Demande le réseau.
 flags:
 	$(PYTHON) -m src.stats.export_flags
+
+# Un vrai tour mesuré par circuit, pour la visite 3D de web/stats.html -> web/data/tracks3d.js.
+# Demande le réseau (FastF1) et une heure environ la première fois.
+tracks3d:
+	$(PYTHON) -m src.stats.export_tracks3d
 
 # Recoupe les statistiques calculees avec les chiffres officiels de reference (records, titres...)
 verify:
