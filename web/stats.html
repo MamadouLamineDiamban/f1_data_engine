@@ -1610,6 +1610,7 @@ b,strong{font-weight:600}
 #dst td.w,#drt .w{color:var(--pur);font-weight:600}
 #dst small,#drt small{color:var(--mut);font-size:11.5px;margin-left:4px}
 @media(max-width:600px){.mls{grid-template-columns:1fr 1fr;gap:20px 16px}.mls .my{font-size:20px}.did{grid-template-columns:1fr minmax(70px,.8fr) 1fr;gap:8px;font-size:12.5px}.did .k{font-size:10.5px}}
+.pho .phl{width:100%;aspect-ratio:4/5;border-radius:14px;background:var(--soft)}
 </style>
 </head>
 <body>
@@ -3437,21 +3438,27 @@ async function photoOf(title, name) {
   if (PHOTOS.has(title)) return PHOTOS.get(title);
   const ck = 'jambar-photo2:' + title; try { const c = JSON.parse(localStorage.getItem(ck) || 'null'); if (c && Date.now() - c.at < 6048e5) { PHOTOS.set(title, c.v); return c.v; } } catch {}
   const nm = name || title.replace(/_/g, ' ').replace(/\s*\(.*\)$/, '');
+  const sum = fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title)).catch(() => null);
   const [a, b] = await Promise.all([
     phPages(`https://en.wikipedia.org/w/api.php?action=query&redirects=1&generator=images&gimlimit=80&${PH_Q}&titles=${encodeURIComponent(title)}`, 'page'),
     phPages(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=50&${PH_Q}&gsrsearch=${encodeURIComponent(`"${nm}" filetype:bitmap`)}`, 'commons')]);
   let out = pickRacePhoto([...(a || []), ...(b || [])], nm), ok = !!(a || b);
-  if (!out) try { const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
+  if (!out) try { const r = await sum; if (!r) throw 0;
     if (r.ok) { const j = await r.json(), src = String(j.thumbnail?.source || ''), m = src.match(COMMONS); if (m) out = {src, page: 'https://commons.wikimedia.org/wiki/File:' + m[1]}; } else ok = ok && r.status === 404; } catch { ok = false; }
   PHOTOS.set(title, out); if (ok) try { localStorage.setItem(ck, JSON.stringify({at: Date.now(), v: out})); } catch {}
   return out;
 }
 function drawPhoto(di, name, id = 'pho', ok = () => dIdx[PILOT] === di) {
   const fig = $(id), w = DR[di].wiki; if (!fig) return; if (!w) { fig.hidden = true; return; }
-  photoOf(w, DR[di].name).then(ph => { if (!ph || !fig.isConnected || !ok()) return;
-    fig.innerHTML = `<img src="${esc(ph.src)}" alt="${esc(name)}" referrerpolicy="no-referrer"><figcaption><a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a></figcaption>`;
-    const img = fig.firstChild; img.onerror = () => { fig.hidden = true; };
-    img.onload = () => { fig.hidden = false; if (typeof motionOK === 'function' && motionOK()) fig.animate([{opacity: 0, filter: 'blur(10px)', transform: 'translateY(12px)'}, {opacity: 1, filter: 'blur(0px)', transform: 'none'}], {duration: 800, easing: 'cubic-bezier(.16,1,.3,1)'}); }; });
+  /* place réservée pendant la recherche : la page ne bouge pas quand la photo arrive */
+  if (!PHOTOS.has(w) || PHOTOS.get(w)) { fig.innerHTML = '<div class="phl"></div>'; fig.hidden = false; }
+  photoOf(w, DR[di].name).then(ph => { if (!fig.isConnected || !ok()) return; if (!ph) { fig.hidden = true; fig.innerHTML = ''; return; }
+    /* l'image est chargée avant de remplacer la place réservée */
+    const img = new Image(); img.alt = name; img.referrerPolicy = 'no-referrer';
+    img.onerror = () => { if (ok()) { fig.hidden = true; fig.innerHTML = ''; } };
+    img.onload = () => { if (!fig.isConnected || !ok()) return; fig.innerHTML = `<figcaption><a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a></figcaption>`; fig.prepend(img); fig.hidden = false;
+      if (typeof motionOK === 'function' && motionOK()) img.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'}); };
+    img.src = ph.src; });
 }
 function drawPilot() {
   const d = dStat[PILOT]; if (!d) return; const di = dIdx[PILOT];
@@ -5599,10 +5606,12 @@ function swap(sync) {
   { const fiche = ['pilote', 'equipe', 'circuit', 'saison', 'duel'].includes(v); $('fnav').hidden = !fiche;
     document.querySelectorAll('#nav .tab, #fnav a').forEach(t => t.getAttribute('href') === '#' + v || (t.dataset.grp && fiche) ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); }
   glide();
-  if (sync) { paint(v); enter(v); } else requestAnimationFrame(() => { paint(v); enter(v); });
+  /* changer de pilote, d'écurie ou de circuit dans la même page : affichage immédiat, sans animation d'entrée */
+  const done = () => { if (changed) return enter(v); $('v-' + v).getAnimations({subtree: true}).forEach(a => { if (a.effect?.getTiming?.().iterations !== Infinity) a.finish(); }); };
+  if (sync) { paint(v); done(); } else requestAnimationFrame(() => { paint(v); done(); });
 }
 function show() {
-  const h = location.hash, nv = peek(h), move = shown !== null && h !== lastHash && !(nv === 'mur' && shown === 'mur'); lastHash = h;
+  const h = location.hash, nv = peek(h), move = shown !== null && h !== lastHash && nv !== shown; lastHash = h;
   if (move && vtOK()) { try { document.startViewTransition(() => swap(true)); return; } catch {} }
   swap(false);
 }
