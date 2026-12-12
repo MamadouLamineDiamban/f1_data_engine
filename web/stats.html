@@ -1660,10 +1660,14 @@ b,strong{font-weight:600}
 </section>
 <div class="tip" id="tip" role="status"></div>
 <div class="boot" id="boot" role="status"><i></i><span>Chargement des données</span></div>
-<script src="data/stats.js"></script>
-<script src="data/f1db.js"></script>
-<script src="data/geo.js"></script>
-<script src="data/flags.js"></script>
+<script>
+/* données : adresse figée par fichier sur githack (cache conservé entre versions), chemin relatif ailleurs ou après un échec */
+(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca"};
+  let rel = false; try { rel = +sessionStorage.getItem('jambar-relance') > 0; } catch (e) {}
+  const cdn = !rel && /(^|\.)githack\.com$/.test(location.hostname);
+  window.DATA_URL = f => cdn && V[f] ? `https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/${V[f]}/web/data/${f}.js` : `data/${f}.js`;
+  for (const f of ['stats', 'f1db', 'geo', 'flags']) document.write(`<script src="${DATA_URL(f)}"><\/script>`); })();
+</script>
 
 <script>
 {
@@ -3980,7 +3984,7 @@ const T3 = (() => {
   /* les tracés 3D (230 Ko) ne sont chargés qu'à la première fiche de circuit, pas au démarrage */
   function fetchSrc() {
     if (fetchSrc.p) return; fetchSrc.p = 1;
-    const el = document.createElement('script'); el.src = 'data/tracks3d.js';
+    const el = document.createElement('script'); el.src = window.DATA_URL ? DATA_URL('tracks3d') : 'data/tracks3d.js';
     el.onload = () => { SRC = window.TRACKS3D || {}; if (want != null) show(want); };
     el.onerror = () => { SRC = {}; fetchSrc.p = 0; };
     document.head.append(el);
