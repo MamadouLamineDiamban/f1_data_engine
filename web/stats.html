@@ -3411,19 +3411,36 @@ const pickFigs = (main, extra) => { const f = main.filter(x => x[0] || x[3]); fo
 /* meilleurs résultats (pour qui n'a pas gagné) */
 const bestRuns = (ks, n = 5) => ks.filter(k => E.o[k] === O.classified).sort((a, b) => E.f[a] - E.f[b] || E.r[a] - E.r[b]).slice(0, n);
 const bestHTML = ks => ks.map(k => `<button class="hb nb" data-ins="g|${E.r[k]}"><span>${esc(gpn(R[E.r[k]]))} <small>${R[E.r[k]].season}${E.g[k] ? `, parti ${ordn(E.g[k])}` : ''}</small></span><b>${ordn(E.f[k])}</b></button>`).join('');
-/* photo du pilote : la vignette de sa page Wikipédia, seulement si elle vient de Wikimedia Commons (licence libre), avec son crédit */
-const PHOTOS = new Map();
-async function photoOf(title) {
+/* photo du pilote, depuis Wikimedia Commons (licence libre) avec son crédit.
+   On préfère une photo prise pendant un week-end de course (en combinaison) parmi les images de sa page Wikipédia ;
+   à défaut, la vignette principale de la page. Résultat gardé 7 jours dans le navigateur. */
+const PHOTOS = new Map(), COMMONS = /^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/;
+const PH_RACE = /grand[ _-]?prix|\bgp\b|_gp|race|racing|podium|qualif|paddock|pit[ _-]?lane|\bpits?\b|grid|parade|practice|\bfp[123]\b|testing|winner|wins|victory|suit|overall/i;
+const PH_SKIP = /logo|flag|icon|helmet|casque|signature|autograph|\bmap\b|layout|circuit[ _-]?(map|diagram)|trophy|crest|statue|grave|memorial|museum|\.svg$|\.gif$/i;
+const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function pickRacePhoto(pages, name) {
+  const key = fold(last(name)).replace(/[^a-z]/g, ''), now = new Date().getFullYear(); let best = null, bs = 0;
+  for (const p of pages) { const ii = p.imageinfo?.[0], t = String(p.title || ''), src = String(ii?.thumburl || ''); if (!ii || !COMMONS.test(src) || PH_SKIP.test(t) || !/jpe?g|png|webp/i.test(ii.mime || t)) continue;
+    if (!fold(t).replace(/[^a-z]/g, '').includes(key) || !PH_RACE.test(t)) continue;
+    const w = ii.width || 1, h = ii.height || 1; if (h < w * .9 || Math.min(w, h) < 300) continue;     /* les plans larges montrent surtout la voiture */
+    const y = +(t.match(/\b(19[5-9]\d|20[0-4]\d)\b/) || [])[1] || 0, sc = 3 + (h > w * 1.1 ? 1 : 0) + (/podium|winner|suit|overall|paddock|parade/i.test(t) ? 1 : 0) + (y ? Math.max(0, 1 - (now - y) / 30) : 0);
+    if (sc > bs) { bs = sc; best = {src, page: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_')).replace(/%3A/i, ':')}; } }
+  return best;
+}
+async function photoOf(title, name) {
   if (PHOTOS.has(title)) return PHOTOS.get(title);
-  let out = null;
-  try { const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
-    if (r.ok) { const j = await r.json(), src = String(j.thumbnail?.source || ''), m = src.match(/^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/);
-      if (m) out = {src, page: 'https://commons.wikimedia.org/wiki/File:' + m[1]}; } } catch {}
-  PHOTOS.set(title, out); return out;
+  const ck = 'jambar-photo:' + title; try { const c = JSON.parse(localStorage.getItem(ck) || 'null'); if (c && Date.now() - c.at < 6048e5) { PHOTOS.set(title, c.v); return c.v; } } catch {}
+  let out = null, ok = false;
+  try { const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=images&gimlimit=60&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=480&titles=' + encodeURIComponent(title));
+    if (r.ok) { ok = true; out = pickRacePhoto(Object.values((await r.json()).query?.pages || {}), name || title.replace(/_/g, ' ').replace(/\s*\(.*\)$/, '')); } } catch {}
+  if (!out) try { const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
+    if (r.ok) { ok = true; const j = await r.json(), src = String(j.thumbnail?.source || ''), m = src.match(COMMONS); if (m) out = {src, page: 'https://commons.wikimedia.org/wiki/File:' + m[1]}; } else ok = ok && r.status === 404; } catch {}
+  PHOTOS.set(title, out); if (ok) try { localStorage.setItem(ck, JSON.stringify({at: Date.now(), v: out})); } catch {}
+  return out;
 }
 function drawPhoto(di, name, id = 'pho', ok = () => dIdx[PILOT] === di) {
   const fig = $(id), w = DR[di].wiki; if (!fig) return; if (!w) { fig.hidden = true; return; }
-  photoOf(w).then(ph => { if (!ph || !fig.isConnected || !ok()) return;
+  photoOf(w, DR[di].name).then(ph => { if (!ph || !fig.isConnected || !ok()) return;
     fig.innerHTML = `<img src="${esc(ph.src)}" alt="${esc(name)}" referrerpolicy="no-referrer"><figcaption><a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a></figcaption>`;
     const img = fig.firstChild; img.onerror = () => { fig.hidden = true; };
     img.onload = () => { fig.hidden = false; if (typeof motionOK === 'function' && motionOK()) fig.animate([{opacity: 0, filter: 'blur(10px)', transform: 'translateY(12px)'}, {opacity: 1, filter: 'blur(0px)', transform: 'none'}], {duration: 800, easing: 'cubic-bezier(.16,1,.3,1)'}); }; });
