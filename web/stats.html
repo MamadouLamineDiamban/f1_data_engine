@@ -1619,11 +1619,19 @@ b,strong{font-weight:600}
 .phg figcaption{display:grid;gap:2px;margin-top:8px;font-size:13px}.phg figcaption span{font-size:12px;color:var(--mut)}.phg figcaption span.ok{color:var(--grn)}
 .phg small{font-size:10.5px;color:var(--mut);overflow-wrap:anywhere}
 
-.phr{display:grid;gap:14px}.prow{display:grid;grid-template-columns:130px repeat(6,minmax(0,120px));gap:10px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--hair)}
-.prow .pn{display:grid;gap:3px;font-size:13px}.prow .pn small{color:var(--mut);font-size:11px}
+.phr{display:grid;gap:14px}.prow{display:grid;grid-template-columns:130px repeat(8,minmax(0,120px));gap:10px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.prow .pnm{display:grid;gap:3px;font-size:13px}.prow .pnm small{color:var(--mut);font-size:11px}
 .prow figure{margin:0;position:relative}.prow img,.prow .phl{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:10px;background:var(--soft)}
 .prow .n{position:absolute;top:6px;left:6px;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.72);color:#fff;font:600 12px var(--f)}
 .prow small{display:block;margin-top:4px;font-size:10px;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+
+.prow .pc{position:relative;display:block;width:100%;padding:0;text-align:left;border-radius:10px;cursor:pointer}
+.prow .pc img{transition:opacity .2s}.prow .pc:hover img{opacity:.85}
+.prow .pc.on img{outline:3px solid var(--acc);outline-offset:2px}
+.prow .pc.on .n{background:var(--acc)}
+.pbar{position:sticky;bottom:0;display:flex;align-items:center;gap:18px;margin:22px calc(-1 * clamp(16px,4vw,56px)) -32px;padding:14px clamp(16px,4vw,56px);background:var(--pan);box-shadow:0 -1px 0 var(--hair);font-size:14px}
+.pbar .ok{color:var(--grn)}
+@media(max-width:900px){.prow{grid-template-columns:repeat(4,minmax(0,1fr))}.prow .pnm{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -3448,7 +3456,8 @@ function pickRacePhoto(pages, name) {
 const PH_Q = 'format=json&origin=*&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=480';
 async function phPages(url, tag) { try { const r = await fetch(url); if (!r.ok) return null; return Object.values((await r.json()).query?.pages || {}).map(p => ({...p, src: tag})); } catch { return null; } }
 /* photo choisie et vérifiée à la main (PHOTO_PICK, fichier photopick.js) : prioritaire, sans recherche dans le navigateur */
-const pickedPhoto = id => { const p = typeof PHOTO_PICK !== 'undefined' && PHOTO_PICK[id]; return p ? {kind: 'choisie', src: p[0], file: p[1], x: p[2] ?? 50, page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p[1].replace(/ /g, '_'))} : null; };
+const myPicks = () => { try { return JSON.parse(localStorage.getItem('jambar-photo-pick') || '{}'); } catch { return {}; } };
+const pickedPhoto = id => { const p = myPicks()[id] || (typeof PHOTO_PICK !== 'undefined' && PHOTO_PICK[id]); return p ? {kind: 'choisie', src: p[0], file: p[1], x: p[2] ?? 50, page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p[1].replace(/ /g, '_'))} : null; };
 async function photoOf(title, name, id) {
   const pk = id && pickedPhoto(id); if (pk) return pk;
   if (PHOTOS.has(title)) return PHOTOS.get(title);
@@ -3883,16 +3892,27 @@ async function photoCheck() {
   const ids = new Set([...DRT.filter(d => d.last_season === Y1).map(d => d.driverId), ...DRT.filter(d => d.titles > 0).map(d => d.driverId)]);
   const L = DRT.filter(d => ids.has(d.driverId)).sort((a, b) => (b.last_season === Y1) - (a.last_season === Y1) || (b.titles || 0) - (a.titles || 0) || b.wins - a.wins);
   const box = document.createElement('section'); box.className = 'phck';
-  box.innerHTML = `<h1>Photos des pilotes</h1><p>${L.length} pilotes : la grille ${Y1}, puis les champions. À gauche, la photo affichée aujourd'hui ; ensuite, les photos candidates de Wikimedia Commons, numérotées.</p><div class="phr"></div>`;
+  box.innerHTML = `<h1>Photos des pilotes</h1><p>${L.length} pilotes : la grille ${Y1}, puis les champions. À gauche, la photo affichée aujourd'hui, puis les photos candidates de Wikimedia Commons. Un clic choisit la photo du pilote.</p><div class="phr"></div>`;
   document.body.append(box); const g = box.querySelector('.phr');
-  const cell = (src, n, t, x) => `<figure><span class="n">${n}</span>${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy"${x != null ? ` style="object-position:${x}% 18%"` : ''}>` : '<div class="phl"></div>'}<small>${esc(t || '')}</small></figure>`;
+  const cell = (d, src, n, t, x) => src ? `<button class="pc" data-id="${esc(d)}" data-src="${esc(src)}" data-file="${esc(t)}"><span class="n">${n}</span><img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy"${x != null ? ` style="object-position:${x}% 18%"` : ''}><small>${esc(t || '')}</small></button>`
+    : `<figure><span class="n">${n}</span><div class="phl"></div><small>${esc(t || '')}</small></figure>`;
+  /* un clic choisit la photo du pilote : gardée dans ce navigateur, puis copiée d'un bouton pour être inscrite dans le site */
+  const bar = document.createElement('div'); bar.className = 'pbar'; box.append(bar);
+  const mark = () => { const P = myPicks(); box.querySelectorAll('.pc').forEach(b => b.classList.toggle('on', P[b.dataset.id]?.[1] === b.dataset.file)); const n = Object.keys(P).length;
+    bar.innerHTML = `<span><b>${n}</b> choix sur ${L.length}</span><button class="lnk" data-copy>Copier mes choix</button><span class="ok" hidden>Copié : colle-le dans la conversation.</span>`; };
+  box.addEventListener('click', async e => { const b = e.target.closest('.pc');
+    if (b) { const P = myPicks(); P[b.dataset.id] = [b.dataset.src, b.dataset.file, 50]; localStorage.setItem('jambar-photo-pick', JSON.stringify(P)); mark(); return; }
+    if (e.target.closest('[data-copy]')) { const txt = 'Photos choisies :\n' + Object.entries(myPicks()).map(([k, v]) => `${k} = ${v[1]}`).join('\n');
+      try { await navigator.clipboard.writeText(txt); } catch { const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+      bar.querySelector('.ok').hidden = false; } });
+  mark();
   for (const d of L) { const row = document.createElement('div'); row.className = 'prow'; g.append(row);
     const cur = await photoOf(DR[dIdx[d.driverId]]?.wiki || '', d.name, d.driverId), key = fold(last(d.name)).replace(/[^a-z]/g, '');
     let C = []; try { const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=60&${PH_Q}&gsrsearch=${encodeURIComponent(`"${d.name}" filetype:bitmap`)}`);
       if (r.ok) C = Object.values((await r.json()).query?.pages || {}).map(p => ({t: String(p.title).replace(/^File:/, ''), ii: p.imageinfo?.[0]})).filter(c => c.ii && COMMONS.test(c.ii.thumburl || '') && !PH_SKIP.test(c.t) && fold(c.t).replace(/[^a-z]/g, '').includes(key) && Math.min(c.ii.width, c.ii.height) >= 250)
-        .map(c => ({...c, sc: phScore(c.t, c.ii.width, c.ii.height)})).sort((a, b) => b.sc - a.sc).slice(0, 5); } catch {}
-    row.innerHTML = `<div class="pn"><b>${esc(d.name)}</b><small>${esc(d.driverId)}</small></div>` + cell(cur?.src, 'Actuelle', cur ? `${cur.kind} : ${cur.file || ''}` : 'aucune', cur?.x) + C.map((c, i) => cell(c.ii.thumburl, i + 1, c.t)).join('');
-    await new Promise(r => setTimeout(r, 250)); }
+        .map(c => ({...c, sc: phScore(c.t, c.ii.width, c.ii.height)})).sort((a, b) => b.sc - a.sc).slice(0, 7); } catch {}
+    row.innerHTML = `<div class="pnm"><b>${esc(d.name)}</b><small>${esc(d.driverId)}</small></div>` + cell(d.driverId, cur?.src, 'Actuelle', cur ? (cur.file || '') : 'aucune', cur?.x) + C.map((c, i) => cell(d.driverId, c.ii.thumburl, i + 1, c.t)).join('');
+    mark(); await new Promise(r => setTimeout(r, 250)); }
 }
 /* ---------- repères des fiches : calculs partagés par les pages et par le copilote ---------- */
 const dFr = s => new Date(s).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}).replace(/^1 /, '1er ');
