@@ -1619,7 +1619,7 @@ b,strong{font-weight:600}
 .phg figcaption{display:grid;gap:2px;margin-top:8px;font-size:13px}.phg figcaption span{font-size:12px;color:var(--mut)}.phg figcaption span.ok{color:var(--grn)}
 .phg small{font-size:10.5px;color:var(--mut);overflow-wrap:anywhere}
 
-.phr{display:grid;gap:14px}.prow{display:grid;grid-template-columns:130px repeat(8,minmax(0,120px));gap:10px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.phr{display:grid;gap:14px}.prow{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--hair)}
 .prow .pnm{display:grid;gap:3px;font-size:13px}.prow .pnm small{color:var(--mut);font-size:11px}
 .prow figure{margin:0;position:relative}.prow img,.prow .phl{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:10px;background:var(--soft)}
 .prow .n{position:absolute;top:6px;left:6px;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.72);color:#fff;font:600 12px var(--f)}
@@ -1631,7 +1631,8 @@ b,strong{font-weight:600}
 .prow .pc.on .n{background:var(--acc)}
 .pbar{position:sticky;bottom:0;display:flex;align-items:center;gap:18px;margin:22px calc(-1 * clamp(16px,4vw,56px)) -32px;padding:14px clamp(16px,4vw,56px);background:var(--pan);box-shadow:0 -1px 0 var(--hair);font-size:14px}
 .pbar .ok{color:var(--grn)}
-@media(max-width:900px){.prow{grid-template-columns:repeat(4,minmax(0,1fr))}.prow .pnm{grid-column:1/-1}}
+@media(max-width:700px){.prow{grid-template-columns:1fr}}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 10px}.pno{font-size:12px;color:var(--mut);align-self:center}
 </style>
 </head>
 <body>
@@ -3889,10 +3890,9 @@ addEventListener('keydown', e => {
 /* contrôle des photos (stats.html?photos) : pour la grille actuelle et les champions, la photo affichée et cinq candidates de Wikimedia Commons, numérotées */
 const phScore = (t, w, h) => { const ft = fold(t); return (raceRe().test(ft) ? 3 : 0) + (h > w * 1.05 ? 2 : 0) + (/crop/.test(ft) ? 2 : 0) - (/\b(mp4|w\d\d|rb\d+|sf\d+|fw\d+|vf-?\d+|amr\d+|mcl\d+)\b/i.test(t) ? 3 : 0) - 2 * (t.match(/&|\band\b|\+|,|\bvs\b/gi) || []).length; };
 async function photoCheck() {
-  const ids = new Set([...DRT.filter(d => d.last_season === Y1).map(d => d.driverId), ...DRT.filter(d => d.titles > 0).map(d => d.driverId)]);
-  const L = DRT.filter(d => ids.has(d.driverId)).sort((a, b) => (b.last_season === Y1) - (a.last_season === Y1) || (b.titles || 0) - (a.titles || 0) || b.wins - a.wins);
+  const L = DRT.filter(d => d.last_season === Y1 || d.titles > 0 || d.wins > 0).sort((a, b) => (b.last_season === Y1) - (a.last_season === Y1) || (b.titles || 0) - (a.titles || 0) || b.wins - a.wins);
   const box = document.createElement('section'); box.className = 'phck';
-  box.innerHTML = `<h1>Photos des pilotes</h1><p>${L.length} pilotes : la grille ${Y1}, puis les champions. À gauche, la photo affichée aujourd'hui, puis les photos candidates de Wikimedia Commons. Un clic choisit la photo du pilote.</p><div class="phr"></div>`;
+  box.innerHTML = `<h1>Photos des pilotes</h1><p>${L.length} pilotes : la grille ${Y1}, les champions, puis les autres vainqueurs de Grand Prix. À gauche, la photo affichée aujourd'hui, puis les photos candidates de Wikimedia Commons. Un clic choisit la photo du pilote.</p><div class="phr"></div>`;
   document.body.append(box); const g = box.querySelector('.phr');
   const cell = (d, src, n, t, x) => src ? `<button class="pc" data-id="${esc(d)}" data-src="${esc(src)}" data-file="${esc(t)}"><span class="n">${n}</span><img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy"${x != null ? ` style="object-position:${x}% 18%"` : ''}><small>${esc(t || '')}</small></button>`
     : `<figure><span class="n">${n}</span><div class="phl"></div><small>${esc(t || '')}</small></figure>`;
@@ -3908,10 +3908,10 @@ async function photoCheck() {
   mark();
   for (const d of L) { const row = document.createElement('div'); row.className = 'prow'; g.append(row);
     const cur = await photoOf(DR[dIdx[d.driverId]]?.wiki || '', d.name, d.driverId), key = fold(last(d.name)).replace(/[^a-z]/g, '');
-    let C = []; try { const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=60&${PH_Q}&gsrsearch=${encodeURIComponent(`"${d.name}" filetype:bitmap`)}`);
+    let C = []; try { const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=100&${PH_Q}&gsrsearch=${encodeURIComponent(`"${d.name}" filetype:bitmap`)}`);
       if (r.ok) C = Object.values((await r.json()).query?.pages || {}).map(p => ({t: String(p.title).replace(/^File:/, ''), ii: p.imageinfo?.[0]})).filter(c => c.ii && COMMONS.test(c.ii.thumburl || '') && !PH_SKIP.test(c.t) && fold(c.t).replace(/[^a-z]/g, '').includes(key) && Math.min(c.ii.width, c.ii.height) >= 250)
-        .map(c => ({...c, sc: phScore(c.t, c.ii.width, c.ii.height)})).sort((a, b) => b.sc - a.sc).slice(0, 7); } catch {}
-    row.innerHTML = `<div class="pnm"><b>${esc(d.name)}</b><small>${esc(d.driverId)}</small></div>` + cell(d.driverId, cur?.src, 'Actuelle', cur ? (cur.file || '') : 'aucune', cur?.x) + C.map((c, i) => cell(d.driverId, c.ii.thumburl, i + 1, c.t)).join('');
+        .map(c => ({...c, sc: phScore(c.t, c.ii.width, c.ii.height)})).sort((a, b) => b.sc - a.sc).slice(0, 14); } catch {}
+    row.innerHTML = `<div class="pnm"><b>${esc(d.name)}</b><small>${esc(d.driverId)}</small></div><div class="pcs">` + cell(d.driverId, cur?.src, 'Actuelle', cur ? (cur.file || '') : 'aucune', cur?.x) + C.map((c, i) => cell(d.driverId, c.ii.thumburl, i + 1, c.t)).join('') + (C.length ? '' : '<p class="pno">Aucune autre photo trouvée.</p>') + '</div>';
     mark(); await new Promise(r => setTimeout(r, 250)); }
 }
 /* ---------- repères des fiches : calculs partagés par les pages et par le copilote ---------- */
