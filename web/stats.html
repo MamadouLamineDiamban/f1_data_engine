@@ -1554,6 +1554,33 @@ b,strong{font-weight:600}
 @media(prefers-reduced-motion:reduce){.chat .cm,.chat .cm *{animation:none!important}}
 [data-calm] .chat .cm,[data-calm] .chat .cm *{animation:none!important}
 #clog{position:relative}
+
+/* copilote : signature et mise en forme des réponses */
+.cm.who{display:flex;align-items:center;gap:8px;margin:4px 0 -6px;font:600 12.5px/1 var(--fd);color:var(--ink);animation:cfu .3s cubic-bezier(.2,.8,.2,1) both}
+.cm.who .bot{width:22px;height:22px;transform:rotate(-9deg)}
+.chat.busy .cm.who:nth-last-child(2) .bot .ey{animation:scan 1s ease-in-out infinite}
+.cm.a{max-width:100%;width:100%;padding-left:30px;font-size:14.5px}
+.cm.a .k{color:var(--acc);font-weight:700}
+.cm.a p:first-child{font-size:15px}
+.rk{display:flex;flex-direction:column;margin-top:10px}
+.rk .r{display:grid;grid-template-columns:20px 1fr auto;align-items:baseline;column-gap:10px;padding:6px 0 7px;animation:cfu .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+.rk .r+.r{box-shadow:0 -1px 0 var(--hair)}
+.rk .n{font:500 12px var(--fd);color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.rk .nm{min-width:0}
+.rk .v{font:600 14.5px var(--fd);font-variant-numeric:tabular-nums}
+.rk .top .v{color:var(--acc)}
+.rk .top .nm{font-weight:600}
+.rk .cb{display:block;grid-column:2/4;height:3px;margin-top:5px;border-radius:2px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow:hidden}
+.rk .cb i{display:block;height:100%;border-radius:2px;background:color-mix(in srgb,var(--acc) 55%,transparent);transform-origin:0 50%;animation:cbar .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0) * 45ms)}
+.rk .top .cb i{background:var(--acc)}
+.rk.yl .r{grid-template-columns:40px 1fr}
+.cm .lnk{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 13px;border-radius:99px;background:var(--soft);font:500 12.5px var(--f);color:var(--ink);transition:background .2s}
+.cm .lnk:hover{background:color-mix(in srgb,var(--acc) 20%,var(--soft));color:var(--ink)}
+.cm .lnk svg{width:13px;height:13px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes cbar{from{transform:scaleX(0)}}
+.rk.gl .r{display:flex;flex-direction:column;gap:2px;padding:7px 0}
+.rk.gl .dt{font-size:12.5px;color:var(--mut)}
+.rk.gl .mo .nm{font-size:12.5px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -4389,6 +4416,89 @@ function cityHint(q) {
   const alike = near.find(x => x.d < 500 && [x.c.city, ...x.c.name.split(' '), ...x.c.id.split('_')].map(nk).filter(s => !GEN.test(s)).some(s => pre(s, key.split(' ')[0]) >= 3));
   return {g, key, near: near[0], pick: alike || near[0]};
 }
+/* notions de base et termes du site : la question doit porter sur le terme seul (« c'est quoi un pilote ? ») */
+const BASE = [
+  ['f1|formule 1|formule un|la formule 1|la f1', 'La **Formule 1** est la catégorie reine du sport automobile : des monoplaces (une seule place, roues découvertes) qui courent des Grands Prix sur circuit. Le mot « formule » désigne l\'ensemble des règles que les voitures doivent respecter. Le championnat du monde existe depuis 1950.'],
+  ['pilote|un pilote|pilotes', 'Un **pilote** conduit la voiture en course. Chaque écurie en aligne deux par Grand Prix. Il lui faut une superlicence de la FIA, et le championnat des pilotes récompense le meilleur d\'entre eux sur la saison.'],
+  ['constructeur|constructeurs', 'Un **constructeur** est l\'équipe qui conçoit et fabrique la voiture (le châssis), comme Ferrari ou McLaren. Il peut acheter son moteur à un motoriste. Le championnat des constructeurs additionne les points de ses deux voitures.'],
+  ['ecurie|ecuries|equipe|team', 'Une **écurie** est l\'équipe engagée en F1 : ses deux pilotes, ses ingénieurs, ses mécaniciens. Dans les chiffres du site, l\'écurie est le constructeur inscrit au championnat.'],
+  ['difference entre ecurie et constructeur|difference ecurie constructeur', 'Une **écurie** est l\'équipe qui court ; le **constructeur** est celui qui fabrique la voiture. Aujourd\'hui chaque écurie doit construire son châssis, donc les deux se confondent. Dans les années 1950 et 1960, des écuries privées faisaient courir des voitures achetées à un constructeur.'],
+  ['motoriste|motoristes|moteur', 'Un **motoriste** fournit le moteur (l\'unité de puissance). En 2026 : Mercedes, Ferrari, Honda, Audi et Red Bull Ford. Plusieurs écuries peuvent utiliser le même moteur.'],
+  ['grand prix|gp|un grand prix', 'Un **Grand Prix** est une épreuve du championnat, sur un circuit, un week-end : essais, qualifications, puis la course du dimanche, d\'environ 305 km (Monaco est plus court).'],
+  ['championnat|championnat du monde|le championnat', 'Le **championnat du monde** classe les pilotes et les constructeurs à partir des points marqués à chaque Grand Prix de la saison. Celui qui en a le plus à la fin est champion du monde.'],
+  ['champion|champion du monde|titre|titres|titre mondial', 'Le **champion du monde** est le pilote qui termine la saison avec le plus de points. Un **titre** est un championnat gagné. Il y a aussi un titre constructeurs depuis 1958.'],
+  ['vice champion', 'Le **vice-champion** est le deuxième du championnat en fin de saison.'],
+  ['saison|saisons|une saison', 'Une **saison** est une année de championnat : de 7 Grands Prix en 1950 à 24 aujourd\'hui.'],
+  ['circuit|circuits|un circuit', 'Un **circuit** est la piste où se court un Grand Prix : permanent (Silverstone, Monza) ou tracé en ville (Monaco, Singapour).'],
+  ['course|une course', 'La **course** est l\'épreuve du dimanche qui attribue les points. Sur le site, « course » et « Grand Prix » désignent la même chose.'],
+  ['monoplace|une monoplace|voiture|voiture de f1', 'Une **monoplace** est une voiture à une seule place et aux roues découvertes. Une F1 actuelle pèse plus de 700 kg avec le pilote et dépasse les 340 km/h.'],
+  ['victoire|victoires', 'Une **victoire** : finir premier d\'un Grand Prix. Sur le site, les victoires en sprint sont comptées à part.'],
+  ['podium|podiums', 'Un **podium** : finir dans les trois premiers d\'un Grand Prix.'],
+  ['point|points', 'Les **points** se marquent selon la place d\'arrivée, avec le barème de chaque époque. Le site affiche aussi les points « au barème actuel » pour comparer les époques.'],
+  ['points au bareme actuel|bareme actuel', 'Les **points au barème actuel** recalculent chaque résultat avec le barème d\'aujourd\'hui (25, 18, 15…), pour comparer des pilotes d\'époques différentes.'],
+  ['depart|departs', 'Un **départ** : un Grand Prix où le pilote a pris le départ de la course. Une non-qualification ne compte pas.'],
+  ['premiere ligne|premieres lignes', 'Une **première ligne** : partir 1er ou 2e sur la grille.'],
+  ['premieres lignes monopolisees|premiere ligne monopolisee', 'Une **première ligne monopolisée** : les deux voitures d\'une même écurie occupent les deux premières places de la grille.'],
+  ['dans les points|arrivee dans les points|arrivees dans les points', '**Dans les points** : finir à une place qui rapporte des points (aujourd\'hui, dans les dix premiers).'],
+  ['arrivee classee|arrivees classees|classe', 'Une **arrivée classée** : le pilote est classé à l\'arrivée, même s\'il a fini à plusieurs tours ou abandonné en ayant couvert au moins 90 % de la course.'],
+  ['abandon|abandons', 'Un **abandon** : le pilote n\'a pas fini la course (casse, accident, autre). On dit aussi DNF.'],
+  ['casse|casses|casse mecanique|casses mecaniques', 'Une **casse mécanique** : abandon causé par la voiture (moteur, boîte, freins, hydraulique…), et non par un accident.'],
+  ['accident|accidents', 'Un **accident**, dans les chiffres du site : un abandon après une sortie de piste ou un contact.'],
+  ['tours boucles|tours parcourus|tours', 'Les **tours parcourus** : le nombre total de tours bouclés en course.'],
+  ['places gagnees|place gagnee', 'Les **places gagnées** : différence entre la place de départ et la place d\'arrivée. Positif = le pilote a remonté.'],
+  ['grille moyenne', 'La **grille moyenne** : place de départ moyenne sur la sélection. Plus elle est basse, mieux le pilote se qualifie.'],
+  ['arrivee moyenne', 'L\'**arrivée moyenne** : place d\'arrivée moyenne sur les courses où le pilote a été classé.'],
+  ['victoire depuis la pole|victoires depuis la pole', 'Une **victoire depuis la pole** : gagner en partant en pole position.'],
+  ['victoire a domicile|victoires a domicile|domicile', 'Une **victoire à domicile** : gagner le Grand Prix de son propre pays, par exemple un Britannique à Silverstone.'],
+  ['deuxieme place|deuxiemes places|troisieme place|troisiemes places', 'Le nombre de fois où le pilote a fini 2e ou 3e d\'un Grand Prix.'],
+  ['remontee|remontees|remontees de 10 places|remontee de 10 places', 'Une **remontée de 10 places** : finir au moins dix places plus haut que sa place de départ.'],
+  ['disqualification|disqualifications', 'Une **disqualification** : le résultat est retiré, par exemple pour une voiture non conforme au règlement.'],
+  ['vainqueurs differents|pilotes vainqueurs', 'Les **vainqueurs différents** : combien de pilotes ont gagné au moins une fois sur la sélection.'],
+  ['pilotes differents|pilotes alignes', 'Les **pilotes différents** : combien de pilotes ont couru sur la sélection, ou pour une écurie.'],
+  ['voitures engagees|engagement|engagements', 'Les **voitures engagées** : chaque voiture inscrite à un Grand Prix, qu\'elle ait pris le départ ou non.'],
+  ['circuits gagnes', 'Les **circuits gagnés** : sur combien de circuits différents le pilote ou l\'écurie a gagné.'],
+  ['saisons avec une victoire|saisons disputees', 'Le nombre de saisons où le pilote a couru, et celles où il a gagné au moins une fois.'],
+  ['ecuries menees a la victoire', 'Le nombre d\'écuries différentes avec lesquelles un pilote a gagné.'],
+  ['roi du circuit|rois du circuit', 'Le **roi du circuit** : le pilote qui y a gagné le plus de fois.'],
+  ['coequipier|coequipiers', 'Le **coéquipier** : l\'autre pilote de la même écurie. C\'est le seul à avoir la même voiture, donc la meilleure comparaison.'],
+  ['duel|un duel', 'Le **duel** compare deux pilotes qui ont couru ensemble : combien de fois chacun a fini devant l\'autre, et leurs chiffres côte à côte.'],
+  ['serie|series|serie de victoires', 'Une **série** : des résultats d\'affilée, par exemple dix victoires de suite.'],
+  ['domination', 'La **domination** d\'une saison : la part des courses gagnées par le meilleur pilote ou la meilleure écurie.'],
+  ['record|records', 'Un **record** : la meilleure marque de l\'histoire dans une catégorie, par exemple le plus de victoires ou le plus jeune vainqueur.'],
+  ['grille|grille de depart', 'La **grille de départ** : l\'ordre des voitures au départ, fixé par les qualifications puis les pénalités.'],
+  ['paddock', 'Le **paddock** : la zone réservée derrière les stands, où travaillent les écuries.'],
+  ['stand|stands|box|voie des stands|pit lane', 'Les **stands** : les garages des écuries le long de la voie des stands, où les voitures s\'arrêtent pour changer de pneus.'],
+  ['team principal|directeur d equipe', 'Le **team principal** dirige l\'écurie et prend les grandes décisions de course.'],
+  ['ingenieur de course', 'L\'**ingénieur de course** parle au pilote par radio, règle la voiture avec lui et suit la stratégie.'],
+  ['commissaires|commissaire', 'Les **commissaires** de la FIA jugent les incidents et décident des pénalités.'],
+  ['direction de course|directeur de course', 'La **direction de course** gère le déroulement : drapeaux, voiture de sécurité, départs et interruptions.'],
+  ['strategie', 'La **stratégie** : le choix des pneus et du moment des arrêts au stand pour finir le plus vite possible.'],
+  ['chicane', 'Une **chicane** : une suite de virages serrés gauche-droite, souvent ajoutée pour ralentir les voitures avant une zone rapide.'],
+  ['epingle', 'Une **épingle** : un virage très serré, à petite vitesse, comme celui de Monaco devant l\'hôtel Fairmont.'],
+  ['vibreur|vibreurs', 'Les **vibreurs** : les bordures peintes à l\'intérieur et à l\'extérieur des virages.'],
+  ['diffuseur', 'Le **diffuseur** : la partie arrière du fond de la voiture, qui accélère l\'air sous la voiture pour créer de l\'appui.'],
+  ['livree', 'La **livrée** : les couleurs et la décoration d\'une voiture.'],
+  ['formule 2|f2', 'La **Formule 2** est la catégorie juste en dessous de la F1, où se forment la plupart des futurs pilotes.'],
+];
+const BASEQ = [
+  [/(qui a (cree|invente|fonde)|par qui|createur|qui est a l origine).*(f1|formule 1|championnat)|(f1|formule 1|championnat).*(cree|creee|invente|fonde) par/, 'Le **championnat du monde de Formule 1** a été créé par la **FIA**, la fédération internationale de l\'automobile, qui a défini la « Formule 1 » en 1946. Le premier Grand Prix du championnat a eu lieu à Silverstone le 13 mai 1950.'],
+  [/pourquoi.*(f1|formule 1|championnat).*(cree|creee|existe|invente)|(origine|naissance|debut|histoire) de la (f1|formule 1)|(quand|depuis quand).*(f1|formule 1).*(existe|cree|creee|commence)/, 'Des Grands Prix existent depuis **1906** (Grand Prix de l\'Automobile Club de France, au Mans). Après la guerre, la FIA fixe en 1946 un règlement commun, la « Formule 1 », puis crée en **1950** un championnat du monde pour réunir ces courses sous les mêmes règles et désigner un champion. Le premier, Giuseppe Farina, gagne la toute première course à Silverstone avec Alfa Romeo.'],
+  [/pourquoi.*(formule|f1).*(s appelle|nom)|pourquoi (on dit|le nom) formule/, 'On parle de « **formule** » car c\'est l\'ensemble des règles (moteur, poids, dimensions) que toutes les voitures doivent suivre. Le « 1 » en fait la catégorie la plus haute, au-dessus de la F2 et de la F3.'],
+  [/premier (grand prix|gp|course)|premiere course de f1/, 'Le premier Grand Prix du championnat du monde a eu lieu à **Silverstone**, le 13 mai 1950. Victoire de **Giuseppe Farina** sur Alfa Romeo.'],
+  [/^combien (de |d )?(ecuries|equipes|pilotes)( y a t il| il y a| sont| au depart)*( en f1| en formule 1| actuellement| aujourd hui| cette saison| sur la grille)+$/, 'En 2026, **11 écuries** et donc **22 pilotes**, avec l\'arrivée de Cadillac.'],
+];
+BASEQ.push([/^combien (de |d )?(ecuries|constructeurs|equipes)( ont couru| y a t il eu| au total| en tout| depuis 1950)*$/, () => `**${num(TE.length)}** écuries ont couru en championnat depuis ${Y0}. En 2026, elles sont 11.`],
+  [/^combien (de |d )?pilotes( ont couru| y a t il eu| au total| en tout| depuis 1950)*$/, () => `**${num(DR.length)}** pilotes ont couru en championnat depuis ${Y0}.`]);
+const DEFQ = /\b(c est quoi|qu est ce que?|qu est ce qu|que (veut dire|signifie)|definition|definis|ca veut dire|ca signifie|explique moi|explique|c est)\b/g;
+function baseFind(q) {
+  for (const [re, t] of BASEQ) if (re.test(q.trim())) return typeof t === 'function' ? t() : t;
+  const asked = new RegExp(DEFQ.source).test(q);
+  const rem = q.replace(DEFQ, ' ').replace(/\b(quoi|un|une|le|la|les|l|des|du|de|d|en|sur le site|dans le site|le site|svp|stp|s il te plait)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  /* un mot de mesure seul (« victoires ») reste une question de chiffres, sauf demande de définition */
+  if (!asked && /^(victoires?|podiums?|points?|departs?|abandons?|poles?|titres?|saisons?|circuits?|pilotes?|ecuries?|constructeurs?|courses?|grands? prix|gp|records?)$/.test(rem)) return null;
+  for (const [keys, t] of BASE) if (keys.split('|').includes(rem)) return t;
+  return null;
+}
 /* culture F1 : écuries, affaires et moments marquants, innovations, organisation, sanctions.
    Chaque entrée : [sujet, texte, true si le sujet seul suffit (sinon il faut une question d'histoire)] */
 const ENCY = [
@@ -4484,6 +4594,8 @@ const NICK = {schumi: 'michael_schumacher', lewis: 'hamilton', max: 'max_verstap
 const QENT = [['pilotes'], ['ecuries'], ['circuits', 'pays_hotes'], ['nations_pilotes'], ['nations_ecuries'], ['saison_min', 'saison_max']];
 function localAnswer(text) {
   const q = ' ' + nk(text) + ' ', hit = encyFind(q), culture = hit && hit.txt, measure = /combien|nombre|le plus|plus de|record|classement|qui a gagne|vainqueur|victoires|poles|podiums|points|titres|taux/.test(q);
+  /* notions de base et termes du site */
+  { const b = baseFind(q); if (b && !GLOSS.some(([re]) => re.test(q) && /\b(drs|dnf|dsq|vsc|halo|hat|sprint|pole|undercut|overcut|parc ferme|q1|q2|q3)\b/.test(q))) return {text: b}; }
   /* faute de frappe sur un nom (circuit, ville, pilote, écurie) : corrigée avant l'analyse */
   const fq = fixTypos(q);
   if (fq !== q) { const r0 = localAnswer(fq); if (r0) return r0; }
@@ -4648,13 +4760,43 @@ function dataAnswer(text) {
 /* interface */
 const chatEl = $('chat'), logEl = $('clog'), cin = $('cin');
 let SAMPLE = null, TURNS = [], BUSY = null, DEEP = false;
-const mdl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split('\n').map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, '')}</span>` : l).join('<br>').replace(/<\/span><br>/g, '</span>');
+const mdl = t => esc(t).replace(/\*\*(.+?)\*\*/g, (_, x) => /^[\d\s\u202f\u00a0,.%]+$/.test(x) ? `<b class="k">${x}</b>` : `<b>${x}</b>`).split('\n').map(l => /^\s*[-•]\s+/.test(l) ? `<span class="li">${l.replace(/^\s*[-•]\s+/, '')}</span>` : l).join('<br>').replace(/<\/span><br>/g, '</span>');
 /* rendu en paragraphes ; chaque bloc apparaît à son tour (--i) */
-const md = t => { let n = 0; return String(t).split(/\n{2,}/).map(p => `<p>${mdl(p)}</p>`).join('').replace(/<p>|<span class="li">/g, m => m.slice(0, -1) + ` style="--i:${Math.min(n++, 12)}">`); };
+/* rendu d'une réponse : paragraphes, chiffres clés en accent, classements en lignes avec barre, listes datées */
+const numOf = v => +String(v).replace(/[\s  ]/g, '').replace(',', '.').replace('%', '');
+function listHtml(items, lead) {
+  let rk = items.map(t => t.match(/^(\d+)\.\s+(.+?)\s*:\s*([\d\s  ,.]+\s?%?)$/));
+  /* liste sans rang (« Juan Fangio : 5 ») : rang déduit de l'ordre, ex aequo compris */
+  if (!rk.every(Boolean)) { const raw = items.map(t => t.match(/^([^:]+?)\s*:\s*([\d\s  ,.]+\s?%?)$/)); if (raw.every(Boolean) && raw.length > 1) { const base = lead ? lead.names.length : 0; let prev = null, rank = base; rk = raw.map((m, i) => { const v = numOf(m[2]); if (v !== prev) rank = base + i + 1; prev = v; return [m[0], String(rank), m[1], m[2]]; }); } }
+  if (rk.every(Boolean)) {
+    const rows = rk.map(m => ({n: m[1], name: m[2], v: m[3].trim()}));
+    if (lead && !rows.some(r => r.n === '1')) lead.names.forEach(nm => rows.unshift({n: '1', name: nm, v: lead.v}));
+    rows.sort((a, b) => a.n - b.n);
+    const max = Math.max(...rows.map(r => numOf(r.v))) || 1;
+    return `<div class="rk">${rows.map((r, i) => `<div class="r${r.n === '1' ? ' top' : ''}" style="--i:${Math.min(i + 1, 12)}"><span class="n">${esc(r.n)}</span><span class="nm">${mdl(r.name)}</span><span class="v">${esc(r.v)}</span><span class="cb"><i style="width:${Math.max(2, numOf(r.v) / max * 100).toFixed(1)}%"></i></span></div>`).join('')}</div>`;
+  }
+  const yr = items.map(t => t.match(/^((?:19|20)\d\d)\s*:\s*(.+)$/));
+  if (yr.every(Boolean)) return `<div class="rk yl">${yr.map((m, i) => `<div class="r" style="--i:${Math.min(i + 1, 12)}"><span class="n">${m[1]}</span><span class="nm">${mdl(m[2])}</span></div>`).join('')}</div>`;
+  /* liste libre : l'essentiel avant la première virgule, le détail en second */
+  return `<div class="rk gl">${items.map((t, i) => { const k = t.indexOf(', '), more = /^et \d+ autres?$/.test(t); return `<div class="r${more ? ' mo' : ''}" style="--i:${Math.min(i + 1, 12)}"><span class="nm">${mdl(k > 0 && !more ? t.slice(0, k) : t)}</span>${k > 0 && !more ? `<span class="dt">${mdl(t.slice(k + 2))}</span>` : ''}</div>`; }).join('')}</div>`;
+}
+const md = t => String(t).split(/\n{2,}/).map((block, bi) => {
+  const lines = block.split('\n'), out = []; let list = [], lead = null;
+  const flush = () => { if (list.length) out.push(listHtml(list, lead)); list = []; };
+  for (const l of lines) {
+    if (/^\s*[-•]\s+/.test(l)) { list.push(l.replace(/^\s*[-•]\s+/, '')); continue; }
+    flush();
+    const m = l.match(/^(.*?)((?:\*\*[^*]+\*\*(?:,| et)?\s*)+)(?:arrive|sont à égalité) en tête avec \*\*([^*]+)\*\*/);
+    lead = m ? {names: [...m[2].matchAll(/\*\*([^*]+)\*\*/g)].map(x => x[1]), v: m[3]} : null;
+    out.push(`<p style="--i:${bi}">${mdl(l)}</p>`);
+  }
+  flush(); return out.join('');
+}).join('');
 const MORE = [];
 const moreHtml = r => (r?.note ? `<small class="nt">${esc(r.note)}</small>` : '') + (r?.more?.length ? `<div class="fu">${r.more.map(m => `<button data-fu="${MORE.push(m) - 1}">${esc(m.l)}</button>`).join('')}</div>` : '');
 const SUGG = ['Qui a le plus gagné à Monaco ?', 'Senna ou Prost ?', 'C\'est quoi le DRS ?', 'Pourquoi le ravitaillement est interdit ?'];
-const toQ = out => { const u = out.previousElementSibling; logEl.scrollTop = u ? u.offsetTop - 12 : logEl.scrollHeight; };
+const sign = () => bubble('who', (document.querySelector('#chat header .bot')?.outerHTML || '') + '<span>Copilote</span>');
+const toQ = out => { const u = out.previousElementSibling?.previousElementSibling; logEl.scrollTop = u ? u.offsetTop - 12 : logEl.scrollHeight; };
 function bubble(cls, html) { const d = document.createElement('div'); d.className = 'cm ' + cls; d.innerHTML = html; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; return d; }
 function chatMode() { $('cmode').textContent = SAMPLE ? 'Mode IA, chiffres vérifiés' : `${num(S.races)} Grands Prix, ${Y0} à ${Y1}`; $('cdeep').hidden = !SAMPLE; $('cdeep').setAttribute('aria-pressed', DEEP); $('cdeep').textContent = DEEP ? 'Approfondi' : 'Rapide'; }
 function chatOpen() { chatEl.classList.add('on'); $('ask').classList.add('off'); if (!logEl.children.length) { bubble('hi', `<b>Une question sur la F1 ?</b><span>Chiffres, règles, histoire.</span>`); bubble('sg', SUGG.map((s, i) => `<button class="chip" style="--i:${i}" data-q="${esc(s)}">${esc(s)}</button>`).join('')); } chatMode(); setTimeout(() => cin.focus(), 80); }
@@ -4662,9 +4804,9 @@ function chatClose() { chatEl.classList.remove('on'); $('ask').classList.remove(
 const ERRS = {rate_limited: 'Trop de questions à la suite, ou limite d\'usage atteinte. Réessayez un peu plus tard.', session_expired: 'Votre session a expiré : reconnectez-vous puis reposez la question.', refused: 'Je ne peux pas répondre à cette demande. Reformulez-la autour des données F1.', prompt_too_large: 'La conversation est devenue trop longue : je repars de zéro.'};
 async function ask(text) {
   text = String(text).trim(); if (!text || BUSY) return; cin.value = ''; logEl.querySelector('.sg')?.remove(); bubble('u', esc(text));
-  const out = bubble('a wait', '<span class="wd"><i></i><i></i><i></i></span><small></small>'), step = out.querySelector('small');
+  sign(); const out = bubble('a wait', '<span class="wd"><i></i><i></i><i></i></span><small></small>'), step = out.querySelector('small');
   chatEl.classList.add('busy');
-  const done = (html, show, extra = '') => { chatEl.classList.remove('busy'); out.classList.remove('wait'); out.innerHTML = html + extra + (show ? `<button class="lnk" data-show="${esc(JSON.stringify(show))}">Voir à l'écran</button>` : ''); toQ(out); };
+  const done = (html, show, extra = '') => { chatEl.classList.remove('busy'); out.classList.remove('wait'); out.innerHTML = html + extra + (show ? `<button class="lnk" data-show="${esc(JSON.stringify(show))}">Voir à l'écran<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></button>` : ''); toQ(out); };
   const local = () => { let r = null; try { r = localAnswer(text); } catch (e) { r = {text: e.message}; }
     done(md(r ? r.text : 'Je n\'ai pas trouvé. Essayez avec un pilote, une écurie, un circuit ou une saison, par exemple « Qui a le plus gagné au Japon ? ».'), r?.show, moreHtml(r)); };
   if (!SAMPLE) return setTimeout(local, 260);
@@ -4687,7 +4829,7 @@ $('cform').onsubmit = e => { e.preventDefault(); if (BUSY) return BUSY.abort(); 
 /* suite proposée : la question s'affiche, la réponse déjà connue suit sans recalcul */
 function more(btn) {
   const m = MORE[+btn.dataset.fu]; if (!m || BUSY) return; btn.closest('.fu')?.remove(); logEl.querySelector('.sg')?.remove();
-  bubble('u', esc(m.l)); const out = bubble('a wait', '<span class="wd"><i></i><i></i><i></i></span>');
+  bubble('u', esc(m.l)); sign(); const out = bubble('a wait', '<span class="wd"><i></i><i></i><i></i></span>');
   setTimeout(() => { out.classList.remove('wait'); out.innerHTML = md(m.t); toQ(out); }, 240);
 }
 logEl.onclick = e => { const q = e.target.closest('[data-q]'); if (q) return ask(q.dataset.q); const mo = e.target.closest('[data-fu]'); if (mo) return more(mo); const s = e.target.closest('[data-show]'); if (s) { try { runShow(JSON.parse(s.dataset.show)); } catch {} if (innerWidth < 760) chatClose(); } };
