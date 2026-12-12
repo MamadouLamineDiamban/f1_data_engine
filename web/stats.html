@@ -3902,7 +3902,7 @@ async function photoCheck() {
     bar.innerHTML = `<span><b>${n}</b> choix sur ${L.length}</span><button class="lnk" data-copy>Copier mes choix</button><span class="ok" hidden>Copié : colle-le dans la conversation.</span>`; };
   box.addEventListener('click', async e => { const b = e.target.closest('.pc');
     if (b) { const P = myPicks(); P[b.dataset.id] = [b.dataset.src, b.dataset.file, 50]; localStorage.setItem('jambar-photo-pick', JSON.stringify(P)); mark(); return; }
-    if (e.target.closest('[data-copy]')) { const txt = 'Photos choisies :\n' + Object.entries(myPicks()).map(([k, v]) => `${k} = ${v[1]}`).join('\n');
+    if (e.target.closest('[data-copy]')) { const txt = 'Photos choisies :\n' + Object.entries(myPicks()).map(([k, v]) => `${k} = ${v[1]} | ${v[0]}`).join('\n');
       try { await navigator.clipboard.writeText(txt); } catch { const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
       bar.querySelector('.ok').hidden = false; } });
   mark();
