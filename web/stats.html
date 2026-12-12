@@ -1392,7 +1392,8 @@ b,strong{font-weight:600}
 @media(max-width:1180px){#nav .tab{padding:0 14px}.tool kbd{display:none}}
 @media(max-width:760px){.top{min-height:0;flex-wrap:wrap;padding-top:10px;gap:4px 8px}#kb{margin-left:auto}#nav{order:3;width:100%;margin-left:0;min-height:48px;overflow-x:auto}#nav .tab{padding:0 12px;font-size:13.5px}.ng::after{display:none}}
 /* accueil sans bandeau d'en-tête ; titres ramenés à une taille de lecture */
-#hd{height:0;min-height:0;padding:0;margin:0;overflow:hidden;visibility:hidden;border:0}
+#hd>:not(.wheel){display:none!important}
+#hd{display:block;padding:0;margin:8px 0 0}
 .t{font-size:calc(clamp(28px,2.9vw,44px)*var(--ts,1));line-height:1.06;letter-spacing:-.03em;margin:10px 0 14px}
 .t em{font-weight:600}
 .rtop b{font-size:clamp(30px,3vw,44px)}
@@ -1420,27 +1421,58 @@ b,strong{font-weight:600}
 .logo .wm{font:700 16px/1 var(--fd,var(--f));font-stretch:125%;letter-spacing:.06em;text-transform:uppercase}
 .logo em{padding:0;margin-left:-3px;background:none;color:var(--acc);font:700 16px/1 var(--fd,var(--f));font-stretch:125%;letter-spacing:.02em;font-style:normal;border-radius:0}
 .glb.noh .glh{display:block}
-/* bande de télémétrie : chaque chiffre porte sa courbe saison par saison ; la mesure active s'allume */
-.mgs{gap:6px}
-.mq{position:relative;min-width:128px;padding:10px 14px 8px;border-radius:14px;gap:4px;background:none;transition:background .25s,color .25s}
-.mq b{font-size:23px;font-weight:600}
-.mq small{font-size:11.5px}
-.msp{display:block;width:100%;height:24px;margin-top:4px;overflow:visible}
-.msp .ml{fill:none;stroke:var(--mut);stroke-width:1.3;vector-effect:non-scaling-stroke;opacity:.55;transition:stroke .25s,opacity .25s}
-.msp .ma{fill:var(--mut);opacity:.08;transition:fill .25s,opacity .25s}
-.msp circle{fill:var(--mut);opacity:0;transition:opacity .25s}
-.mq:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.mq:hover .msp .ml{opacity:.9}
-.mq[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--ink)}
-.mq[aria-pressed=true] b{color:var(--acc)}
-.mq[aria-pressed=true] small{color:var(--ink);opacity:1}
-.mq[aria-pressed=true] .msp .ml{stroke:var(--acc);stroke-width:1.8;opacity:1}
-.mq[aria-pressed=true] .msp .ma{fill:var(--acc);opacity:.22}
-.mq[aria-pressed=true] .msp circle{fill:var(--acc);opacity:1}
-@media(max-width:760px){.mq{min-width:104px;padding:8px 10px 6px}.mq b{font-size:19px}}
 /* lignes pleines sous le menu (sans pointillés) */
 #nav .tab::after{height:2px;bottom:0;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);-webkit-mask:none;mask:none}
 .ng{height:3px;bottom:-.5px;border-radius:3px;-webkit-mask:none;mask:none}
+/* volant : boutons de mesure de part et d'autre d'un écran ; diodes de régime = part de la sélection dans le total historique */
+.bar:not(.stuck) #mg{display:none}
+.wheel{display:grid;grid-template-columns:minmax(200px,1fr) minmax(380px,560px) minmax(200px,1fr);align-items:center;gap:28px}
+.wl,.wr{display:grid;gap:6px}
+.wl{justify-items:end}
+.wr{justify-items:start}
+.wb{display:flex;align-items:center;gap:12px;padding:6px 14px 6px 6px;border-radius:99px;color:var(--mut);text-align:left;transition:background .25s,color .25s}
+.wl .wb{flex-direction:row-reverse;padding:6px 6px 6px 14px;text-align:right}
+.wb i{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;font:700 11px/1 var(--fd,var(--f));font-stretch:var(--fst,100%);font-style:normal;letter-spacing:.04em;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,var(--bg));box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--bg) 60%,transparent);transition:background .25s,color .25s,transform .3s var(--spring,cubic-bezier(.2,.8,.2,1))}
+.wb span{display:grid;gap:2px}
+.wb b{font:600 18px/1 var(--fd,var(--f));font-stretch:var(--fst,100%);font-variant-numeric:tabular-nums;color:var(--ink)}
+.wb small{font:500 11.5px/1.1 var(--f)}
+.wb:hover{color:var(--ink)}
+.wb:hover i{background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
+.wb:active i{transform:scale(.92)}
+.wb[aria-pressed=true]{color:var(--ink)}
+.wb[aria-pressed=true] i{background:var(--acc);color:var(--bg);box-shadow:inset 0 -3px 0 color-mix(in srgb,#000 22%,transparent)}
+.wb[aria-pressed=true] b{color:var(--acc)}
+.wd{--spt:118px;--sph:64px;position:relative;padding:16px 22px 14px;border-radius:26px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));box-shadow:0 18px 40px -24px rgba(0,0,0,.55)}
+.wled{display:grid;grid-template-columns:repeat(15,1fr);gap:6px;margin:0 6px 14px}
+.wled i{height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 10%,transparent);transition:background .3s}
+.wled i.l1{background:color-mix(in srgb,var(--acc) 55%,var(--bg))}
+.wled i.l2{background:var(--acc)}
+.wled i.l3{background:var(--pur)}
+.wk{display:flex;justify-content:space-between;gap:12px;margin:0;font:500 12.5px/1.2 var(--f);color:var(--mut)}
+.wk .wn{color:var(--ink);font-weight:600}
+.wv{display:block;margin:6px 0 4px;font:700 clamp(40px,3.6vw,54px)/1 var(--fd,var(--f));font-stretch:var(--fst,100%);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+.wsp{position:absolute;left:22px;right:22px;top:var(--spt);width:calc(100% - 44px);height:var(--sph);overflow:visible}
+.wd{padding-bottom:calc(var(--sph) + 34px)}
+.wsp .ml{fill:none;stroke:var(--acc);stroke-width:1.8;vector-effect:non-scaling-stroke}
+.wsp .ma{fill:var(--acc);opacity:.16}
+.wpk{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
+.wax{position:absolute;left:22px;right:22px;bottom:12px;display:flex;justify-content:space-between;margin:0;font:500 11px/1 var(--f);color:var(--mut)}
+.wax .wpt{color:var(--ink)}
+@media(max-width:1100px){.wheel{grid-template-columns:1fr;gap:14px}.wd{order:-1}.wl,.wr{display:flex;flex-wrap:wrap;justify-content:center;justify-items:initial}.wl .wb{flex-direction:row;padding:6px 14px 6px 6px;text-align:left}}
+@media(max-width:760px){.wl,.wr{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.wb{flex:none}.wb i{width:36px;height:36px}}
+/* carte d'un côté, informations de l'autre : colonne de droite (continents puis circuit), commandes en haut du globe */
+@media(min-width:761px){
+.glr{left:auto;right:0;top:0;width:300px;padding:0;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.glb.zm .glr{padding:0;width:300px}
+.glb{height:620px}
+.glr button{padding:5px 0 7px}
+.glx,.glb.zm .glx{left:auto;right:0;top:206px;bottom:0;translate:none;width:300px;justify-content:flex-start;padding:14px 18px 16px}
+.glx .glh{height:112px}
+.glb .mpc{display:flex;width:max-content;left:0;top:0;bottom:auto;right:auto;gap:4px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,var(--bg));opacity:1!important}
+.glb .mpc button{width:40px;height:40px;border-radius:50%;background:none;font-size:20px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.glb .mpc button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
+.glb .mpc .ic{width:17px;height:17px}
+}
 </style>
 </head>
 <body>
@@ -1471,6 +1503,7 @@ b,strong{font-weight:600}
     </div>
     <div class="deck" id="deck">
       <div class="head" id="hd">
+        <div class="wheel" id="wheel" role="group" aria-label="Mesures"></div>
         <div class="big" aria-live="polite"><b id="tv">0</b><button id="tu" title="Voir tous les chiffres"></button><button class="chip" id="play">Rejouer l'histoire</button></div>
         <p class="lede" id="ts"></p>
         <div class="hk" id="hk"></div>
@@ -2132,16 +2165,30 @@ const MTOP = ['wins', 'podiums', 'poles', 'points', 'starts', 'fl', 'dnf']; let 
 function drawMeas(light) {
   if (!MTOP.includes(MES)) MXT = MES;
   const ks = MXT ? [...MTOP, MXT] : MTOP, mg = $('mg');
-  if (mg.dataset.ks !== ks.join()) { mg.dataset.ks = ks.join(); mg.innerHTML = ks.map(k => `<button class="mq" data-m="${k}"><b></b><small>${MEAS[k].l}</small><svg class="msp" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path class="ma"/><path class="ml"/><circle r="2"/></svg></button>`).join(''); }
-  for (const b of mg.children) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); count(b.firstChild, value(agg('all', k), M, 0, r, 1) ?? 0, x => fmtV(M, x, r), light ? 220 : 1400); spark(b, k, M, r); } }
-/* courbe saison par saison sous chaque chiffre (sélection en cours), pic marqué */
-function spark(b, k, M, r) {
-  const sv = b.querySelector('.msp'); if (!sv) return; if (r || M.avg || M.dist || M.signed) { sv.style.visibility = 'hidden'; return; } sv.style.visibility = '';
-  const a = agg('y', k), ys = DIM.y.dom, v = ys.map(y => a.nu[y] || 0), hi = Math.max(1e-9, ...v), n = ys.length - 1; let im = 0; v.forEach((x, i) => { if (x > v[im]) im = i; });
-  /* la courbe commence à la première saison renseignée (meilleurs tours : données depuis 2004) */
-  const i0 = Math.max(0, v.findIndex(x => x > 0)), pt = i => [(i / n * 100).toFixed(2), (22 - v[i] / hi * 19).toFixed(2)], line = v.slice(i0).map((x, j) => (j ? 'L' : 'M') + pt(i0 + j).join(' ')).join('');
-  sv.querySelector('.ml').setAttribute('d', line); sv.querySelector('.ma').setAttribute('d', line + `L100 24L${pt(i0)[0]} 24Z`);
-  const c = sv.querySelector('circle'), [cx, cy] = pt(im); c.setAttribute('cx', cx); c.setAttribute('cy', cy); b.title = `Pic : ${fmtV(M, v[im], false)} en ${ys[im]}`; }
+  if (mg.dataset.ks !== ks.join()) { mg.dataset.ks = ks.join(); mg.innerHTML = ks.map(k => `<button class="mq" data-m="${k}"><b></b><small>${MEAS[k].l}</small></button>`).join(''); }
+  for (const b of mg.children) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); count(b.firstChild, value(agg('all', k), M, 0, r, 1) ?? 0, x => fmtV(M, x, r), light ? 220 : 1400); } drawWheel(ks, light); }
+/* le volant : les mesures en boutons de part et d'autre d'un écran ; l'écran donne le chiffre choisi, sa courbe saison par saison,
+   et une rampe de diodes allumée selon la part de la sélection dans le total historique */
+const CODE = {wins: 'VIC', podiums: 'POD', poles: 'POL', points: 'PTS', starts: 'DEP', fl: 'MT', dnf: 'ABD'}, NLED = 15;
+function drawWheel(ks, light) {
+  const w = $('wheel'); if (!w) return; const code = k => CODE[k] || MEAS[k].l.normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+  const btn = k => `<button class="wb" data-m="${k}"><i>${code(k)}</i><span><b></b><small>${MEAS[k].l}</small></span></button>`;
+  if (w.dataset.ks !== ks.join()) { w.dataset.ks = ks.join();
+    w.innerHTML = `<div class="wl">${ks.slice(0, 3).map(btn).join('')}</div><div class="wd" aria-live="polite"><div class="wled" aria-hidden="true">${'<i></i>'.repeat(NLED)}</div>`
+      + `<p class="wk"><span class="wn"></span><span class="ws"></span></p><b class="wv"></b><svg class="wsp" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="ma"/><path class="ml"/></svg>`
+      + `<i class="wpk" aria-hidden="true"></i><p class="wax"><span>${Y0}</span><span class="wpt"></span><span>${Y1}</span></p></div><div class="wr">${ks.slice(3).map(btn).join('')}</div>`; }
+  for (const b of w.querySelectorAll('.wb')) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); count(b.querySelector('b'), value(agg('all', k), M, 0, r, 1) ?? 0, x => fmtV(M, x, r), light ? 220 : 1400); }
+  const M = MEAS[MES], r = isRate(M), v = value(agg('all', MES), M, 0, r, 1) ?? 0, tot = value(agg('all', MES, {free: true}), M, 0, r, 1) ?? 0;
+  w.querySelector('.wn').textContent = M.l; count(w.querySelector('.wv'), v, x => fmtV(M, x, r), light ? 220 : 900);
+  const share = !r && !M.avg && !M.dist && !M.signed && tot > 0 ? Math.max(0, Math.min(1, v / tot)) : null, lit = share == null ? 0 : Math.round(share * NLED);
+  w.querySelector('.ws').textContent = share == null ? '' : share > 0.999 ? 'Toute l\'histoire' : `${pct(share, share < 0.1 ? 1 : 0)} du total historique`;
+  w.querySelectorAll('.wled i').forEach((el, i) => { el.className = i < lit ? (i < 5 ? 'l1' : i < 10 ? 'l2' : 'l3') : ''; });
+  const sv = w.querySelector('.wsp'), pk = w.querySelector('.wpk'), pt = w.querySelector('.wpt');
+  if (share == null) { sv.style.visibility = pk.style.visibility = 'hidden'; pt.textContent = ''; return; } sv.style.visibility = pk.style.visibility = '';
+  const a = agg('y', MES), ys = DIM.y.dom, vs = ys.map(y => a.nu[y] || 0), hi = Math.max(1e-9, ...vs), n = ys.length - 1; let im = 0; vs.forEach((x, i) => { if (x > vs[im]) im = i; });
+  const i0 = Math.max(0, vs.findIndex(x => x > 0)), P = i => [i / n * 100, 38 - vs[i] / hi * 34], line = vs.slice(i0).map((x, j) => (j ? 'L' : 'M') + P(i0 + j).map(q => q.toFixed(2)).join(' ')).join('');
+  sv.querySelector('.ml').setAttribute('d', line); sv.querySelector('.ma').setAttribute('d', line + `L100 40L${P(i0)[0].toFixed(2)} 40Z`);
+  const [px, py] = P(im); pk.style.left = `calc(22px + (100% - 44px) * ${(px / 100).toFixed(4)})`; pk.style.top = `calc(var(--spt) + ${py / 40} * var(--sph))`; pt.textContent = `Pic : ${fmtV(M, vs[im], false)} en ${ys[im]}`; }
 /* selon la place de départ : le chiffre posé sur chaque colonne, et un titre qui dit l'essentiel */
 function startSay(p) {
   const mk = p.m || MES, M = MEAS[mk], box = p.b.querySelector('.ord'); if (!box) return; const lb = box.querySelector('.lbs');
@@ -2272,7 +2319,7 @@ function toast(mes) {
   el.innerHTML = `<i></i><div><b>${esc(title)}</b><span>${body}</span></div>`; if (innerWidth > 760) el.style.top = Math.max(12, $('bar').getBoundingClientRect().bottom + 14) + 'px'; el.classList.remove('on'); el.offsetWidth; el.classList.add('on');
   clearTimeout(TT); TT = setTimeout(() => el.classList.remove('on'), 3600);
 }
-$('mg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
+$('wheel').onclick = $('mg').onclick = e => { const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
 if ($('jump')) $('jump').onclick = e => { const b = e.target.closest('button[data-j]'); if (b) $('s-' + b.dataset.j)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.key != null ? FIL[b.dataset.dim].delete(+b.dataset.key) : FIL[b.dataset.dim].clear(); refresh(); };
 $('cmp').onclick = () => { CMPON = !CMPON; refresh(); };
@@ -2674,11 +2721,11 @@ const Globe = (() => {
   /* couleurs lues dans le thème en cours */
   let GC = null;
   const cols = el => { if (GC) return GC; const pr = document.createElement('i'); pr.style.display = 'none'; el.append(pr); const get = e => { pr.style.color = e; return getComputedStyle(pr).color; }, cs = getComputedStyle(el);
-    GC = {ink: get('var(--ink)'), mut: get('var(--mut)'), bg: get('var(--bg)'), acc: get('var(--acc)'), gold: get('var(--pur)'), sea: get('color-mix(in srgb,var(--acc) 10%,var(--bg))'), land: get('color-mix(in srgb,var(--ink) 19%,var(--bg))'), halo: get('color-mix(in srgb,var(--acc) 55%,var(--bg))'), f: cs.getPropertyValue('--f') || 'sans-serif', lab: cs.getPropertyValue('--lab') || 'sans-serif'}; pr.remove(); return GC; };
+    GC = {ink: get('var(--ink)'), mut: get('var(--mut)'), bg: get('var(--bg)'), acc: get('var(--acc)'), gold: get('var(--pur)'), sea: get('color-mix(in srgb,var(--ink) 4%,var(--bg))'), land: get('color-mix(in srgb,var(--ink) 19%,var(--bg))'), halo: get('color-mix(in srgb,var(--ink) 30%,var(--bg))'), f: cs.getPropertyValue('--f') || 'sans-serif', lab: cs.getPropertyValue('--lab') || 'sans-serif'}; pr.remove(); return GC; };
   const live = new Set();
   new MutationObserver(() => { GC = null; live.forEach(p => { p.gl.dirty = p.gl.hd = true; kick(p); }); }).observe(document.documentElement, {attributes: true});
   const ease = k => k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-  const layout = g => { const wide = g.wide, l = wide ? 156 : 0, r = wide && !g.root.classList.contains('nox') ? 300 : 0; return {wide, cx: (l + g.W - r) / 2, cy: g.H / 2, R: Math.max(40, Math.min(g.H * 0.465, (g.W - l - r) * 0.49))}; };
+  const layout = g => { const wide = g.wide, l = 0, r = wide ? 340 : 0; return {wide, cx: (l + g.W - r) / 2, cy: g.H / 2, R: Math.max(40, Math.min(g.H * 0.465, (g.W - l - r) * 0.49))}; };
   const moving = () => { try { return motionOK() && !noMove(); } catch { return false; } };
   /* sous un navigateur piloté (tests), rien ne bouge tout seul, sauf demande expresse (?vivant) */
   const AUTO = !navigator.webdriver || /[?&]vivant\b/.test(location.search);
