@@ -1460,14 +1460,15 @@ b,strong{font-weight:600}
 .wax .wpt{color:var(--ink)}
 @media(max-width:1100px){.wheel{grid-template-columns:1fr;gap:14px}.wd{order:-1}.wl,.wr{display:flex;flex-wrap:wrap;justify-content:center;justify-items:initial}.wl .wb{flex-direction:row;padding:6px 14px 6px 6px;text-align:left}}
 @media(max-width:760px){.wl,.wr{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.wb{flex:none}.wb i{width:36px;height:36px}}
-/* carte d'un côté, informations de l'autre : colonne de droite (continents puis circuit), commandes en haut du globe */
+/* carte d'un côté, informations de l'autre : grille globe | colonne (continents puis circuit), commandes en haut du globe */
 @media(min-width:761px){
-.glr{left:auto;right:0;top:0;width:300px;padding:0;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.glb.zm .glr{padding:0;width:300px}
-.glb{height:620px}
+.glb{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;height:620px}
+.glw{position:relative;inset:auto;grid-column:1;grid-row:1/3;min-height:0}
+.glr,.glb.zm .glr{position:static;grid-column:2;grid-row:1;width:auto;padding:0 0 12px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .glr button{padding:5px 0 7px}
-.glx,.glb.zm .glx{left:auto;right:0;top:206px;bottom:0;translate:none;width:300px;justify-content:flex-start;padding:14px 18px 16px}
-.glx .glh{height:112px}
+.glx,.glb.zm .glx{position:static;grid-column:2;grid-row:2;width:auto;translate:none;justify-content:flex-start;padding:14px 18px 16px;overflow:auto;scrollbar-width:thin}
+.glb.nox .glx{display:flex;visibility:hidden}
+.glx .glh{height:104px;flex:none}
 .glb .mpc{display:flex;width:max-content;left:0;top:0;bottom:auto;right:auto;gap:4px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,var(--bg));opacity:1!important}
 .glb .mpc button{width:40px;height:40px;border-radius:50%;background:none;font-size:20px;backdrop-filter:none;-webkit-backdrop-filter:none}
 .glb .mpc button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
@@ -2725,7 +2726,7 @@ const Globe = (() => {
   const live = new Set();
   new MutationObserver(() => { GC = null; live.forEach(p => { p.gl.dirty = p.gl.hd = true; kick(p); }); }).observe(document.documentElement, {attributes: true});
   const ease = k => k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-  const layout = g => { const wide = g.wide, l = 0, r = wide ? 340 : 0; return {wide, cx: (l + g.W - r) / 2, cy: g.H / 2, R: Math.max(40, Math.min(g.H * 0.465, (g.W - l - r) * 0.49))}; };
+  const layout = g => { const wide = g.wide, l = 0, r = 0; return {wide, cx: (l + g.W - r) / 2, cy: g.H / 2, R: Math.max(40, Math.min(g.H * 0.465, (g.W - l - r) * 0.49))}; };
   const moving = () => { try { return motionOK() && !noMove(); } catch { return false; } };
   /* sous un navigateur piloté (tests), rien ne bouge tout seul, sauf demande expresse (?vivant) */
   const AUTO = !navigator.webdriver || /[?&]vivant\b/.test(location.search);
@@ -2791,7 +2792,7 @@ const Globe = (() => {
     const sig = [key, it?.v, rank, n, sel, !!t, g.M?.l, g.rated].join('|'); if (sig === h.sig) return; h.sig = sig;
     tx.innerHTML = `<p class="k"><span>${sel ? 'Circuit choisi' : rank === 1 ? 'En tête' : rank ? `${ordn(rank)} sur ${n}` : 'Hors sélection'}</span>${sel ? `<button data-gb="clr" data-k="${key}">Retirer le filtre</button>` : ''}</p><h4>${flag(c.country)}${esc(c.city || c.name)}</h4><p class="gls">${esc(c.name)}, ${esc(PAYS[c.country] || c.country)}</p>`
       + `<p class="glv"><b>${it && it.v ? fmtV(g.M, it.v, g.rated) : '0'}</b><span>${esc(it && it.v === 1 && !g.rated ? unit(g.M, false).replace(/s\b/g, '') : unit(g.M, g.rated))}${sel && rank ? `, ${ordn(rank)} sur ${n}` : ''}</span></p>`
-      + '<ul>' + (row ? `<li>${row.races} Grands Prix, de ${row.first_season} à ${row.last_season}</li>${top ? `<li>Roi du circuit : ${esc(top.name)}, ${row.top_driver_wins} victoires</li>` : ''}` : '') + (r ? `<li>Tour mesuré en ${r.year} : ${esc(r.name)}, ${lap}</li>` : '') + (h.b ? '' : '<li>Tracé non publié pour ce circuit : sa position, et les circuits voisins en points</li>') + '</ul>'
+      + '<ul>' + (row ? `<li>${row.races > 1 ? `${row.races} Grands Prix, de ${row.first_season} à ${row.last_season}` : `Un seul Grand Prix, en ${row.first_season}`}</li>${top ? `<li>${row.races > 1 ? 'Roi du circuit' : 'Vainqueur'} : ${esc(top.name)}${row.races > 1 ? `, ${row.top_driver_wins} victoire${row.top_driver_wins > 1 ? 's' : ''}` : ''}</li>` : ''}` : '') + (r ? `<li>Tour mesuré en ${r.year} : ${esc(r.name)}, ${lap}</li>` : '') + (h.b ? '' : '<li>Tracé non publié : position du circuit</li>') + '</ul>'
       + `<p class="gla"><a href="#circuit-${slug(c.id)}">Ouvrir la fiche</a><button data-gb="det" data-k="${key}">Tous les chiffres</button></p>`;
     g.hd = true;
   }
