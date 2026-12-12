@@ -11,7 +11,7 @@
 ![FastF1](https://img.shields.io/badge/FastF1-télémétrie-E10600)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-2EA44F)](LICENSE)
 
-### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/9b5903dfac0ac01b0b9897b24db2a2f04c959ab3/web/stats.html)
+### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/ca4e92862306315ca89137f32f52e6226698d0d1/web/stats.html)
 
 ![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-12i.gif)
 
@@ -30,7 +30,7 @@
 | **Validation** | 268 contrôles contre les références officielles : [264 exacts](docs/stats_verification.md), 4 écarts d'un ou deux départs, dus à une ambiguïté de la source et documentés. |
 | **Biais traités** | Barème de points unique pour comparer les époques. Casses mécaniques retirées des duels entre coéquipiers (aléa non imputable au pilote). Indianapolis 500 exclue des duels (engagés indépendants regroupés par châssis). Séries incomplètes signalées : meilleurs tours depuis 2004, qualifications depuis 2003. |
 | **Modèles** | Elo par confrontations deux à deux à chaque course (K = 6) : il note le couple pilote et voiture, et il est présenté comme tel. Pic de carrière en fenêtre glissante de 3 saisons, 15 départs minimum. |
-| **Restitution** | Agrégations croisées dans le navigateur sur 26 037 résultats stockés en colonnes typées, moins de 2 ms par filtre. Télémétrie rééchantillonnée tous les 10 m et rendue en 3D. Chiffre clé affiché en diodes, échantillonnées sur la police par rastérisation. Assistant qui interroge les fonctions de calcul : aucun chiffre n'est généré par le modèle de langage. Sans modèle, un analyseur maison comprend le jargon et les surnoms, et répond aussi sur l'histoire du règlement, des écuries et des grandes affaires. |
+| **Restitution** | Agrégations croisées dans le navigateur sur 26 037 résultats stockés en colonnes typées, moins de 2 ms par filtre. Télémétrie rééchantillonnée tous les 10 m et rendue en 3D. Chiffre clé affiché en diodes, échantillonnées sur la police par rastérisation. Assistant qui interroge les fonctions de calcul : aucun chiffre n'est généré par le modèle de langage. Sans modèle, un analyseur maison comprend le jargon et les surnoms, et répond aussi sur le règlement année par année depuis 1950, l'histoire des écuries et les grandes affaires ; une ville sans circuit est ramenée au circuit le plus proche par distance géodésique, et les fautes de frappe sont corrigées par distance d'édition. |
 
 ## Ce que disent les données
 
