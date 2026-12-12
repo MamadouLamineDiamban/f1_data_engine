@@ -1446,19 +1446,23 @@ b,strong{font-weight:600}
 .mpod b{font:600 17px/18px var(--fd,var(--f));font-variant-numeric:tabular-nums;color:var(--ink)}
 .mpod small{font:400 11.5px/1.2 var(--f);color:var(--mut);white-space:nowrap}
 .mpod em{font-style:normal;font-weight:700;color:var(--c);margin-right:5px}
-.mrow{right:24px;bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-left:24px}
-.mrow button{flex:none;display:grid;gap:2px;justify-items:start;color:var(--mut);text-align:left;white-space:nowrap;padding:0;background:none}
-.mrow b{font:300 21px/1 var(--fd,var(--f));font-variant-numeric:tabular-nums;color:var(--ink);transition:opacity .3s .34s,color .25s}
-.mrow small{font:400 11.5px/1.2 var(--f);transition:color .25s}
-.mrow .mk{display:block;width:13px;height:0;margin-top:3px;border-bottom:2px dotted var(--c);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.mrow{right:24px;bottom:18px;display:flex;align-items:center;justify-content:flex-start;gap:6px;margin-left:24px}
+.mrow button{flex:none;display:grid;gap:1px;justify-items:start;padding:5px 11px 5px;border-radius:14px;color:var(--mut);text-align:left;white-space:nowrap;cursor:pointer;background:color-mix(in srgb,var(--ink) 5%,transparent);transition:background .25s,box-shadow .25s,transform .2s}
+.mrow b{font:400 19px/1 var(--fd,var(--f));font-variant-numeric:tabular-nums;color:var(--ink);transition:opacity .3s .34s,color .25s}
+.mrow small{font:400 11px/1.2 var(--f);transition:color .25s}
+.mrow .mk{display:block;width:12px;height:0;margin-top:3px;border-bottom:2px dotted var(--c);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.mrow button:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
 .mrow button:hover small{color:var(--ink)}.mrow button:hover b{color:var(--c)}
-.mrow button[aria-pressed=true] b{opacity:.14;transition-delay:0s}
-.mrow button[aria-pressed=true] small{color:var(--c)}
+.mrow button:active{transform:scale(.96)}
+.mrow button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.mrow button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);cursor:default}
+.mrow button[aria-pressed=true] b{color:var(--c);opacity:.55;transition-delay:0s}
+.mrow button[aria-pressed=true] small{color:var(--ink);font-weight:600}
 .mrow button[aria-pressed=true] .mk{width:100%}
 .mbar.two{height:102px}.mbar.two .mrow{top:72px}
 .mbar.sm .mlab{margin-top:0}
 @media(max-width:760px){.mbar{padding:14px 16px}.mbar canvas{left:16px;top:14px;width:calc(100% - 32px);height:calc(100% - 28px)}.mbar>div{top:14px}.mlab,.mpod,.mrow{margin-left:16px}
- .mbar.sm{height:84px}.mbar.sm .mrow{top:50px;bottom:8px;right:16px;justify-content:flex-start;gap:20px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}}
+ .mbar.sm{height:84px}.mbar.sm .mrow{top:48px;bottom:4px;right:16px;justify-content:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}}
 /* carte d'un côté, informations de l'autre : grille globe | colonne (continents puis circuit), commandes en haut du globe */
 @media(min-width:761px){
 .glb{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;height:620px}
@@ -1473,6 +1477,15 @@ b,strong{font-weight:600}
 .glb .mpc button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
 .glb .mpc .ic{width:17px;height:17px}
 }
+/* en-tête des fiches pilote et écurie : texte à gauche, chiffres clés à droite pour occuper la largeur */
+@media(min-width:1000px){
+ #ph>div:first-child,#eh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,80px);align-items:start}
+ #ph>div:first-child>*,#eh>*{grid-column:1}
+ #ph>div:first-child>.figs,#eh>.figs{grid-column:2;grid-row:1/span 5;align-self:center;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px;margin:0;padding:22px 26px;border-radius:22px;background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
+}
+/* bande des chiffres parlants : même respiration que les autres sections, colonnes alignées en haut */
+.deck>.talk{margin-top:clamp(40px,5vw,72px)!important}
+.tkt{align-items:flex-start}
 </style>
 </head>
 <body>
@@ -2230,7 +2243,7 @@ function dotBoard(cv, o) {
 }
 /* une ligne si la rangée tient à droite du chiffre, deux sinon ; le podium des pilotes prend la place libre */
 function mbLayout() {
-  const el = $('mbar'), row = el.querySelector('.mrow'), W = el.querySelector('canvas').clientWidth, bs = [...row.children], rw = bs.reduce((a, b) => a + b.offsetWidth, 0) + (bs.length - 1) * 14;
+  const el = $('mbar'), row = el.querySelector('.mrow'), W = el.querySelector('canvas').clientWidth, bs = [...row.children], rw = bs.reduce((a, b) => a + b.offsetWidth, 0) + (bs.length - 1) * 6;
   const sm = W < 560, two = W < 428 + rw, pod = !sm && (two ? W - 428 >= 270 : W - 428 - rw - 60 >= 330); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
   row.style.left = (two ? 0 : pod ? 768 : 428) + 'px'; MB.pod = pod; MB.two = two; mbPodAt();
 }
