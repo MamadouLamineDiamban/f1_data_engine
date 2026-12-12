@@ -1373,9 +1373,9 @@ b,strong{font-weight:600}
 .top{position:relative;z-index:5;display:flex;align-items:stretch;gap:12px 32px;margin:0;padding:0;min-height:68px;background:none;border-radius:0;box-shadow:inset 0 -1px 0 var(--hair)}
 .top .logo{align-self:center}
 #nav{position:relative;align-self:stretch;display:flex;align-items:stretch;gap:0;margin-left:auto;counter-reset:sec;overflow:visible}
-#nav .tab{position:relative;display:flex;align-items:center;gap:10px;padding:0 22px;font:500 14.5px/1 var(--f);letter-spacing:0;text-transform:none;color:var(--mut);background:none;border-radius:0;box-shadow:inset 1px 0 0 color-mix(in srgb,var(--ink) 9%,transparent);transition:color .25s}
+#nav .tab{position:relative;display:flex;align-items:center;gap:10px;padding:0 22px;font:500 14.5px/1 var(--f);letter-spacing:0;text-transform:none;color:var(--mut);background:none;border-radius:0;box-shadow:none;transition:color .25s}
 #nav .tab:first-of-type{box-shadow:none}
-#nav .tab::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);font:500 11px/1 var(--f);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--mut) 70%,transparent);transition:color .25s}
+#nav .tab::before{counter-increment:sec;content:'S' counter(sec);font:500 11px/1 var(--f);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--mut) 70%,transparent);transition:color .25s}
 #nav .tab:hover{color:var(--ink)}
 #nav .tab[aria-current]{color:var(--ink);font-weight:600;background:none}
 #nav .tab[aria-current]::before{color:var(--acc)}
@@ -1400,13 +1400,51 @@ b,strong{font-weight:600}
 .ins h2{font-size:24px}
 @media(max-width:760px){.t{font-size:calc(clamp(26px,7vw,34px)*var(--ts,1))}}
 .sec h2{font-size:clamp(22px,2vw,30px)}
+/* menu en secteurs : chaque entrée est un secteur de mini-secteurs, celui de la page ouverte s'allume, la voiture le parcourt */
+#nav .tab::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:3px;background:color-mix(in srgb,var(--ink) 14%,transparent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='3'%3E%3Crect width='9' height='3' rx='1'/%3E%3C/svg%3E") 0 0/12px 3px space no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='3'%3E%3Crect width='9' height='3' rx='1'/%3E%3C/svg%3E") 0 0/12px 3px space no-repeat}
+#nav .tab.off::before{content:'Pit';counter-increment:none}
+#nav .tab.off::after{display:none}
+.top{box-shadow:none}
+.ng{height:3px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='3'%3E%3Crect width='9' height='3' rx='1'/%3E%3C/svg%3E") 0 0/12px 3px space no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='3'%3E%3Crect width='9' height='3' rx='1'/%3E%3C/svg%3E") 0 0/12px 3px space no-repeat;overflow:visible}
+.ng::after{display:none}
+.ngc{position:absolute;bottom:-4px;width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--bg);pointer-events:none;opacity:0;transition:left .55s var(--spring,cubic-bezier(.2,.8,.2,1)),opacity .3s}
+@media(max-width:760px){.ngc{display:none}}
+/* logo : un monogramme (le J dessiné comme un virage, la voiture en sortie) et le nom en capitales larges */
+.logo{gap:11px;color:var(--ink)}
+.logo .mark{width:30px;height:30px;flex:none;overflow:visible}
+.logo .mark rect{fill:var(--acc)}
+.logo .mark path{fill:none;stroke:var(--bg);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.logo .mark circle{fill:var(--bg);transition:transform .6s var(--spring,cubic-bezier(.2,.8,.2,1));transform-origin:10.5px 18.7px}
+.logo:hover .mark circle{transform:scale(1.25)}
+.logo .lights{display:none}
+.logo .wm{font:700 16px/1 var(--fd,var(--f));font-stretch:125%;letter-spacing:.06em;text-transform:uppercase}
+.logo em{padding:0;margin-left:-3px;background:none;color:var(--acc);font:700 16px/1 var(--fd,var(--f));font-stretch:125%;letter-spacing:.02em;font-style:normal;border-radius:0}
+.glb.noh .glh{display:block}
+/* bande de télémétrie : chaque chiffre porte sa courbe saison par saison ; la mesure active s'allume */
+.mgs{gap:6px}
+.mq{position:relative;min-width:128px;padding:10px 14px 8px;border-radius:14px;gap:4px;background:none;transition:background .25s,color .25s}
+.mq b{font-size:23px;font-weight:600}
+.mq small{font-size:11.5px}
+.msp{display:block;width:100%;height:24px;margin-top:4px;overflow:visible}
+.msp .ml{fill:none;stroke:var(--mut);stroke-width:1.3;vector-effect:non-scaling-stroke;opacity:.55;transition:stroke .25s,opacity .25s}
+.msp .ma{fill:var(--mut);opacity:.08;transition:fill .25s,opacity .25s}
+.msp circle{fill:var(--mut);opacity:0;transition:opacity .25s}
+.mq:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.mq:hover .msp .ml{opacity:.9}
+.mq[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--ink)}
+.mq[aria-pressed=true] b{color:var(--acc)}
+.mq[aria-pressed=true] small{color:var(--ink);opacity:1}
+.mq[aria-pressed=true] .msp .ml{stroke:var(--acc);stroke-width:1.8;opacity:1}
+.mq[aria-pressed=true] .msp .ma{fill:var(--acc);opacity:.22}
+.mq[aria-pressed=true] .msp circle{fill:var(--acc);opacity:1}
+@media(max-width:760px){.mq{min-width:104px;padding:8px 10px 6px}.mq b{font-size:19px}}
 </style>
 </head>
 <body>
 <div class="prog" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="#mur"><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Jambar<em>F1</em></a>
+    <a class="logo" href="#mur" aria-label="Jambar F1, accueil"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M10.5 9.5h11v9.2a5.5 5.5 0 0 1-11 0"/><circle cx="10.5" cy="18.7" r="2.3"/></svg><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="wm">Jambar</span><em>F1</em></a>
     <nav id="nav" aria-label="Vues"><i class="ng" id="ng" aria-hidden="true"></i>
       <a class="tab" href="#mur">Vue d'ensemble</a>
       <a class="tab" href="#pilote" data-grp="1">Fiches</a>
@@ -2091,8 +2129,16 @@ const MTOP = ['wins', 'podiums', 'poles', 'points', 'starts', 'fl', 'dnf']; let 
 function drawMeas(light) {
   if (!MTOP.includes(MES)) MXT = MES;
   const ks = MXT ? [...MTOP, MXT] : MTOP, mg = $('mg');
-  if (mg.dataset.ks !== ks.join()) { mg.dataset.ks = ks.join(); mg.innerHTML = ks.map(k => `<button class="mq" data-m="${k}"><b></b><small>${MEAS[k].l}</small></button>`).join(''); }
-  for (const b of mg.children) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); count(b.firstChild, value(agg('all', k), M, 0, r, 1) ?? 0, x => fmtV(M, x, r), light ? 220 : 1400); } }
+  if (mg.dataset.ks !== ks.join()) { mg.dataset.ks = ks.join(); mg.innerHTML = ks.map(k => `<button class="mq" data-m="${k}"><b></b><small>${MEAS[k].l}</small><svg class="msp" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path class="ma"/><path class="ml"/><circle r="2"/></svg></button>`).join(''); }
+  for (const b of mg.children) { const k = b.dataset.m, M = MEAS[k], r = isRate(M); b.setAttribute('aria-pressed', k === MES); count(b.firstChild, value(agg('all', k), M, 0, r, 1) ?? 0, x => fmtV(M, x, r), light ? 220 : 1400); spark(b, k, M, r); } }
+/* courbe saison par saison sous chaque chiffre (sélection en cours), pic marqué */
+function spark(b, k, M, r) {
+  const sv = b.querySelector('.msp'); if (!sv) return; if (r || M.avg || M.dist || M.signed) { sv.style.visibility = 'hidden'; return; } sv.style.visibility = '';
+  const a = agg('y', k), ys = DIM.y.dom, v = ys.map(y => a.nu[y] || 0), hi = Math.max(1e-9, ...v), n = ys.length - 1; let im = 0; v.forEach((x, i) => { if (x > v[im]) im = i; });
+  /* la courbe commence à la première saison renseignée (meilleurs tours : données depuis 2004) */
+  const i0 = Math.max(0, v.findIndex(x => x > 0)), pt = i => [(i / n * 100).toFixed(2), (22 - v[i] / hi * 19).toFixed(2)], line = v.slice(i0).map((x, j) => (j ? 'L' : 'M') + pt(i0 + j).join(' ')).join('');
+  sv.querySelector('.ml').setAttribute('d', line); sv.querySelector('.ma').setAttribute('d', line + `L100 24L${pt(i0)[0]} 24Z`);
+  const c = sv.querySelector('circle'), [cx, cy] = pt(im); c.setAttribute('cx', cx); c.setAttribute('cy', cy); b.title = `Pic : ${fmtV(M, v[im], false)} en ${ys[im]}`; }
 /* selon la place de départ : le chiffre posé sur chaque colonne, et un titre qui dit l'essentiel */
 function startSay(p) {
   const mk = p.m || MES, M = MEAS[mk], box = p.b.querySelector('.ord'); if (!box) return; const lb = box.querySelector('.lbs');
@@ -2695,7 +2741,7 @@ const Globe = (() => {
     const sig = [key, it?.v, rank, n, sel, !!t, g.M?.l, g.rated].join('|'); if (sig === h.sig) return; h.sig = sig;
     tx.innerHTML = `<p class="k"><span>${sel ? 'Circuit choisi' : rank === 1 ? 'En tête' : rank ? `${ordn(rank)} sur ${n}` : 'Hors sélection'}</span>${sel ? `<button data-gb="clr" data-k="${key}">Retirer le filtre</button>` : ''}</p><h4>${flag(c.country)}${esc(c.city || c.name)}</h4><p class="gls">${esc(c.name)}, ${esc(PAYS[c.country] || c.country)}</p>`
       + `<p class="glv"><b>${it && it.v ? fmtV(g.M, it.v, g.rated) : '0'}</b><span>${esc(it && it.v === 1 && !g.rated ? unit(g.M, false).replace(/s\b/g, '') : unit(g.M, g.rated))}${sel && rank ? `, ${ordn(rank)} sur ${n}` : ''}</span></p>`
-      + '<ul>' + (row ? `<li>${row.races} Grands Prix, de ${row.first_season} à ${row.last_season}</li>${top ? `<li>Roi du circuit : ${esc(top.name)}, ${row.top_driver_wins} victoires</li>` : ''}` : '') + (r ? `<li>Tour mesuré en ${r.year} : ${esc(r.name)}, ${lap}</li>` : '') + '</ul>'
+      + '<ul>' + (row ? `<li>${row.races} Grands Prix, de ${row.first_season} à ${row.last_season}</li>${top ? `<li>Roi du circuit : ${esc(top.name)}, ${row.top_driver_wins} victoires</li>` : ''}` : '') + (r ? `<li>Tour mesuré en ${r.year} : ${esc(r.name)}, ${lap}</li>` : '') + (h.b ? '' : '<li>Tracé non publié pour ce circuit : sa position, et les circuits voisins en points</li>') + '</ul>'
       + `<p class="gla"><a href="#circuit-${slug(c.id)}">Ouvrir la fiche</a><button data-gb="det" data-k="${key}">Tous les chiffres</button></p>`;
     g.hd = true;
   }
@@ -2707,6 +2753,7 @@ const Globe = (() => {
     const nameOf = k => lay === 'c' ? CI[k].city || CI[k].name : capF(D.lab(k)), items = [];
     rows.forEach(r => { const xy = layXY(lay, r.key); if (xy) items.push({k: r.key, v: r.v, n: nameOf(r.key), b: vec(xy[0], xy[1]), lon: xy[0], lat: xy[1], col: lay === 'c' ? null : D.col(r.key)}); });
     if (lay === 'c') CI.forEach(c => { if (!val.has(c.i) && c.lat != null && c.lon != null) items.push({k: c.i, v: 0, n: nameOf(c.i), b: vec(c.lon, c.lat), lon: c.lon, lat: c.lat}); });
+    if (!g.cur) { const last = Math.max(...R.map(r => r.season)); g.now = last; g.cur = new Set(R.filter(r => r.season === last).map(r => r.ci)); }
     Object.assign(g, {lay, M, rated, items, mx: Math.max(1e-9, ...rows.map(r => Math.abs(r.v))), top: items[0]?.v ? items[0].k : null, selSet: sel});
     /* le calendrier d'une saison, de manche en manche, quand la page est filtrée sur une seule saison */
     const ry = FIL.y.size === 1 ? [...FIL.y][0] : p.route || 0, legs = ry ? R.filter(r => r.season === ry).map(r => CI[r.ci]).filter(c => c.lat != null) : [];
@@ -2724,7 +2771,7 @@ const Globe = (() => {
     g.h.sig = null; feature(p); g.dirty = true; kick(p);
     const [, noun] = MLAY[lay];
     p.say = rows[0] ? `${B(nameOf(rows[0].key))} en tête sur le globe : ${fmtV(M, rows[0].v, rated)} ${unit(M, rated)}${lay === 'c' && rt ? `, et ${pct(reg[best] / rt, 0)} du total en ${esc(REGS[best][0])}` : rows[1] ? `, devant ${esc(nameOf(rows[1].key))}` : ''}` : 'Rien dans cette sélection';
-    p.ft.innerHTML = `<span>Chaque trait est planté à l'endroit ${lay === 'c' ? 'du circuit' : 'du pays'} et sa hauteur suit la mesure : ${rows.length} ${noun} dans la sélection. ${ry ? `L'arc relie les ${legs.length} manches de ${ry} dans l'ordre du calendrier. ` : ''}Le globe se fait tourner à la souris ou au doigt ; un double-clic approche.${lay === 'c' ? ' La maquette reprend le tracé du circuit en vedette ; quand un tour a été mesuré sur la voiture, elle montre aussi le relief, et sa couleur va du plus lent (sombre) au plus rapide (clair).' : ''}</span>`;
+    p.ft.innerHTML = `<span>Chaque trait est planté à l'endroit ${lay === 'c' ? 'du circuit' : 'du pays'} et sa hauteur suit la mesure : ${rows.length} ${noun} dans la sélection. ${lay === 'c' ? `Tête pleine : au calendrier ${g.now} ; tête creuse : circuit qui n'y est plus. ` : ''}${ry ? `L'arc relie les ${legs.length} manches de ${ry} dans l'ordre du calendrier. ` : ''}Le globe se fait tourner à la souris ou au doigt ; un double-clic approche.${lay === 'c' ? ' La maquette reprend le tracé du circuit en vedette ; quand un tour a été mesuré sur la voiture, elle montre aussi le relief, et sa couleur va du plus lent (sombre) au plus rapide (clair).' : ''}</span>`;
   }
 
   function kick(p) { const g = p.gl; if (!g || g.raf) return; g.raf = requestAnimationFrame(now => frame(p, now)); }
@@ -2795,7 +2842,8 @@ const Globe = (() => {
       const isSel = any && g.selSet.has(it.k), hot = it.k === feat || it.k === g.hover, col = isSel || hot ? C.ink : it.col || (it.k === g.top ? C.gold : C.acc);
       if (!it.v) { c.fillStyle = C.mut; c.globalAlpha = hot ? 1 : 0.55; c.beginPath(); c.arc(bx, by, hot ? 3 : 1.7, 0, TAU); c.fill(); c.globalAlpha = 1; continue; }
       c.globalAlpha = any && !isSel && !hot ? 0.35 : 1; c.strokeStyle = col; c.lineWidth = hot || isSel ? 3 : 2.2; c.beginPath(); c.moveTo(bx, by); c.lineTo(sx, sy); c.stroke();
-      c.fillStyle = col; c.beginPath(); c.arc(sx, sy, hot || isSel ? 4.5 : 3, 0, TAU); c.fill();
+      if (g.lay === 'c' && !g.cur.has(it.k) && !hot && !isSel) { c.fillStyle = C.bg; c.lineWidth = 1.6; c.beginPath(); c.arc(sx, sy, 3.2, 0, TAU); c.fill(); c.stroke(); }
+      else { c.fillStyle = col; c.beginPath(); c.arc(sx, sy, hot || isSel ? 4.5 : 3, 0, TAU); c.fill(); }
       if (it.z > 0) { c.globalAlpha *= 0.55; c.beginPath(); c.arc(bx, by, 1.6, 0, TAU); c.fill(); } c.globalAlpha = 1; }
     /* le circuit en vedette est cerclé */
     { const it = g.items.find(q => q.k === feat); if (it?.on && it.z > 0) { c.strokeStyle = C.ink; c.lineWidth = 1.2; c.globalAlpha = 0.85; c.beginPath(); c.arc(cx + R * it.px, cy - R * it.py, 7, 0, TAU); c.stroke(); c.globalAlpha = 1; } }
@@ -2810,7 +2858,7 @@ const Globe = (() => {
 
   /* la maquette du circuit en vedette : elle tourne lentement, la voiture y refait son tour au vrai rythme */
   function holo(p, now) {
-    const g = p.gl, h = g.h, c = g.hx, w = g.hw, hh = g.hh, C = cols(g.root), T = window.__t3; c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.clearRect(0, 0, w, hh); const m = h.b; if (!m) return;
+    const g = p.gl, h = g.h, c = g.hx, w = g.hw, hh = g.hh, C = cols(g.root), T = window.__t3; c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.clearRect(0, 0, w, hh); const m = h.b; if (!m) { if (h.key != null) locator(g, c, w, hh, C, h.key); return; }
     const e = moving() && h.a ? ease(Math.min(1, (now - h.t0) / 600)) : 1, A = e < 1 ? h.a : null, sE = 0.62, cE = Math.sqrt(1 - sE * sE), cy0 = Math.cos(h.yaw), sy0 = Math.sin(h.yaw), zr = m.zr * e + (A ? A.zr * (1 - e) : 0);
     const rm = m.rm * e + (A ? A.rm * (1 - e) : 0), s = Math.min((w - 36) / (2 * rm), (hh - 30) / (2 * rm * sE + zr * cE)), ox = w / 2, oy = hh / 2 + zr * cE * s / 2;
     const P = [], G = []; for (let i = 0; i < NM; i++) { let x = m.p[i * 3], y = m.p[i * 3 + 1], z = m.p[i * 3 + 2]; if (A) { x = A.p[i * 3] + (x - A.p[i * 3]) * e; y = A.p[i * 3 + 1] + (y - A.p[i * 3 + 1]) * e; z = A.p[i * 3 + 2] + (z - A.p[i * 3 + 2]) * e; }
@@ -2826,6 +2874,21 @@ const Globe = (() => {
       const pr = (x, y, z) => { const X = x * cy0 - y * sy0, Y = x * sy0 + y * cy0; return [ox + X * s, oy + (Y * sE - z * cE) * s, 1000 - Y * cE - z * sE]; };
       const er = [0, 1000 * cE, 1000 * sE], eye = [o[0] + er[1] * sy0, o[1] + er[1] * cy0, o[2] + er[2]];
       T.car(c, pr, o, [fx / fl, fy / fl, fz / fl], 30 / (5.6 * s), eye, T.pal(t), C.ink); }
+  }
+  /* sans tracé publié : la région du circuit en carte locale (projection orthographique centrée), les circuits voisins en repère */
+  function locator(g, c, w, hh, C, key) {
+    const ci = CI[key]; if (ci.lat == null) return; const a = ci.lon * RAD, b = ci.lat * RAD, ctr = vec(ci.lon, ci.lat), E = [Math.cos(a), 0, -Math.sin(a)], N = [-Math.sin(b) * Math.sin(a), Math.cos(b), -Math.sin(b) * Math.cos(a)];
+    const span = Math.sin(7 * RAD), S = Math.min(w, hh) / 2 / span, ox = w / 2, oy = hh / 2, far = Math.cos(28 * RAD);
+    const pr = (x, y, z) => { const px = x * E[0] + y * E[1] + z * E[2], py = x * N[0] + y * N[1] + z * N[2], d = x * ctr[0] + y * ctr[1] + z * ctr[2];
+      if (d >= far) return [ox + px * S, oy - py * S]; const l = Math.hypot(px, py) || 1, R2 = 4 * Math.max(w, hh); return [ox + px / l * R2, oy - py / l * R2]; };
+    c.save(); c.beginPath(); c.rect(0, 0, w, hh); c.clip(); c.lineJoin = 'round';
+    c.beginPath(); for (const ring of LAND) { const n = ring.length / 4; let on = false;
+      for (let i = 0; i < n; i++) { const q = pr(ring[i * 4], ring[i * 4 + 1], ring[i * 4 + 2]); on ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); on = true; } c.closePath(); }
+    c.globalAlpha = 1; c.fillStyle = C.land; c.fill('evenodd'); c.strokeStyle = C.ink; c.globalAlpha = 0.28; c.lineWidth = 1; c.stroke();
+    for (const o of CI) { if (o.i === key || o.lat == null) continue; const v = vec(o.lon, o.lat); if (v[0] * ctr[0] + v[1] * ctr[1] + v[2] * ctr[2] < Math.cos(9 * RAD)) continue;
+      const q = pr(v[0], v[1], v[2]); c.globalAlpha = 0.55; c.fillStyle = C.ink; c.beginPath(); c.arc(q[0], q[1], 2.4, 0, TAU); c.fill(); }
+    c.globalAlpha = 0.25; c.fillStyle = C.acc; c.beginPath(); c.arc(ox, oy, 11, 0, TAU); c.fill(); c.globalAlpha = 1; c.beginPath(); c.arc(ox, oy, 4.5, 0, TAU); c.fill(); c.strokeStyle = C.bg; c.lineWidth = 1.6; c.stroke();
+    c.restore();
   }
   return {draw, zone, flyTo};
 })();
@@ -3997,9 +4060,11 @@ function paint(v) {
 /* le repère des onglets glisse d'une entrée à l'autre au lieu de sauter */
 function glide(jump) {
   for (const [nav, g] of [[$('nav'), $('ng')], [$('fnav'), $('fg')]]) { const c = nav.querySelector('[aria-current]');
-    if (!c || nav.hidden) { g.style.opacity = 0; g.dataset.at = ''; continue; }
+    if (!c || nav.hidden) { g.style.opacity = 0; g.dataset.at = ''; const car = nav.querySelector('.ngc'); if (car) car.style.opacity = 0; continue; }
     const fresh = jump || !g.dataset.at; if (fresh) g.style.transition = 'none';
-    g.style.width = c.offsetWidth + 'px'; g.style.transform = `translateX(${c.offsetLeft}px)`; g.style.opacity = 1; g.dataset.at = '1';
+    const inset = g.id === 'ng' && innerWidth > 760 ? 14 : 0; g.style.width = c.offsetWidth - 2 * inset + 'px'; g.style.transform = `translateX(${c.offsetLeft + inset}px)`; g.style.opacity = 1; g.dataset.at = '1';
+    if (g.id === 'ng') { let car = nav.querySelector('.ngc'); if (!car) { car = document.createElement('i'); car.className = 'ngc'; car.setAttribute('aria-hidden', 'true'); nav.append(car); }
+      if (fresh) car.style.transition = 'none'; car.style.left = c.offsetLeft + c.offsetWidth - inset - 5 + 'px'; car.style.opacity = 1; if (fresh) { void car.offsetWidth; car.style.transition = ''; } }
     if (fresh) { void g.offsetWidth; g.style.transition = ''; } }
 }
 /* entrée d'une fiche : le titre monte derrière sa ligne, les chiffres se posent l'un après l'autre */
