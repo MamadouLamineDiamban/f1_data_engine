@@ -1,7 +1,7 @@
 # Raccourcis pour la pipeline. Tout passe par python -m src.pipeline.
 PYTHON ?= python
 
-.PHONY: install install-dev test lint pipeline offline rebuild clean dashboard dashboard-race stats verify geo
+.PHONY: install install-dev test lint pipeline offline rebuild clean dashboard dashboard-race stats verify geo flags
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -46,6 +46,10 @@ stats:
 # Fonds de carte de web/stats.html (terres du globe, tracés des circuits) -> web/data/geo.js. Demande le réseau.
 geo:
 	$(PYTHON) -m src.stats.export_geo
+
+# Drapeaux des nationalités et des pays de web/stats.html -> web/data/flags.js. Demande le réseau.
+flags:
+	$(PYTHON) -m src.stats.export_flags
 
 # Recoupe les statistiques calculees avec les chiffres officiels de reference (records, titres...)
 verify:

@@ -1130,6 +1130,11 @@ a.hb:hover span{color:var(--yel)}
 .search::placeholder{color:var(--mut);opacity:.85}
 .pkf .search{width:100%}
 .pkf:not(.sel) .search{padding-left:40px}
+/* drapeaux */
+.fl{display:inline-block;width:18px;height:12px;margin-right:8px;border-radius:2px;vertical-align:-1px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent)}
+.k .fl{width:16.5px;height:11px;vertical-align:-1.5px}
+.rw .nm .fl{width:16.5px;height:11px;margin-right:7px}
+.rec .who small .fl{width:15px;height:10px;margin-right:6px;vertical-align:-.5px}
 /* r26 mouvement : petits gestes courts, jamais plus d'une seconde, coupés par le réglage « Animations » */
 nav,.fnav{position:relative}
 .ng{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);opacity:0;pointer-events:none;transition:transform .6s var(--spring),width .45s cubic-bezier(.16,1,.3,1),opacity .25s}
@@ -1318,6 +1323,7 @@ nav,.fnav{position:relative}
 <script src="data/stats.js"></script>
 <script src="data/f1db.js"></script>
 <script src="data/geo.js"></script>
+<script src="data/flags.js"></script>
 <script>
 {
 const S = window.STATS, DB = window.F1DB, $ = id => document.getElementById(id);
@@ -1371,6 +1377,9 @@ const NAT = {British: 'Royaume-Uni', German: 'Allemagne', Dutch: 'Pays-Bas', Fre
   Irish: 'Irlande', Portuguese: 'Portugal', Hungarian: 'Hongrie', Indian: 'Inde', Malaysian: 'Malaisie', Indonesian: 'Indonésie', Czech: 'Tchéquie', Chilean: 'Chili',
   Uruguayan: 'Uruguay', Rhodesian: 'Rhodésie', 'East German': 'Allemagne de l\'Est', Liechtensteiner: 'Liechtenstein'};
 const fr = n => NAT[n] || n || '';
+/* drapeaux : un petit dessin devant une nationalité ou un pays ; rien si le pays n'a pas de drapeau fiable (États disparus) */
+const FL = window.FLAGS || {codes: {}, svg: {}}, flagSrc = {};
+const flag = n => { const c = FL.codes[n]; if (!c || !FL.svg[c]) return ''; flagSrc[c] ||= 'data:image/svg+xml,' + encodeURIComponent(FL.svg[c]); return `<img class="fl" src="${flagSrc[c]}" alt="" width="18" height="12">`; };
 const PAYS = {UK: 'Royaume-Uni', USA: 'États-Unis', Germany: 'Allemagne', Italy: 'Italie', Spain: 'Espagne', Belgium: 'Belgique', Netherlands: 'Pays-Bas', Brazil: 'Brésil',
   Japan: 'Japon', Austria: 'Autriche', Hungary: 'Hongrie', Mexico: 'Mexique', 'South Africa': 'Afrique du Sud', Sweden: 'Suède', Switzerland: 'Suisse', Morocco: 'Maroc',
   Argentina: 'Argentine', Australia: 'Australie', Bahrain: 'Bahreïn', Azerbaijan: 'Azerbaïdjan', India: 'Inde', Turkey: 'Turquie', 'Saudi Arabia': 'Arabie saoudite',
@@ -1440,11 +1449,11 @@ const MOIS = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juille
 const OUT = ['classé', 'casse mécanique', 'accident', 'autre abandon', 'disqualifié', 'non partant'], OCOL = ['var(--grn)', 'var(--amb)', 'var(--red)', 'var(--mut)', 'var(--pur)', 'var(--blu)'];
 const DIM = {
   y: {l: 'Saisons', key: eY, size: Y1 + 1, lab: v => String(v), col: v => tcol(champTeam[v]), dom: yrs, open: v => go('saison-' + v), type: 'ord'},
-  d: {l: 'Pilotes', key: E.d, size: DR.length, lab: i => DR[i].name, col: i => tcol(TE[dTeam[i]]?.id), open: i => go('pilote-' + slug(DR[i].id)), type: 'rank'},
+  d: {l: 'Pilotes', key: E.d, size: DR.length, lab: i => DR[i].name, fl: i => DR[i].nat, col: i => tcol(TE[dTeam[i]]?.id), open: i => go('pilote-' + slug(DR[i].id)), type: 'rank'},
   t: {l: 'Écuries', key: E.t, size: TE.length, lab: i => TE[i].name, col: i => tcol(TE[i].id), open: i => go('equipe-' + slug(TE[i].id)), type: 'rank'},
-  n: {l: 'Nations des pilotes', key: eN, size: NATS.length, lab: i => fr(NATS[i]) || 'Nation inconnue', col: i => hue(NATS[i]), type: 'rank'},
-  c: {l: 'Circuits', key: eC, size: CI.length, lab: i => CI[i].name, open: i => go('circuit-' + slug(CI[i].id)), type: 'rank'},
-  p: {l: 'Pays hôtes', key: eP, size: CTRY.length, lab: i => PAYS[CTRY[i]] || CTRY[i], col: i => hue(CTRY[i]), type: 'rank'},
+  n: {l: 'Nations des pilotes', key: eN, size: NATS.length, lab: i => fr(NATS[i]) || 'Nation inconnue', fl: i => NATS[i], col: i => hue(NATS[i]), type: 'rank'},
+  c: {l: 'Circuits', key: eC, size: CI.length, lab: i => CI[i].name, fl: i => CI[i].country, open: i => go('circuit-' + slug(CI[i].id)), type: 'rank'},
+  p: {l: 'Pays hôtes', key: eP, size: CTRY.length, lab: i => PAYS[CTRY[i]] || CTRY[i], fl: i => CTRY[i], col: i => hue(CTRY[i]), type: 'rank'},
   g: {l: 'Grille de départ', key: eG, size: 64, lab: v => v ? `parti ${ordn(v)}` : 'parti des stands', dom: [...range(1, 26), 0], type: 'grid', ax: k => k === 0 ? 'Stands' : k === 1 ? '1er' : k <= 10 || k % 2 === 0 ? k + 'e' : ''},
   f: {l: 'Place à l\'arrivée', key: eF, size: 64, lab: v => v ? `arrivé ${ordn(v)}` : 'non classé', dom: [...range(1, 24), 0], type: 'ord'},
   a: {l: 'Âge des pilotes', key: eA, size: 100, lab: v => v ? `à ${v} ans` : 'âge inconnu', dom: range(aMin, aMax), type: 'ord'},
@@ -1679,7 +1688,7 @@ function drawRank(p) {
     let el = st.rows.get(r.key);
     if (!el) { el = document.createElement('div'); el.className = 'rw'; el.dataset.k = r.key; el.style.transform = `translateY(${(i + 1.5) * H}px)`; el.style.opacity = 0;
       el.innerHTML = `<span class="ps"></span><span class="nm"><i></i><span></span></span><span class="act"><svg class="spk" viewBox="0 0 ${NY} 16" preserveAspectRatio="none" aria-hidden="true"><path/></svg>${D.open ? `<button class="ib" data-a="open" title="Ouvrir la fiche" aria-label="Ouvrir la fiche">${ICO.go}</button>` : ''}<button class="ib" data-a="burst" title="Éclater dans un nouveau graphique" aria-label="Éclater dans un nouveau graphique">${ICO.burst}</button></span><span class="vl"></span><span class="gp"></span><div class="ln"></div>`;
-      el.querySelector('.nm span').textContent = D.lab(r.key).replace(/^./, c => c.toUpperCase()); box.appendChild(el); st.rows.set(r.key, el); }
+      el.querySelector('.nm span').textContent = D.lab(r.key).replace(/^./, c => c.toUpperCase()); if (D.fl) el.querySelector('.nm span').insertAdjacentHTML('beforebegin', flag(D.fl(r.key))); box.appendChild(el); st.rows.set(r.key, el); }
     const ci = CMP && CMP.dim === dim ? CMP.keys.indexOf(r.key) : -1;
     el.className = 'rw' + (i === 0 && nS === 1 && !sel.size ? ' lead' : '') + (sel.has(r.key) ? ' sel' : sel.size ? ' dim' : '');
     el.style.height = H + 'px';
@@ -2118,9 +2127,9 @@ function insDraw() {
 }
 function blurb(q) {
   const k = q.key, tt = (n, w) => n ? `, ${n} titre${n > 1 ? 's' : ''}${w}` : '';
-  if (q.dim === 'd') { const s = dStat[DR[k].id]; return s ? `${esc(fr(s.nationality))}, ${s.first_season} à ${s.last_season}${tt(s.titles, '')}. ` : ''; }
-  if (q.dim === 't') { const s = cStat[TE[k].id]; return s ? `${esc(fr(s.nationality))}, ${s.first_season} à ${s.last_season}${tt(s.titles, ' constructeurs')}. ` : ''; }
-  if (q.dim === 'c') return `${esc(CI[k].city)}, ${esc(PAYS[CI[k].country] || CI[k].country)}. `;
+  if (q.dim === 'd') { const s = dStat[DR[k].id]; return s ? `${flag(s.nationality)}${esc(fr(s.nationality))}, ${s.first_season} à ${s.last_season}${tt(s.titles, '')}. ` : ''; }
+  if (q.dim === 't') { const s = cStat[TE[k].id]; return s ? `${flag(s.nationality)}${esc(fr(s.nationality))}, ${s.first_season} à ${s.last_season}${tt(s.titles, ' constructeurs')}. ` : ''; }
+  if (q.dim === 'c') return `${flag(CI[k].country)}${esc(CI[k].city)}, ${esc(PAYS[CI[k].country] || CI[k].country)}. `;
   if (q.dim === 'y') { const s = seasonOf[k]; return s?.champion && dIdx[s.champion] != null ? `Champion : <button class="nmb" data-ins="s|d:${dIdx[s.champion]}|f">${esc(DR[dIdx[s.champion]].name)}</button>${s.constructor_champion && tIdx[s.constructor_champion] != null ? `, écurie titrée : <button class="nmb" data-ins="s|t:${tIdx[s.constructor_champion]}|f">${esc(cStat[s.constructor_champion]?.name)}</button>` : ''}. ` : ''; }
   return '';
 }
@@ -2654,7 +2663,7 @@ function drawPilot() {
     [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [d.best_championship ? ordn(d.best_championship) : null, 'au championnat', `s|d:${di}|f`], [d.seasons, d.seasons > 1 ? 'saisons' : 'saison', `s|d:${di}|f`], [d.laps, 'tours', `t|drivers|laps|${PILOT}|num||Tours parcourus`]]);
   /* écurie affichée : celle d'aujourd'hui s'il court encore, sinon celle où il a le plus couru */
   const lastT = E.t[ent.at(-1)], now = d.last_season === Y1, showT = now ? lastT : mainT, where = now && main.size > 1 ? 'aujourd\'hui chez ' : !now && main.size > 1 ? 'surtout chez ' : '';
-  $('ph').innerHTML = heroHTML(`${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di);
+  $('ph').innerHTML = heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di);
   runCounts($('ph'));
   /* saison par saison : une barre par année, ses Grands Prix rangés du meilleur au pire résultat */
   const bySeason = new Map(); ent.forEach(k => { const s = R[E.r[k]].season; if (!bySeason.has(s)) bySeason.set(s, []); bySeason.get(s).push(k); });
@@ -2773,7 +2782,7 @@ function drawSeason() {
   $('sa').innerHTML = champ ? `Champion avec <b>${pts(s.champion_points)}</b> points et <b>${s.champion_wins}</b> victoires en ${s.races} courses, ${pts(s.margin)} point${s.margin > 1 ? 's' : ''} devant le deuxième` + (s.clinched_round ? (s.races_to_spare ? `, titre joué ${s.races_to_spare} course${s.races_to_spare > 1 ? 's' : ''} avant la fin` : ', titre joué à la dernière manche') : '') + `. ${s.different_winners} vainqueurs différents, ${pct(s.dnf_rate, 0)} d'abandons` + (s.constructor_champion ? `, ${esc(cStat[s.constructor_champion]?.name || s.constructor_champion)} titrée chez les constructeurs.` : '.') : '';
   if (champ) $('sa').insertAdjacentHTML('beforeend', ` <button class="lnk" data-wall="y:${y}">Explorer tous ses chiffres</button>`);
   const ds = DSEAS.filter(d => d.season === y).sort((a, b) => (a.position ?? 99) - (b.position ?? 99));
-  $('stb').innerHTML = '<thead><tr><th>Pilote</th><th>Équipe</th><th>Pts</th><th>V</th><th>Poles</th><th>Pod.</th></tr></thead><tbody>' + ds.slice(0, 22).map(d => `<tr class="click" data-ins="s|y:${y},d:${dIdx[d.driverId]}|f"><td>${esc(d.name)}</td><td class="tx"><span class="dot" style="background:${tcol(d.constructorId)}"></span>${esc(d.team)}</td><td>${pts(d.official_points ?? d.points)}</td><td>${d.wins}</td><td>${d.poles}</td><td>${d.podiums}</td></tr>`).join('') + '</tbody>';
+  $('stb').innerHTML = '<thead><tr><th>Pilote</th><th>Équipe</th><th>Pts</th><th>V</th><th>Poles</th><th>Pod.</th></tr></thead><tbody>' + ds.slice(0, 22).map(d => `<tr class="click" data-ins="s|y:${y},d:${dIdx[d.driverId]}|f"><td>${flag(dStat[d.driverId]?.nationality)}${esc(d.name)}</td><td class="tx"><span class="dot" style="background:${tcol(d.constructorId)}"></span>${esc(d.team)}</td><td>${pts(d.official_points ?? d.points)}</td><td>${d.wins}</td><td>${d.poles}</td><td>${d.podiums}</td></tr>`).join('') + '</tbody>';
   const rs = RACES.filter(r => r.season === y).sort((a, b) => a.round - b.round);
   $('srt').innerHTML = '<thead><tr><th>Grand Prix</th><th>Vainqueur</th><th>Équipe</th><th>Départ</th><th>Écart</th><th>Arrivés</th><th>Abandons</th></tr></thead><tbody>' + rs.map(r => `<tr class="click" data-ins="g|${rIdx.get(r.season * 100 + r.round)}"><td>${esc(CI.find(x => x.id === r.circuitId)?.city || String(r.raceName).replace(' Grand Prix', ''))}</td><td class="tx">${esc(r.winner_name)}</td><td class="tx">${esc(r.winner_team)}</td><td>${r.winner_grid ?? '-'}</td><td>${r.margin_s != null ? num(r.margin_s, 3) + ' s' : '-'}</td><td>${r.finished}/${r.starters}</td><td>${r.dnfs}</td></tr>`).join('') + '</tbody>';
   drawTitleFight(y, ds.slice(0, 6));
@@ -2822,7 +2831,7 @@ function drawTeam() {
   const lede = (c.titles ? `<b>${c.titles}</b> titre${c.titles > 1 ? 's' : ''} constructeurs (${esc(String(c.title_years).replaceAll(',', ', '))}). ` : '')
     + (c.wins ? `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}, dont ${num(c.winning_drivers)} vainqueur${c.winning_drivers > 1 ? 's' : ''}.`
       : `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}` + (b0 != null ? `, meilleure arrivée : ${ordn(E.f[b0])}, ${esc(gpn(R[E.r[b0]]))} ${R[E.r[b0]].season}.` : ', jamais à l\'arrivée.'));
-  $('eh').innerHTML = heroHTML(`<span class="dot" style="background:${col}"></span>${esc(fr(c.nationality))}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`, c.name, lede,
+  $('eh').innerHTML = heroHTML(`${flag(c.nationality) || `<span class="dot" style="background:${col}"></span>`}${esc(fr(c.nationality))}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`, c.name, lede,
     pickFigs([[c.wins, 'victoires', `s|t:${ti}|f|wins`], [c.poles, 'poles', `s|t:${ti}|f|poles`], [c.podiums, 'podiums', `s|t:${ti}|f|podiums`], [c.one_twos, 'doublés', `t|constructors|one_twos|${TEAM}|num||Doublés`], [c.titles, 'titres', `t|constructors|titles|${TEAM}|num||Titres constructeurs`], [c.races, c.races > 1 ? 'Grands Prix' : 'Grand Prix', `s|t:${ti}|f|gp`, 1]],
       [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [c.points, 'points', `s|t:${ti}|f|points`], [c.drivers, c.drivers > 1 ? 'pilotes' : 'pilote', `s|t:${ti}|f`], [c.seasons, c.seasons > 1 ? 'saisons' : 'saison', `s|t:${ti}|f`]]), 't:' + ti);
   runCounts($('eh'));
@@ -2847,7 +2856,7 @@ function drawTeam() {
   const dmap = new Map(); ent.forEach(k => { const m = dmap.get(E.d[k]) || {w: 0, s: new Set(), y0: 1e4, y1: 0}; const y = R[E.r[k]].season; if (E.f[k] === 1) m.w++; m.s.add(E.r[k]); m.y0 = Math.min(m.y0, y); m.y1 = Math.max(m.y1, y); dmap.set(E.d[k], m); });
   const dl = [...dmap.entries()].sort((a, b) => b[1].w - a[1].w || b[1].s.size - a[1].s.size).slice(0, 12), byW = c.wins > 0, mw = Math.max(1, ...dl.map(d => byW ? d[1].w : d[1].s.size));
   $('eds').textContent = byW ? 'Victoires pour l\'écurie, et Grands Prix disputés.' : 'Grands Prix disputés pour l\'écurie.';
-  $('ed').innerHTML = dl.map(([di, m], i) => `<button class="hb" data-ins="s|t:${ti},d:${di}|f" style="--c:${col}"><span>${esc(DR[di].name)} <small>${byW ? `${m.s.size} GP, ` : ''}${m.y0 === m.y1 ? m.y0 : m.y0 + ' à ' + m.y1}</small></span><div class="tr"><i style="width:${(byW ? m.w : m.s.size) / mw * 100}%;animation-delay:${i * 40}ms"></i></div><b>${byW ? m.w : m.s.size}</b></button>`).join('');
+  $('ed').innerHTML = dl.map(([di, m], i) => `<button class="hb" data-ins="s|t:${ti},d:${di}|f" style="--c:${col}"><span>${flag(DR[di].nat)}${esc(DR[di].name)} <small>${byW ? `${m.s.size} GP, ` : ''}${m.y0 === m.y1 ? m.y0 : m.y0 + ' à ' + m.y1}</small></span><div class="tr"><i style="width:${(byW ? m.w : m.s.size) / mw * 100}%;animation-delay:${i * 40}ms"></i></div><b>${byW ? m.w : m.s.size}</b></button>`).join('');
   $('ef').innerHTML = facts('constructors', c, TEAM, [
     ['Palmarès', [['Voitures engagées', 'entries'], ['Premières lignes monopolisées', 'front_row_lockouts'], ['Meilleurs tours (2004+)', 'fastest_laps'], ['Points, sprints inclus', 'points', 'pts'], ['Points au barème actuel', 'modern_points'], ['Pilotes vainqueurs', 'winning_drivers'], ['Pilotes alignés', 'drivers'], ['Taux de victoire', 'win_rate', 'pct']]],
     ['Histoire', [['Meilleure saison', 'best_season_wins', 'num', {show: v => `${c.best_season} (${v} victoire${v > 1 ? 's' : ''})`, ins: `s|t:${ti},y:${c.best_season}|f`, skip: !c.best_season}], ['Victoires d\'affilée', 'streak_win', 'num', {pb: 1, skip: c.streak_win < 2}], ['Podiums d\'affilée', 'streak_podium', 'num', {skip: c.streak_podium < 2}], ['Dans les points d\'affilée', 'streak_points_finish', 'num', {skip: c.streak_points_finish < 2}], ['Plus longue disette', 'longest_drought', 'num', {show: v => `${num(v)} GP`, skip: !c.wins}], ['Saisons disputées', 'seasons']]],
@@ -2866,7 +2875,7 @@ $('cs').innerHTML = cRows.slice().sort((a, b) => b.races - a.races).map(c => `<o
 $('cs').onchange = () => go('circuit-' + slug($('cs').value));
 function drawCircuit() {
   const c = cRows.find(x => x.circuitId === CIRC); if (!c) return; $('cs').value = CIRC;
-  $('ctk').textContent = `${c.city || ''}, ${c.country || ''}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`;
+  $('ctk').innerHTML = `${flag(c.country)}${esc(c.city || '')}, ${esc(PAYS[c.country] || c.country || '')}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`;
   const w = String(c.circuitName).split(' '); $('cth').innerHTML = w.length > 1 ? `${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em>` : `<em>${esc(w[0])}</em>`;
   $('cta').innerHTML = c.races === 1 ? `Un seul Grand Prix, en ${c.first_season}, ${pct(c.dnf_rate, 0)} d'abandons.`
     : `<b>${c.races}</b> Grands Prix` + (c.pole_win_rate != null ? `, <b>${pct(c.pole_win_rate, 0)}</b> gagnés depuis la pole` : '') + `, ${pct(c.dnf_rate, 0)} d'abandons` + (c.lowest_grid_win > 1 ? `, et une victoire partie de la ${num(c.lowest_grid_win)}e place.` : '.');
@@ -2902,7 +2911,7 @@ function sortable(el, rows, cols, onPick, key) {
   el.onclick = e => { if (e.target.closest('[data-more]')) { all = !all; draw(); return; } const th = e.target.closest('th'); if (th) { asc = th.dataset.k === key ? !asc : false; key = th.dataset.k; draw(); return; } const tr = e.target.closest('tr.click'); if (tr) onPick(rows[+tr.dataset.i]); };
   draw();
 }
-sortable($('ctb'), cRows, [['circuitName', 'Circuit'], ['country', 'Pays', null, 1], ['races', 'GP'], ['first_season', 'Depuis'], ['top_driver', 'Roi', r => r.top_driver ? `${esc(DR[dIdx[r.top_driver]]?.name || r.top_driver)} (${r.top_driver_wins})` : '', 1], ['pole_win_rate', 'Depuis la pole', r => pct(r.pole_win_rate, 0)], ['lowest_grid_win', 'De plus loin', r => r.lowest_grid_win ?? ''], ['dnf_rate', 'Abandons', r => pct(r.dnf_rate, 0)]], r => { go('circuit-' + slug(r.circuitId)); scrollTo({top: 0, behavior: 'smooth'}); }, 'races');
+sortable($('ctb'), cRows, [['circuitName', 'Circuit'], ['country', 'Pays', r => flag(r.country) + esc(PAYS[r.country] || r.country || ''), 1], ['races', 'GP'], ['first_season', 'Depuis'], ['top_driver', 'Roi', r => r.top_driver ? `${esc(DR[dIdx[r.top_driver]]?.name || r.top_driver)} (${r.top_driver_wins})` : '', 1], ['pole_win_rate', 'Depuis la pole', r => pct(r.pole_win_rate, 0)], ['lowest_grid_win', 'De plus loin', r => r.lowest_grid_win ?? ''], ['dnf_rate', 'Abandons', r => pct(r.dnf_rate, 0)]], r => { go('circuit-' + slug(r.circuitId)); scrollTo({top: 0, behavior: 'smooth'}); }, 'races');
 
 /* ---------- records ---------- */
 const recVal = (r, v) => r.kind === 'pct' ? pct(v, 1) : r.kind === 'age' ? age(v) : r.kind === 'sec' ? num(v, 3) + ' s' : r.kind === 'grid' ? num(v) + 'e sur la grille' : r.kind === 'dec' ? num(v, 2) + (r.unit ? ' ' + r.unit : '') : pts(v) + (r.unit ? ' ' + r.unit : '');
@@ -2914,7 +2923,7 @@ const recVal = (r, v) => r.kind === 'pct' ? pct(v, 1) : r.kind === 'age' ? age(v
   const wOf = (r, v) => { const a = r.rows[0].value, b = r.rows.at(-1).value; return !a || !v ? 0 : a >= b ? v / a : a / v; };
   $('rg').innerHTML = groups.map(g => { const R = S.records.filter(r => r.group === g && r.rows.length);
     return `<section class="rgroup" id="${gid(g)}"><h2>${esc(g)}<small>${R.length} records</small></h2><div class="rrows">` + R.map(r => { const t = r.rows[0], s2 = r.rows[1], nm = nmOf(r), ins = insOf(r);
-      return `<div class="rec" data-key="${r.key}"><div class="h"><span class="lbl">${esc(r.label)}</span><span class="who"><b>${esc(nm(t))}</b>${t.sub ? `<small>${esc(fr(t.sub))}</small>` : ''}${s2 ? `<em>${s2.value === t.value ? 'à égalité avec' : 'devant'} ${esc(nm(s2))}${s2.sub && r.table !== 'drivers' && r.table !== 'constructors' ? ` (${esc(fr(s2.sub))})` : ''}, ${recVal(r, s2.value)}</em>` : ''}</span><span class="val">${recVal(r, t.value)}</span></div>`
+      return `<div class="rec" data-key="${r.key}"><div class="h"><span class="lbl">${esc(r.label)}</span><span class="who"><b>${esc(nm(t))}</b>${t.sub ? `<small>${flag(t.sub)}${esc(fr(t.sub))}</small>` : ''}${s2 ? `<em>${s2.value === t.value ? 'à égalité avec' : 'devant'} ${esc(nm(s2))}${s2.sub && r.table !== 'drivers' && r.table !== 'constructors' ? ` (${esc(fr(s2.sub))})` : ''}, ${recVal(r, s2.value)}</em>` : ''}</span><span class="val">${recVal(r, t.value)}</span></div>`
         + `<ol>${r.rows.map((x, i) => `<li style="animation-delay:${i * 30}ms" data-ins="${ins(x)}"><span>${esc(nm(x))}${x.sub ? ` <small>${esc(fr(x.sub))}</small>` : ''}</span><b>${recVal(r, x.value)}</b><i style="--w:${wOf(r, x.value).toFixed(3)}"></i></li>`).join('')}</ol></div>`; }).join('') + '</div></section>'; }).join('');
   $('rnav').innerHTML = groups.map(g => `<button data-g="${gid(g)}">${esc(g)}</button>`).join('');
   $('rnav').onclick = e => { const b = e.target.closest('button'); if (b) $(b.dataset.g)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
