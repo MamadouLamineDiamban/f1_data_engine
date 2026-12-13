@@ -6291,8 +6291,8 @@ const painted = new Set();
    rejoué dans une View Transition, après la capture de l'image actuelle ; les transitions CSS lancées par ce clic sont
    posées à leur état final, le fondu enchaîné reste le seul mouvement. */
 let XF = false, XFR = false;
-/* exclus : le fondu lui-même (pseudo-éléments ::view-transition) et le repère des onglets, qui doit glisser */
-const XF_KEEP = a => a.effect?.pseudoElement?.startsWith('::view-transition') || a.effect?.target?.matches?.('.ng, .ngc, #fg');
+/* exclus : le fondu lui-même (pseudo-éléments ::view-transition), le fondu d'arrivée de la page (.view.on, 0,28 s) et le repère des onglets, qui doit glisser */
+const XF_KEEP = a => a.effect?.pseudoElement?.startsWith('::view-transition') || a.effect?.target?.matches?.('.ng, .ngc, #fg, .view.on');
 const xfSettle = () => document.getAnimations().forEach(a => { if ((a instanceof CSSTransition || a instanceof CSSAnimation) && !XF_KEEP(a) && a.playState !== 'finished' && Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.currentTime ?? 0) < 60) a.finish(); });
 function xfRun(fn) {
   XF = true; try { fn(); if (XFR) { XFR = false; show(); } if (rq) { cancelAnimationFrame(rq); rq = 0; const l = rqLight; rqLight = true; refresh(l); } } finally { XF = false; }
