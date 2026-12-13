@@ -1969,6 +1969,9 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
 html.vtp::view-transition-old(root){animation:vtxo .3s cubic-bezier(.4,0,.2,1) both}
 html.vtp::view-transition-new(root){animation:vtxi .45s cubic-bezier(.4,0,.2,1) both}
 html.vtp::view-transition-group(root){animation-duration:.45s}
+/* la barre des fiches (#fnav) apparaît ou disparaît dans le même fondu que la page, au lieu de surgir d'un coup */
+html.vtp::view-transition-old(fnav){display:block;animation:vtxo .3s cubic-bezier(.4,0,.2,1) both}
+html.vtp::view-transition-new(fnav){animation:vtxi .45s cubic-bezier(.4,0,.2,1) both}
 </style>
 </head>
 <body>
