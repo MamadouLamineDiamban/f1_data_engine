@@ -1810,7 +1810,7 @@ ol.mls li>button,ol.mls li>div{gap:2px}
 ol.mls .my{font-size:22px}
 @media(max-width:760px){ol.mls{grid-auto-columns:minmax(150px,42vw);margin-inline:0;padding-inline:0}}
 /* tous les formats d'écran : tablette, téléphone, portrait et paysage */
-@media(max-width:900px){#nav #raceLink{display:none}}
+@media(max-width:1180px){#nav #raceLink{display:none}}
 /* mesures de l'accueil sur deux lignes : la rangée reste dans le panneau, tuiles resserrées, défilement au doigt si besoin */
 @media(min-width:561px){.mbar.two .mrow{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.mbar.two .mrow::-webkit-scrollbar{display:none}}
 @media(min-width:561px) and (max-width:900px){.mbar.two .mrow{gap:6px}.mbar.two .mrow button{padding:10px 11px 9px}.mbar.two .mrow b{font-size:20px}.mbar.two .mrow small{font-size:12px}}
@@ -1911,6 +1911,18 @@ ol.mls .my{font-size:22px}
 .ask.mini{right:4px}
 html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24px;text-align:right}
 .ask.mini:not(:hover):not(:focus-visible){padding:6px}
+/* accessibilité : contour net au clavier ; confirmation courte (lien copié, thème) */
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.ack{position:fixed;z-index:90;left:50%;bottom:28px;translate:-50% 8px;padding:10px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font:500 13px/1.2 var(--f);box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .2s,translate .2s}
+.ack.on{opacity:1;translate:-50% 0}
+@media(prefers-reduced-motion:reduce){.ack{transition:none}}
+/* fenêtre moyenne : logo et outils resserrés pour que les onglets ne passent jamais sous les outils */
+@media(min-width:761px) and (max-width:1000px){.top .logo .jl{height:48px}.top{gap:10px 12px}.top .tool{min-width:34px;padding:0 6px}#nav .tab{padding-left:8px;padding-right:8px}}
+/* écran tactile : zone de toucher d'au moins 32 px autour des petits boutons, sans changer la mise en page */
+@media(pointer:coarse){.ib,.hwb,.rnav button{position:relative}.ib::after,.hwb::after,.rnav button::after{content:'';position:absolute;inset:-7px}.rl.e::after{content:'';position:absolute;inset:-6px 0}}
+/* nom d'écurie écrit dans sa couleur : éclairci sur fond sombre pour rester lisible */
+:root[data-theme=dark] .k>span[style^="color"]{filter:brightness(1.2)}
+@media(prefers-color-scheme:dark){:root[data-theme=auto] .k>span[style^="color"]{filter:brightness(1.2)}}
 </style>
 </head>
 <body>
@@ -1925,6 +1937,7 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
       <span class="tab off" id="raceLink" aria-disabled="true">Une course<small>Bientôt</small></span>
     </nav>
     <button class="tool" id="kb" aria-label="Chercher" title="Chercher (Ctrl K)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg><kbd>Ctrl K</kbd></button>
+    <button class="tool" id="shr" aria-label="Partager cette page" title="Partager cette page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6.5 6.2 10 2.8l3.5 3.4M6 9.5H5v7.5h10V9.5h-1"/></svg></button>
     <button class="tool lgb" id="lg" aria-controls="lgm" aria-expanded="false" aria-label="Langue" title="Langue"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.2 3.2 4.7 3.2 7.5s-1 5.3-3.2 7.5M10 2.5C7.8 4.7 6.8 7.2 6.8 10s1 5.3 3.2 7.5"/></svg><b id="lgc">FR</b></button>
 <div class="lgm" id="lgm" role="menu" aria-label="Langue" hidden></div>
     <button class="tool" id="th" aria-controls="set" aria-expanded="false" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg></button>
@@ -2078,7 +2091,7 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
 <div class="boot" id="boot" role="status"><i></i><span>Chargement des données</span></div>
 <script>
 /* données : adresse figée par fichier sur githack (cache conservé entre versions), chemin relatif ailleurs ou après un échec */
-(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca","lang-en":"60a3cf744012104ff9045bd5484e970c55e1b365","lang-es":"60a3cf744012104ff9045bd5484e970c55e1b365","lang-pt":"60a3cf744012104ff9045bd5484e970c55e1b365","lang-ar":"60a3cf744012104ff9045bd5484e970c55e1b365"};
+(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca"};
   let rel = false; try { rel = +sessionStorage.getItem('jambar-relance') > 0; } catch (e) {}
   const cdn = !rel && /(^|\.)githack\.com$/.test(location.hostname);
   window.DATA_URL = f => cdn && V[f] ? `https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/${V[f]}/web/data/${f}.js` : `data/${f}.js`;
@@ -2931,18 +2944,9 @@ function refresh(light) {
   if (VIEW === 'mur') { PANELS.forEach(p => { p.vis ? drawPanel(p) : (p.dirty = true); }); drawHead(light); drawChips(); if (!light) { drawTalk(); lights(); } }
   else if (VIEW === 'duel') drawDuel();
   if (INS.length) insDraw();
-  if (VIEW === 'mur' && !light && !PLAY) { const k = MES + '|' + selText(); if (LASTK && k !== LASTK) { const mes = LASTK.split('|')[0] !== MES; if (!mes || !MB.vis) toast(mes); } LASTK = k; }
 }
-/* une notification courte, posée en haut à droite : ce qui vient de changer et ce que ça donne */
-let LASTK = '', TT = 0;
-function toast(mes) {
-  const M = MEAS[MES], rated = isRate(M), v = value(agg('all', MES), M, 0, rated, 1), t = selText(), all = !FK.some(d => FIL[d].size);
-  const title = mes ? M.l : all ? __("Toute l'histoire") : t.replace(/^De \d{4} à \d{4}, /, ''), lead = $('ts').querySelector('.nmb')?.textContent;
-  const body = `${fmtV(M, v ?? 0, rated)} ${esc(unit(M, rated))}${lead ? __(", {0} en tête",[esc(lead)]) : ''}.`;
-  let el = $('toast'); if (!el) { el = Object.assign(document.createElement('div'), {id: 'toast', className: 'toast'}); el.setAttribute('role', 'status'); document.body.appendChild(el); }
-  el.innerHTML = `<i></i><div><b>${esc(title)}</b><span>${body}</span></div>`; if (innerWidth > 760) el.style.top = Math.max(12, $('bar').getBoundingClientRect().bottom + 14) + 'px'; el.classList.remove('on'); el.offsetWidth; el.classList.add('on');
-  clearTimeout(TT); TT = setTimeout(() => el.classList.remove('on'), 3600);
-}
+/* minuteur de la notification du duel (views.js) ; aucune notification sur les filtres et mesures, déjà lisibles dans la barre des filtres */
+let TT = 0;
 mbInit(); $('mbar').onclick = $('mg').onclick = e => { if (e.target.closest('.nmb')) return; const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
 if ($('jump')) $('jump').onclick = e => { const b = e.target.closest('button[data-j]'); if (b) $('s-' + b.dataset.j)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.key != null ? FIL[b.dataset.dim].delete(+b.dataset.key) : FIL[b.dataset.dim].clear(); refresh(); };
@@ -6154,6 +6158,13 @@ function drawSet() {
     + __("<h4>Animations</h4>{0}",[seg('motion', [['oui', __("Oui")], ['non', __("Non")]])])
     + __("<button class=\"lnk\" data-s=\"reset\">Revenir aux réglages d'origine</button>",[]);
 }
+/* confirmation courte et unique, réservée aux actions sans retour visible (lien copié, thème) */
+let ACKT = 0;
+function ack(txt) { let el = $('ack'); if (!el) { el = Object.assign(document.createElement('div'), {id: 'ack', className: 'ack'}); el.setAttribute('role', 'status'); document.body.append(el); }
+  el.textContent = txt; el.classList.add('on'); clearTimeout(ACKT); ACKT = setTimeout(() => el.classList.remove('on'), 1600); }
+/* couleur de la barre du navigateur sur téléphone : fond réel de la page, suivie quand le système change de thème */
+function themeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).backgroundColor; }
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => requestAnimationFrame(themeColor));
 function applySet(redraw) {
   const r = document.documentElement, a = ACCS[SET.acc], c = isHex(SET.acc) ? SET.acc : null;
   r.dataset.theme = ['dark', 'light', 'auto'].includes(SET.theme) ? SET.theme : 'dark'; r.dataset.tone = TONES[SET.tone] ? SET.tone : 'noir'; r.dataset.contrast = SET.contrast === 'fort' ? 'fort' : 'normal'; r.toggleAttribute('data-calm', SET.motion === 'non');
@@ -6161,14 +6172,14 @@ function applySet(redraw) {
   { const k = FONTS[SET.font] ? SET.font : 'saira', f = FONTS[k], fam = n => `'${n}','Inter',${LG === 'ar' ? "'IBM Plex Sans Arabic'," : ''}system-ui,sans-serif`;
     if (f[3] && !document.getElementById('gf-' + k)) document.head.append(Object.assign(document.createElement('link'), {id: 'gf-' + k, rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`}));
     r.style.setProperty('--fd', fam(f[1])); r.style.setProperty('--f', fam(f[2])); r.style.setProperty('--lab', fam(f[2])); r.style.setProperty('--ts', f[4]); r.style.setProperty('--fst', f[5]); r.dataset.font = k; }
-  VIVID = SET.teams === 'vif';
+  VIVID = SET.teams === 'vif'; if (document.body) requestAnimationFrame(themeColor);
   if (redraw) { try { localStorage.setItem('jambar-reglages', JSON.stringify(SET)); } catch {} PANELS.forEach(p => { p.dirty = true; }); refresh(); if (VIEW !== 'mur') show(); }
 }
 applySet(false);
 {
   const el = $('set'), btn = $('th'), open = on => { if (on) { if (!$('gf-all')) document.head.append(Object.assign(document.createElement('link'), {id: 'gf-all', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=' + Object.values(FONTS).map(f => f[3]).filter(Boolean).join('&family=') + '&display=swap'})); drawSet(); } el.classList.toggle('on', on); btn.setAttribute('aria-expanded', on); };
   btn.onclick = e => { e.stopPropagation(); open(!el.classList.contains('on')); };
-  el.onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-s]'); if (!b) return; const [k, v] = b.dataset.s.split(':'); if (k === 'close') return open(false); if (k === 'reset') SET = {...SET0}; else SET[k] = v; const run = () => { applySet(true); drawSet(); }; if (k !== 'motion' && vtOK()) { try { startVT(run); return; } catch {} } run(); };
+  el.onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-s]'); if (!b) return; const [k, v] = b.dataset.s.split(':'); if (k === 'close') return open(false); if (k === 'reset') SET = {...SET0}; else SET[k] = v; const run = () => { applySet(true); drawSet(); if (k === 'theme' && b.getAttribute('aria-pressed') !== 'true') ack({dark: __("Thème sombre"), light: __("Thème clair"), auto: __("Thème automatique")}[v]); }; if (k !== 'motion' && vtOK()) { try { startVT(run); return; } catch {} } run(); };
   el.addEventListener('input', e => { if (e.target.id === 'setc') { SET.acc = e.target.value; applySet(true); el.querySelectorAll('[data-s^="acc:"]').forEach(x => x.setAttribute('aria-pressed', false)); e.target.parentNode.setAttribute('aria-pressed', true); } });
   document.addEventListener('click', e => { if (el.classList.contains('on') && !e.target.closest('#set')) open(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('on')) open(false); });
@@ -6178,7 +6189,8 @@ applySet(false);
 $('meta').textContent = __("{0} Grands Prix, {1} pilotes, {2} résultats, {3} saisons",[num(R.length),num(DRT.length),num(NE),NY]);
 /* pied de site : la marque, les sources dont la licence demande d'être citées, les droits, et la méthode à la demande */
 { const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-  $('note').innerHTML = `<div class="nbr"><a class="logo" href="#accueil" aria-label="Jambar F1, accueil"><svg class="jl" viewBox="-28.94 -0.5 292.07 98.5" aria-hidden="true"><g transform="skewX(-14)"><g class="jl-n"><path d="M28.5 5.5V26.5Q28.5 34.5 20.5 34.5H13.5Q5.5 34.5 5.5 26.5V22" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(38 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H36.5Q44.5 5.5 44.5 13.5V40M25 5.5V34" transform="translate(82 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H24.490000000000002Q31.5 5.5 31.5 12.51V12.49Q31.5 19.5 24.490000000000002 19.5H5.5M24.490000000000002 19.5H26.5Q34.5 19.5 34.5 27.5V26.5Q34.5 34.5 26.5 34.5H5.5" transform="translate(136 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(180 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H26.5Q34.5 5.5 34.5 13.5V14Q34.5 22 26.5 22H5.5M26.5 22Q34.5 22 34.5 30V40" transform="translate(224 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g><path class="jl-d" style="--i:0" d="M0 52H4V63H0Z"/><path class="jl-d" style="--i:1" d="M9 52H17V63H9Z"/><path class="jl-d" style="--i:2" d="M21 52H33V63H21Z"/><path class="jl-d" style="--i:3" d="M37 52H53V63H37Z"/><path class="jl-f" d="M57 52H239V63H216V69.5H235V80.5H216V92H205V63H57Z"/><g transform="translate(244 52)"><g class="jl-1"><path d="M0 11.5L8.5 5.5H14.5V40" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g></g></g></svg></a><p>Toute l'histoire de la F1, de ${Y0} à ${Y1}.</p></div>`
+  const FOOTLOGO = '<svg class="jl" viewBox="-28.94 -0.5 292.07 98.5" aria-hidden="true"><g transform="skewX(-14)"><g class="jl-n"><path d="M28.5 5.5V26.5Q28.5 34.5 20.5 34.5H13.5Q5.5 34.5 5.5 26.5V22" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(38 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H36.5Q44.5 5.5 44.5 13.5V40M25 5.5V34" transform="translate(82 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H24.490000000000002Q31.5 5.5 31.5 12.51V12.49Q31.5 19.5 24.490000000000002 19.5H5.5M24.490000000000002 19.5H26.5Q34.5 19.5 34.5 27.5V26.5Q34.5 34.5 26.5 34.5H5.5" transform="translate(136 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(180 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H26.5Q34.5 5.5 34.5 13.5V14Q34.5 22 26.5 22H5.5M26.5 22Q34.5 22 34.5 30V40" transform="translate(224 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g><path class="jl-d" style="--i:0" d="M0 52H4V63H0Z"/><path class="jl-d" style="--i:1" d="M9 52H17V63H9Z"/><path class="jl-d" style="--i:2" d="M21 52H33V63H21Z"/><path class="jl-d" style="--i:3" d="M37 52H53V63H37Z"/><path class="jl-f" d="M57 52H239V63H216V69.5H235V80.5H216V92H205V63H57Z"/><g transform="translate(244 52)"><g class="jl-1"><path d="M0 11.5L8.5 5.5H14.5V40" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g></g></g></svg>';
+  $('note').innerHTML = '<div class="nbr"><a class="logo" href="#accueil" aria-label="' + __("Jambar F1, accueil",[]) + '">' + FOOTLOGO + '</a><p>' + __("Toute l'histoire de la F1, de {0} à {1}.",[Y0,Y1]) + '</p></div>'
     + __("<div class=\"nc\"><h4>Données</h4><p>{0}</p><small>Licence CC BY-NC-SA 4.0</small></div>",[ext('https://github.com/jolpica/jolpica-f1', 'Jolpica F1')])
     + __("<div class=\"nc\"><h4>Tracés des circuits</h4><p>{0}</p><small>© Tomislav Bacinger, licence MIT</small></div>",[ext('https://github.com/bacinger/f1-circuits', 'bacinger/f1-circuits')])
     + __("<div class=\"nc\"><h4>Photos</h4><p>{0}</p><small>Auteur et licence en lien sur chaque photo</small></div>",[ext('https://commons.wikimedia.org', 'Wikimedia Commons')])
@@ -6261,12 +6273,23 @@ function swap(sync) {
   if (changed) { VIEWS.forEach(n => $('v-' + n).classList.toggle('on', n === v)); if (shown && v !== 'mur') scrollTo({top: 0}); }
   { const fiche = ['pilote', 'equipe', 'circuit', 'saison', 'duel'].includes(v); $('fnav').hidden = !fiche;
     document.querySelectorAll('#nav .tab, #fnav a').forEach(t => t.getAttribute('href') === '#' + pubHash(v) || (t.dataset.grp && fiche) ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); }
+  canon(v);
   glide();
   /* nouvelle page : le fondu de la page suffit (.view.on) ; même page : fondu enchaîné */
   if (!changed && !sync && motionOK() && v !== 'mur' && painted.has(v)) return fadeSwap(v);
   const done = () => { painted.add(v); if (!changed) settle(v); };
   if (sync) { paint(v); done(); } else requestAnimationFrame(() => { paint(v); done(); });
 }
+/* l'adresse nomme toujours la fiche affichée (#pilote devient #pilote-hamilton) : elle se partage telle quelle */
+function canon(v) {
+  const h = v === 'pilote' && PILOT ? 'pilote-' + slug(PILOT) : v === 'equipe' && TEAM ? 'equipe-' + slug(TEAM) : v === 'circuit' && CIRC ? 'circuit-' + slug(CIRC) : v === 'saison' && SEL_SEASON ? 'saison-' + SEL_SEASON : v === 'duel' && D1 && D2 ? `duel-${slug(D1)}-vs-${slug(D2)}` : null;
+  if (h && location.hash.slice(1) !== h) { try { history.replaceState(null, '', '#' + h); lastHash = location.hash; } catch (e) {} }
+}
+/* partager : feuille de partage du téléphone, sinon lien copié avec une confirmation */
+$('shr').onclick = async () => { const url = location.href;
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({title: document.title, url}); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(url); } catch { const t = Object.assign(document.createElement('textarea'), {value: url}); document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  ack(__("Lien copié")); };
 function show() {
   const h = location.hash, nv = peek(h), move = shown !== null && h !== lastHash && nv !== shown; lastHash = h;
   if (XF) return swap(true);
