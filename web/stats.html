@@ -1965,13 +1965,13 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
 #ng,#fg{transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1),opacity .25s}
 #nav .ngc{transition:left .5s cubic-bezier(.22,1,.36,1),opacity .25s}
 
-/* changement de page : l'ancienne page s'efface en 0,38 s pendant que la nouvelle apparaît en 0,58 s, courbe douce aux deux bouts */
-html.vtp::view-transition-old(root){animation:vtxo .38s cubic-bezier(.4,0,.2,1) both}
-html.vtp::view-transition-new(root){animation:vtxi .58s cubic-bezier(.4,0,.2,1) both}
-html.vtp::view-transition-group(root){animation-duration:.58s}
+/* changement de page : l'ancienne page s'efface en 0,33 s pendant que la nouvelle apparaît en 0,5 s, courbe douce aux deux bouts */
+html.vtp::view-transition-old(root){animation:vtxo .33s cubic-bezier(.4,0,.2,1) both}
+html.vtp::view-transition-new(root){animation:vtxi .5s cubic-bezier(.4,0,.2,1) both}
+html.vtp::view-transition-group(root){animation-duration:.5s}
 /* la barre des fiches (#fnav) apparaît ou disparaît dans le même fondu que la page, au lieu de surgir d'un coup */
-html.vtp::view-transition-old(fnav){display:block;animation:vtxo .38s cubic-bezier(.4,0,.2,1) both}
-html.vtp::view-transition-new(fnav){animation:vtxi .58s cubic-bezier(.4,0,.2,1) both}
+html.vtp::view-transition-old(fnav){display:block;animation:vtxo .33s cubic-bezier(.4,0,.2,1) both}
+html.vtp::view-transition-new(fnav){animation:vtxi .5s cubic-bezier(.4,0,.2,1) both}
 </style>
 </head>
 <body>
