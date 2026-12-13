@@ -1682,6 +1682,19 @@ b,strong{font-weight:600}
 .filrow .k.all{color:var(--mut)}
 .filrow #cmp{margin-left:auto}
 .filrow:not([hidden]){animation:none}
+/* sommaire des fiches */
+.toc{position:sticky;top:0;z-index:15;display:flex;flex-wrap:nowrap;gap:4px 22px;overflow-x:auto;scrollbar-width:none;margin:36px 0 -8px;padding:13px 0;background:var(--bg);box-shadow:0 1px 0 var(--hair)}
+.toc::-webkit-scrollbar{display:none}
+.toc button{flex:none;padding:0 0 3px;font:500 13.5px/1.2 var(--f);color:var(--mut);white-space:nowrap;box-shadow:inset 0 -2px 0 transparent;transition:color .2s,box-shadow .2s}
+.toc button:hover{color:var(--ink)}
+.toc button[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.view:not(#v-mur) .sec{scroll-margin-top:60px}
+.facts li.grp{font:600 13px var(--f);color:var(--acc)}
+/* chiffres groupés par thème : un groupe ne se coupe jamais entre deux colonnes */
+.facts li.fgp{box-shadow:none;break-inside:avoid;padding-bottom:18px}
+.facts .fgp ul{list-style:none;padding:0;margin:0}
+.facts p.grp{margin:0 0 4px;font:600 13px var(--f);color:var(--acc)}
+.sec>h3+.facts{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1727,6 +1740,7 @@ b,strong{font-weight:600}
     <div class="pick"><label class="pkl" for="pi">Chercher un pilote</label><span class="pkf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input class="search" id="pi" placeholder="Nom, surnom, écurie, pays ou année" aria-label="Pilote" autocomplete="off" spellcheck="false"></span></div>
     <div id="ph"></div>
     <div class="sec" id="pms"><h3>Repères</h3><p class="mbio" id="pbio" hidden></p><ol class="mls" id="pm"></ol></div>
+    <div class="sec" id="pfs"><h3>Tous ses chiffres</h3><ul class="facts" id="pf"></ul></div>
     <div class="cols">
       <div class="sec"><h3>Saison par saison</h3><p class="sub">Ses Grands Prix de chaque année, du meilleur résultat au moins bon. À droite, son rang au championnat.</p><div class="score" id="cg"></div></div>
       <div>
@@ -1735,7 +1749,6 @@ b,strong{font-weight:600}
         <div class="sec"><h3 id="pch">Ses circuits</h3><p class="sub" id="pcs"></p><div class="hbars" id="pc"></div></div>
       </div>
     </div>
-    <div class="sec"><ul class="facts" id="pf"></ul></div>
     <div class="sec" id="ptw"><h3>Face à ses coéquipiers</h3><p class="sub">Courses terminées devant le coéquipier, saison par saison. Une course perdue sur casse mécanique ne compte pas.</p><div class="mir" id="pt"></div></div>
   </section>
 
@@ -1763,7 +1776,7 @@ b,strong{font-weight:600}
     <div class="cols">
       <div>
         <div class="sec"><h3>La bataille pour le titre</h3><p class="sub">Points cumulés manche après manche, sprints compris, des six premiers.</p><div class="fig"><svg id="ssvg"></svg></div></div>
-        <div class="sec"><ul class="facts sfacts" id="sf"></ul></div>
+        <div class="sec" data-toc="En chiffres"><h3>La saison en chiffres</h3><ul class="facts sfacts" id="sf"></ul></div>
       </div>
       <div class="sec"><h3>Classement final</h3><div class="scroll"><table id="stb"></table></div></div>
     </div>
@@ -1775,6 +1788,7 @@ b,strong{font-weight:600}
     <div class="pick"><label class="pkl" for="es">Chercher une écurie</label><span class="pkf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input class="search" id="es" placeholder="Nom, surnom, pays, pilote ou année" aria-label="Écurie" autocomplete="off" spellcheck="false"></span></div>
     <div id="eh"></div>
     <div class="sec" id="ems"><h3>Repères</h3><p class="mbio" id="ebio" hidden></p><p class="mnow" id="enow" hidden></p><ol class="mls" id="em"></ol></div>
+    <div class="sec" id="efs"><h3>Tous ses chiffres</h3><ul class="facts" id="ef"></ul></div>
     <div class="cols">
       <div>
         <div class="sec" id="esec"><h3 id="eh3">Victoires, saison par saison</h3><p class="sub" id="es3"></p><div class="fig" style="height:240px"><svg id="esvg"></svg></div></div>
@@ -1782,14 +1796,15 @@ b,strong{font-weight:600}
       </div>
       <div class="sec"><h3>Ses pilotes</h3><p class="sub" id="eds"></p><div class="hbars" id="ed"></div></div>
     </div>
-    <div class="sec"><ul class="facts" id="ef"></ul></div>
     <div class="sec" id="epc"></div>
   </section>
 
   <section class="view" id="v-circuit">
     <div class="pick"><label class="pkl" for="cs">Chercher un circuit</label><span class="pkf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input class="search" id="cs" placeholder="Circuit, ville, pays ou année" aria-label="Circuit" autocomplete="off" spellcheck="false"></span></div>
     <div class="chero"><div><p class="k" id="ctk"></p><h1 class="t" id="cth"></h1><p class="lede" id="cta"></p><div class="figs cfg" id="cfg"></div></div><div class="ctr" id="ctr"></div></div>
-    <div class="sec t3" id="t3" hidden>
+    <div class="sec" id="cfs" data-toc="En chiffres"><h3>Le circuit en chiffres</h3><p class="sub" id="cfn"></p><ul class="facts" id="cfx"></ul></div>
+    <div class="sec" id="cms"><h3>Repères</h3><ol class="mls" id="cm"></ol></div>
+    <div class="sec t3" id="t3" data-toc="Le tour en 3D" hidden>
       <div class="t3h"><h3 id="t3t"></h3><nav class="tabs" id="t3m" aria-label="Ce que la couleur montre"><button data-v="v">Vitesse</button><button data-v="b">Freinage</button><button data-v="g">Rapports</button><button data-v="z">Relief</button></nav><button class="hwb" id="t3q" aria-pressed="false" title="Comment lire ce tour" aria-label="Comment lire ce tour">?</button></div>
       <p class="how" id="t3how" hidden></p>
       <div class="t3w">
@@ -1815,8 +1830,6 @@ b,strong{font-weight:600}
       <div class="figs t3f" id="t3f"></div>
       <p class="t3src" id="t3src"></p>
     </div>
-    <div class="sec" id="cfs"><h3>Le circuit en chiffres</h3><p class="sub" id="cfn"></p><ul class="facts" id="cfx"></ul></div>
-    <div class="sec" id="cms"><h3>Repères</h3><ol class="mls" id="cm"></ol></div>
     <div class="cols">
       <div class="sec" id="csec"><h3>Les vainqueurs, année après année</h3><p class="sub">Un point par édition, à la couleur de l'écurie. Plus il est bas, plus le vainqueur partait loin.</p><div class="fig" style="height:260px"><svg id="csvg"></svg></div></div>
       <div><div class="sec" id="cksec"><h3>Rois du circuit</h3><p class="sub">Victoires par pilote.</p><div class="hbars" id="ck"></div></div>
@@ -3525,7 +3538,7 @@ combo('pi', () => dStat[PILOT]?.name || '', d => go('pilote-' + slug(d.driverId)
 const glyph = (f, o) => o === O.dsq ? 'q' : o !== O.classified ? 'x' : f === 1 ? 'w' : f <= 3 ? 'p' : f <= 10 ? 's' : 'c';
 /* un fait = [libellé, colonne, format, options {low, pb, show, ins}] ; un clic ouvre le classement de cette statistique */
 const facts = (tbl, row, id, groups) => groups.map(([t, items]) => { const li = items.map(([l, c, kind = 'num', o = {}]) => { const v = row[c]; if (v == null || o.skip || (v === 0 && !o.zero)) return '';
-  const txt = o.show ? o.show(v) : (KFMT[kind] || num)(v); return `<li${o.pb ? ' class="pb"' : ''}><button data-ins="${esc(o.ins || `t|${tbl}|${c}|${id}|${kind}|${o.low ? 1 : ''}|${l}`)}"><span>${l}</span><span>${esc(txt)}</span></button></li>`; }).join(''); return li ? `<li class="grp">${t}</li>` + li : ''; }).join('');
+  const txt = o.show ? o.show(v) : (KFMT[kind] || num)(v); return `<li${o.pb ? ' class="pb"' : ''}><button data-ins="${esc(o.ins || `t|${tbl}|${c}|${id}|${kind}|${o.low ? 1 : ''}|${l}`)}"><span>${l}</span><span>${esc(txt)}</span></button></li>`; }).join(''); return li ? `<li class="fgp"><p class="grp">${t}</p><ul>${li}</ul></li>` : ''; }).join('');
 function heroHTML(kicker, title, lede, stats, wallKey) {
   const w = String(title).split(' ');
   return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1><p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="figs">${stats.map(([v, l, ins, , o = {}]) => `<button data-ins="${esc(ins)}"${o.c ? ` style="--c:var(${o.c})"` : ''}>${typeof v === 'string' ? `<b>${esc(v)}</b>` : `<b data-to="${v ?? 0}">0</b>`}<span class="fgl">${l}</span>${o.r ? `<small class="fgr">${o.r}</small>` : ''}</button>`).join('')}</div>`;
@@ -3949,7 +3962,7 @@ function drawCircuit() {
   $('cen').textContent = one ? 'Sa seule édition' : 'Chaque édition';
   sortable($('ced'), rs, [['season', 'Année'], ['winner_name', 'Vainqueur', null, 1], ['winner_team', 'Écurie', null, 1], ['winner_grid', 'Départ', r => r.winner_grid ? ordn(r.winner_grid) : 'stands'], ['pole', 'Pole', r => esc(DR[dIdx[r.pole]]?.name || ''), 1], ['margin_s', 'Écart', r => r.margin_s != null ? num(r.margin_s, 3) + ' s' : ''], ['finished', 'À l\'arrivée', r => `${r.finished}/${r.starters}`]], r => insOpen({t: 'g', ri: rIdx.get(r.season * 100 + r.round)}), 'season');
   const inf = circInfo(CIRC);
-  $('cfx').innerHTML = inf.groups.map(([g, L]) => `<li class="grp">${g}</li>` + L.map(([l, v]) => `<li><div><span>${esc(l)}</span><span>${esc(v)}</span></div></li>`).join('')).join('');
+  $('cfx').innerHTML = inf.groups.map(([g, L]) => `<li class="fgp"><p class="grp">${g}</p><ul>` + L.map(([l, v]) => `<li><div><span>${esc(l)}</span><span>${esc(v)}</span></div></li>`).join('') + '</ul></li>').join('');
   $('cfn').textContent = inf.note; $('cfn').hidden = !inf.note;
   $('cms').hidden = inf.miles.length < 2; $('cm').innerHTML = milesHTML(inf.miles);
   T3.show(CIRC);
@@ -4502,7 +4515,7 @@ const T3 = (() => {
   function fetchSrc() {
     if (fetchSrc.p) return; fetchSrc.p = 1;
     const el = document.createElement('script'); el.src = window.DATA_URL ? DATA_URL('tracks3d') : 'data/tracks3d.js';
-    el.onload = () => { SRC = window.TRACKS3D || {}; if (want != null) show(want); };
+    el.onload = () => { SRC = window.TRACKS3D || {}; if (want != null) { show(want); if (typeof buildToc === 'function' && VIEW === 'circuit') buildToc('circuit'); } };
     el.onerror = () => { SRC = {}; fetchSrc.p = 0; };
     document.head.append(el);
   }
@@ -5802,6 +5815,7 @@ const peek = h => { const s = h.slice(1), i = s.indexOf('-'), v = i < 0 ? s : s.
 function paint(v) {
   if (v === 'mur') refresh(); if (v === 'pilote') drawPilot(); if (v === 'duel') { buildMask(); drawDuel(); }
   if (v === 'saison') drawSeason(); if (v === 'equipe') drawTeam(); if (v === 'circuit') drawCircuit();
+  buildToc(v);
 }
 /* le repère des onglets glisse d'une entrée à l'autre au lieu de sauter */
 function glide(jump) {
@@ -5828,7 +5842,7 @@ function xfRun(fn) {
   xfSettle(); requestAnimationFrame(() => requestAnimationFrame(xfSettle));
 }
 const XF_ON = 'button, [data-ins], [data-act], [data-m], [data-gf], [data-wall], [data-duel], [data-nav], [role=button], svg, tr, th, li[data-i], .rec, .rw';
-const XF_OFF = 'input, textarea, select, label, a, summary, canvas, [contenteditable], #set, #th, #chat, #ask, #pal, #kb, .cbl, [id^="t3"], #play, #rnav, #jump, .glb, [data-more], .pc, .pkf, #photos';
+const XF_OFF = '.toc, input, textarea, select, label, a, summary, canvas, [contenteditable], #set, #th, #chat, #ask, #pal, #kb, .cbl, [id^="t3"], #play, #rnav, #jump, .glb, [data-more], .pc, .pkf, #photos';
 addEventListener('click', e => {
   if (!e.isTrusted || XF || e.button || e.defaultPrevented || !vtOK() || PLAY) return;
   const t = e.target; if (!(t instanceof Element) || !t.closest(XF_ON) || t.closest(XF_OFF)) return;
@@ -5841,6 +5855,25 @@ function fadeSwap(v) {
   const run = () => { paint(v); settle(v); }, ids = v === 'pilote' ? [PILOT] : v === 'duel' ? [D1, D2] : [];
   if (!document.startViewTransition || XF) return run();
   try { startVT(() => (ids.length ? photoReady(ids, 220).then(run, run) : run())); } catch { run(); }
+}
+/* sommaire d'une fiche : une ligne collante sous l'en-tête, un lien par section visible, la section lue est soulignée */
+const TOCL = {'Saison par saison': 'Saisons', 'Victoires, saison par saison': 'Saisons', 'Rang au championnat': '', 'Les vainqueurs, année après année': 'Vainqueurs', 'Les écuries qui y gagnent': 'Écuries gagnantes', 'Face à ses coéquipiers': 'Coéquipiers', 'Tous ses chiffres': 'Tous les chiffres', 'La bataille pour le titre': 'Le titre', 'Classement des constructeurs': 'Constructeurs', 'Quand ils ont couru ensemble': 'Ensemble', 'Sur les mêmes courses': 'Mêmes courses', 'Leurs saisons communes': 'Saisons communes', 'Chaque course ensemble': 'Chaque course'};
+let TIO = null;
+function buildToc(v) {
+  if (!['pilote', 'equipe', 'circuit', 'saison', 'duel'].includes(v)) return;
+  const root = $('v-' + v); let nav = root.querySelector(':scope > .toc');
+  if (!nav) { nav = document.createElement('nav'); nav.className = 'toc'; nav.setAttribute('aria-label', 'Sommaire');
+    [...root.children].find(c => !c.matches('.pick')).after(nav);
+    nav.onclick = e => { const b = e.target.closest('button'); if (b) $(b.dataset.to)?.scrollIntoView({behavior: motionOK() ? 'smooth' : 'auto', block: 'start'}); }; }
+  const items = []; let n = 0;
+  for (const sec of root.querySelectorAll('.sec')) { if (sec.closest('[hidden]') || !sec.offsetHeight) continue;
+    const h = sec.querySelector('h3')?.textContent.trim() || '', lab = sec.dataset.toc ?? TOCL[h] ?? h; if (!lab) continue;
+    if (!sec.id) sec.id = `${v}-s${n++}`; items.push([sec, lab]); }
+  nav.hidden = items.length < 3; nav.innerHTML = items.map(([sec, lab]) => `<button type="button" data-to="${sec.id}">${esc(lab)}</button>`).join('');
+  TIO?.disconnect(); if (nav.hidden || !('IntersectionObserver' in window)) return;
+  const btn = new Map(items.map(([sec], i) => [sec, nav.children[i]]));
+  TIO = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { nav.querySelectorAll('[aria-current]').forEach(b => b.removeAttribute('aria-current')); btn.get(e.target)?.setAttribute('aria-current', 'true'); } }, {rootMargin: '-80px 0px -70% 0px'});
+  items.forEach(([sec]) => TIO.observe(sec));
 }
 /* animations CSS restantes de la page (barres, chiffres) posées à leur état final */
 function settle(v) { $('v-' + v).getAnimations({subtree: true}).forEach(a => { if (a.effect?.getTiming?.().iterations !== Infinity && !(a instanceof CSSTransition)) a.finish(); }); }
