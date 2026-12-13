@@ -1660,6 +1660,17 @@ b,strong{font-weight:600}
 @media(min-width:761px) and (max-width:999px){#ph{min-height:290px}}
 /* textes d'introduction des fiches : hauteur réservée, la suite de la page ne saute pas d'une fiche à l'autre */
 .view:not(#v-mur) .lede{min-height:2lh}#v-saison #sa{min-height:3lh}
+/* apparitions : un seul fondu par changement, porté par la page ou par le bloc ; aucune animation élément par élément */
+.view.on{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}
+.view:not(#v-mur) .sb,.view:not(#v-mur) .hb .tr i,.view:not(#v-mur) .mr i,.view:not(#v-mur) .tk,.rec li,.mls.sw .mb{animation:none!important}
+.pn:not(.add){transform:none}
+.pn.in{transition:opacity .4s cubic-bezier(.2,.7,.2,1)}
+.pn.in1 :is(.fn i,.py u,.sk u,.cb svg,.lc svg,.mc,.rgl,.bb svg,.pod i,.rvr svg,.rdb svg,.fw .rb,.mpi button,.ck path,.bb button,.rl){animation:none}
+.pho{position:relative}
+.pho img.ov{position:absolute;left:0;top:0}
+.pho .phl.wait span{opacity:0}
+.ins.fresh>*{animation-delay:0s!important}
+.rec.open ol{animation:tkf .3s cubic-bezier(.2,.7,.2,1)}
 </style>
 </head>
 <body>
@@ -3432,7 +3443,8 @@ function finder(id, cfg) {
   list.className = 'cbl'; list.id = id + '-l'; list.setAttribute('role', 'listbox'); list.hidden = true; box.classList.add('cb'); box.append(list);
   el.setAttribute('role', 'combobox'); el.setAttribute('aria-controls', list.id); el.setAttribute('aria-autocomplete', 'list'); el.setAttribute('aria-expanded', 'false');
   const build = () => idx ||= cfg.entries().map(e => { const nm = norm(e.label), words = nm.split(/[\s'.-]+/).filter(Boolean); return {...e, nm, words, alt: (e.alt || []).map(([t, why]) => [norm(t).split(/[\s'.-]+/).filter(Boolean), why])}; });
-  const mark = () => { const bs = list.querySelectorAll('button'); bs.forEach((b, i) => b.classList.toggle('on', i === sel)); bs[sel]?.scrollIntoView({block: 'nearest'}); };
+  const mark = () => { const bs = list.querySelectorAll('button'); bs.forEach((b, i) => b.classList.toggle('on', i === sel)); bs[sel]?.scrollIntoView({block: 'nearest'}); if (sel >= 0) peek(rows[sel]); };
+  let pt = 0; const peek = e => { if (!cfg.peek || !e) return; clearTimeout(pt); pt = setTimeout(() => { try { cfg.peek(e.o); } catch {} }, 90); };
   /* un mot tapé : rang 0 début d'un mot du nom, 1 morceau du nom, 2 attribut (écurie, pays, année, pilote), 3 faute de frappe ; null si rien */
   const hit = (e, t, natOf) => {
     if (e.words.some(w => w.startsWith(t))) return [e.words.at(-1).startsWith(t) ? 0 : 0.5, ''];
@@ -3467,6 +3479,7 @@ function finder(id, cfg) {
     else if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); el.value = cfg.cur(); el.blur(); } });
   el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== el) { close(); el.value = cfg.cur(); } }, 140));
   list.addEventListener('mousedown', e => e.preventDefault());
+  if (cfg.peek) list.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) peek(rows[+b.dataset.i]); });
   list.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(rows[+b.dataset.i]); });
   return {set: v => { el.value = v; }};
 }
@@ -3488,7 +3501,7 @@ const driverEmpty = all => { const now = all.filter(e => e.o.last_season === Y1)
 let DRW = null;
 function combo(id, cur, onPick, pool) {
   let PE = null; const ents = () => PE ||= driverEntries();
-  return finder(id, {entries: ents, cur, pick: onPick, empty: driverEmpty, none: 'Aucun pilote ne correspond.', nick: q => nickOf(DNICK, q), natRe: adjNat,
+  return finder(id, {entries: ents, cur, pick: onPick, peek: d => warmPhoto(d.driverId), empty: driverEmpty, none: 'Aucun pilote ne correspond.', nick: q => nickOf(DNICK, q), natRe: adjNat,
     pool: pool ? () => pool(DRW ||= [...DRT].sort((a, b) => b.wins - a.wins || b.starts - a.starts)) : null});
 }
 combo('pi', () => dStat[PILOT]?.name || '', d => go('pilote-' + slug(d.driverId)));
@@ -3555,17 +3568,31 @@ async function photoOf(title, name, id) {
   return out;
 }
 /* place de la photo : même taille que la photo et sa légende, initiales du pilote en attendant ou à défaut de photo (la page ne bouge pas) */
-const phHold = name => `<div class="phl"><span>${esc(String(name).split(/\s+/).filter(Boolean).map(w => w[0]).filter(c => /\p{Lu}/u.test(c)).slice(0, 2).join('') || '')}</span></div><figcaption aria-hidden="true">&nbsp;</figcaption>`;
+const phHold = (name, wait) => `<div class="phl${wait ? ' wait' : ''}"><span>${esc(String(name).split(/\s+/).filter(Boolean).map(w => w[0]).filter(c => /\p{Lu}/u.test(c)).slice(0, 2).join('') || '')}</span></div><figcaption aria-hidden="true">&nbsp;</figcaption>`;
+/* images déjà décodées : une photo vue ou préchargée s'affiche dès la première image, sans fondu */
+const IMG = new Map();
+function loadImg(src) {
+  let p = IMG.get(src); if (p) return p;
+  const im = new Image(); im.referrerPolicy = 'no-referrer'; im.decoding = 'async'; im.src = src;
+  p = im.decode().then(() => { p.ok = true; p.im = im; return true; }, () => { IMG.delete(src); return false; }); IMG.set(src, p); return p;
+}
+/* préchargement au survol ou à la sélection clavier dans la recherche */
+function warmPhoto(id) { const di = dIdx[id], d = DR[di]; if (!d || (!d.wiki && !pickedPhoto(id))) return; photoOf(d.wiki, d.name, id).then(ph => { if (ph) loadImg(ph.src); }, () => {}); }
 function drawPhoto(di, name, id = 'pho', ok = () => dIdx[PILOT] === di) {
-  const fig = $(id), w = DR[di].wiki, pk = pickedPhoto(DR[di].id); if (!fig) return; const hold = () => { fig.innerHTML = phHold(name); fig.hidden = false; };
-  if (!fig.querySelector('.phl')) hold(); if (!w && !pk) return;
-  photoOf(w, DR[di].name, DR[di].id).then(ph => { if (!fig.isConnected || !ok()) return; if (!ph) { hold(); return; }
-    /* l'image est chargée avant de remplacer la place réservée */
-    const img = new Image(); img.alt = name; img.referrerPolicy = 'no-referrer'; if (ph.x != null) img.style.objectPosition = `${ph.x}% 18%`;
-    img.onerror = () => { if (ok()) hold(); };
-    img.onload = () => { if (!fig.isConnected || !ok()) return; fig.innerHTML = `<figcaption><a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a></figcaption>`; fig.prepend(img); fig.hidden = false;
-      if (typeof motionOK === 'function' && motionOK()) img.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'}); };
-    img.src = ph.src; });
+  const fig = $(id), w = DR[di].wiki, pk = pickedPhoto(DR[di].id); if (!fig) return;
+  const hold = () => { if (!fig.isConnected || !ok()) return; fig.innerHTML = phHold(name); fig.hidden = false; };
+  if (!w && !pk) return hold();
+  if (!fig.querySelector('.phl')) { fig.innerHTML = phHold(name, true); fig.hidden = false; }
+  photoOf(w, DR[di].name, DR[di].id).then(ph => { if (!fig.isConnected || !ok()) return; if (!ph) return hold();
+    const p = loadImg(ph.src), fade = !p.ok;
+    p.then(good => { if (!good) return hold(); if (!fig.isConnected || !ok()) return;
+      /* la photo se pose au-dessus de la place réservée : la mise en page ne change pas */
+      const img = new Image(); img.alt = name; img.className = 'ov'; img.referrerPolicy = 'no-referrer'; if (ph.x != null) img.style.objectPosition = `${ph.x}% 18%`; img.src = ph.src;
+      const cap = fig.querySelector('figcaption') || fig.appendChild(document.createElement('figcaption'));
+      cap.removeAttribute('aria-hidden'); cap.innerHTML = `<a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a>`;
+      fig.querySelector('img.ov')?.remove(); fig.prepend(img);
+      if (fade && motionOK()) { const o = {duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)'}; img.animate([{opacity: 0}, {opacity: 1}], o); cap.animate([{opacity: 0}, {opacity: 1}], o); } });
+  }, hold);
 }
 function drawPilot() {
   const d = dStat[PILOT]; if (!d) return; const di = dIdx[PILOT];
@@ -3585,7 +3612,7 @@ function drawPilot() {
     [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [d.best_championship ? ordn(d.best_championship) : null, 'au championnat', `s|d:${di}|f`], [d.seasons, d.seasons > 1 ? 'saisons' : 'saison', `s|d:${di}|f`], [d.laps, 'tours', `t|drivers|laps|${PILOT}|num||Tours parcourus`]]);
   /* écurie affichée : celle d'aujourd'hui s'il court encore, sinon celle où il a le plus couru */
   const lastT = E.t[ent.at(-1)], now = d.last_season === Y1, showT = now ? lastT : mainT, where = now && main.size > 1 ? 'aujourd\'hui chez ' : !now && main.size > 1 ? 'surtout chez ' : '';
-  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di) + '</div><figure class="pho" id="pho">${phHold(d.name)}</figure>';
+  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di) + `</div><figure class="pho" id="pho">${phHold(d.name, true)}</figure>`;
   runCounts($('ph')); drawPhoto(di, d.name);
   const bio = driverKB(PILOT); $('pbio').hidden = !bio; $('pbio').innerHTML = mdTxt(bio);
   $('pm').innerHTML = milesHTML(milesDriver(di));
@@ -3716,7 +3743,7 @@ function drawDuel() {
 /* duel, suite : carte d'identité, bilan sur les courses communes, saisons et courses ensemble */
 function drawDuelMore(i1, i2, na, nb, ca, cb, row) {
   const A = DR[i1], B = DR[i2], sa = dStat[A.id] || {}, sb = dStat[B.id] || {}, dc = duelCommon(i1, i2), ln = [last(na), last(nb)];
-  ['dp1', 'dp2'].forEach((id, j) => { const f = $(id), di = j ? i2 : i1; f.hidden = true; f.innerHTML = ''; drawPhoto(di, DR[di].name, id, () => dIdx[j ? D2 : D1] === di); });
+  ['dp1', 'dp2'].forEach((id, j) => { const f = $(id), di = j ? i2 : i1; f.innerHTML = ''; drawPhoto(di, DR[di].name, id, () => dIdx[j ? D2 : D1] === di); });
   const span = s => s.first_season === s.last_season ? `${s.first_season}` : `${s.first_season} à ${s.last_season}`;
   const mainTeam = di => { const m = new Map(); entOf('d', di).forEach(k => m.set(E.t[k], (m.get(E.t[k]) || 0) + 1)); const t = [...m].sort((x, y) => y[1] - x[1])[0]; return t ? TE[t[0]].name : ''; };
   const fw = di => { const k = entOf('d', di).find(isWin); return k == null ? 'aucune' : `${gpn(R[E.r[k]])} ${R[E.r[k]].season}, à ${ageAt(DR[di].dob, R[E.r[k]].date)} ans`; };
@@ -5765,20 +5792,36 @@ function glide(jump) {
       if (fresh) car.style.transition = 'none'; car.style.left = c.offsetLeft + c.offsetWidth - inset - 5 + 'px'; car.style.opacity = 1; if (fresh) { void car.offsetWidth; car.style.transition = ''; } }
     if (fresh) { void g.offsetWidth; g.style.transition = ''; } }
 }
-/* entrée d'une fiche : titre et chiffres apparaissent en fondu, sans glissement */
-function enter(v) {
-  if (!motionOK() || v === 'mur') return; const root = $('v-' + v), ease = 'ease-out', fade = [{opacity: 0}, {opacity: 1}];
-  root.querySelectorAll('h1.t, :scope > div > .k, :scope > div > div > .k, .lede').forEach(h => h.animate(fade, {duration: 380, easing: ease, fill: 'backwards'}));
-  root.querySelectorAll('.figs > *').forEach((b, i) => b.animate(fade, {duration: 380, delay: 80 + i * 30, easing: ease, fill: 'backwards'}));
+/* changement dans une même page (autre pilote, écurie, circuit, saison) : fondu enchaîné court, opacité seule.
+   Sortie 70 ms, calcul de la nouvelle fiche pendant que le contenu est masqué, entrée 220 ms. Seuls les blocs visibles
+   sont animés ; champs de recherche et frise des saisons restent nets. */
+let FT = null; const painted = new Set();
+function fadeParts(v) {
+  const root = $('v-' + v), out = [], vh = innerHeight;
+  for (const c of root.children) { if (c.matches('.pick, nav, .rnav, .tkl')) continue;
+    const parts = c.querySelector('input, .ticks') ? c.querySelectorAll(':scope > .k, :scope > h1.t, :scope > .lede') : [c];
+    for (const el of parts) { const r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh && r.height) out.push(el); } }
+  return out;
 }
+function fadeSwap(v) {
+  const els = fadeParts(v), ease = 'cubic-bezier(.2,.7,.2,1)';
+  if (FT) { FT.forEach(a => a.cancel()); FT = null; }
+  const run = () => { paint(v); settle(v); FT = els.map(el => el.animate([{opacity: 0}, {opacity: 1}], {duration: 220, easing: ease})); };
+  if (!els.length) return run();
+  const outs = els.map(el => el.animate([{opacity: 1}, {opacity: 0}], {duration: 70, easing: 'linear', fill: 'forwards'})); FT = outs;
+  outs[0].finished.then(() => { if (FT !== outs) return; requestAnimationFrame(() => { if (FT !== outs) return; run(); outs.forEach(a => a.cancel()); }); }, () => {});
+}
+/* animations CSS restantes de la page (barres, chiffres) posées à leur état final */
+function settle(v) { $('v-' + v).getAnimations({subtree: true}).forEach(a => { if (a.effect?.getTiming?.().iterations !== Infinity && !(a instanceof CSSTransition)) a.finish(); }); }
 function swap(sync) {
   const v = parse(), changed = v !== shown; VIEW = v; shown = v; hideTip(); closeMenu(); if (v !== 'mur' && PLAY) stopPlay(true);
   if (changed) { VIEWS.forEach(n => $('v-' + n).classList.toggle('on', n === v)); if (shown && v !== 'mur') scrollTo({top: 0}); }
   { const fiche = ['pilote', 'equipe', 'circuit', 'saison', 'duel'].includes(v); $('fnav').hidden = !fiche;
     document.querySelectorAll('#nav .tab, #fnav a').forEach(t => t.getAttribute('href') === '#' + v || (t.dataset.grp && fiche) ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); }
   glide();
-  /* changer de pilote, d'écurie ou de circuit dans la même page : affichage immédiat, sans animation d'entrée */
-  const done = () => { if (changed) return enter(v); $('v-' + v).getAnimations({subtree: true}).forEach(a => { if (a.effect?.getTiming?.().iterations !== Infinity) a.finish(); }); };
+  /* nouvelle page : le fondu de la page suffit (.view.on) ; même page : fondu enchaîné */
+  if (!changed && !sync && motionOK() && v !== 'mur' && painted.has(v)) return fadeSwap(v);
+  const done = () => { painted.add(v); if (!changed) settle(v); };
   if (sync) { paint(v); done(); } else requestAnimationFrame(() => { paint(v); done(); });
 }
 function show() {
