@@ -1780,18 +1780,27 @@ b,strong{font-weight:600}
 .filrow #cmp{margin-left:10px}
 .view:not(.on) .filrow{display:none}
 @media(max-width:760px){.filrow{left:12px;right:84px;translate:none;width:auto;max-width:none;bottom:14px}}
-/* bas de page compact */
-.note{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;font-size:12px;line-height:1.6;max-width:none}
+/* pied de site : marque à gauche, sources en colonnes, droits sur une ligne à part */
+.note{display:grid;grid-template-columns:minmax(240px,1.5fr) repeat(3,minmax(0,1fr));gap:30px 40px;align-items:start;max-width:none;margin-top:88px;padding:40px 0 26px;font:400 13px/1.5 var(--f);color:var(--mut)}
 .note p{margin:0}
-.note a{color:inherit;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
-.note a:hover{color:var(--ink)}
-.note details{flex:1 1 100%}
-.note summary{display:inline-block;cursor:pointer;color:var(--ink);list-style:none}
-.note summary::-webkit-details-marker{display:none}
-.note summary::after{content:' +'}
-.note details[open] summary::after{content:' −'}
-.note details p{margin-top:6px;max-width:110ch}
+.note .nbr p{margin-top:14px;font-size:14px;color:color-mix(in srgb,var(--ink) 80%,var(--bg))}
+.note h4{margin:3px 0 10px;font:500 12px/1.2 var(--f);letter-spacing:0;text-transform:none;color:var(--mut)}
+.note .nc p{font-size:14px;font-weight:500;color:var(--ink)}
+.note .nc a{color:inherit;text-decoration:none;box-shadow:0 1px 0 var(--hair)}
+.note .nc a:hover{color:var(--acc);box-shadow:0 1px 0 var(--acc)}
+.note .nc small{display:block;margin-top:4px;font-size:12.5px}
+.note .nb{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-top:10px;padding-top:18px;box-shadow:0 -1px 0 var(--hair);font-size:12.5px}
+.note #nmb{padding:0;font:500 12.5px/1.5 var(--f);color:var(--ink)}
+.note #nmb::after{content:'+';display:inline-block;margin-left:7px;color:var(--mut)}
+.note #nmb[aria-expanded=true]::after{content:'−'}
+.note #nmb:hover{color:var(--acc)}
+.note .nm{grid-column:1/-1;max-width:110ch;margin-top:-14px;font-size:12.5px;line-height:1.65}
+@media(max-width:760px){.note{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;margin-top:64px;padding-top:32px}.note .nbr{grid-column:1/-1}.note .nbr p{max-width:none}}
 @media(max-width:760px){.filrow #filk{display:none}.filrow{padding:0 12px}}
+/* crédit photo : la photo est le lien vers sa page Wikimedia Commons, un libellé discret au survol */
+.pho .phc{position:absolute;inset:0;z-index:1;border-radius:14px}
+.pho .phc::after{content:'Auteur et licence';position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent);font:500 11px/1.4 var(--f);color:var(--ink);opacity:0;transition:opacity .2s}
+.pho .phc:hover::after,.pho .phc:focus-visible::after{opacity:1}
 </style>
 </head>
 <body>
@@ -3644,10 +3653,10 @@ const facts = (tbl, row, id, groups) => groups.map(([t, items]) => { const li = 
    puis les chiffres clés en jauges : la barre se mesure au record de l'histoire, le rang est écrit au bout */
 function heroHTML(kicker, title, lede, stats, wallKey, palm) {
   const w = String(title).split(' ');
-  const pal = palm ? `<div class="palm"><p>${palm.head}</p><p class="palmy">${palm.years.map(y => `<a href="#saison-${y}">${y}</a>`).join('')}</p></div>` : '';
+  const pal = palm ? `<div class="palm"><p>${palm.head}</p>${palm.years.length ? `<p class="palmy">${palm.years.map(y => `<a href="#saison-${y}">${y}</a>`).join('')}</p>` : ''}</div>` : '';
   const rows = stats.map(([v, l, ins, , o = {}]) => { const n = typeof v === 'number', lab = v === 1 ? String(l).replace(/^(\p{L}+)s\b/u, '$1') : l;
     return `<button data-ins="${esc(ins)}" style="${o.c ? `--c:var(${o.c});` : ''}--w:${n && o.m ? Math.max(1.5, Math.min(100, v / o.m * 100)).toFixed(1) : 0}%"${o.rk === '1er' ? ' class="gtop"' : ''}><span class="glab">${lab}</span>${n && o.m ? '<i class="gbar"><i></i></i>' : '<i></i>'}${n ? `<b data-to="${v ?? 0}">0</b>` : `<b>${esc(v)}</b>`}<small>${o.rk || ''}</small></button>`; }).join('');
-  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1>${pal}<p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="gau">${rows}${stats.some(x => x[4]?.m) ? '<p class="gn">Barres mesurées au record de l\'histoire, rang à droite.</p>' : ''}</div>`;
+  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1>${pal}${lede ? `<p class="lede">${lede}</p>` : ''}${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="gau">${rows}${stats.some(x => x[4]?.m) ? '<p class="gn">Barres mesurées au record de l\'histoire, rang à droite.</p>' : ''}</div>`;
 }
 const runCounts = root => root.querySelectorAll('b[data-to]').forEach(b => { b.dataset.v = 0; count(b, +b.dataset.to, v => num(Math.round(v)), 1000); });
 /* résultat d'un engagement, en cinq familles exclusives, du meilleur au pire */
@@ -3705,7 +3714,7 @@ async function photoOf(title, name, id) {
   return out;
 }
 /* place de la photo : même taille que la photo et sa légende, initiales du pilote en attendant ou à défaut de photo (la page ne bouge pas) */
-const phHold = (name, wait) => `<div class="phl${wait ? ' wait' : ''}"><span>${esc(String(name).split(/\s+/).filter(Boolean).map(w => w[0]).filter(c => /\p{Lu}/u.test(c)).slice(0, 2).join('') || '')}</span></div><figcaption aria-hidden="true">&nbsp;</figcaption>`;
+const phHold = (name, wait) => `<div class="phl${wait ? ' wait' : ''}"><span>${esc(String(name).split(/\s+/).filter(Boolean).map(w => w[0]).filter(c => /\p{Lu}/u.test(c)).slice(0, 2).join('') || '')}</span></div>`;
 /* images déjà décodées : une photo vue ou préchargée s'affiche dès la première image, sans fondu */
 const IMG = new Map();
 function loadImg(src) {
@@ -3727,10 +3736,11 @@ function drawPhoto(di, name, id = 'pho', ok = () => dIdx[PILOT] === di) {
     p.then(good => { if (!good) return hold(); if (!fig.isConnected || !ok()) return;
       /* la photo se pose au-dessus de la place réservée : la mise en page ne change pas */
       const img = new Image(); img.alt = name; img.className = 'ov'; img.referrerPolicy = 'no-referrer'; if (ph.x != null) img.style.objectPosition = `${ph.x}% 18%`; img.src = ph.src;
-      const cap = fig.querySelector('figcaption') || fig.appendChild(document.createElement('figcaption'));
-      cap.removeAttribute('aria-hidden'); cap.innerHTML = `<a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a>`;
+      /* crédit : la photo mène à sa page Wikimedia Commons, où figurent l'auteur et la licence */
+      const cap = fig.querySelector('a.phc') || fig.appendChild(Object.assign(document.createElement('a'), {className: 'phc', target: '_blank', rel: 'noopener'}));
+      cap.href = ph.page; cap.title = 'Photo : Wikimedia Commons. Auteur et licence sur la page de la photo.'; cap.setAttribute('aria-label', `Photo de ${name} : auteur et licence sur Wikimedia Commons`);
       fig.querySelector('img.ov')?.remove(); fig.prepend(img);
-      if (fade && motionOK()) { const o = {duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)'}; img.animate([{opacity: 0}, {opacity: 1}], o); cap.animate([{opacity: 0}, {opacity: 1}], o); } });
+      if (fade && motionOK()) { const o = {duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)'}; img.animate([{opacity: 0}, {opacity: 1}], o); } });
   }, hold);
 }
 function drawPilot() {
@@ -3741,8 +3751,8 @@ function drawPilot() {
   const seasons = DSEAS.filter(s => s.driverId === PILOT).sort((a, b) => a.season - b.season);
   const best = bestRuns(ent, 5), b0 = best[0];
   $('pi').value = d.name;
-  const palm = d.titles ? {head: d.titles > 1 ? `<b>${d.titles}</b> fois champion du monde` : 'Champion du monde', years: String(d.title_years).split(',').map(y => y.trim())} : null;
-  const lede = d.titles ? '' : (d.best_championship ? `Meilleur rang au championnat : ${ordn(d.best_championship)}.` : '');
+  const palm = d.titles ? {head: d.titles > 1 ? `<b>${d.titles}</b> fois champion du monde` : 'Champion du monde', years: String(d.title_years).split(',').map(y => y.trim())}
+    : d.best_championship ? {head: `Meilleur rang au championnat : <b>${ordn(d.best_championship)}</b>`, years: []} : null;
   const lede2 = d.wins ? (d.wins === 1 ? ` Une victoire en ${num(d.starts)} départs` : ` Une victoire tous les ${num(d.starts / d.wins, 1)} départs`) + `, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`
     : b0 != null ? ` Meilleure arrivée : ${ordn(E.f[b0])}, ${esc(gpn(R[E.r[b0]]))} ${R[E.r[b0]].season}.` + (d.starts === 1 ? ' Son seul Grand Prix.' : ` ${num(d.starts)} Grands Prix, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`)
     : d.starts === 1 ? ' Un seul Grand Prix, sans arriver au bout.' : ` ${num(d.starts)} Grands Prix, jamais à l'arrivée.`;
@@ -3751,9 +3761,9 @@ function drawPilot() {
     [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [d.best_championship ? ordn(d.best_championship) : null, 'au championnat', `s|d:${di}|f`], [d.seasons, d.seasons > 1 ? 'saisons' : 'saison', `s|d:${di}|f`], [d.laps, 'tours', `t|drivers|laps|${PILOT}|num||Tours parcourus`]]);
   /* écurie affichée : celle d'aujourd'hui s'il court encore, sinon celle où il a le plus couru */
   const lastT = E.t[ent.at(-1)], now = d.last_season === Y1, showT = now ? lastT : mainT, where = now && main.size > 1 ? 'aujourd\'hui chez ' : !now && main.size > 1 ? 'surtout chez ' : '';
-  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, (lede + lede2).trim(), figs, 'd:' + di, palm) + `</div><figure class="pho" id="pho">${phHold(d.name, true)}</figure>`;
+  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, '', figs, 'd:' + di, palm) + `</div><figure class="pho" id="pho">${phHold(d.name, true)}</figure>`;
   runCounts($('ph')); drawPhoto(di, d.name);
-  const bio = driverKB(PILOT); $('pbio').hidden = !bio; $('pbio').innerHTML = mdTxt(bio);
+  const bio = driverKB(PILOT); $('pbio').hidden = false; $('pbio').innerHTML = (bio ? mdTxt(bio) + ' ' : '') + lede2.trim();
   $('pm').innerHTML = milesHTML(milesDriver(di));
   /* saison par saison : une barre par année, ses Grands Prix rangés du meilleur au pire résultat */
   const bySeason = new Map(); ent.forEach(k => { const s = R[E.r[k]].season; if (!bySeason.has(s)) bySeason.set(s, []); bySeason.get(s).push(k); });
@@ -3987,12 +3997,12 @@ function drawTeam() {
   const palm = c.titles ? {head: `<b>${c.titles}</b> titre${c.titles > 1 ? 's' : ''} constructeurs`, years: String(c.title_years).split(',').map(y => y.trim())} : null;
   const lede = (c.wins ? `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}, dont ${num(c.winning_drivers)} vainqueur${c.winning_drivers > 1 ? 's' : ''}.`
       : `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}` + (b0 != null ? `, meilleure arrivée : ${ordn(E.f[b0])}, ${esc(gpn(R[E.r[b0]]))} ${R[E.r[b0]].season}.` : ', jamais à l\'arrivée.'));
-  $('eh').innerHTML = heroHTML(`${flag(c.nationality) || `<span class="dot" style="background:${col}"></span>`}${esc(fr(c.nationality))}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`, c.name, lede,
+  $('eh').innerHTML = heroHTML(`${flag(c.nationality) || `<span class="dot" style="background:${col}"></span>`}${esc(fr(c.nationality))}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`, c.name, '',
     pickFigs([fig(c.wins, 'victoires', `s|t:${ti}|f|wins`, 0, 'wins', COT, '--m-wins'), fig(c.poles, 'poles', `s|t:${ti}|f|poles`, 0, 'poles', COT, '--m-pol'), fig(c.podiums, 'podiums', `s|t:${ti}|f|podiums`, 0, 'podiums', COT, '--m-pod'),
     fig(c.one_twos, 'doublés', `t|constructors|one_twos|${TEAM}|num||Doublés`, 0, 'one_twos', COT, '--m-fl'), fig(c.titles, 'titres', `t|constructors|titles|${TEAM}|num||Titres constructeurs`, 0, 'titles', COT, '--pur'), fig(c.races, c.races > 1 ? 'Grands Prix' : 'Grand Prix', `s|t:${ti}|f|gp`, 1, 'races', COT, '--m-dep')],
       [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [c.points, 'points', `s|t:${ti}|f|points`], [c.drivers, c.drivers > 1 ? 'pilotes' : 'pilote', `s|t:${ti}|f`], [c.seasons, c.seasons > 1 ? 'saisons' : 'saison', `s|t:${ti}|f`]]), 't:' + ti, palm);
   runCounts($('eh'));
-  const tk = teamKB(TEAM); $('ebio').hidden = !tk.hist; $('ebio').innerHTML = mdTxt(tk.hist);
+  const tk = teamKB(TEAM); $('ebio').hidden = false; $('ebio').innerHTML = (tk.hist ? mdTxt(tk.hist) + ' ' : '') + lede;
   $('enow').hidden = !(tk.boss || tk.engine); $('enow').innerHTML = [tk.boss && `<span><small>Directeur</small>${esc(tk.boss)}</span>`, tk.engine && `<span><small>Moteur ${Y1}</small>${esc(tk.engine)}</span>`].filter(Boolean).join('');
   $('em').innerHTML = milesHTML(milesTeam(ti));
   /* saison par saison : la mesure la plus parlante qu'elle a (victoires, sinon podiums, sinon points) */
@@ -5898,10 +5908,15 @@ applySet(false);
 
 /* ---------- navigation ---------- */
 $('meta').textContent = `${num(R.length)} Grands Prix, ${num(DRT.length)} pilotes, ${num(NE)} résultats, ${NY} saisons`;
-/* bas de page : droits du site, sources dont la licence demande d'être citées, et la méthode à la demande */
-$('note').innerHTML = `<p>Toute l'histoire de la F1, de ${Y0} à ${Y1}. © 2026 Mamadou Lamine Diamban, tous droits réservés.</p>`
-  + '<p>Données : <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener">Jolpica F1</a> (CC BY-NC-SA 4.0). Tracés : <a href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener">bacinger/f1-circuits</a>, © Tomislav Bacinger (MIT).</p>'
-  + '<details><summary>Sources et méthode</summary><p>Chiffres recoupés avec les références officielles. Pole : première place sur la grille, comme dans les statistiques officielles. Meilleurs tours depuis 2004, arrêts au stand depuis 2012. Les points incluent les sprints. Une victoire partagée entre deux pilotes (années 1950) compte une fois pour l\'écurie et pour le total. Les filtres de la vue d\'ensemble valent aussi pour le duel. Fond de carte : Natural Earth. Photos : Wikimedia Commons, crédit sous chaque photo. Site indépendant, sans lien avec la Formule 1 ni ses écuries.</p></details>';
+/* pied de site : la marque, les sources dont la licence demande d'être citées, les droits, et la méthode à la demande */
+{ const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  $('note').innerHTML = `<div class="nbr"><a class="logo" href="#mur" aria-label="Jambar F1, accueil"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M10.5 9.5h11v9.2a5.5 5.5 0 0 1-11 0"/><circle cx="10.5" cy="18.7" r="2.3"/></svg><span class="wm">Jambar</span><em>F1</em></a><p>Toute l'histoire de la F1, de ${Y0} à ${Y1}.</p></div>`
+    + `<div class="nc"><h4>Données</h4><p>${ext('https://github.com/jolpica/jolpica-f1', 'Jolpica F1')}</p><small>Licence CC BY-NC-SA 4.0</small></div>`
+    + `<div class="nc"><h4>Tracés des circuits</h4><p>${ext('https://github.com/bacinger/f1-circuits', 'bacinger/f1-circuits')}</p><small>© Tomislav Bacinger, licence MIT</small></div>`
+    + `<div class="nc"><h4>Photos</h4><p>${ext('https://commons.wikimedia.org', 'Wikimedia Commons')}</p><small>Auteur et licence en lien sur chaque photo</small></div>`
+    + '<div class="nb"><span>© 2026 Mamadou Lamine Diamban. Tous droits réservés.</span><button type="button" id="nmb" aria-expanded="false" aria-controls="nm">Sources et méthode</button></div>'
+    + '<p class="nm" id="nm" hidden>Chiffres recoupés avec les références officielles. Pole : première place sur la grille, comme dans les statistiques officielles. Meilleurs tours depuis 2004, arrêts au stand depuis 2012. Les points incluent les sprints. Une victoire partagée entre deux pilotes (années 1950) compte une fois pour l\'écurie et pour le total. Les filtres de la vue d\'ensemble valent aussi pour le duel. Fond de carte : Natural Earth. Site indépendant, sans lien avec la Formule 1 ni ses écuries.</p>';
+  $('nmb').onclick = () => { const open = $('nm').hidden; $('nm').hidden = !open; $('nmb').setAttribute('aria-expanded', open); }; }
 const VIEWS = ['mur', 'pilote', 'duel', 'saison', 'equipe', 'circuit', 'records'];
 const dSlug = Object.fromEntries(DRT.map(d => [slug(d.driverId), d.driverId])), tSlug = Object.fromEntries(COT.map(c => [slug(c.constructorId), c.constructorId])), cSlug = Object.fromEntries(cRows.map(c => [slug(c.circuitId), c.circuitId]));
 function parse() {
