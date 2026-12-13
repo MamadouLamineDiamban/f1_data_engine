@@ -1677,6 +1677,8 @@ b,strong{font-weight:600}
 ::view-transition-group(root){animation-duration:.17s}
 @keyframes vtxo{to{opacity:0}}
 @keyframes vtxi{from{opacity:0}}
+::view-transition-old(ins),::view-transition-old(set),::view-transition-old(chat){display:block;animation:vtxo .11s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(ins),::view-transition-new(set),::view-transition-new(chat){animation:vtxi .17s cubic-bezier(0,0,.2,1) both}
 </style>
 </head>
 <body>
@@ -2788,7 +2790,8 @@ function toView(s) {
   if (a[0] === 'l') return {t: 'l', dim: a[1], m: a[2], lo: +a[3], hi: +a[4]};
   return null;
 }
-const reflow = () => { if (innerWidth >= 1280) setTimeout(show, 40); };
+/* largeur de la page modifiée par le détail : graphiques redessinés, dans le fondu en cours s'il y en a un */
+const reflow = () => { if (innerWidth < 1280) return; if (XF) XFR = true; else setTimeout(show, 40); };
 function insOpen(v, push) { const was = INS.length > 0; if (push) INS.push(v); else INS = [v]; insDraw(); insEl.classList.add('on', 'fresh'); clearTimeout(insEl._t); insEl._t = setTimeout(() => insEl.classList.remove('fresh'), 800); document.body.classList.add('ins-on'); insEl.scrollTop = 0; if (!was) reflow(); }
 function insClose() { if (!INS.length) return; INS = []; insEl.classList.remove('on'); document.body.classList.remove('ins-on'); hideTip(); reflow(); }
 function insDraw() {
@@ -5757,7 +5760,7 @@ applySet(false);
 {
   const el = $('set'), btn = $('th'), open = on => { if (on) { if (!$('gf-all')) document.head.append(Object.assign(document.createElement('link'), {id: 'gf-all', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=' + Object.values(FONTS).map(f => f[3]).filter(Boolean).join('&family=') + '&display=swap'})); drawSet(); } el.classList.toggle('on', on); btn.setAttribute('aria-expanded', on); };
   btn.onclick = e => { e.stopPropagation(); open(!el.classList.contains('on')); };
-  el.onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-s]'); if (!b) return; const [k, v] = b.dataset.s.split(':'); if (k === 'close') return open(false); if (k === 'reset') SET = {...SET0}; else SET[k] = v; const run = () => { applySet(true); drawSet(); }; if (k !== 'motion' && vtOK()) { try { document.startViewTransition(run); return; } catch {} } run(); };
+  el.onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-s]'); if (!b) return; const [k, v] = b.dataset.s.split(':'); if (k === 'close') return open(false); if (k === 'reset') SET = {...SET0}; else SET[k] = v; const run = () => { applySet(true); drawSet(); }; if (k !== 'motion' && vtOK()) { try { startVT(run); return; } catch {} } run(); };
   el.addEventListener('input', e => { if (e.target.id === 'setc') { SET.acc = e.target.value; applySet(true); el.querySelectorAll('[data-s^="acc:"]').forEach(x => x.setAttribute('aria-pressed', false)); e.target.parentNode.setAttribute('aria-pressed', true); } });
   document.addEventListener('click', e => { if (el.classList.contains('on') && !e.target.closest('#set')) open(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('on')) open(false); });
@@ -5785,7 +5788,9 @@ let shown = null, lastHash = null;
 /* mouvement : seulement si le visiteur le veut (réglage « Animations » et préférence du système) */
 const motionOK = () => SET.motion !== 'non' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* changement de page sans View Transitions : la capture des deux pages coûtait cher sur une machine modeste ; la page entrante apparaît en fondu court (.view.on) */
-const vtOK = () => false;
+const vtOK = () => motionOK() && !!document.startViewTransition;
+/* une transition interrompue par une autre est abandonnée sans erreur */
+const startVT = fn => { const t = document.startViewTransition(fn); [t.ready, t.finished, t.updateCallbackDone].forEach(p => p.catch(() => {})); return t; };
 const peek = h => { const s = h.slice(1), i = s.indexOf('-'), v = i < 0 ? s : s.slice(0, i); return VIEWS.includes(v) ? v : 'mur'; };
 function paint(v) {
   if (v === 'mur') refresh(); if (v === 'pilote') drawPilot(); if (v === 'duel') { buildMask(); drawDuel(); }
@@ -5805,10 +5810,30 @@ function glide(jump) {
    l'ancienne image s'efface en 110 ms, la nouvelle apparaît en 170 ms ; rien ne passe par le vide. La photo du pilote est
    attendue au plus 220 ms pour entrer dans le même fondu. Sans prise en charge du navigateur : remplacement direct. */
 const painted = new Set();
+/* fondu commun à tout le site : un clic qui change l'affichage (filtre, mesure, tableau, graphique, détail, onglet) est
+   rejoué dans une View Transition, après la capture de l'image actuelle ; les transitions CSS lancées par ce clic sont
+   posées à leur état final, le fondu enchaîné reste le seul mouvement. */
+let XF = false, XFR = false;
+const xfSettle = () => document.getAnimations().forEach(a => { if ((a instanceof CSSTransition || a instanceof CSSAnimation) && a.playState !== 'finished' && Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.currentTime ?? 0) < 60) a.finish(); });
+function xfRun(fn) {
+  XF = true; try { fn(); if (XFR) { XFR = false; show(); } if (rq) { cancelAnimationFrame(rq); rq = 0; const l = rqLight; rqLight = true; refresh(l); } } finally { XF = false; }
+  /* rendus différés d'une image ou deux (barre des mesures, détail) : posés eux aussi à leur état final pendant le fondu */
+  xfSettle(); requestAnimationFrame(() => requestAnimationFrame(xfSettle));
+}
+const XF_ON = 'button, [data-ins], [data-act], [data-m], [data-gf], [data-wall], [data-duel], [data-nav], [role=button], svg, tr, th, li[data-i], .rec, .rw';
+const XF_OFF = 'input, textarea, select, label, a, summary, canvas, [contenteditable], #set, #th, #chat, #ask, #pal, #kb, .cbl, [id^="t3"], #play, #rnav, #jump, .glb, [data-more], .pc, .pkf, #photos';
+addEventListener('click', e => {
+  if (!e.isTrusted || XF || e.button || e.defaultPrevented || !vtOK() || PLAY) return;
+  const t = e.target; if (!(t instanceof Element) || !t.closest(XF_ON) || t.closest(XF_OFF)) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const init = {bubbles: true, cancelable: true, composed: true, view: window, detail: e.detail, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey};
+  const replay = () => { if (t.isConnected) t.dispatchEvent(new MouseEvent('click', init)); };
+  try { startVT(() => xfRun(replay)); } catch { xfRun(replay); }
+}, true);
 function fadeSwap(v) {
   const run = () => { paint(v); settle(v); }, ids = v === 'pilote' ? [PILOT] : v === 'duel' ? [D1, D2] : [];
-  if (!document.startViewTransition) return run();
-  try { document.startViewTransition(() => (ids.length ? photoReady(ids, 220).then(run, run) : run())); } catch { run(); }
+  if (!document.startViewTransition || XF) return run();
+  try { startVT(() => (ids.length ? photoReady(ids, 220).then(run, run) : run())); } catch { run(); }
 }
 /* animations CSS restantes de la page (barres, chiffres) posées à leur état final */
 function settle(v) { $('v-' + v).getAnimations({subtree: true}).forEach(a => { if (a.effect?.getTiming?.().iterations !== Infinity && !(a instanceof CSSTransition)) a.finish(); }); }
@@ -5825,7 +5850,8 @@ function swap(sync) {
 }
 function show() {
   const h = location.hash, nv = peek(h), move = shown !== null && h !== lastHash && nv !== shown; lastHash = h;
-  if (move && vtOK()) { try { document.startViewTransition(() => swap(true)); return; } catch {} }
+  if (XF) return swap(true);
+  if (move && vtOK()) { try { startVT(() => xfRun(() => swap(true))); return; } catch {} }
   swap(false);
 }
 addEventListener('resize', () => glide(true));
