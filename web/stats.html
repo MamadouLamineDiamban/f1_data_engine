@@ -1682,13 +1682,6 @@ b,strong{font-weight:600}
 .filrow .k.all{color:var(--mut)}
 .filrow #cmp{margin-left:auto}
 .filrow:not([hidden]){animation:none}
-/* sommaire des fiches */
-.toc{position:sticky;top:0;z-index:15;display:flex;flex-wrap:nowrap;gap:4px 22px;overflow-x:auto;scrollbar-width:none;margin:36px 0 -8px;padding:13px 0;background:var(--bg);box-shadow:0 1px 0 var(--hair)}
-.toc::-webkit-scrollbar{display:none}
-.toc button{flex:none;padding:0 0 3px;font:500 13.5px/1.2 var(--f);color:var(--mut);white-space:nowrap;box-shadow:inset 0 -2px 0 transparent;transition:color .2s,box-shadow .2s}
-.toc button:hover{color:var(--ink)}
-.toc button[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
-.view:not(#v-mur) .sec{scroll-margin-top:60px}
 .facts li.grp{font:600 13px var(--f);color:var(--acc)}
 /* chiffres groupés par thème : un groupe ne se coupe jamais entre deux colonnes */
 .facts li.fgp{box-shadow:none;break-inside:avoid;padding-bottom:18px}
@@ -1724,6 +1717,18 @@ b,strong{font-weight:600}
 }
 @media(min-width:761px){.chero>.ctr{justify-self:end;width:200px}.chero>.ctr svg{display:block;max-height:200px;width:100%}}
 @media(max-width:760px){.chero>.ctr{width:min(220px,60vw);margin:8px auto 0}.chero>.ctr svg{display:block;max-height:220px;width:100%}}
+/* en-tête des fiches : introduction lisible, chiffres clés en grand */
+.view:not(#v-mur) .lede{font-size:clamp(17px,1.45vw,20px);line-height:1.55;color:color-mix(in srgb,var(--ink) 84%,var(--bg));max-width:58ch}
+.view:not(#v-mur) .lede b{color:var(--ink);font-weight:650}
+#ph .figs>button,#eh .figs>button,.chero .figs>button{gap:0}
+#ph .figs>button>b,#eh .figs>button>b,.chero .figs>button>b{font-size:clamp(28px,2.7vw,40px);font-weight:600;letter-spacing:-.035em;line-height:1;margin:0 0 10px}
+#ph .figs .fgl,#eh .figs .fgl,.chero .figs .fgl{font-size:14px;font-weight:500;color:var(--ink);white-space:normal}
+#ph .figs .fgl::before,#eh .figs .fgl::before,.chero .figs .fgl::before{display:none}
+#ph .figs .fgr,#eh .figs .fgr,.chero .figs .fgr{margin-top:3px;font-size:12.5px;color:color-mix(in srgb,var(--ink) 62%,var(--bg))}
+#ph .figs>button::after,#eh .figs>button::after,.chero .figs>button::after{content:'';order:-1;width:22px;height:2px;margin-bottom:14px;border-radius:2px;background:var(--c,var(--hair2,var(--mut)))}
+@media(min-width:761px){#ph>div:first-child>.figs,#eh>.figs,.chero .figs.cfg{padding:22px 0 20px}#ph .figs>button,#eh .figs>button,.chero .figs>button{box-shadow:none;padding:4px 24px 4px 0}}
+.chero .figs>button{font:500 14px/1.35 var(--f);color:var(--ink);text-transform:none;letter-spacing:0}
+.chero .figs>button::after{background:var(--mut)}
 </style>
 </head>
 <body>
@@ -3101,7 +3106,8 @@ const Globe = (() => {
   const RAD = Math.PI / 180, TAU = Math.PI * 2;
   const vec = (lon, lat) => { const a = lon * RAD, b = lat * RAD, c = Math.cos(b); return [c * Math.sin(a), Math.sin(b), c * Math.cos(a)]; };
   /* terres : les côtes (anneaux de points sur la sphère) et une trame de points posée sur les continents */
-  let LAND = null, DOT = null, HATCH = [];
+  let LAND = null, DOT = null;
+  const TERRE = (/[?&]terre=(\w+)/.exec(location.search) || [])[1] || 'cote';
   function geo() {
     if (LAND) return; LAND = [];
     for (const part of GEO.land.split('M')) { if (!part) continue; const pts = part.replace('Z', '').split('L'), ring = new Float32Array(pts.length * 4);
@@ -3111,13 +3117,6 @@ const Globe = (() => {
       const px = cx.getImageData(0, 0, cv.width, cv.height).data, st = 1.9; let row = 0;
       for (let lat = -57; lat <= 84; lat += st, row++) { const m = Math.max(1, Math.round(360 * Math.cos(lat * RAD) / st)); for (let j = 0; j < m; j++) { const lon = -180 + (j + (row % 2) / 2) / m * 360, X = Math.min(cv.width - 1, Math.floor((lon + 180) * k)), Y = Math.min(cv.height - 1, Math.floor((90 - lat) * k)); if (px[(Y * cv.width + X) * 4 + 3] > 120) out.push(...vec(lon, lat)); } } } catch {}
     DOT = new Float32Array(out);
-    /* gravure : chaque parallèle est coupé en traits là où il passe sur les terres (un point tous les 1,2 degré) */
-    HATCH = [];
-    try { const cv = document.createElement('canvas'), k = 4; cv.width = 360 * k; cv.height = 180 * k; const cx = cv.getContext('2d', {willReadFrequently: true}); cx.scale(k, k); cx.fill(new Path2D(GEO.land));
-      const px = cx.getImageData(0, 0, cv.width, cv.height).data, on = (lon, lat) => { const X = Math.min(cv.width - 1, Math.floor((lon + 180) * k)), Y = Math.min(cv.height - 1, Math.floor((90 - lat) * k)); return px[(Y * cv.width + X) * 4 + 3] > 120; };
-      for (let lat = -56; lat <= 83; lat += 1.25) { const dl = 1.1 / Math.max(0.2, Math.cos(lat * RAD)); let run = [];
-        for (let lon = -180; lon <= 180 + 1e-6; lon += dl) { if (on(Math.min(lon, 179.99), lat)) run.push(...vec(lon, lat)); else if (run.length) { if (run.length >= 6) HATCH.push(new Float32Array(run)); run = []; } }
-        if (run.length >= 6) HATCH.push(new Float32Array(run)); } } catch {}
   }
   /* couleurs lues dans le thème en cours */
   let GC = null;
@@ -3269,16 +3268,17 @@ const Globe = (() => {
         ppx = px; ppy = py; pz = z2; }
       if (exitA != null && firstA != null) rim(exitA, firstA); if (started) c.closePath(); }
     c.fill();
-    /* les terres : gravure de parallèles de loin, côtes fines de près ; la lumière vient d'en haut à gauche,
-       chaque trait prend l'un des quatre niveaux d'éclairage (aplats, sans dégradé) */
-    const kz = clampN((g.k - 1) / 1.7, 0, 1), da = 1 - kz * 0.85, w0 = Math.max(0.5, R * 0.0026) * (1 - kz * 0.3);
-    const LX = -0.48, LY = 0.56, LZ = 0.67, lv = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
-    for (const q of HATCH) { let pv = false, psx = 0, psy = 0; const n = q.length / 3;
-      for (let i = 0; i < n; i++) { const x = q[i * 3], y = q[i * 3 + 1], z = q[i * 3 + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0.02) { pv = false; continue; }
-        const nx = x * ca - z * sa, ny = y * cb - z1 * sb, sx = cx + R * nx, sy = cy - R * ny;
-        if (pv && !(sx < -3 && psx < -3) && !(sx > W + 3 && psx > W + 3) && !(sy < -3 && psy < -3) && !(sy > H + 3 && psy > H + 3)) { const d = nx * LX + ny * LY + z2 * LZ, b = d > 0.72 ? 3 : d > 0.42 ? 2 : d > 0.1 ? 1 : 0; lv[b].moveTo(psx, psy); lv[b].lineTo(sx, sy); }
-        pv = true; psx = sx; psy = sy; } }
-    c.strokeStyle = C.ink; lv.forEach((pth, b) => { c.globalAlpha = [0.05, 0.13, 0.28, 0.5][b] * da; c.lineWidth = w0 * [0.7, 0.8, 0.9, 1][b]; c.stroke(pth); });
+    /* les terres, éclairées d'en haut à gauche ; quatre niveaux de lumière en aplats, sans dégradé */
+    const kz = clampN((g.k - 1) / 1.7, 0, 1), da = 1 - kz * 0.85, LX = -0.48, LY = 0.56, LZ = 0.67, lvl = d => d > 0.72 ? 3 : d > 0.42 ? 2 : d > 0.1 ? 1 : 0;
+    if (TERRE === 'aplat') { c.save(); c.clip(); c.fillStyle = C.lite; c.globalAlpha = 0.045 * da; for (let s0 = 0.9; s0 > 0.1; s0 -= 0.16) { c.beginPath(); c.arc(cx + LX * R * (1 - s0) * 0.9, cy - LY * R * (1 - s0) * 0.9, R * s0, 0, TAU); c.fill(); } c.restore(); }
+    else if (TERRE === 'cote') { c.save(); c.clip(); c.strokeStyle = C.ink; const rp = new Path2D();
+        for (const ring of LAND) { let on = false, pe = 0; const n = ring.length / 4; for (let i = 0; i <= n; i++) { const j = (i % n) * 4, x = ring[j], y = ring[j + 1], z = ring[j + 2], e = ring[j + 3], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0) { on = false; pe = e; continue; } const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (on && !(e && pe)) rp.lineTo(sx, sy); else { rp.moveTo(sx, sy); on = true; } pe = e; } }
+        const u = Math.max(1, R * 0.006); for (const [w, al] of [[13, 0.045], [8, 0.05], [4, 0.06]]) { c.globalAlpha = al * da; c.lineWidth = w * u; c.stroke(rp); }
+        c.fillStyle = C.lite; c.globalAlpha = 0.03 * da; for (let s0 = 0.9; s0 > 0.1; s0 -= 0.2) { c.beginPath(); c.arc(cx + LX * R * (1 - s0) * 0.9, cy - LY * R * (1 - s0) * 0.9, R * s0, 0, TAU); c.fill(); } c.restore(); }
+    else { const r0 = Math.max(0.75, R * 0.0056) * (1 - kz * 0.35), lv = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      for (let i = 0; i < DOT.length; i += 3) { const x = DOT[i], y = DOT[i + 1], z = DOT[i + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0.03) continue; const nx = x * ca - z * sa, ny = y * cb - z1 * sb, sx = cx + R * nx, sy = cy - R * ny; if (sx < -3 || sx > W + 3 || sy < -3 || sy > H + 3) continue;
+        const b = lvl(nx * LX + ny * LY + z2 * LZ), r = r0 * [0.35, 0.55, 0.78, 1][b] * (0.5 + 0.5 * z2); lv[b].moveTo(sx + r, sy); lv[b].arc(sx, sy, r, 0, TAU); }
+      c.fillStyle = C.ink; lv.forEach((pth, b) => { c.globalAlpha = [0.16, 0.24, 0.34, 0.46][b] * da; c.fill(pth); }); }
     c.strokeStyle = C.ink; c.globalAlpha = 0.34 + 0.36 * kz; c.lineWidth = 1; c.beginPath();
     for (const ring of LAND) { let on = false, pe = 0; const n = ring.length / 4; for (let i = 0; i <= n; i++) { const j = (i % n) * 4, x = ring[j], y = ring[j + 1], z = ring[j + 2], e = ring[j + 3], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0) { on = false; pe = e; continue; } const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (on && !(e && pe)) c.lineTo(sx, sy); else { c.moveTo(sx, sy); on = true; } pe = e; } }
     c.stroke(); c.globalAlpha = 1;
@@ -3286,7 +3286,7 @@ const Globe = (() => {
     c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip(); c.fillStyle = '#04080f';
     for (const [o, al] of [[0.1, 0.1], [0.24, 0.09]]) { c.globalAlpha = al; c.beginPath(); c.rect(cx - R - 2, cy - R - 2, 2 * R + 4, 2 * R + 4); c.arc(cx - R * o, cy - R * o * 0.8, R, 0, TAU, true); c.fill('evenodd'); }
     /* la lumière, en aplats superposés vers le haut à gauche, et un liseré éclairé sur le bord */
-    c.fillStyle = C.lite; c.globalAlpha = 0.018; for (let s0 = 0.9; s0 > 0.1; s0 -= 0.1) { c.beginPath(); c.arc(cx + LX * R * (1 - s0) * 0.9, cy - LY * R * (1 - s0) * 0.9, R * s0, 0, TAU); c.fill(); }
+    c.fillStyle = C.lite; c.globalAlpha = 0.014; for (let s0 = 0.9; s0 > 0.1; s0 -= 0.1) { c.beginPath(); c.arc(cx + LX * R * (1 - s0) * 0.9, cy - LY * R * (1 - s0) * 0.9, R * s0, 0, TAU); c.fill(); }
     c.restore(); c.strokeStyle = C.lite; c.lineWidth = 1.4; for (const [a0, a1, al] of [[0.6, 0.97, 0.34], [0.48, 1.1, 0.16]]) { c.globalAlpha = al; c.beginPath(); c.arc(cx, cy, R - 0.7, -a1 * Math.PI, -a0 * Math.PI); c.stroke(); } c.globalAlpha = 1;
     /* le calendrier : des arcs au-dessus du globe, de manche en manche */
     if (g.legs?.length > 1) { const n = g.legs.length - 1, prog = moving() ? clampN((now - g.rt - 250) / 2600, 0, 1) : 1, upto = prog * n; c.strokeStyle = C.gold; c.lineWidth = 1.2; c.globalAlpha = 0.8; c.beginPath(); let head = null;
@@ -3584,7 +3584,7 @@ const facts = (tbl, row, id, groups) => groups.map(([t, items]) => { const li = 
   const txt = o.show ? o.show(v) : (KFMT[kind] || num)(v); return `<li${o.pb ? ' class="pb"' : ''}><button data-ins="${esc(o.ins || `t|${tbl}|${c}|${id}|${kind}|${o.low ? 1 : ''}|${l}`)}"><span>${l}</span><span>${esc(txt)}</span></button></li>`; }).join(''); return li ? `<li class="fgp"><p class="grp">${t}</p><ul>${li}</ul></li>` : ''; }).join('');
 function heroHTML(kicker, title, lede, stats, wallKey) {
   const w = String(title).split(' ');
-  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1><p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="figs">${stats.map(([v, l, ins, , o = {}]) => `<button data-ins="${esc(ins)}"${o.c ? ` style="--c:var(${o.c})"` : ''}>${typeof v === 'string' ? `<b>${esc(v)}</b>` : `<b data-to="${v ?? 0}">0</b>`}<span class="fgl">${l}</span>${o.r ? `<small class="fgr">${o.r}</small>` : ''}</button>`).join('')}</div>`;
+  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1><p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="figs">${stats.map(([v, l, ins, , o = {}]) => `<button data-ins="${esc(ins)}"${o.c ? ` style="--c:var(${o.c})"` : ''}>${typeof v === 'string' ? `<b>${esc(v)}</b>` : `<b data-to="${v ?? 0}">0</b>`}<span class="fgl">${v === 1 ? String(l).replace(/^(\p{L}+)s\b/u, '$1') : l}</span>${o.r ? `<small class="fgr">${o.r}</small>` : ''}</button>`).join('')}</div>`;
 }
 const runCounts = root => root.querySelectorAll('b[data-to]').forEach(b => { b.dataset.v = 0; count(b, +b.dataset.to, v => num(Math.round(v)), 1000); });
 /* résultat d'un engagement, en cinq familles exclusives, du meilleur au pire */
@@ -4558,7 +4558,7 @@ const T3 = (() => {
   function fetchSrc() {
     if (fetchSrc.p) return; fetchSrc.p = 1;
     const el = document.createElement('script'); el.src = window.DATA_URL ? DATA_URL('tracks3d') : 'data/tracks3d.js';
-    el.onload = () => { SRC = window.TRACKS3D || {}; if (want != null) { show(want); if (typeof buildToc === 'function' && VIEW === 'circuit') buildToc('circuit'); } };
+    el.onload = () => { SRC = window.TRACKS3D || {}; if (want != null) { show(want); } };
     el.onerror = () => { SRC = {}; fetchSrc.p = 0; };
     document.head.append(el);
   }
@@ -5858,7 +5858,6 @@ const peek = h => { const s = h.slice(1), i = s.indexOf('-'), v = i < 0 ? s : s.
 function paint(v) {
   if (v === 'mur') refresh(); if (v === 'pilote') drawPilot(); if (v === 'duel') { buildMask(); drawDuel(); }
   if (v === 'saison') drawSeason(); if (v === 'equipe') drawTeam(); if (v === 'circuit') drawCircuit();
-  buildToc(v);
 }
 /* le repère des onglets glisse d'une entrée à l'autre au lieu de sauter */
 function glide(jump) {
@@ -5885,7 +5884,7 @@ function xfRun(fn) {
   xfSettle(); requestAnimationFrame(() => requestAnimationFrame(xfSettle));
 }
 const XF_ON = 'button, [data-ins], [data-act], [data-m], [data-gf], [data-wall], [data-duel], [data-nav], [role=button], svg, tr, th, li[data-i], .rec, .rw';
-const XF_OFF = '.toc, input, textarea, select, label, a, summary, canvas, [contenteditable], #set, #th, #chat, #ask, #pal, #kb, .cbl, [id^="t3"], #play, #rnav, #jump, .glb, [data-more], .pc, .pkf, #photos';
+const XF_OFF = 'input, textarea, select, label, a, summary, canvas, [contenteditable], #set, #th, #chat, #ask, #pal, #kb, .cbl, [id^="t3"], #play, #rnav, #jump, .glb, [data-more], .pc, .pkf, #photos';
 addEventListener('click', e => {
   if (!e.isTrusted || XF || e.button || e.defaultPrevented || !vtOK() || PLAY) return;
   const t = e.target; if (!(t instanceof Element) || !t.closest(XF_ON) || t.closest(XF_OFF)) return;
@@ -5898,25 +5897,6 @@ function fadeSwap(v) {
   const run = () => { paint(v); settle(v); }, ids = v === 'pilote' ? [PILOT] : v === 'duel' ? [D1, D2] : [];
   if (!document.startViewTransition || XF) return run();
   try { startVT(() => (ids.length ? photoReady(ids, 220).then(run, run) : run())); } catch { run(); }
-}
-/* sommaire d'une fiche : une ligne collante sous l'en-tête, un lien par section visible, la section lue est soulignée */
-const TOCL = {'Saison par saison': 'Saisons', 'Victoires, saison par saison': 'Saisons', 'Rang au championnat': '', 'Les vainqueurs, année après année': 'Vainqueurs', 'Les écuries qui y gagnent': 'Écuries gagnantes', 'Face à ses coéquipiers': 'Coéquipiers', 'Tous ses chiffres': 'Tous les chiffres', 'La bataille pour le titre': 'Le titre', 'Classement des constructeurs': 'Constructeurs', 'Quand ils ont couru ensemble': 'Ensemble', 'Sur les mêmes courses': 'Mêmes courses', 'Leurs saisons communes': 'Saisons communes', 'Chaque course ensemble': 'Chaque course'};
-let TIO = null;
-function buildToc(v) {
-  if (!['pilote', 'equipe', 'circuit', 'saison', 'duel'].includes(v)) return;
-  const root = $('v-' + v); let nav = root.querySelector(':scope > .toc');
-  if (!nav) { nav = document.createElement('nav'); nav.className = 'toc'; nav.setAttribute('aria-label', 'Sommaire');
-    [...root.children].find(c => !c.matches('.pick')).after(nav);
-    nav.onclick = e => { const b = e.target.closest('button'); if (b) $(b.dataset.to)?.scrollIntoView({behavior: motionOK() ? 'smooth' : 'auto', block: 'start'}); }; }
-  const items = []; let n = 0;
-  for (const sec of root.querySelectorAll('.sec')) { if (sec.closest('[hidden]') || !sec.offsetHeight) continue;
-    const h = sec.querySelector('h3')?.textContent.trim() || '', lab = sec.dataset.toc ?? TOCL[h] ?? h; if (!lab) continue;
-    if (!sec.id) sec.id = `${v}-s${n++}`; items.push([sec, lab]); }
-  nav.hidden = items.length < 3; nav.innerHTML = items.map(([sec, lab]) => `<button type="button" data-to="${sec.id}">${esc(lab)}</button>`).join('');
-  TIO?.disconnect(); if (nav.hidden || !('IntersectionObserver' in window)) return;
-  const btn = new Map(items.map(([sec], i) => [sec, nav.children[i]]));
-  TIO = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { nav.querySelectorAll('[aria-current]').forEach(b => b.removeAttribute('aria-current')); btn.get(e.target)?.setAttribute('aria-current', 'true'); } }, {rootMargin: '-80px 0px -70% 0px'});
-  items.forEach(([sec]) => TIO.observe(sec));
 }
 /* animations CSS restantes de la page (barres, chiffres) posées à leur état final */
 function settle(v) { $('v-' + v).getAnimations({subtree: true}).forEach(a => { if (a.effect?.getTiming?.().iterations !== Infinity && !(a instanceof CSSTransition)) a.finish(); }); }
