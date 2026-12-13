@@ -95,3 +95,4 @@ web/data/*.tmp
 
 # pseudo-langue de test du site (générée par la construction, jamais publiée)
 web/data/lang-xx.js
+_site/
