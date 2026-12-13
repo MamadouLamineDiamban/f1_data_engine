@@ -1874,19 +1874,35 @@ ol.mls .my{font-size:22px}
 /* arabe (dir=rtl) : la recherche des fiches passe à gauche, sa liste s'ouvre sous le champ */
 @media(min-width:660px){html[dir=rtl] .view:not(#v-mur)>.pick{margin-left:0;margin-right:auto}html[dir=rtl] .view:not(#v-mur)>.pick .cbl{right:auto;left:0}}
 
-/* icône : J incliné, crochet rayé façon vibreur */
-.logo .jmk{width:32px;height:32px;flex:none}
-.logo .jmk>rect{fill:#10141a}
-.logo .jmk .jj{fill:light-dark(#4BA3E8,var(--acc))}
-.logo .jmk .js{fill:#f5f7fa}
-.logo .jmk .jg{fill:#10141a}
+/* logo : J incliné, vibreur en croissant ; tracé à l'arrivée, puis un tour (point blanc, vibreur qui vibre) sur .lap */
+.logo{gap:13px}
+.logo .jmk{width:46px;height:46px;flex:none;overflow:visible;margin:-4px 0}
+.logo .wm,.logo em{font-size:20px}
+.logo .jmk .jj{fill:var(--acc)}
+.logo .jmk .jk{fill:var(--ink);transform-origin:14.4px 16.2px}
+.logo .jmk .jk.jb{fill:color-mix(in oklab,var(--acc) 62%,var(--bg))}
+.logo .jmk .jd{stroke-dasharray:100;stroke-dashoffset:0}
+.logo .jmk .jc{fill:#fff;opacity:0;offset-path:path('M20 5.75V16.2A5.6 5.6 0 0 1 8.8 16.2V14.3');offset-rotate:0deg}
+@media(prefers-reduced-motion:no-preference){
+  .logo.in .jmk .jd{animation:jmkd .85s cubic-bezier(.55,0,.2,1) both}
+  .logo.in .jmk .jk{animation:jmkk .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.4s + var(--i)*60ms)}
+  .logo.in .wm,.logo.in em{animation:jmkt .6s cubic-bezier(.2,.8,.2,1) .25s both}
+  .logo.lap .jmk .jc{animation:jmkc 1s cubic-bezier(.5,0,.25,1) both}
+  .logo.lap .jmk .jk{animation:jmkw .42s ease-out both;animation-delay:calc(.34s + var(--i)*62ms)}
+}
+@keyframes jmkd{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes jmkk{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes jmkt{from{opacity:0}to{opacity:1}}
+@keyframes jmkc{0%{offset-distance:0%;opacity:0}10%{opacity:1}86%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes jmkw{0%,100%{transform:none}38%{transform:scale(1.13)}}
+@media(max-width:760px){.logo .jmk{width:38px;height:38px}.logo .wm,.logo em{font-size:17px}}
 </style>
 </head>
 <body>
 <div class="prog" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="#mur" aria-label="Jambar F1, accueil"><svg class="jmk" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><g transform="translate(0.7 0.1) translate(16 16) skewX(-9) translate(-16 -16)"><clipPath id="jmkc"><path d="M16.95 6.8L23.85 4.3V16.3A10.35 10.35 0 0 1 3.15 16.3V12.7H10.05V16.3A3.45 3.45 0 0 0 16.95 16.3Z"/></clipPath><path class="jj" d="M16.95 6.8L23.85 4.3V16.3A10.35 10.35 0 0 1 3.15 16.3V12.7H10.05V16.3A3.45 3.45 0 0 0 16.95 16.3Z"/><g clip-path="url(#jmkc)"><g transform="rotate(-32 6.6 16.3)"><rect class="js" x="-6" y="9.4" width="20" height="7.1"/><rect class="jg" x="-6" y="16.5" width="20" height="0.9"/><rect class="js" x="-6" y="17.4" width="20" height="3.1"/><rect class="jg" x="-6" y="20.5" width="20" height="0.9"/></g></g></g></svg><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="wm">Jambar</span><em>F1</em></a>
+    <a class="logo in" href="#mur" aria-label="Jambar F1, accueil"><svg class="jmk" viewBox="3.7 2.91 25.48 25.48" aria-hidden="true"><mask id="jmkm" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><path class="jd" d="M20 4.2V16.2A5.6 5.6 0 0 1 8.8 16.2V13.5" pathLength="100" fill="none" stroke="#fff" stroke-width="6.2"/></mask><g transform="translate(2.9 -0.5) translate(16 16) skewX(-8) translate(-16 -16)"><g mask="url(#jmkm)"><path class="jj" d="M17.6 6.5L22.4 5V16.2A8 8 0 0 1 6.4 16.2V14.3H11.2V16.2A3.2 3.2 0 0 0 17.6 16.2Z"/></g><path class="jk" style="--i:0" d="M23.838 19.197A10.4 10.4 0 0 1 22.105 23.023L20.951 22.001A8.75 8.75 0 0 0 22.74 18.848Z"/><path class="jk jb" style="--i:1" d="M21.748 23.486A10.4 10.4 0 0 1 18.314 26.224L17.583 24.351A8.75 8.75 0 0 0 20.613 22.361Z"/><path class="jk" style="--i:2" d="M17.759 26.479A10.4 10.4 0 0 1 13.27 27.299L13.514 24.905A8.75 8.75 0 0 0 17.118 24.517Z"/><path class="jk jb" style="--i:3" d="M12.64 27.254A10.4 10.4 0 0 1 8.212 25.745L9.64 23.542A8.75 8.75 0 0 0 13.024 24.841Z"/><path class="jk" style="--i:4" d="M7.677 25.39A10.4 10.4 0 0 1 4.55 21.864L6.815 20.562A8.75 8.75 0 0 0 9.234 23.262Z"/><path class="jk jb" style="--i:5" d="M4.262 21.292A10.4 10.4 0 0 1 3.294 16.735L5.66 16.621A8.75 8.75 0 0 0 6.581 20.127Z"/><path class="jk" style="--i:6" d="M3.324 16.109A10.4 10.4 0 0 1 4.645 11.778L6.431 12.588A8.75 8.75 0 0 0 5.65 16.128Z"/><circle class="jc" r="1.2"/></g></svg><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="wm">Jambar</span><em>F1</em></a>
     <nav id="nav" aria-label="Vues"><i class="ng" id="ng" aria-hidden="true"></i>
       <a class="tab" href="#mur">Vue d'ensemble</a>
       <a class="tab" href="#pilote" data-grp="1">Fiches</a>
@@ -6258,6 +6274,14 @@ if (/[?&]photos\b/.test(location.search)) photoCheck();
     const u = new URL(location.href); u.searchParams.delete('lang'); if (u.href === location.href) location.reload(); else location.replace(u.href); };
   addEventListener('click', e => { if (!m.hidden && !e.target.closest('#lgm,#lg')) shut(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { shut(); b.focus(); } });
+}
+
+/* logo : tracé à l'arrivée, puis un tour au survol, au changement de page et de temps en temps au repos ; rien entre deux tours */
+{ const L = document.querySelector('.logo'), still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.calm != null; let busy = true, tm = 0;
+  const end = () => { L.classList.remove('in', 'lap'); busy = false; };
+  const lap = () => { if (busy || document.hidden || still()) return; busy = true; L.classList.add('lap'); clearTimeout(tm); tm = setTimeout(end, 1300); };
+  tm = setTimeout(end, still() ? 0 : 1500);
+  L.addEventListener('pointerenter', lap); addEventListener('hashchange', lap); setInterval(lap, 18000);
 }
 
 </script>
