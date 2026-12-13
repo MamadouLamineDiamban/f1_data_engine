@@ -1672,8 +1672,9 @@ b,strong{font-weight:600}
 .ins.fresh>*{animation-delay:0s!important}
 .rec.open ol{animation:tkf .3s cubic-bezier(.2,.7,.2,1)}
 /* fondu enchaîné d'une fiche à l'autre dans la même page */
-html.vtx::view-transition-old(root){animation:vtxo .2s ease-in-out both}
-html.vtx::view-transition-new(root){animation:vtxi .2s ease-in-out both}
+::view-transition-old(root){animation:vtxo .11s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vtxi .17s cubic-bezier(0,0,.2,1) both}
+::view-transition-group(root){animation-duration:.17s}
 @keyframes vtxo{to{opacity:0}}
 @keyframes vtxi{from{opacity:0}}
 </style>
@@ -3473,7 +3474,8 @@ function finder(id, cfg) {
     rows = out.map(r => r.e); sel = tk.length && rows.length ? 0 : -1;
     list.innerHTML = out.length ? out.map((r, i) => (r.h && (!i || out[i - 1].h !== r.h) ? `<h6>${esc(r.h)}</h6>` : '') + `<button type="button" role="option" data-i="${i}" aria-selected="${r.e.label === now}">${r.e.icon || ''}<span>${esc(r.e.label)}</span><small>${esc(r.why || r.e.meta)}</small></button>`).join('')
       : `<p>${esc(pool?.none || cfg.none)}</p>`;
-    list.hidden = false; el.setAttribute('aria-expanded', 'true'); list.scrollTop = 0; mark(); };
+    list.hidden = false; el.setAttribute('aria-expanded', 'true'); list.scrollTop = 0; mark(); if (cfg.warm) { clearTimeout(wt); wt = setTimeout(() => rows.slice(0, 6).forEach(e => { try { cfg.warm(e.o); } catch {} }), 150); } };
+  let wt = 0;
   const close = () => { list.hidden = true; el.setAttribute('aria-expanded', 'false'); typed = false; };
   const pick = e => { close(); el.value = e.label; el.blur(); cfg.pick(e.o); };
   el.addEventListener('focus', () => { typed = false; el.select(); draw(''); });
@@ -3506,7 +3508,7 @@ const driverEmpty = all => { const now = all.filter(e => e.o.last_season === Y1)
 let DRW = null;
 function combo(id, cur, onPick, pool) {
   let PE = null; const ents = () => PE ||= driverEntries();
-  return finder(id, {entries: ents, cur, pick: onPick, peek: d => warmPhoto(d.driverId), empty: driverEmpty, none: 'Aucun pilote ne correspond.', nick: q => nickOf(DNICK, q), natRe: adjNat,
+  return finder(id, {entries: ents, cur, pick: onPick, peek: d => warmPhoto(d.driverId), warm: d => { if (pickedPhoto(d.driverId)) warmPhoto(d.driverId); }, empty: driverEmpty, none: 'Aucun pilote ne correspond.', nick: q => nickOf(DNICK, q), natRe: adjNat,
     pool: pool ? () => pool(DRW ||= [...DRT].sort((a, b) => b.wins - a.wins || b.starts - a.starts)) : null});
 }
 combo('pi', () => dStat[PILOT]?.name || '', d => go('pilote-' + slug(d.driverId)));
@@ -3582,7 +3584,9 @@ function loadImg(src) {
   p = im.decode().then(() => { p.ok = true; p.im = im; return true; }, () => { IMG.delete(src); return false; }); IMG.set(src, p); return p;
 }
 /* préchargement au survol ou à la sélection clavier dans la recherche */
-function warmPhoto(id) { const di = dIdx[id], d = DR[di]; if (!d || (!d.wiki && !pickedPhoto(id))) return; photoOf(d.wiki, d.name, id).then(ph => { if (ph) loadImg(ph.src); }, () => {}); }
+function warmPhoto(id) { const di = dIdx[id], d = DR[di]; if (!d || (!d.wiki && !pickedPhoto(id))) return Promise.resolve(false); return photoOf(d.wiki, d.name, id).then(ph => ph ? loadImg(ph.src) : false, () => false); }
+/* attente bornée de la photo d'un pilote : elle entre dans le même fondu que la fiche si elle arrive à temps */
+const photoReady = (ids, ms) => Promise.race([Promise.all(ids.map(warmPhoto)), new Promise(r => setTimeout(r, ms))]);
 function drawPhoto(di, name, id = 'pho', ok = () => dIdx[PILOT] === di) {
   const fig = $(id), w = DR[di].wiki, pk = pickedPhoto(DR[di].id); if (!fig) return;
   const hold = () => { if (!fig.isConnected || !ok()) return; fig.innerHTML = phHold(name); fig.hidden = false; };
@@ -5797,15 +5801,14 @@ function glide(jump) {
       if (fresh) car.style.transition = 'none'; car.style.left = c.offsetLeft + c.offsetWidth - inset - 5 + 'px'; car.style.opacity = 1; if (fresh) { void car.offsetWidth; car.style.transition = ''; } }
     if (fresh) { void g.offsetWidth; g.style.transition = ''; } }
 }
-/* changement dans une même page (autre pilote, écurie, circuit, saison) : fondu enchaîné de 200 ms entre l'image de
-   l'ancienne fiche et la nouvelle (View Transitions, opacité seule) ; ce qui ne change pas reste immobile, rien ne passe par le vide.
-   Sans prise en charge du navigateur : remplacement direct. */
+/* changement dans une même page (autre pilote, écurie, circuit, saison) : fondu enchaîné sur place (View Transitions),
+   l'ancienne image s'efface en 110 ms, la nouvelle apparaît en 170 ms ; rien ne passe par le vide. La photo du pilote est
+   attendue au plus 220 ms pour entrer dans le même fondu. Sans prise en charge du navigateur : remplacement direct. */
 const painted = new Set();
 function fadeSwap(v) {
-  const run = () => { paint(v); settle(v); }, de = document.documentElement;
+  const run = () => { paint(v); settle(v); }, ids = v === 'pilote' ? [PILOT] : v === 'duel' ? [D1, D2] : [];
   if (!document.startViewTransition) return run();
-  de.classList.add('vtx');
-  try { document.startViewTransition(run).finished.finally(() => de.classList.remove('vtx')); } catch { de.classList.remove('vtx'); run(); }
+  try { document.startViewTransition(() => (ids.length ? photoReady(ids, 220).then(run, run) : run())); } catch { run(); }
 }
 /* animations CSS restantes de la page (barres, chiffres) posées à leur état final */
 function settle(v) { $('v-' + v).getAnimations({subtree: true}).forEach(a => { if (a.effect?.getTiming?.().iterations !== Infinity && !(a instanceof CSSTransition)) a.finish(); }); }
