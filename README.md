@@ -11,9 +11,11 @@
 ![FastF1](https://img.shields.io/badge/FastF1-télémétrie-E10600)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-2EA44F)](LICENSE)
 
-### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/93b2f68ce1a3c116dff201f05c4014eabe4bfc07/web/stats.html)
+### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/da4bcf77b2d21b51d21c4e0a421680921f43b664/web/stats.html)
 
-![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-13i.gif)
+[English](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/da4bcf77b2d21b51d21c4e0a421680921f43b664/web/stats.html?lang=en), [العربية](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/da4bcf77b2d21b51d21c4e0a421680921f43b664/web/stats.html?lang=ar), [Español](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/da4bcf77b2d21b51d21c4e0a421680921f43b664/web/stats.html?lang=es), [Français](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/da4bcf77b2d21b51d21c4e0a421680921f43b664/web/stats.html?lang=fr), [Português](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/da4bcf77b2d21b51d21c4e0a421680921f43b664/web/stats.html?lang=pt)
+
+![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-13j.gif)
 
 | 1 172 | 26 037 | 793 | 268 | 26 | 74 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -31,6 +33,7 @@
 | **Biais traités** | Barème de points unique pour comparer les époques. Casses mécaniques retirées des duels entre coéquipiers (aléa non imputable au pilote). Indianapolis 500 exclue des duels (engagés indépendants regroupés par châssis). Séries incomplètes signalées : meilleurs tours depuis 2004, qualifications depuis 2003. |
 | **Modèles** | Elo par confrontations deux à deux à chaque course (K = 6) : il note le couple pilote et voiture, et il est présenté comme tel. Pic de carrière en fenêtre glissante de 3 saisons, 15 départs minimum. |
 | **Restitution** | Agrégations croisées dans le navigateur sur 26 037 résultats stockés en colonnes typées, moins de 2 ms par filtre. Télémétrie rééchantillonnée tous les 10 m et rendue en 3D. Chiffre clé affiché en diodes, échantillonnées sur la police par rastérisation. Assistant qui interroge les fonctions de calcul : aucun chiffre n'est généré par le modèle de langage. Sans modèle, un analyseur maison comprend le jargon et les surnoms, et répond aussi sur le règlement année par année depuis 1950, l'histoire des écuries et les grandes affaires ; une ville sans circuit est ramenée au circuit le plus proche par distance géodésique, et les fautes de frappe sont corrigées par distance d'édition. |
+| **Langues** | Site en 5 langues, dont l'arabe de droite à gauche. Les 1 212 textes affichés sont repérés dans le code par analyse syntaxique (AST) puis traduits ; accords par règles de pluriel `Intl`, ordinaux, nombres et dates au format de chaque langue. Chaque paquet est contrôlé à la construction : mêmes balises, mêmes variables. |
 
 ## Ce que disent les données
 
