@@ -1874,35 +1874,37 @@ ol.mls .my{font-size:22px}
 /* arabe (dir=rtl) : la recherche des fiches passe à gauche, sa liste s'ouvre sous le champ */
 @media(min-width:660px){html[dir=rtl] .view:not(#v-mur)>.pick{margin-left:0;margin-right:auto}html[dir=rtl] .view:not(#v-mur)>.pick .cbl{right:auto;left:0}}
 
-/* logo : J incliné, vibreur en croissant ; tracé à l'arrivée, puis un tour (point blanc, vibreur qui vibre) sur .lap */
-.logo{gap:13px}
-.logo .jmk{width:46px;height:46px;flex:none;overflow:visible;margin:-4px 0}
-.logo .wm,.logo em{font-size:20px}
-.logo .jmk .jj{fill:var(--acc)}
-.logo .jmk .jk{fill:var(--ink);transform-origin:14.4px 16.2px}
-.logo .jmk .jk.jb{fill:color-mix(in oklab,var(--acc) 62%,var(--bg))}
-.logo .jmk .jd{stroke-dasharray:100;stroke-dashoffset:0}
-.logo .jmk .jc{fill:#fff;opacity:0;offset-path:path('M20 5.75V16.2A5.6 5.6 0 0 1 8.8 16.2V14.3');offset-rotate:0deg}
+/* logo : JAMBAR sur la première ligne, F1 lancé par des tirets qui s'allongent jusqu'à la barre du F ; départ à l'arrivée, rejoué sur .lap */
+.top{min-height:78px}
+.logo{gap:0}
+.logo .jl{display:block;height:62px;width:auto;flex:none;overflow:visible;margin:8px 0}
+.jl .jl-n{stroke:var(--ink)}
+.jl .jl-d,.jl .jl-f{fill:var(--acc)}
+.jl .jl-1{stroke:var(--acc)}
+.jl .jl-f,.jl .jl-1{transform-box:fill-box}
+.jl .jl-f{transform-origin:0 50%}
 @media(prefers-reduced-motion:no-preference){
-  .logo.in .jmk .jd{animation:jmkd .85s cubic-bezier(.55,0,.2,1) both}
-  .logo.in .jmk .jk{animation:jmkk .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.4s + var(--i)*60ms)}
-  .logo.in .wm,.logo.in em{animation:jmkt .6s cubic-bezier(.2,.8,.2,1) .25s both}
-  .logo.lap .jmk .jc{animation:jmkc 1s cubic-bezier(.5,0,.25,1) both}
-  .logo.lap .jmk .jk{animation:jmkw .42s ease-out both;animation-delay:calc(.34s + var(--i)*62ms)}
+  .logo.in .jl-n{animation:jln .45s ease-out both}
+  .logo.in .jl-d{animation:jld .1s linear both;animation-delay:calc(.45s + var(--i)*.2s)}
+  .logo.in .jl-f{animation:jlf .45s cubic-bezier(.7,0,.2,1) 1.3s both}
+  .logo.in .jl-1{animation:jl1 .35s cubic-bezier(.2,.8,.2,1) 1.7s both}
+  .logo.lap .jl-d{animation:jld .08s linear both;animation-delay:calc(var(--i)*.12s)}
+  .logo.lap .jl-f{animation:jlf .4s cubic-bezier(.7,0,.2,1) .5s both}
+  .logo.lap .jl-1{animation:jl1 .3s cubic-bezier(.2,.8,.2,1) .85s both}
 }
-@keyframes jmkd{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-@keyframes jmkk{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
-@keyframes jmkt{from{opacity:0}to{opacity:1}}
-@keyframes jmkc{0%{offset-distance:0%;opacity:0}10%{opacity:1}86%{opacity:1}100%{offset-distance:100%;opacity:0}}
-@keyframes jmkw{0%,100%{transform:none}38%{transform:scale(1.13)}}
-@media(max-width:760px){.logo .jmk{width:38px;height:38px}.logo .wm,.logo em{font-size:17px}}
+@keyframes jln{from{opacity:0}to{opacity:1}}
+@keyframes jld{from{opacity:0}to{opacity:1}}
+@keyframes jlf{from{transform:scaleX(0)}to{transform:none}}
+@keyframes jl1{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.note .logo .jl{height:46px;margin:0}
+@media(max-width:760px){.top{min-height:0}.logo .jl{height:46px;margin:2px 0}}
 </style>
 </head>
 <body>
 <div class="prog" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
-    <a class="logo in" href="#mur" aria-label="Jambar F1, accueil"><svg class="jmk" viewBox="3.7 2.91 25.48 25.48" aria-hidden="true"><mask id="jmkm" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><path class="jd" d="M20 4.2V16.2A5.6 5.6 0 0 1 8.8 16.2V13.5" pathLength="100" fill="none" stroke="#fff" stroke-width="6.2"/></mask><g transform="translate(2.9 -0.5) translate(16 16) skewX(-8) translate(-16 -16)"><g mask="url(#jmkm)"><path class="jj" d="M17.6 6.5L22.4 5V16.2A8 8 0 0 1 6.4 16.2V14.3H11.2V16.2A3.2 3.2 0 0 0 17.6 16.2Z"/></g><path class="jk" style="--i:0" d="M23.838 19.197A10.4 10.4 0 0 1 22.105 23.023L20.951 22.001A8.75 8.75 0 0 0 22.74 18.848Z"/><path class="jk jb" style="--i:1" d="M21.748 23.486A10.4 10.4 0 0 1 18.314 26.224L17.583 24.351A8.75 8.75 0 0 0 20.613 22.361Z"/><path class="jk" style="--i:2" d="M17.759 26.479A10.4 10.4 0 0 1 13.27 27.299L13.514 24.905A8.75 8.75 0 0 0 17.118 24.517Z"/><path class="jk jb" style="--i:3" d="M12.64 27.254A10.4 10.4 0 0 1 8.212 25.745L9.64 23.542A8.75 8.75 0 0 0 13.024 24.841Z"/><path class="jk" style="--i:4" d="M7.677 25.39A10.4 10.4 0 0 1 4.55 21.864L6.815 20.562A8.75 8.75 0 0 0 9.234 23.262Z"/><path class="jk jb" style="--i:5" d="M4.262 21.292A10.4 10.4 0 0 1 3.294 16.735L5.66 16.621A8.75 8.75 0 0 0 6.581 20.127Z"/><path class="jk" style="--i:6" d="M3.324 16.109A10.4 10.4 0 0 1 4.645 11.778L6.431 12.588A8.75 8.75 0 0 0 5.65 16.128Z"/><circle class="jc" r="1.2"/></g></svg><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="wm">Jambar</span><em>F1</em></a>
+    <a class="logo in" href="#mur" aria-label="Jambar F1, accueil"><svg class="jl" viewBox="-28.94 -0.5 292.07 98.5" aria-hidden="true"><g transform="skewX(-14)"><g class="jl-n"><path d="M28.5 5.5V26.5Q28.5 34.5 20.5 34.5H13.5Q5.5 34.5 5.5 26.5V22" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(38 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H36.5Q44.5 5.5 44.5 13.5V40M25 5.5V34" transform="translate(82 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H24.490000000000002Q31.5 5.5 31.5 12.51V12.49Q31.5 19.5 24.490000000000002 19.5H5.5M24.490000000000002 19.5H26.5Q34.5 19.5 34.5 27.5V26.5Q34.5 34.5 26.5 34.5H5.5" transform="translate(136 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(180 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H26.5Q34.5 5.5 34.5 13.5V14Q34.5 22 26.5 22H5.5M26.5 22Q34.5 22 34.5 30V40" transform="translate(224 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g><path class="jl-d" style="--i:0" d="M0 52H4V63H0Z"/><path class="jl-d" style="--i:1" d="M9 52H17V63H9Z"/><path class="jl-d" style="--i:2" d="M21 52H33V63H21Z"/><path class="jl-d" style="--i:3" d="M37 52H53V63H37Z"/><path class="jl-f" d="M57 52H239V63H216V69.5H235V80.5H216V92H205V63H57Z"/><g transform="translate(244 52)"><g class="jl-1"><path d="M0 11.5L8.5 5.5H14.5V40" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g></g></g></svg><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></a>
     <nav id="nav" aria-label="Vues"><i class="ng" id="ng" aria-hidden="true"></i>
       <a class="tab" href="#mur">Vue d'ensemble</a>
       <a class="tab" href="#pilote" data-grp="1">Fiches</a>
@@ -6161,7 +6163,7 @@ applySet(false);
 $('meta').textContent = __("{0} Grands Prix, {1} pilotes, {2} résultats, {3} saisons",[num(R.length),num(DRT.length),num(NE),NY]);
 /* pied de site : la marque, les sources dont la licence demande d'être citées, les droits, et la méthode à la demande */
 { const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-  $('note').innerHTML = __("<div class=\"nbr\"><a class=\"logo\" href=\"#mur\" aria-label=\"Jambar F1, accueil\"><svg class=\"mark\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect width=\"32\" height=\"32\" rx=\"9\"/><path d=\"M10.5 9.5h11v9.2a5.5 5.5 0 0 1-11 0\"/><circle cx=\"10.5\" cy=\"18.7\" r=\"2.3\"/></svg><span class=\"wm\">Jambar</span><em>F1</em></a><p>Toute l'histoire de la F1, de {0} à {1}.</p></div>",[Y0,Y1])
+  $('note').innerHTML = `<div class="nbr"><a class="logo" href="#mur" aria-label="Jambar F1, accueil"><svg class="jl" viewBox="-28.94 -0.5 292.07 98.5" aria-hidden="true"><g transform="skewX(-14)"><g class="jl-n"><path d="M28.5 5.5V26.5Q28.5 34.5 20.5 34.5H13.5Q5.5 34.5 5.5 26.5V22" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(38 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H36.5Q44.5 5.5 44.5 13.5V40M25 5.5V34" transform="translate(82 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H24.490000000000002Q31.5 5.5 31.5 12.51V12.49Q31.5 19.5 24.490000000000002 19.5H5.5M24.490000000000002 19.5H26.5Q34.5 19.5 34.5 27.5V26.5Q34.5 34.5 26.5 34.5H5.5" transform="translate(136 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(180 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H26.5Q34.5 5.5 34.5 13.5V14Q34.5 22 26.5 22H5.5M26.5 22Q34.5 22 34.5 30V40" transform="translate(224 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g><path class="jl-d" style="--i:0" d="M0 52H4V63H0Z"/><path class="jl-d" style="--i:1" d="M9 52H17V63H9Z"/><path class="jl-d" style="--i:2" d="M21 52H33V63H21Z"/><path class="jl-d" style="--i:3" d="M37 52H53V63H37Z"/><path class="jl-f" d="M57 52H239V63H216V69.5H235V80.5H216V92H205V63H57Z"/><g transform="translate(244 52)"><g class="jl-1"><path d="M0 11.5L8.5 5.5H14.5V40" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g></g></g></svg></a><p>Toute l'histoire de la F1, de ${Y0} à ${Y1}.</p></div>`
     + __("<div class=\"nc\"><h4>Données</h4><p>{0}</p><small>Licence CC BY-NC-SA 4.0</small></div>",[ext('https://github.com/jolpica/jolpica-f1', 'Jolpica F1')])
     + __("<div class=\"nc\"><h4>Tracés des circuits</h4><p>{0}</p><small>© Tomislav Bacinger, licence MIT</small></div>",[ext('https://github.com/bacinger/f1-circuits', 'bacinger/f1-circuits')])
     + __("<div class=\"nc\"><h4>Photos</h4><p>{0}</p><small>Auteur et licence en lien sur chaque photo</small></div>",[ext('https://commons.wikimedia.org', 'Wikimedia Commons')])
@@ -6276,11 +6278,11 @@ if (/[?&]photos\b/.test(location.search)) photoCheck();
   addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { shut(); b.focus(); } });
 }
 
-/* logo : tracé à l'arrivée, puis un tour au survol, au changement de page et de temps en temps au repos ; rien entre deux tours */
+/* logo : départ à l'arrivée, puis rejoué au survol, au changement de page et de temps en temps au repos ; rien entre deux départs */
 { const L = document.querySelector('.logo'), still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.calm != null; let busy = true, tm = 0;
   const end = () => { L.classList.remove('in', 'lap'); busy = false; };
   const lap = () => { if (busy || document.hidden || still()) return; busy = true; L.classList.add('lap'); clearTimeout(tm); tm = setTimeout(end, 1300); };
-  tm = setTimeout(end, still() ? 0 : 1500);
+  tm = setTimeout(end, still() ? 0 : 2300);
   L.addEventListener('pointerenter', lap); addEventListener('hashchange', lap); setInterval(lap, 18000);
 }
 
