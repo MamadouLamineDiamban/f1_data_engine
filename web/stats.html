@@ -1964,6 +1964,11 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
 /* repère des onglets : la barre glisse et s'ajuste à la largeur de l'onglet dans le même mouvement, le point la suit au même rythme */
 #ng,#fg{transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1),opacity .25s}
 #nav .ngc{transition:left .5s cubic-bezier(.22,1,.36,1),opacity .25s}
+
+/* changement de page : l'ancienne page s'efface en 0,3 s pendant que la nouvelle apparaît en 0,45 s, courbe douce aux deux bouts */
+html.vtp::view-transition-old(root){animation:vtxo .3s cubic-bezier(.4,0,.2,1) both}
+html.vtp::view-transition-new(root){animation:vtxi .45s cubic-bezier(.4,0,.2,1) both}
+html.vtp::view-transition-group(root){animation-duration:.45s}
 </style>
 </head>
 <body>
@@ -6291,8 +6296,8 @@ const painted = new Set();
    rejoué dans une View Transition, après la capture de l'image actuelle ; les transitions CSS lancées par ce clic sont
    posées à leur état final, le fondu enchaîné reste le seul mouvement. */
 let XF = false, XFR = false;
-/* exclus : le fondu lui-même (pseudo-éléments ::view-transition), le fondu d'arrivée de la page (.view.on, 0,28 s) et le repère des onglets, qui doit glisser */
-const XF_KEEP = a => a.effect?.pseudoElement?.startsWith('::view-transition') || a.effect?.target?.matches?.('.ng, .ngc, #fg, .view.on');
+/* exclus : le fondu lui-même (pseudo-éléments ::view-transition), le fondu d'arrivée de la page (.view.on, sauf au changement d'onglet où le fondu enchaîné long suffit) et le repère des onglets, qui doit glisser */
+const XF_KEEP = a => a.effect?.pseudoElement?.startsWith('::view-transition') || a.effect?.target?.matches?.(document.documentElement.classList.contains('vtp') ? '.ng, .ngc, #fg' : '.ng, .ngc, #fg, .view.on');
 const xfSettle = () => document.getAnimations().forEach(a => { if ((a instanceof CSSTransition || a instanceof CSSAnimation) && !XF_KEEP(a) && a.playState !== 'finished' && Number.isFinite(a.effect?.getComputedTiming().endTime) && (a.currentTime ?? 0) < 60) a.finish(); });
 function xfRun(fn) {
   XF = true; try { fn(); if (XFR) { XFR = false; show(); } if (rq) { cancelAnimationFrame(rq); rq = 0; const l = rqLight; rqLight = true; refresh(l); } } finally { XF = false; }
@@ -6341,7 +6346,9 @@ $('shr').onclick = async () => { const url = location.href;
 function show() {
   const h = location.hash, nv = peek(h), move = shown !== null && h !== lastHash && nv !== shown; lastHash = h;
   if (XF) return swap(true);
-  if (move && vtOK()) { try { startVT(() => xfRun(() => swap(true))); return; } catch {} }
+  /* changement d'onglet : fondu enchaîné plus long et plus doux que dans une fiche (classe vtp le temps de la transition) */
+  if (move && vtOK()) { const root = document.documentElement; root.classList.add('vtp');
+    try { const vt = startVT(() => xfRun(() => swap(true))); vt.finished.finally(() => root.classList.remove('vtp')); return; } catch { root.classList.remove('vtp'); } }
   swap(false);
 }
 addEventListener('resize', () => glide(true));
