@@ -3107,7 +3107,6 @@ const Globe = (() => {
   const vec = (lon, lat) => { const a = lon * RAD, b = lat * RAD, c = Math.cos(b); return [c * Math.sin(a), Math.sin(b), c * Math.cos(a)]; };
   /* terres : les côtes (anneaux de points sur la sphère) et une trame de points posée sur les continents */
   let LAND = null, DOT = null;
-  const TERRE = (/[?&]terre=(\w+)/.exec(location.search) || [])[1] || 'cote';
   function geo() {
     if (LAND) return; LAND = [];
     for (const part of GEO.land.split('M')) { if (!part) continue; const pts = part.replace('Z', '').split('L'), ring = new Float32Array(pts.length * 4);
@@ -3270,12 +3269,7 @@ const Globe = (() => {
     c.fill();
     /* les terres, éclairées d'en haut à gauche ; quatre niveaux de lumière en aplats, sans dégradé */
     const kz = clampN((g.k - 1) / 1.7, 0, 1), da = 1 - kz * 0.85, LX = -0.48, LY = 0.56, LZ = 0.67, lvl = d => d > 0.72 ? 3 : d > 0.42 ? 2 : d > 0.1 ? 1 : 0;
-    if (TERRE === 'aplat') { c.save(); c.clip(); c.fillStyle = C.lite; c.globalAlpha = 0.045 * da; for (let s0 = 0.9; s0 > 0.1; s0 -= 0.16) { c.beginPath(); c.arc(cx + LX * R * (1 - s0) * 0.9, cy - LY * R * (1 - s0) * 0.9, R * s0, 0, TAU); c.fill(); } c.restore(); }
-    else if (TERRE === 'cote') { c.save(); c.clip(); c.strokeStyle = C.ink; const rp = new Path2D();
-        for (const ring of LAND) { let on = false, pe = 0; const n = ring.length / 4; for (let i = 0; i <= n; i++) { const j = (i % n) * 4, x = ring[j], y = ring[j + 1], z = ring[j + 2], e = ring[j + 3], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0) { on = false; pe = e; continue; } const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (on && !(e && pe)) rp.lineTo(sx, sy); else { rp.moveTo(sx, sy); on = true; } pe = e; } }
-        const u = Math.max(1, R * 0.006); for (const [w, al] of [[13, 0.045], [8, 0.05], [4, 0.06]]) { c.globalAlpha = al * da; c.lineWidth = w * u; c.stroke(rp); }
-        c.fillStyle = C.lite; c.globalAlpha = 0.03 * da; for (let s0 = 0.9; s0 > 0.1; s0 -= 0.2) { c.beginPath(); c.arc(cx + LX * R * (1 - s0) * 0.9, cy - LY * R * (1 - s0) * 0.9, R * s0, 0, TAU); c.fill(); } c.restore(); }
-    else { const r0 = Math.max(0.75, R * 0.0056) * (1 - kz * 0.35), lv = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+    { const r0 = Math.max(0.75, R * 0.0056) * (1 - kz * 0.35), lv = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
       for (let i = 0; i < DOT.length; i += 3) { const x = DOT[i], y = DOT[i + 1], z = DOT[i + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0.03) continue; const nx = x * ca - z * sa, ny = y * cb - z1 * sb, sx = cx + R * nx, sy = cy - R * ny; if (sx < -3 || sx > W + 3 || sy < -3 || sy > H + 3) continue;
         const b = lvl(nx * LX + ny * LY + z2 * LZ), r = r0 * [0.35, 0.55, 0.78, 1][b] * (0.5 + 0.5 * z2); lv[b].moveTo(sx + r, sy); lv[b].arc(sx, sy, r, 0, TAU); }
       c.fillStyle = C.ink; lv.forEach((pth, b) => { c.globalAlpha = [0.16, 0.24, 0.34, 0.46][b] * da; c.fill(pth); }); }
