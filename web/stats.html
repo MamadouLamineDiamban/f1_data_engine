@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- JAMBAR F1. © 2026 Mamadou Lamine Diamban. Tous droits réservés. Données : Jolpica F1 (CC BY-NC-SA 4.0). -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -1704,10 +1705,10 @@ b,strong{font-weight:600}
  .chero{grid-template-columns:minmax(0,1fr) minmax(180px,300px)}
  .chero>div:first-child>*{grid-column:1}
  .chero>.ctr{grid-column:2;grid-row:1/span 3}
- #ph>div:first-child>.figs,#eh>.figs,.chero .figs.cfg{grid-column:1/-1;grid-row:auto;align-self:stretch;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:0;margin:30px 0 0;padding:16px 0;border-radius:0;background:none;box-shadow:0 -1px 0 var(--hair),0 1px 0 var(--hair)}
- #ph .figs>button,#eh .figs>button,.chero .figs>button{margin:0;padding:6px 18px;border-radius:0;box-shadow:-1px 0 0 var(--hair)}
- #ph .figs>button:first-child,#eh .figs>button:first-child,.chero .figs>button:first-child{padding-left:0;box-shadow:none}
- #ph .figs>button:hover,#eh .figs>button:hover,.chero .figs>button:hover{background:none}
+ #ph>div:first-child>.figs,#eh>.figs,.cint .figs.cfg{grid-column:1/-1;grid-row:auto;align-self:stretch;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:0;margin:30px 0 0;padding:16px 0;border-radius:0;background:none;box-shadow:0 -1px 0 var(--hair),0 1px 0 var(--hair)}
+ #ph .figs>button,#eh .figs>button,.cint .figs>button{margin:0;padding:6px 18px;border-radius:0;box-shadow:-1px 0 0 var(--hair)}
+ #ph .figs>button:first-child,#eh .figs>button:first-child,.cint .figs>button:first-child{padding-left:0;box-shadow:none}
+ #ph .figs>button:hover,#eh .figs>button:hover,.cint .figs>button:hover{background:none}
 }
 @media(min-width:761px){
  #ph,#ph:has(.pho:not([hidden])){grid-template-rows:auto auto auto 1fr;align-items:start}
@@ -1720,15 +1721,77 @@ b,strong{font-weight:600}
 /* en-tête des fiches : introduction lisible, chiffres clés en grand */
 .view:not(#v-mur) .lede{font-size:clamp(17px,1.45vw,20px);line-height:1.55;color:color-mix(in srgb,var(--ink) 84%,var(--bg));max-width:58ch}
 .view:not(#v-mur) .lede b{color:var(--ink);font-weight:650}
-#ph .figs>button,#eh .figs>button,.chero .figs>button{gap:0}
-#ph .figs>button>b,#eh .figs>button>b,.chero .figs>button>b{font-size:clamp(28px,2.7vw,40px);font-weight:600;letter-spacing:-.035em;line-height:1;margin:0 0 10px}
-#ph .figs .fgl,#eh .figs .fgl,.chero .figs .fgl{font-size:14px;font-weight:500;color:var(--ink);white-space:normal}
-#ph .figs .fgl::before,#eh .figs .fgl::before,.chero .figs .fgl::before{display:none}
-#ph .figs .fgr,#eh .figs .fgr,.chero .figs .fgr{margin-top:3px;font-size:12.5px;color:color-mix(in srgb,var(--ink) 62%,var(--bg))}
-#ph .figs>button::after,#eh .figs>button::after,.chero .figs>button::after{content:'';order:-1;width:22px;height:2px;margin-bottom:14px;border-radius:2px;background:var(--c,var(--hair2,var(--mut)))}
-@media(min-width:761px){#ph>div:first-child>.figs,#eh>.figs,.chero .figs.cfg{padding:22px 0 20px}#ph .figs>button,#eh .figs>button,.chero .figs>button{box-shadow:none;padding:4px 24px 4px 0}}
-.chero .figs>button{font:500 14px/1.35 var(--f);color:var(--ink);text-transform:none;letter-spacing:0}
-.chero .figs>button::after{background:var(--mut)}
+#ph .figs>button,#eh .figs>button,.cint .figs>button{gap:0}
+#ph .figs>button>b,#eh .figs>button>b,.cint .figs>button>b{font-size:clamp(28px,2.7vw,40px);font-weight:600;letter-spacing:-.035em;line-height:1;margin:0 0 10px}
+#ph .figs .fgl,#eh .figs .fgl,.cint .figs .fgl{font-size:14px;font-weight:500;color:var(--ink);white-space:normal}
+#ph .figs .fgl::before,#eh .figs .fgl::before,.cint .figs .fgl::before{display:none}
+#ph .figs .fgr,#eh .figs .fgr,.cint .figs .fgr{margin-top:3px;font-size:12.5px;color:color-mix(in srgb,var(--ink) 62%,var(--bg))}
+#ph .figs>button::after,#eh .figs>button::after,.cint .figs>button::after{content:'';order:-1;width:22px;height:2px;margin-bottom:14px;border-radius:2px;background:var(--c,var(--hair2,var(--mut)))}
+@media(min-width:761px){#ph>div:first-child>.figs,#eh>.figs,.cint .figs.cfg{padding:22px 0 20px}#ph .figs>button,#eh .figs>button,.cint .figs>button{box-shadow:none;padding:4px 24px 4px 0}}
+.cint .figs>button{font:500 14px/1.35 var(--f);color:var(--ink);text-transform:none;letter-spacing:0}
+.cint .figs>button::after{background:var(--mut)}
+/* en-tête pilote et écurie : palmarès en clair, chiffres clés en jauges mesurées au record */
+.palm{margin:16px 0 0}
+.palm>p:first-child{font:600 clamp(18px,1.55vw,22px)/1.25 var(--f);letter-spacing:-.01em;color:var(--ink)}
+.palm b{color:var(--pur);font-weight:700}
+.palmy{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:6px}
+.palmy a{font:600 15px/1.7 var(--f);font-variant-numeric:tabular-nums;color:var(--pur);text-decoration:none}
+.palmy a:hover{text-decoration:underline;text-underline-offset:4px}
+#ph .lede,#eh .lede{min-height:0;margin-top:12px}
+.gau{display:grid;grid-template-columns:max-content minmax(48px,1fr) max-content max-content;column-gap:16px;margin-top:26px;align-content:start}
+.gau>button{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:7px 0;text-align:left;font:500 14px/1.3 var(--f);color:var(--ink)}
+.gau .gbar{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,var(--bg));overflow:hidden}
+.gau .gbar>i{display:block;width:var(--w);height:100%;border-radius:2px;background:var(--c,var(--ink))}
+.gau b{justify-self:end;font:600 17px/1.2 var(--fd,var(--f));font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink)}
+.gau small{font:400 12.5px/1.3 var(--f);color:color-mix(in srgb,var(--ink) 62%,var(--bg));white-space:nowrap}
+.gau .gtop small{color:var(--ink);font-weight:600}
+.gau>button:hover b{color:var(--c,var(--ink))}
+.gau .gn{grid-column:1/-1;margin-top:10px;font:400 12px/1.4 var(--f);color:var(--mut)}
+@media(min-width:761px){
+ #ph,#ph:has(.pho:not([hidden])){grid-template-rows:repeat(5,auto) 1fr}
+ #eh{grid-template-rows:repeat(5,auto) 1fr;align-items:start}
+ #ph>.pho{grid-row:1/span 6}
+ #ph>div:first-child>.gau,#eh>.gau{grid-column:1/-1}
+}
+@media(min-width:1000px){
+ #ph,#ph:has(.pho:not([hidden])){grid-template-columns:auto minmax(0,1fr) minmax(360px,500px)}
+ #eh{grid-template-columns:minmax(0,1fr) minmax(360px,500px);column-gap:32px}
+ #ph>div:first-child>.gau{grid-column:3;grid-row:1/span 6;margin:6px 0 0 24px}
+ #eh>.gau{grid-column:2;grid-row:1/span 6;margin:6px 0 0 24px}
+}
+/* fiche circuit : le tour en 3D d'abord, visible sans défiler ; introduction et chiffres clés ensuite */
+#v-circuit .chero{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:start;column-gap:24px}
+#v-circuit .chero>div:first-child{display:contents}
+#v-circuit .chero>div:first-child>*{grid-column:1}
+#v-circuit .chero .t{margin:4px 0 0}
+#v-circuit .chero>.ctr{grid-column:2;grid-row:1/span 2;align-self:center;justify-self:end;width:150px;margin:0}
+#v-circuit .chero>.ctr svg{display:block;width:100%;max-height:110px}
+#v-circuit:has(#t3:not([hidden])) .chero>.ctr{display:none}
+#v-circuit #t3{margin-top:18px}
+#v-circuit .t3h h3{font-size:clamp(17px,1.5vw,21px)}
+.t3.wait>*{visibility:hidden}
+.cint{margin-top:36px}
+.cint .lede{margin:0}
+.cint .figs.cfg{margin-top:22px}
+@media(min-width:901px){#v-circuit .t3c{height:clamp(300px,calc(100vh - 372px),520px);min-height:0}}
+@media(max-width:760px){#v-circuit .chero>.ctr{width:96px}#v-circuit .chero>.ctr .k{display:none}}
+/* filtres actifs : une barre flottante en bas de l'écran, hors du flux, pour que la page ne bouge pas */
+.filrow{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:45;flex:none;width:max-content;max-width:min(900px,calc(100vw - 170px));height:46px;margin:0;padding:0 18px;border-radius:999px;background:var(--pan);box-shadow:0 0 0 1px var(--hair),0 12px 34px rgba(0,0,0,.3)}
+.filrow #cmp{margin-left:10px}
+.view:not(.on) .filrow{display:none}
+@media(max-width:760px){.filrow{left:12px;right:84px;translate:none;width:auto;max-width:none;bottom:14px}}
+/* bas de page compact */
+.note{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;font-size:12px;line-height:1.6;max-width:none}
+.note p{margin:0}
+.note a{color:inherit;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+.note a:hover{color:var(--ink)}
+.note details{flex:1 1 100%}
+.note summary{display:inline-block;cursor:pointer;color:var(--ink);list-style:none}
+.note summary::-webkit-details-marker{display:none}
+.note summary::after{content:' +'}
+.note details[open] summary::after{content:' −'}
+.note details p{margin-top:6px;max-width:110ch}
+@media(max-width:760px){.filrow #filk{display:none}.filrow{padding:0 12px}}
 </style>
 </head>
 <body>
@@ -1810,7 +1873,7 @@ b,strong{font-weight:600}
     <div class="cols">
       <div>
         <div class="sec"><h3>La bataille pour le titre</h3><p class="sub">Points cumulés manche après manche, sprints compris, des six premiers.</p><div class="fig"><svg id="ssvg"></svg></div></div>
-        <div class="sec" data-toc="En chiffres"><h3>La saison en chiffres</h3><ul class="facts sfacts" id="sf"></ul></div>
+        <div class="sec"><h3>La saison en chiffres</h3><ul class="facts sfacts" id="sf"></ul></div>
       </div>
       <div class="sec"><h3>Classement final</h3><div class="scroll"><table id="stb"></table></div></div>
     </div>
@@ -1835,10 +1898,8 @@ b,strong{font-weight:600}
 
   <section class="view" id="v-circuit">
     <div class="pick"><label class="pkl" for="cs">Chercher un circuit</label><span class="pkf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input class="search" id="cs" placeholder="Circuit, ville, pays ou année" aria-label="Circuit" autocomplete="off" spellcheck="false"></span></div>
-    <div class="chero"><div><p class="k" id="ctk"></p><h1 class="t" id="cth"></h1><p class="lede" id="cta"></p><div class="figs cfg" id="cfg"></div></div><div class="ctr" id="ctr"></div></div>
-    <div class="sec" id="cfs" data-toc="En chiffres"><h3>Le circuit en chiffres</h3><p class="sub" id="cfn"></p><ul class="facts" id="cfx"></ul></div>
-    <div class="sec" id="cms"><h3>Repères</h3><ol class="mls" id="cm"></ol></div>
-    <div class="sec t3" id="t3" data-toc="Le tour en 3D" hidden>
+    <div class="chero"><div><p class="k" id="ctk"></p><h1 class="t" id="cth"></h1></div><div class="ctr" id="ctr"></div></div>
+    <div class="sec t3" id="t3" hidden>
       <div class="t3h"><h3 id="t3t"></h3><nav class="tabs" id="t3m" aria-label="Ce que la couleur montre"><button data-v="v">Vitesse</button><button data-v="b">Freinage</button><button data-v="g">Rapports</button><button data-v="z">Relief</button></nav><button class="hwb" id="t3q" aria-pressed="false" title="Comment lire ce tour" aria-label="Comment lire ce tour">?</button></div>
       <p class="how" id="t3how" hidden></p>
       <div class="t3w">
@@ -1864,6 +1925,9 @@ b,strong{font-weight:600}
       <div class="figs t3f" id="t3f"></div>
       <p class="t3src" id="t3src"></p>
     </div>
+    <div class="cint"><p class="lede" id="cta"></p><div class="figs cfg" id="cfg"></div></div>
+    <div class="sec" id="cfs"><h3>Le circuit en chiffres</h3><p class="sub" id="cfn"></p><ul class="facts" id="cfx"></ul></div>
+    <div class="sec" id="cms"><h3>Repères</h3><ol class="mls" id="cm"></ol></div>
     <div class="cols">
       <div class="sec" id="csec"><h3>Les vainqueurs, année après année</h3><p class="sub">Un point par édition, à la couleur de l'écurie. Plus il est bas, plus le vainqueur partait loin.</p><div class="fig" style="height:260px"><svg id="csvg"></svg></div></div>
       <div><div class="sec" id="cksec"><h3>Rois du circuit</h3><p class="sub">Victoires par pilote.</p><div class="hbars" id="ck"></div></div>
@@ -1878,7 +1942,7 @@ b,strong{font-weight:600}
     <div class="rtops" id="rtop"></div><nav class="rnav" id="rnav" aria-label="Familles de records"></nav><div class="rgroups" id="rg"></div>
   </section>
 
-  <p class="note" id="note"></p>
+  <footer class="note" id="note"></footer>
 </div>
 <aside class="ins" id="ins" aria-label="Détail" aria-live="polite"></aside>
 <div class="pal" id="pal" role="dialog" aria-label="Recherche"><div class="pbox"><input id="pq" placeholder="Senna, Ferrari, Monaco, 1988" aria-label="Rechercher" autocomplete="off"><ul id="pr" role="listbox"></ul></div></div>
@@ -2626,8 +2690,8 @@ function drawChips() {
     if (rl) { h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${esc(capF(rl))}</span>${ICO.x}</button>`; continue; }
     if (s.length <= 4 && d !== 'y' || s.length === 1) s.forEach(k => { const ci = CMP && CMP.dim === d ? CMP.keys.indexOf(k) : -1; h += `<button class="chip fc" data-dim="${d}" data-key="${k}" title="Retirer ce filtre"><i style="--c:${ci >= 0 ? `var(--s${ci})` : 'var(--yel)'}"></i><span>${esc(D.lab(k))}</span>${ICO.x}</button>`; });
     else { s.sort((a, b) => a - b); const cont = D.dom && s.at(-1) - s[0] === s.length - 1 && d === 'y'; h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${cont ? `${s[0]} à ${s.at(-1)}` : `${s.length} ${esc(D.l)}`}</span>${ICO.x}</button>`; } }
-  $('chips').innerHTML = h; $('rs').hidden = !h && !RATE; $('filrow').hidden = false;
-  const fk = $('filk'); fk.hidden = false; fk.classList.toggle('all', !h); fk.textContent = h ? 'Filtré sur' : `Toute l'histoire, de ${Y0} à ${Y1}`;
+  $('chips').innerHTML = h; $('rs').hidden = !h && !RATE; $('filrow').hidden = !h && !RATE;
+  $('filk').hidden = !h;
   const c = $('cmp'); c.hidden = !cmpAble(); c.textContent = 'Comparer côte à côte'; c.setAttribute('aria-pressed', CMPON);
 }
 let TALK = [], TKA = null, TKH = 0, TKD = 1, tkHover = false, tkDrag = null, tkMoved = false;
@@ -3576,9 +3640,14 @@ const glyph = (f, o) => o === O.dsq ? 'q' : o !== O.classified ? 'x' : f === 1 ?
 /* un fait = [libellé, colonne, format, options {low, pb, show, ins}] ; un clic ouvre le classement de cette statistique */
 const facts = (tbl, row, id, groups) => groups.map(([t, items]) => { const li = items.map(([l, c, kind = 'num', o = {}]) => { const v = row[c]; if (v == null || o.skip || (v === 0 && !o.zero)) return '';
   const txt = o.show ? o.show(v) : (KFMT[kind] || num)(v); return `<li${o.pb ? ' class="pb"' : ''}><button data-ins="${esc(o.ins || `t|${tbl}|${c}|${id}|${kind}|${o.low ? 1 : ''}|${l}`)}"><span>${l}</span><span>${esc(txt)}</span></button></li>`; }).join(''); return li ? `<li class="fgp"><p class="grp">${t}</p><ul>${li}</ul></li>` : ''; }).join('');
-function heroHTML(kicker, title, lede, stats, wallKey) {
+/* en-tête d'une fiche : le palmarès en clair (titres et leurs années, chaque année mène à sa saison), une phrase,
+   puis les chiffres clés en jauges : la barre se mesure au record de l'histoire, le rang est écrit au bout */
+function heroHTML(kicker, title, lede, stats, wallKey, palm) {
   const w = String(title).split(' ');
-  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1><p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="figs">${stats.map(([v, l, ins, , o = {}]) => `<button data-ins="${esc(ins)}"${o.c ? ` style="--c:var(${o.c})"` : ''}>${typeof v === 'string' ? `<b>${esc(v)}</b>` : `<b data-to="${v ?? 0}">0</b>`}<span class="fgl">${v === 1 ? String(l).replace(/^(\p{L}+)s\b/u, '$1') : l}</span>${o.r ? `<small class="fgr">${o.r}</small>` : ''}</button>`).join('')}</div>`;
+  const pal = palm ? `<div class="palm"><p>${palm.head}</p><p class="palmy">${palm.years.map(y => `<a href="#saison-${y}">${y}</a>`).join('')}</p></div>` : '';
+  const rows = stats.map(([v, l, ins, , o = {}]) => { const n = typeof v === 'number', lab = v === 1 ? String(l).replace(/^(\p{L}+)s\b/u, '$1') : l;
+    return `<button data-ins="${esc(ins)}" style="${o.c ? `--c:var(${o.c});` : ''}--w:${n && o.m ? Math.max(1.5, Math.min(100, v / o.m * 100)).toFixed(1) : 0}%"${o.rk === '1er' ? ' class="gtop"' : ''}><span class="glab">${lab}</span>${n && o.m ? '<i class="gbar"><i></i></i>' : '<i></i>'}${n ? `<b data-to="${v ?? 0}">0</b>` : `<b>${esc(v)}</b>`}<small>${o.rk || ''}</small></button>`; }).join('');
+  return `<p class="k">${kicker}</p><h1 class="t">${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em></h1>${pal}<p class="lede">${lede}</p>${wallKey ? `<button class="lnk wallbtn" data-wall="${wallKey}">Explorer tous ses chiffres</button>` : ''}<div class="gau">${rows}${stats.some(x => x[4]?.m) ? '<p class="gn">Barres mesurées au record de l\'histoire, rang à droite.</p>' : ''}</div>`;
 }
 const runCounts = root => root.querySelectorAll('b[data-to]').forEach(b => { b.dataset.v = 0; count(b, +b.dataset.to, v => num(Math.round(v)), 1000); });
 /* résultat d'un engagement, en cinq familles exclusives, du meilleur au pire */
@@ -3589,7 +3658,8 @@ const gpn = r => CI[r.ci]?.city || String(r.name).replace(' Grand Prix', '');
 /* rang historique d'une valeur dans une table (pilotes ou écuries), ex aequo signalés ; couleur de la mesure comme dans la barre du haut */
 const histRank = (rows, col, v) => { if (!(v > 0)) return ''; let above = 0, same = 0; for (const r of rows) { const x = r[col] || 0; if (x > v) above++; else if (x === v) same++; }
   return `${ordn(above + 1)} de l'histoire${same > 1 ? ', ex aequo' : ''}`; };
-const fig = (v, l, ins, keep, col, rows, c) => [v, l, ins, keep, {c, r: rows ? histRank(rows, col, v) : ''}];
+const histTop = new Map(), histMax = (rows, col) => { let m = histTop.get(rows); if (!m) histTop.set(rows, m = {}); return m[col] ??= rows.reduce((q, r) => Math.max(q, r[col] || 0), 0); };
+const fig = (v, l, ins, keep, col, rows, c) => { const r = rows ? histRank(rows, col, v) : ''; return [v, l, ins, keep, {c, r, rk: r.replace(" de l'histoire", '').replace(', ex aequo', ' ex aequo'), m: rows ? histMax(rows, col) : 0}]; };
 const pickFigs = (main, extra) => { const f = main.filter(x => x[0] || x[3]); for (const x of extra) { if (f.length >= 4) break; if (x[0]) f.push(x); } return f.slice(0, 6); };
 /* meilleurs résultats (pour qui n'a pas gagné) */
 const bestRuns = (ks, n = 5) => ks.filter(k => E.o[k] === O.classified).sort((a, b) => E.f[a] - E.f[b] || E.r[a] - E.r[b]).slice(0, n);
@@ -3671,8 +3741,8 @@ function drawPilot() {
   const seasons = DSEAS.filter(s => s.driverId === PILOT).sort((a, b) => a.season - b.season);
   const best = bestRuns(ent, 5), b0 = best[0];
   $('pi').value = d.name;
-  const lede = d.titles ? `Champion du monde <b>${d.titles}</b> fois (${esc(String(d.title_years).replaceAll(',', ', '))}).`
-    : (d.best_championship ? `Meilleur rang au championnat : ${ordn(d.best_championship)}.` : '');
+  const palm = d.titles ? {head: d.titles > 1 ? `<b>${d.titles}</b> fois champion du monde` : 'Champion du monde', years: String(d.title_years).split(',').map(y => y.trim())} : null;
+  const lede = d.titles ? '' : (d.best_championship ? `Meilleur rang au championnat : ${ordn(d.best_championship)}.` : '');
   const lede2 = d.wins ? (d.wins === 1 ? ` Une victoire en ${num(d.starts)} départs` : ` Une victoire tous les ${num(d.starts / d.wins, 1)} départs`) + `, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`
     : b0 != null ? ` Meilleure arrivée : ${ordn(E.f[b0])}, ${esc(gpn(R[E.r[b0]]))} ${R[E.r[b0]].season}.` + (d.starts === 1 ? ' Son seul Grand Prix.' : ` ${num(d.starts)} Grands Prix, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`)
     : d.starts === 1 ? ' Un seul Grand Prix, sans arriver au bout.' : ` ${num(d.starts)} Grands Prix, jamais à l'arrivée.`;
@@ -3681,7 +3751,7 @@ function drawPilot() {
     [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [d.best_championship ? ordn(d.best_championship) : null, 'au championnat', `s|d:${di}|f`], [d.seasons, d.seasons > 1 ? 'saisons' : 'saison', `s|d:${di}|f`], [d.laps, 'tours', `t|drivers|laps|${PILOT}|num||Tours parcourus`]]);
   /* écurie affichée : celle d'aujourd'hui s'il court encore, sinon celle où il a le plus couru */
   const lastT = E.t[ent.at(-1)], now = d.last_season === Y1, showT = now ? lastT : mainT, where = now && main.size > 1 ? 'aujourd\'hui chez ' : !now && main.size > 1 ? 'surtout chez ' : '';
-  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di) + `</div><figure class="pho" id="pho">${phHold(d.name, true)}</figure>`;
+  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, (lede + lede2).trim(), figs, 'd:' + di, palm) + `</div><figure class="pho" id="pho">${phHold(d.name, true)}</figure>`;
   runCounts($('ph')); drawPhoto(di, d.name);
   const bio = driverKB(PILOT); $('pbio').hidden = !bio; $('pbio').innerHTML = mdTxt(bio);
   $('pm').innerHTML = milesHTML(milesDriver(di));
@@ -3914,13 +3984,13 @@ function drawTeam() {
   const c = cStat[TEAM]; if (!c) return; const col = tcol(TEAM), ti = tIdx[TEAM]; $('es').value = c.name;
   const ent = []; for (let k = 0; k < NE; k++) if (E.t[k] === ti && E.o[k] !== O.dns) ent.push(k);
   const best = bestRuns(ent, 5), b0 = best[0];
-  const lede = (c.titles ? `<b>${c.titles}</b> titre${c.titles > 1 ? 's' : ''} constructeurs (${esc(String(c.title_years).replaceAll(',', ', '))}). ` : '')
-    + (c.wins ? `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}, dont ${num(c.winning_drivers)} vainqueur${c.winning_drivers > 1 ? 's' : ''}.`
+  const palm = c.titles ? {head: `<b>${c.titles}</b> titre${c.titles > 1 ? 's' : ''} constructeurs`, years: String(c.title_years).split(',').map(y => y.trim())} : null;
+  const lede = (c.wins ? `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}, dont ${num(c.winning_drivers)} vainqueur${c.winning_drivers > 1 ? 's' : ''}.`
       : `${num(c.drivers)} pilote${c.drivers > 1 ? 's' : ''}` + (b0 != null ? `, meilleure arrivée : ${ordn(E.f[b0])}, ${esc(gpn(R[E.r[b0]]))} ${R[E.r[b0]].season}.` : ', jamais à l\'arrivée.'));
   $('eh').innerHTML = heroHTML(`${flag(c.nationality) || `<span class="dot" style="background:${col}"></span>`}${esc(fr(c.nationality))}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`, c.name, lede,
     pickFigs([fig(c.wins, 'victoires', `s|t:${ti}|f|wins`, 0, 'wins', COT, '--m-wins'), fig(c.poles, 'poles', `s|t:${ti}|f|poles`, 0, 'poles', COT, '--m-pol'), fig(c.podiums, 'podiums', `s|t:${ti}|f|podiums`, 0, 'podiums', COT, '--m-pod'),
     fig(c.one_twos, 'doublés', `t|constructors|one_twos|${TEAM}|num||Doublés`, 0, 'one_twos', COT, '--m-fl'), fig(c.titles, 'titres', `t|constructors|titles|${TEAM}|num||Titres constructeurs`, 0, 'titles', COT, '--pur'), fig(c.races, c.races > 1 ? 'Grands Prix' : 'Grand Prix', `s|t:${ti}|f|gp`, 1, 'races', COT, '--m-dep')],
-      [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [c.points, 'points', `s|t:${ti}|f|points`], [c.drivers, c.drivers > 1 ? 'pilotes' : 'pilote', `s|t:${ti}|f`], [c.seasons, c.seasons > 1 ? 'saisons' : 'saison', `s|t:${ti}|f`]]), 't:' + ti);
+      [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [c.points, 'points', `s|t:${ti}|f|points`], [c.drivers, c.drivers > 1 ? 'pilotes' : 'pilote', `s|t:${ti}|f`], [c.seasons, c.seasons > 1 ? 'saisons' : 'saison', `s|t:${ti}|f`]]), 't:' + ti, palm);
   runCounts($('eh'));
   const tk = teamKB(TEAM); $('ebio').hidden = !tk.hist; $('ebio').innerHTML = mdTxt(tk.hist);
   $('enow').hidden = !(tk.boss || tk.engine); $('enow').innerHTML = [tk.boss && `<span><small>Directeur</small>${esc(tk.boss)}</span>`, tk.engine && `<span><small>Moteur ${Y1}</small>${esc(tk.engine)}</span>`].filter(Boolean).join('');
@@ -4557,7 +4627,10 @@ const T3 = (() => {
     document.head.append(el);
   }
   function show(id) {
-    want = id; if (!SRC) { sec.hidden = true; t = null; fetchSrc(); return; }
+    want = id;
+    /* tracés pas encore chargés : la place du tour est réservée dès qu'on sait qu'il existe (CSUM), pour que rien ne se décale à l'arrivée */
+    if (!SRC) { const soon = !!(typeof CSUM === 'object' && CSUM[id]); sec.hidden = !soon; sec.classList.toggle('wait', soon); t = null; fetchSrc(); return; }
+    sec.classList.remove('wait');
     const nt = load(id); sec.hidden = !nt; if (!nt) { t = null; return; }
     if (t !== nt) { t = nt; cur = 0; playing = false; board = false; camFrom = null; yaw = 0.2; pitch = 0.82; zoom = 1; reveal = 1; intro = 0; lastI = -1; og = [0, 0, t.dz * t.kz / 2];
       seen = false; if (motionOK() && !navigator.webdriver) { reveal = 0; requestAnimationFrame(() => { const r = cv.getBoundingClientRect(); if (r.height && r.top < innerHeight - r.height * 0.35 && r.bottom > r.height * 0.35) start(); }); } }
@@ -5825,7 +5898,10 @@ applySet(false);
 
 /* ---------- navigation ---------- */
 $('meta').textContent = `${num(R.length)} Grands Prix, ${num(DRT.length)} pilotes, ${num(NE)} résultats, ${NY} saisons`;
-$('note').textContent = 'Source : API Jolpica (ex-Ergast), chiffres recoupés avec les références officielles (python -m src.stats.verify). Pole : première place sur la grille, comme dans les statistiques officielles. Meilleurs tours depuis 2004, arrêts au stand depuis 2012. Les points incluent les sprints. Une victoire partagée entre deux pilotes (années 1950) compte une fois pour l\'écurie et pour le total. Les filtres de la vue d\'ensemble valent aussi pour le duel. Fond de carte : Natural Earth (domaine public). Tracés des circuits : bacinger/f1-circuits, © Tomislav Bacinger, licence MIT.';
+/* bas de page : droits du site, sources dont la licence demande d'être citées, et la méthode à la demande */
+$('note').innerHTML = `<p>Toute l'histoire de la F1, de ${Y0} à ${Y1}. © 2026 Mamadou Lamine Diamban, tous droits réservés.</p>`
+  + '<p>Données : <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener">Jolpica F1</a> (CC BY-NC-SA 4.0). Tracés : <a href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener">bacinger/f1-circuits</a>, © Tomislav Bacinger (MIT).</p>'
+  + '<details><summary>Sources et méthode</summary><p>Chiffres recoupés avec les références officielles. Pole : première place sur la grille, comme dans les statistiques officielles. Meilleurs tours depuis 2004, arrêts au stand depuis 2012. Les points incluent les sprints. Une victoire partagée entre deux pilotes (années 1950) compte une fois pour l\'écurie et pour le total. Les filtres de la vue d\'ensemble valent aussi pour le duel. Fond de carte : Natural Earth. Photos : Wikimedia Commons, crédit sous chaque photo. Site indépendant, sans lien avec la Formule 1 ni ses écuries.</p></details>';
 const VIEWS = ['mur', 'pilote', 'duel', 'saison', 'equipe', 'circuit', 'records'];
 const dSlug = Object.fromEntries(DRT.map(d => [slug(d.driverId), d.driverId])), tSlug = Object.fromEntries(COT.map(c => [slug(c.constructorId), c.constructorId])), cSlug = Object.fromEntries(cRows.map(c => [slug(c.circuitId), c.circuitId]));
 function parse() {

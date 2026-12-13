@@ -1,3 +1,11 @@
+Portée des licences de ce dépôt
+
+1. Code du pipeline (src/, tests/, notebooks/, Makefile et fichiers de configuration) : licence MIT, reproduite ci-dessous.
+2. Site JAMBAR F1 (dossier web/, hors web/data/) et visuels du dossier docs/ : © 2026 Mamadou Lamine Diamban, tous droits réservés. Ils ne sont pas couverts par la licence MIT : aucune copie, modification ni redistribution sans accord écrit de l'auteur.
+3. Données (data/, exports/, web/data/) : issues de l'API Jolpica F1, sous licence CC BY-NC-SA 4.0 (usage non commercial, attribution, partage dans les mêmes conditions). Tracés des circuits : bacinger/f1-circuits, © Tomislav Bacinger, licence MIT. Fond de carte : Natural Earth, domaine public.
+
+---
+
 
 The MIT License (MIT)
 Copyright (c) 2026, Mamadou Lamine Diamban

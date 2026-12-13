@@ -13,7 +13,7 @@
 
 ### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/f5d43dc58b6e5f98578f8e8749af1eb16c17e4b9/web/stats.html)
 
-![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-13d.gif)
+![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-13e.gif)
 
 | 1 172 | 26 037 | 793 | 268 | 26 | 74 |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -71,4 +71,4 @@ Limites : la 3D couvre les circuits courus en 2021 et 2022 (seules mesures en ac
 
 ---
 
-Conçu et réalisé de bout en bout par [Mamadou Lamine Diamban](https://github.com/MamadouLamineDiamban), de la collecte des données jusqu'au site. Licence MIT.
+Conçu et réalisé de bout en bout par [Mamadou Lamine Diamban](https://github.com/MamadouLamineDiamban), de la collecte des données jusqu'au site. Pipeline sous licence MIT ; site JAMBAR F1 © 2026 Mamadou Lamine Diamban, tous droits réservés ; données Jolpica F1 (CC BY-NC-SA 4.0). Détail dans [LICENSE](LICENSE).
