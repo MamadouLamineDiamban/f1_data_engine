@@ -1656,6 +1656,10 @@ b,strong{font-weight:600}
 .score:has(.srow:hover) .srow:not(:hover),.hbars:has(.hb:hover) .hb:not(:hover),.mir:has(.mr:hover) .mr:not(:hover),tbody:has(tr.click:hover) tr.click:not(:hover),.tkb:has(button.pick) button:not(.pick):not(:hover) i{opacity:1}
 .sb,.hb .tr i,.mr .l i,.mr .r i{animation-duration:.45s}
 .pn.in1 .fn i,.pn.in1 .py u,.pn.in1 .sk u{animation-duration:.6s}
+.pho .phl{display:grid;place-items:center}.pho .phl span{font:600 clamp(28px,3vw,40px)/1 var(--fd);color:var(--mut);opacity:.55;letter-spacing:.02em}
+@media(min-width:761px) and (max-width:999px){#ph{min-height:290px}}
+/* textes d'introduction des fiches : hauteur réservée, la suite de la page ne saute pas d'une fiche à l'autre */
+.view:not(#v-mur) .lede{min-height:2lh}#v-saison #sa{min-height:3lh}
 </style>
 </head>
 <body>
@@ -3550,14 +3554,15 @@ async function photoOf(title, name, id) {
   PHOTOS.set(title, out); if (ok) try { localStorage.setItem(ck, JSON.stringify({at: Date.now(), v: out})); } catch {}
   return out;
 }
+/* place de la photo : même taille que la photo et sa légende, initiales du pilote en attendant ou à défaut de photo (la page ne bouge pas) */
+const phHold = name => `<div class="phl"><span>${esc(String(name).split(/\s+/).filter(Boolean).map(w => w[0]).filter(c => /\p{Lu}/u.test(c)).slice(0, 2).join('') || '')}</span></div><figcaption aria-hidden="true">&nbsp;</figcaption>`;
 function drawPhoto(di, name, id = 'pho', ok = () => dIdx[PILOT] === di) {
-  const fig = $(id), w = DR[di].wiki, pk = pickedPhoto(DR[di].id); if (!fig) return; if (!w && !pk) { fig.hidden = true; return; }
-  /* place réservée pendant la recherche : la page ne bouge pas quand la photo arrive */
-  if (!PHOTOS.has(w) || PHOTOS.get(w)) { fig.innerHTML = '<div class="phl"></div>'; fig.hidden = false; }
-  photoOf(w, DR[di].name, DR[di].id).then(ph => { if (!fig.isConnected || !ok()) return; if (!ph) { fig.hidden = true; fig.innerHTML = ''; return; }
+  const fig = $(id), w = DR[di].wiki, pk = pickedPhoto(DR[di].id); if (!fig) return; const hold = () => { fig.innerHTML = phHold(name); fig.hidden = false; };
+  if (!fig.querySelector('.phl')) hold(); if (!w && !pk) return;
+  photoOf(w, DR[di].name, DR[di].id).then(ph => { if (!fig.isConnected || !ok()) return; if (!ph) { hold(); return; }
     /* l'image est chargée avant de remplacer la place réservée */
     const img = new Image(); img.alt = name; img.referrerPolicy = 'no-referrer'; if (ph.x != null) img.style.objectPosition = `${ph.x}% 18%`;
-    img.onerror = () => { if (ok()) { fig.hidden = true; fig.innerHTML = ''; } };
+    img.onerror = () => { if (ok()) hold(); };
     img.onload = () => { if (!fig.isConnected || !ok()) return; fig.innerHTML = `<figcaption><a href="${esc(ph.page)}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a></figcaption>`; fig.prepend(img); fig.hidden = false;
       if (typeof motionOK === 'function' && motionOK()) img.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'}); };
     img.src = ph.src; });
@@ -3572,7 +3577,7 @@ function drawPilot() {
   $('pi').value = d.name;
   const lede = d.titles ? `Champion du monde <b>${d.titles}</b> fois (${esc(String(d.title_years).replaceAll(',', ', '))}).`
     : (d.best_championship ? `Meilleur rang au championnat : ${ordn(d.best_championship)}.` : '');
-  const lede2 = d.wins ? ` Une victoire tous les ${num(d.starts / d.wins, 1)} départs, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`
+  const lede2 = d.wins ? (d.wins === 1 ? ` Une victoire en ${num(d.starts)} départs` : ` Une victoire tous les ${num(d.starts / d.wins, 1)} départs`) + `, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`
     : b0 != null ? ` Meilleure arrivée : ${ordn(E.f[b0])}, ${esc(gpn(R[E.r[b0]]))} ${R[E.r[b0]].season}.` + (d.starts === 1 ? ' Son seul Grand Prix.' : ` ${num(d.starts)} Grands Prix, ${num(d.teams)} écurie${d.teams > 1 ? 's' : ''}.`)
     : d.starts === 1 ? ' Un seul Grand Prix, sans arriver au bout.' : ` ${num(d.starts)} Grands Prix, jamais à l'arrivée.`;
   const figs = pickFigs([fig(d.wins, 'victoires', `s|d:${di}|f|wins`, 0, 'wins', DRT, '--m-wins'), fig(d.poles, 'poles', `s|d:${di}|f|poles`, 0, 'poles', DRT, '--m-pol'), fig(d.podiums, 'podiums', `s|d:${di}|f|podiums`, 0, 'podiums', DRT, '--m-pod'),
@@ -3580,7 +3585,7 @@ function drawPilot() {
     [[b0 != null ? ordn(E.f[b0]) : null, 'meilleure arrivée', b0 != null ? `g|${E.r[b0]}` : ''], [d.best_championship ? ordn(d.best_championship) : null, 'au championnat', `s|d:${di}|f`], [d.seasons, d.seasons > 1 ? 'saisons' : 'saison', `s|d:${di}|f`], [d.laps, 'tours', `t|drivers|laps|${PILOT}|num||Tours parcourus`]]);
   /* écurie affichée : celle d'aujourd'hui s'il court encore, sinon celle où il a le plus couru */
   const lastT = E.t[ent.at(-1)], now = d.last_season === Y1, showT = now ? lastT : mainT, where = now && main.size > 1 ? 'aujourd\'hui chez ' : !now && main.size > 1 ? 'surtout chez ' : '';
-  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di) + '</div><figure class="pho" id="pho" hidden></figure>';
+  $('ph').innerHTML = '<div>' + heroHTML(`${flag(d.nationality)}${esc(fr(d.nationality))}, ${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}, ${where}<span style="color:${tcol(TE[showT]?.id)}">${esc(TE[showT]?.name || '')}</span>`, d.name, lede + lede2, figs, 'd:' + di) + '</div><figure class="pho" id="pho">${phHold(d.name)}</figure>';
   runCounts($('ph')); drawPhoto(di, d.name);
   const bio = driverKB(PILOT); $('pbio').hidden = !bio; $('pbio').innerHTML = mdTxt(bio);
   $('pm').innerHTML = milesHTML(milesDriver(di));
