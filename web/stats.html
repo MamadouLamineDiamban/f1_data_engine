@@ -2039,7 +2039,7 @@ ol.mls .my{font-size:22px}
 <div class="boot" id="boot" role="status"><i></i><span>Chargement des données</span></div>
 <script>
 /* données : adresse figée par fichier sur githack (cache conservé entre versions), chemin relatif ailleurs ou après un échec */
-(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca"};
+(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca","lang-en":"4b6644b6b6dca16e805c1c60c422c0db49fc8876","lang-es":"4b6644b6b6dca16e805c1c60c422c0db49fc8876","lang-pt":"4b6644b6b6dca16e805c1c60c422c0db49fc8876","lang-ar":"4b6644b6b6dca16e805c1c60c422c0db49fc8876"};
   let rel = false; try { rel = +sessionStorage.getItem('jambar-relance') > 0; } catch (e) {}
   const cdn = !rel && /(^|\.)githack\.com$/.test(location.hostname);
   window.DATA_URL = f => cdn && V[f] ? `https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/${V[f]}/web/data/${f}.js` : `data/${f}.js`;
