@@ -1671,6 +1671,11 @@ b,strong{font-weight:600}
 .pho .phl.wait span{opacity:0}
 .ins.fresh>*{animation-delay:0s!important}
 .rec.open ol{animation:tkf .3s cubic-bezier(.2,.7,.2,1)}
+/* fondu enchaîné d'une fiche à l'autre dans la même page */
+html.vtx::view-transition-old(root){animation:vtxo .2s ease-in-out both}
+html.vtx::view-transition-new(root){animation:vtxi .2s ease-in-out both}
+@keyframes vtxo{to{opacity:0}}
+@keyframes vtxi{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -5792,24 +5797,15 @@ function glide(jump) {
       if (fresh) car.style.transition = 'none'; car.style.left = c.offsetLeft + c.offsetWidth - inset - 5 + 'px'; car.style.opacity = 1; if (fresh) { void car.offsetWidth; car.style.transition = ''; } }
     if (fresh) { void g.offsetWidth; g.style.transition = ''; } }
 }
-/* changement dans une même page (autre pilote, écurie, circuit, saison) : fondu enchaîné court, opacité seule.
-   Sortie 70 ms, calcul de la nouvelle fiche pendant que le contenu est masqué, entrée 220 ms. Seuls les blocs visibles
-   sont animés ; champs de recherche et frise des saisons restent nets. */
-let FT = null; const painted = new Set();
-function fadeParts(v) {
-  const root = $('v-' + v), out = [], vh = innerHeight;
-  for (const c of root.children) { if (c.matches('.pick, nav, .rnav, .tkl')) continue;
-    const parts = c.querySelector('input, .ticks') ? c.querySelectorAll(':scope > .k, :scope > h1.t, :scope > .lede') : [c];
-    for (const el of parts) { const r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh && r.height) out.push(el); } }
-  return out;
-}
+/* changement dans une même page (autre pilote, écurie, circuit, saison) : fondu enchaîné de 200 ms entre l'image de
+   l'ancienne fiche et la nouvelle (View Transitions, opacité seule) ; ce qui ne change pas reste immobile, rien ne passe par le vide.
+   Sans prise en charge du navigateur : remplacement direct. */
+const painted = new Set();
 function fadeSwap(v) {
-  const els = fadeParts(v), ease = 'cubic-bezier(.2,.7,.2,1)';
-  if (FT) { FT.forEach(a => a.cancel()); FT = null; }
-  const run = () => { paint(v); settle(v); FT = els.map(el => el.animate([{opacity: 0}, {opacity: 1}], {duration: 220, easing: ease})); };
-  if (!els.length) return run();
-  const outs = els.map(el => el.animate([{opacity: 1}, {opacity: 0}], {duration: 70, easing: 'linear', fill: 'forwards'})); FT = outs;
-  outs[0].finished.then(() => { if (FT !== outs) return; requestAnimationFrame(() => { if (FT !== outs) return; run(); outs.forEach(a => a.cancel()); }); }, () => {});
+  const run = () => { paint(v); settle(v); }, de = document.documentElement;
+  if (!document.startViewTransition) return run();
+  de.classList.add('vtx');
+  try { document.startViewTransition(run).finished.finally(() => de.classList.remove('vtx')); } catch { de.classList.remove('vtx'); run(); }
 }
 /* animations CSS restantes de la page (barres, chiffres) posées à leur état final */
 function settle(v) { $('v-' + v).getAnimations({subtree: true}).forEach(a => { if (a.effect?.getTiming?.().iterations !== Infinity && !(a instanceof CSSTransition)) a.finish(); }); }
