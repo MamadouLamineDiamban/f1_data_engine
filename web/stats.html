@@ -3101,7 +3101,7 @@ const Globe = (() => {
   const RAD = Math.PI / 180, TAU = Math.PI * 2;
   const vec = (lon, lat) => { const a = lon * RAD, b = lat * RAD, c = Math.cos(b); return [c * Math.sin(a), Math.sin(b), c * Math.cos(a)]; };
   /* terres : les côtes (anneaux de points sur la sphère) et une trame de points posée sur les continents */
-  let LAND = null, DOT = null;
+  let LAND = null, DOT = null, HATCH = [];
   function geo() {
     if (LAND) return; LAND = [];
     for (const part of GEO.land.split('M')) { if (!part) continue; const pts = part.replace('Z', '').split('L'), ring = new Float32Array(pts.length * 4);
@@ -3111,11 +3111,18 @@ const Globe = (() => {
       const px = cx.getImageData(0, 0, cv.width, cv.height).data, st = 1.9; let row = 0;
       for (let lat = -57; lat <= 84; lat += st, row++) { const m = Math.max(1, Math.round(360 * Math.cos(lat * RAD) / st)); for (let j = 0; j < m; j++) { const lon = -180 + (j + (row % 2) / 2) / m * 360, X = Math.min(cv.width - 1, Math.floor((lon + 180) * k)), Y = Math.min(cv.height - 1, Math.floor((90 - lat) * k)); if (px[(Y * cv.width + X) * 4 + 3] > 120) out.push(...vec(lon, lat)); } } } catch {}
     DOT = new Float32Array(out);
+    /* gravure : chaque parallèle est coupé en traits là où il passe sur les terres (un point tous les 1,2 degré) */
+    HATCH = [];
+    try { const cv = document.createElement('canvas'), k = 4; cv.width = 360 * k; cv.height = 180 * k; const cx = cv.getContext('2d', {willReadFrequently: true}); cx.scale(k, k); cx.fill(new Path2D(GEO.land));
+      const px = cx.getImageData(0, 0, cv.width, cv.height).data, on = (lon, lat) => { const X = Math.min(cv.width - 1, Math.floor((lon + 180) * k)), Y = Math.min(cv.height - 1, Math.floor((90 - lat) * k)); return px[(Y * cv.width + X) * 4 + 3] > 120; };
+      for (let lat = -56; lat <= 83; lat += 1.25) { const dl = 1.1 / Math.max(0.2, Math.cos(lat * RAD)); let run = [];
+        for (let lon = -180; lon <= 180 + 1e-6; lon += dl) { if (on(Math.min(lon, 179.99), lat)) run.push(...vec(lon, lat)); else if (run.length) { if (run.length >= 6) HATCH.push(new Float32Array(run)); run = []; } }
+        if (run.length >= 6) HATCH.push(new Float32Array(run)); } } catch {}
   }
   /* couleurs lues dans le thème en cours */
   let GC = null;
   const cols = el => { if (GC) return GC; const pr = document.createElement('i'); pr.style.display = 'none'; el.append(pr); const get = e => { pr.style.color = e; return getComputedStyle(pr).color; }, cs = getComputedStyle(el);
-    GC = {ink: get('var(--ink)'), mut: get('var(--mut)'), bg: get('var(--bg)'), acc: get('var(--acc)'), gold: get('var(--pur)'), sea: get('color-mix(in srgb,var(--ink) 4%,var(--bg))'), land: get('color-mix(in srgb,var(--ink) 19%,var(--bg))'), halo: get('color-mix(in srgb,var(--ink) 30%,var(--bg))'), f: cs.getPropertyValue('--f') || 'sans-serif', lab: cs.getPropertyValue('--lab') || 'sans-serif'}; pr.remove(); return GC; };
+    GC = {ink: get('var(--ink)'), mut: get('var(--mut)'), bg: get('var(--bg)'), acc: get('var(--acc)'), gold: get('var(--pur)'), sea: get('color-mix(in srgb,var(--ink) 4%,var(--bg))'), land: get('color-mix(in srgb,var(--ink) 19%,var(--bg))'), halo: get('color-mix(in srgb,var(--ink) 30%,var(--bg))'), lite: '#ffffff', f: cs.getPropertyValue('--f') || 'sans-serif', lab: cs.getPropertyValue('--lab') || 'sans-serif'}; pr.remove(); return GC; };
   const live = new Set();
   new MutationObserver(() => { GC = null; live.forEach(p => { p.gl.dirty = p.gl.hd = true; kick(p); }); }).observe(document.documentElement, {attributes: true});
   const ease = k => k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
@@ -3262,18 +3269,25 @@ const Globe = (() => {
         ppx = px; ppy = py; pz = z2; }
       if (exitA != null && firstA != null) rim(exitA, firstA); if (started) c.closePath(); }
     c.fill();
-    /* les terres : trame de points de loin, côtes fines de près */
-    const kz = clampN((g.k - 1) / 1.7, 0, 1), da = 1 - kz * 0.85, r0 = Math.max(0.75, R * 0.0052) * (1 - kz * 0.35);
-    c.fillStyle = C.ink; c.globalAlpha = 0.3 * da; c.beginPath();
-    for (let i = 0; i < DOT.length; i += 3) { const x = DOT[i], y = DOT[i + 1], z = DOT[i + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0.03) continue; const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (sx < -3 || sx > W + 3 || sy < -3 || sy > H + 3) continue; const r = r0 * (0.4 + 0.6 * z2); c.moveTo(sx + r, sy); c.arc(sx, sy, r, 0, TAU); }
-    c.fill();
+    /* les terres : gravure de parallèles de loin, côtes fines de près ; la lumière vient d'en haut à gauche,
+       chaque trait prend l'un des quatre niveaux d'éclairage (aplats, sans dégradé) */
+    const kz = clampN((g.k - 1) / 1.7, 0, 1), da = 1 - kz * 0.85, w0 = Math.max(0.5, R * 0.0026) * (1 - kz * 0.3);
+    const LX = -0.48, LY = 0.56, LZ = 0.67, lv = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+    for (const q of HATCH) { let pv = false, psx = 0, psy = 0; const n = q.length / 3;
+      for (let i = 0; i < n; i++) { const x = q[i * 3], y = q[i * 3 + 1], z = q[i * 3 + 2], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0.02) { pv = false; continue; }
+        const nx = x * ca - z * sa, ny = y * cb - z1 * sb, sx = cx + R * nx, sy = cy - R * ny;
+        if (pv && !(sx < -3 && psx < -3) && !(sx > W + 3 && psx > W + 3) && !(sy < -3 && psy < -3) && !(sy > H + 3 && psy > H + 3)) { const d = nx * LX + ny * LY + z2 * LZ, b = d > 0.72 ? 3 : d > 0.42 ? 2 : d > 0.1 ? 1 : 0; lv[b].moveTo(psx, psy); lv[b].lineTo(sx, sy); }
+        pv = true; psx = sx; psy = sy; } }
+    c.strokeStyle = C.ink; lv.forEach((pth, b) => { c.globalAlpha = [0.05, 0.13, 0.28, 0.5][b] * da; c.lineWidth = w0 * [0.7, 0.8, 0.9, 1][b]; c.stroke(pth); });
     c.strokeStyle = C.ink; c.globalAlpha = 0.34 + 0.36 * kz; c.lineWidth = 1; c.beginPath();
     for (const ring of LAND) { let on = false, pe = 0; const n = ring.length / 4; for (let i = 0; i <= n; i++) { const j = (i % n) * 4, x = ring[j], y = ring[j + 1], z = ring[j + 2], e = ring[j + 3], z1 = x * sa + z * ca, z2 = y * sb + z1 * cb; if (z2 <= 0) { on = false; pe = e; continue; } const sx = cx + R * (x * ca - z * sa), sy = cy - R * (y * cb - z1 * sb); if (on && !(e && pe)) c.lineTo(sx, sy); else { c.moveTo(sx, sy); on = true; } pe = e; } }
     c.stroke(); c.globalAlpha = 1;
     /* du volume sans dégradé : deux croissants d'ombre en aplat, du côté opposé à la lumière */
     c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip(); c.fillStyle = '#04080f';
     for (const [o, al] of [[0.1, 0.1], [0.24, 0.09]]) { c.globalAlpha = al; c.beginPath(); c.rect(cx - R - 2, cy - R - 2, 2 * R + 4, 2 * R + 4); c.arc(cx - R * o, cy - R * o * 0.8, R, 0, TAU, true); c.fill('evenodd'); }
-    c.restore(); c.globalAlpha = 1;
+    /* la lumière, en aplats superposés vers le haut à gauche, et un liseré éclairé sur le bord */
+    c.fillStyle = C.lite; c.globalAlpha = 0.018; for (let s0 = 0.9; s0 > 0.1; s0 -= 0.1) { c.beginPath(); c.arc(cx + LX * R * (1 - s0) * 0.9, cy - LY * R * (1 - s0) * 0.9, R * s0, 0, TAU); c.fill(); }
+    c.restore(); c.strokeStyle = C.lite; c.lineWidth = 1.4; for (const [a0, a1, al] of [[0.6, 0.97, 0.34], [0.48, 1.1, 0.16]]) { c.globalAlpha = al; c.beginPath(); c.arc(cx, cy, R - 0.7, -a1 * Math.PI, -a0 * Math.PI); c.stroke(); } c.globalAlpha = 1;
     /* le calendrier : des arcs au-dessus du globe, de manche en manche */
     if (g.legs?.length > 1) { const n = g.legs.length - 1, prog = moving() ? clampN((now - g.rt - 250) / 2600, 0, 1) : 1, upto = prog * n; c.strokeStyle = C.gold; c.lineWidth = 1.2; c.globalAlpha = 0.8; c.beginPath(); let head = null;
       for (let s = 0; s < n && s < upto; s++) { const A = g.legs[s], B2 = g.legs[s + 1], dot = clampN(A[0] * B2[0] + A[1] * B2[1] + A[2] * B2[2], -1, 1), om = Math.acos(dot), so = Math.sin(om) || 1, m = Math.max(4, Math.ceil(om / 0.05)), lim = Math.min(1, upto - s); let on = false;
