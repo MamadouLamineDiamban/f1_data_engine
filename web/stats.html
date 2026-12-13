@@ -5,6 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JAMBAR F1</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e0f11">
+<meta name="apple-mobile-web-app-title" content="JAMBAR F1">
 <meta name="claude:search" content="JAMBAR F1, statistiques de Formule 1 de 1950 à 2026. Des graphiques liés où chaque clic filtre et détaille : pilotes, écuries, saisons, circuits, records, carte du monde et tracés. On peut aussi poser une question en français et obtenir la réponse calculée sur les données. Thème sombre, tons sobres.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1415,11 +1421,6 @@ b,strong{font-weight:600}
 @media(max-width:760px){.ngc{display:none}}
 /* logo : un monogramme (le J dessiné comme un virage, la voiture en sortie) et le nom en capitales larges */
 .logo{gap:11px;color:var(--ink)}
-.logo .mark{width:30px;height:30px;flex:none;overflow:visible}
-.logo .mark rect{fill:var(--acc)}
-.logo .mark path{fill:none;stroke:var(--bg);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.logo .mark circle{fill:var(--bg);transition:transform .6s var(--spring,cubic-bezier(.2,.8,.2,1));transform-origin:10.5px 18.7px}
-.logo:hover .mark circle{transform:scale(1.25)}
 .logo .lights{display:none}
 .logo .wm{font:700 16px/1 var(--fd,var(--f));font-stretch:125%;letter-spacing:.06em;text-transform:uppercase}
 .logo em{padding:0;margin-left:-3px;background:none;color:var(--acc);font:700 16px/1 var(--fd,var(--f));font-stretch:125%;letter-spacing:.02em;font-style:normal;border-radius:0}
@@ -1872,13 +1873,20 @@ ol.mls .my{font-size:22px}
 @media(max-width:760px){.lgm{top:54px;inset-inline-end:12px}.lgb b{display:none}}
 /* arabe (dir=rtl) : la recherche des fiches passe à gauche, sa liste s'ouvre sous le champ */
 @media(min-width:660px){html[dir=rtl] .view:not(#v-mur)>.pick{margin-left:0;margin-right:auto}html[dir=rtl] .view:not(#v-mur)>.pick .cbl{right:auto;left:0}}
+
+/* icône : J incliné, crochet rayé façon vibreur */
+.logo .jmk{width:32px;height:32px;flex:none}
+.logo .jmk>rect{fill:#10141a}
+.logo .jmk .jj{fill:light-dark(#4BA3E8,var(--acc))}
+.logo .jmk .js{fill:#f5f7fa}
+.logo .jmk .jg{fill:#10141a}
 </style>
 </head>
 <body>
 <div class="prog" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
-    <a class="logo" href="#mur" aria-label="Jambar F1, accueil"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M10.5 9.5h11v9.2a5.5 5.5 0 0 1-11 0"/><circle cx="10.5" cy="18.7" r="2.3"/></svg><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="wm">Jambar</span><em>F1</em></a>
+    <a class="logo" href="#mur" aria-label="Jambar F1, accueil"><svg class="jmk" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><g transform="translate(0.7 0.1) translate(16 16) skewX(-9) translate(-16 -16)"><clipPath id="jmkc"><path d="M16.95 6.8L23.85 4.3V16.3A10.35 10.35 0 0 1 3.15 16.3V12.7H10.05V16.3A3.45 3.45 0 0 0 16.95 16.3Z"/></clipPath><path class="jj" d="M16.95 6.8L23.85 4.3V16.3A10.35 10.35 0 0 1 3.15 16.3V12.7H10.05V16.3A3.45 3.45 0 0 0 16.95 16.3Z"/><g clip-path="url(#jmkc)"><g transform="rotate(-32 6.6 16.3)"><rect class="js" x="-6" y="9.4" width="20" height="7.1"/><rect class="jg" x="-6" y="16.5" width="20" height="0.9"/><rect class="js" x="-6" y="17.4" width="20" height="3.1"/><rect class="jg" x="-6" y="20.5" width="20" height="0.9"/></g></g></g></svg><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="wm">Jambar</span><em>F1</em></a>
     <nav id="nav" aria-label="Vues"><i class="ng" id="ng" aria-hidden="true"></i>
       <a class="tab" href="#mur">Vue d'ensemble</a>
       <a class="tab" href="#pilote" data-grp="1">Fiches</a>
@@ -2039,7 +2047,7 @@ ol.mls .my{font-size:22px}
 <div class="boot" id="boot" role="status"><i></i><span>Chargement des données</span></div>
 <script>
 /* données : adresse figée par fichier sur githack (cache conservé entre versions), chemin relatif ailleurs ou après un échec */
-(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca"};
+(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca","lang-en":"60a3cf744012104ff9045bd5484e970c55e1b365","lang-es":"60a3cf744012104ff9045bd5484e970c55e1b365","lang-pt":"60a3cf744012104ff9045bd5484e970c55e1b365","lang-ar":"60a3cf744012104ff9045bd5484e970c55e1b365"};
   let rel = false; try { rel = +sessionStorage.getItem('jambar-relance') > 0; } catch (e) {}
   const cdn = !rel && /(^|\.)githack\.com$/.test(location.hostname);
   window.DATA_URL = f => cdn && V[f] ? `https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/${V[f]}/web/data/${f}.js` : `data/${f}.js`;
