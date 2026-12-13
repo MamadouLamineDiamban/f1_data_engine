@@ -1808,6 +1808,57 @@ ol.mls li::before{top:-5px}
 ol.mls li>button,ol.mls li>div{gap:2px}
 ol.mls .my{font-size:22px}
 @media(max-width:760px){ol.mls{grid-auto-columns:minmax(150px,42vw);margin-inline:0;padding-inline:0}}
+/* tous les formats d'écran : tablette, téléphone, portrait et paysage */
+@media(max-width:900px){#nav #raceLink{display:none}}
+/* mesures de l'accueil sur deux lignes : la rangée reste dans le panneau, tuiles resserrées, défilement au doigt si besoin */
+@media(min-width:561px){.mbar.two .mrow{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.mbar.two .mrow::-webkit-scrollbar{display:none}}
+@media(min-width:561px) and (max-width:900px){.mbar.two .mrow{gap:6px}.mbar.two .mrow button{padding:10px 11px 9px}.mbar.two .mrow b{font-size:20px}.mbar.two .mrow small{font-size:12px}}
+/* recherche d'une fiche sur la ligne des sous-onglets dès qu'elle y tient (tablette, téléphone en paysage) */
+@media(min-width:660px) and (max-width:999px){
+ .view:not(#v-mur)>.pick{width:fit-content;margin:-60px 0 14px auto;position:relative;z-index:16}
+ .view:not(#v-mur)>.pick .pkl{display:none}
+ .view:not(#v-mur)>.pick .pkf{width:clamp(210px,calc(100vw - 510px),320px)}
+ .view:not(#v-mur)>.pick .cbl{left:auto;width:min(340px,calc(100vw - 48px))}
+}
+/* écran bas (téléphone en paysage) : le copilote reste replié, l'en-tête prend moins de hauteur */
+@media(max-height:520px){
+ .ask:not(:hover):not(:focus-visible){gap:0;padding-right:6px}
+ .ask:not(:hover):not(:focus-visible)>span{max-width:0;opacity:0}
+ .fnav{margin-top:8px}
+}
+/* téléphone en paysage : nom et pays du circuit sur une ligne, titre et vues de la 3D sur une autre, le tracé tient sous le doigt */
+@media(max-height:520px) and (min-width:660px){
+ .view:not(#v-mur)>.pick{margin:-56px 0 8px auto}
+ #t3 .t3bt{right:64px}
+ #v-circuit .chero{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px}
+ #v-circuit .chero #cth{order:-1;margin:0;font-size:22px}
+ #v-circuit .chero #ctk{margin:0}
+ #v-circuit #t3.t3{margin-top:8px}
+ #t3 .t3h h3{flex-basis:auto}
+ #t3 .t3w{margin-top:8px}
+ #t3 .t3c{height:clamp(180px,calc(100vh - 212px),520px)}
+}
+/* téléphone : la photo à côté du nom, le reste sur toute la largeur */
+@media(max-width:760px){
+ #ph,#ph:has(.pho:not([hidden])){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:start}
+ #ph:has(.pho[hidden]){column-gap:0}
+ #ph>div:first-child{display:contents}
+ #ph>div:first-child>*{grid-column:1/-1}
+ #ph>.pho{grid-column:1;grid-row:1/span 2;order:0;width:86px;margin:0 0 18px}
+ #ph>div:first-child>.k{grid-column:2;grid-row:1;align-self:end;margin:0 0 4px}
+ #ph>div:first-child>h1{grid-column:2;grid-row:2;align-self:start;margin-top:0}
+ .pho .phl,.pho img{border-radius:12px}
+}
+/* duel sur téléphone : un champ par ligne, les noms entiers */
+@media(max-width:600px){.vs{gap:8px 14px}.vs .pkf{width:100%}}
+/* chiffres clés d'un circuit sur téléphone : deux par ligne, les libellés tiennent en entier */
+@media(max-width:560px){.cint .figs.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.cint .figs>button{min-width:0}}
+/* téléphone : les trois onglets et les cinq sous-onglets tiennent sur la largeur, sans rien couper */
+@media(max-width:480px){
+ #nav{display:flex}#nav .tab{flex:1 1 auto;justify-content:center;white-space:nowrap;padding:0 6px;gap:7px;font-size:clamp(12.5px,3.6vw,14.5px)}
+ .fnav .sn{display:none}.fnav{justify-content:space-between}.fnav a{padding-inline:8px}.fnav a:first-of-type{padding-left:0}
+}
+@media(max-height:520px) and (min-width:660px) and (max-width:759px){#t3 .t3h h3{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -3933,6 +3984,11 @@ const sShare = y => { const s = seasonOf[y]; return s?.champion && s.races ? s.c
     + `<div class="tkb">${yrs.map(y => `<button data-y="${y}" style="--c:${tcol(champTeam[y])};--h:${(0.14 + 0.86 * sShare(y) / mx).toFixed(3)}" aria-label="${y}"><i></i></button>`).join('')}</div>`
     + `<div class="tka">${yrs.map((y, i) => y % 10 === 0 ? `<span style="left:${((i + .5) / n * 100).toFixed(3)}%">${y}</span>` : '').join('')}<b id="tky"></b></div>`;
 }
+/* étiquettes de la frise des saisons, selon la place réelle à l'écran : un nom d'écurie qui toucherait son voisin s'efface,
+   de même qu'une décennie écrite sous l'année choisie */
+function tkFit() { const t = $('tks'); if (!t.offsetWidth) return; let end = -1e9;
+  t.querySelectorAll('.tke em').forEach(e => { e.style.visibility = ''; const r = e.getBoundingClientRect(); if (r.left < end + 8) e.style.visibility = 'hidden'; else end = r.right; });
+  const y = $('tky').getBoundingClientRect(); t.querySelectorAll('.tka span').forEach(sp => { const r = sp.getBoundingClientRect(); sp.classList.toggle('off', r.right > y.left - 6 && r.left < y.right + 6); }); }
 $('tks').onclick = e => { const b = e.target.closest('button'); if (b) go('saison-' + b.dataset.y); };
 $('tks').addEventListener('pointermove', e => { const b = e.target.closest('button'); if (!b) return hideTip(); const y = +b.dataset.y, s = seasonOf[y];
   showTip(e, `<b>${y}</b>${s?.champion ? esc(DR[dIdx[s.champion]]?.name) + ', ' + esc(cStat[champTeam[y]]?.name || '') + (s.races ? `<br>${s.champion_wins} victoire${s.champion_wins > 1 ? 's' : ''} en ${s.races} courses` : '') : ''}`); });
@@ -3943,7 +3999,8 @@ function drawSeason() {
   const y = SEL_SEASON, s = seasonOf[y] || {};
   $('tks').querySelectorAll('button').forEach(b => b.classList.toggle('pick', +b.dataset.y === y));
   { const i = yrs.indexOf(y), t = $('tky'); t.textContent = y; t.style.setProperty('--x', ((i + .5) / yrs.length * 100).toFixed(3) + '%');
-    $('tks').querySelectorAll('.tka span').forEach(sp => sp.classList.toggle('off', Math.abs(+sp.textContent - y) < 5)); $('sp').disabled = i <= 0; $('sn').disabled = i >= yrs.length - 1; }
+    $('sp').disabled = i <= 0; $('sn').disabled = i >= yrs.length - 1; }
+  tkFit(); requestAnimationFrame(tkFit);
   const champ = DR[dIdx[s.champion]]?.name;
   $('sh').innerHTML = champ ? `${y}, <em>${esc(champ)}</em>` : `${y}`;
   $('sa').innerHTML = champ ? `Champion avec <b>${pts(s.champion_points)}</b> points et <b>${s.champion_wins}</b> victoires en ${s.races} courses, ${pts(s.margin)} point${s.margin > 1 ? 's' : ''} devant le deuxième` + (s.clinched_round ? (s.races_to_spare ? `, titre joué ${s.races_to_spare} course${s.races_to_spare > 1 ? 's' : ''} avant la fin` : ', titre joué à la dernière manche') : '') + `. ${s.different_winners} vainqueurs différents, ${pct(s.dnf_rate, 0)} d'abandons` + (s.constructor_champion ? `, ${esc(cStat[s.constructor_champion]?.name || s.constructor_champion)} titrée chez les constructeurs.` : '.') : '';
@@ -4211,6 +4268,7 @@ async function photoCheck() {
       btn.disabled = false; mark(); };
     mark(row); }
 }
+addEventListener('resize', () => requestAnimationFrame(tkFit));
 /* ---------- repères des fiches : calculs partagés par les pages et par le copilote ---------- */
 const DFR = new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}), DFRM = new Map();
 const dFr = s => { let t = DFRM.get(s); if (t === undefined) { t = DFR.format(new Date(s)).replace(/^1 /, '1er '); DFRM.set(s, t); } return t; };
