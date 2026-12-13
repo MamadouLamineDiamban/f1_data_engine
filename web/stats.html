@@ -15,7 +15,7 @@
   --acc:light-dark(#0A66A6,#38A4EC);--red:light-dark(#B3362E,#DE6A62);--pur:light-dark(#77590A,#E6CC7E);--grn:light-dark(#4C6B22,#A9C97C);--yel:color-mix(in srgb,var(--acc) 60%,var(--ink));--blu:light-dark(#3D6A9E,#7FA3CF);--amb:light-dark(#8A6A1F,#C8B48A);
   --s0:var(--acc);--s1:var(--pur);--s2:var(--blu);--s3:var(--grn);--paper:var(--bg);
   --f:'Saira','Inter',system-ui,sans-serif;--lab:'Saira','Inter',system-ui,sans-serif;--fd:'Saira','Inter',system-ui,sans-serif;--ts:.94;--fst:110%;
-  --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.077 20.4%,1.121,1.149 24.3%,1.159,1.163 27%,1.154,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)}
+  --spring:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=auto]{color-scheme:light dark}
 /* ambiances : fonds sombres profonds et peu teintés, fonds clairs presque blancs, pour que les couleurs des écuries et des mesures gardent leur éclat */
@@ -1031,7 +1031,7 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
   .deck .sec.in>*{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.25,.1,.25,1),transform 1.1s cubic-bezier(.16,1,.3,1)}
   .deck .sec.in>h2{transition-delay:.12s}
 }
-.toast{position:fixed;top:84px;right:clamp(16px,3vw,40px);z-index:60;display:flex;align-items:flex-start;gap:12px;max-width:340px;padding:13px 18px 14px 14px;border-radius:18px;background:color-mix(in srgb,var(--pan) 96%,transparent);box-shadow:0 12px 40px rgba(0,0,0,.28),inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent);opacity:0;transform:translateY(-14px) scale(.96);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.9,.3,1.15)}
+.toast{position:fixed;top:84px;right:clamp(16px,3vw,40px);z-index:60;display:flex;align-items:flex-start;gap:12px;max-width:340px;padding:13px 18px 14px 14px;border-radius:18px;background:color-mix(in srgb,var(--pan) 96%,transparent);box-shadow:0 12px 40px rgba(0,0,0,.28),inset 0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent);opacity:0;transform:translateY(-14px) scale(.96);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.22,1,.36,1)}
 .toast.on{opacity:1;transform:none;pointer-events:auto}
 .toast i{flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--acc)}
 .toast b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
@@ -1635,6 +1635,11 @@ b,strong{font-weight:600}
 .pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 10px}.pno{font-size:12px;color:var(--mut);align-self:center}
 /* fluidité : l'icône du copilote reste fixe hors réponse en cours (une animation infinie redessinait le bouton flottant à chaque image) */
 .bot .ey,.bot .ad{animation:none}
+/* mises à jour après un filtre : les valeurs glissent sans rebond, les chiffres parlants se remplacent en fondu sans sauter */
+.tk{animation:tkf .35s ease-out both}
+@keyframes tkf{from{opacity:0}}
+.mls.sw .mb,.rec li,.mp.near .mpi button .trk{animation-name:tkf}
+.cbl h6{position:sticky;top:-6px;z-index:1;background:var(--pan)}
 </style>
 </head>
 <body>
@@ -1677,7 +1682,7 @@ b,strong{font-weight:600}
   </section>
 
   <section class="view" id="v-pilote">
-    <div class="pick"><label class="pkl" for="pi">Chercher un pilote</label><span class="pkf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input class="search" id="pi" placeholder="Tapez un nom, par exemple Senna" aria-label="Pilote" autocomplete="off" spellcheck="false"></span></div>
+    <div class="pick"><label class="pkl" for="pi">Chercher un pilote</label><span class="pkf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input class="search" id="pi" placeholder="Nom, surnom, écurie, pays ou année" aria-label="Pilote" autocomplete="off" spellcheck="false"></span></div>
     <div id="ph"></div>
     <div class="sec" id="pms"><h3>Repères</h3><p class="mbio" id="pbio" hidden></p><ol class="mls" id="pm"></ol></div>
     <div class="cols">
@@ -1725,7 +1730,7 @@ b,strong{font-weight:600}
   </section>
 
   <section class="view" id="v-equipe">
-    <div class="pick"><label class="pkl" for="es">Choisir une écurie</label><span class="pkf sel"><select class="search" id="es" aria-label="Écurie"></select></span></div>
+    <div class="pick"><label class="pkl" for="es">Chercher une écurie</label><span class="pkf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input class="search" id="es" placeholder="Nom, surnom, pays, pilote ou année" aria-label="Écurie" autocomplete="off" spellcheck="false"></span></div>
     <div id="eh"></div>
     <div class="sec" id="ems"><h3>Repères</h3><p class="mbio" id="ebio" hidden></p><p class="mnow" id="enow" hidden></p><ol class="mls" id="em"></ol></div>
     <div class="cols">
@@ -1740,7 +1745,7 @@ b,strong{font-weight:600}
   </section>
 
   <section class="view" id="v-circuit">
-    <div class="pick"><label class="pkl" for="cs">Choisir un circuit</label><span class="pkf sel"><select class="search" id="cs" aria-label="Circuit"></select></span></div>
+    <div class="pick"><label class="pkl" for="cs">Chercher un circuit</label><span class="pkf"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input class="search" id="cs" placeholder="Circuit, ville, pays ou année" aria-label="Circuit" autocomplete="off" spellcheck="false"></span></div>
     <div class="chero"><div><p class="k" id="ctk"></p><h1 class="t" id="cth"></h1><p class="lede" id="cta"></p><div class="figs cfg" id="cfg"></div></div><div class="ctr" id="ctr"></div></div>
     <div class="sec t3" id="t3" hidden>
       <div class="t3h"><h3 id="t3t"></h3><nav class="tabs" id="t3m" aria-label="Ce que la couleur montre"><button data-v="v">Vitesse</button><button data-v="b">Freinage</button><button data-v="g">Rapports</button><button data-v="z">Relief</button></nav><button class="hwb" id="t3q" aria-pressed="false" title="Comment lire ce tour" aria-label="Comment lire ce tour">?</button></div>
@@ -3396,29 +3401,73 @@ let PILOT = DRT.slice().sort((a, b) => b.wins - a.wins)[0]?.driverId;
 const byName = v => DRT.find(d => d.name.toLowerCase() === String(v).trim().toLowerCase());
 /* champ de recherche d'un pilote : un clic ouvre toujours la liste entière (les plus titrés d'abord), la frappe la réduit ;
    le nom affiché revient si on sort sans rien choisir */
-function combo(id, cur, onPick, pool) {
-  const el = $(id), box = el.parentElement, list = document.createElement('div'); let rows = [], sel = -1, all = null, names = null, typed = false;
+/* recherche intelligente : nom, début du nom de famille, surnom, nationalité, écurie, année, fautes de frappe ; liste vide = repères (actuels, titrés, puis de A à Z) */
+const levF = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
+const azKey = s => { const w = norm(s).split(/\s+/); return w.at(-1) + ' ' + w.join(' '); };
+/* e = {o, label, icon, meta, fame, alt: [[texte, motif]], yr: année -> motif | null, nat}, nick : expressions -> clé, natRe : adjectif -> nationalité */
+function finder(id, cfg) {
+  const el = $(id), box = el.parentElement, list = document.createElement('div'); let rows = [], sel = -1, idx = null, typed = false;
   list.className = 'cbl'; list.id = id + '-l'; list.setAttribute('role', 'listbox'); list.hidden = true; box.classList.add('cb'); box.append(list);
   el.setAttribute('role', 'combobox'); el.setAttribute('aria-controls', list.id); el.setAttribute('aria-autocomplete', 'list'); el.setAttribute('aria-expanded', 'false');
+  const build = () => idx ||= cfg.entries().map(e => { const nm = norm(e.label), words = nm.split(/[\s'.-]+/).filter(Boolean); return {...e, nm, words, alt: (e.alt || []).map(([t, why]) => [norm(t).split(/[\s'.-]+/).filter(Boolean), why])}; });
   const mark = () => { const bs = list.querySelectorAll('button'); bs.forEach((b, i) => b.classList.toggle('on', i === sel)); bs[sel]?.scrollIntoView({block: 'nearest'}); };
-  const draw = q => { all ||= [...DRT].sort((a, b) => b.wins - a.wins || b.starts - a.starts); names ||= new Map(all.map(d => [d, norm(d.name)]));
-    const tk = norm(q).split(/\s+/).filter(Boolean), now = cur(), first = d => names.get(d).split(/[\s-]+/).some(w => w.startsWith(tk[0])) ? 0 : 1;
-    const src = pool ? pool(all) : null, base = src ? src.rows : all, gOf = d => src ? src.grp.get(d) : 0;
-    rows = !tk.length ? base : base.filter(d => tk.every(t => names.get(d).includes(t))).sort((a, b) => gOf(a) - gOf(b) || first(a) - first(b));
-    sel = tk.length && rows.length ? 0 : -1;
-    list.innerHTML = rows.length ? rows.map((d, i) => (src && (!i || gOf(rows[i - 1]) !== gOf(d)) ? `<h6>${esc(src.heads[gOf(d)])}</h6>` : '') + `<button type="button" role="option" data-i="${i}" aria-selected="${d.name === now}">${flag(d.nationality)}<span>${esc(d.name)}</span><small>${d.first_season === d.last_season ? d.first_season : d.first_season + ' à ' + d.last_season}</small></button>`).join('') : `<p>${esc(src?.none || 'Aucun pilote à ce nom.')}</p>`;
+  /* un mot tapé : rang 0 début d'un mot du nom, 1 morceau du nom, 2 attribut (écurie, pays, année, pilote), 3 faute de frappe ; null si rien */
+  const hit = (e, t, natOf) => {
+    if (e.words.some(w => w.startsWith(t))) return [e.words.at(-1).startsWith(t) ? 0 : 0.5, ''];
+    if (e.words.some(w => w.includes(t))) return [1, ''];
+    if (/^(19|20)\d\d$/.test(t)) { const why = e.yr?.(+t); return why ? [2, why] : null; }
+    if (natOf && e.nat === natOf) return [2, fr(e.nat)];
+    if (t.length >= 3) for (const [ws, why] of e.alt) if (ws.some(w => w.startsWith(t))) return [2, why];
+    if (t.length >= 4) { const k = t.length >= 7 ? 2 : 1; if (e.words.some(w => levF(w, t) <= k || (w.length > t.length && levF(w.slice(0, t.length), t) <= 1))) return [3, '']; }
+    return null; };
+  const draw = q => { const all = build(), tk = norm(q).replace(/[^a-z0-9\s'-]/g, ' ').split(/\s+/).filter(Boolean), now = cfg.cur(), pool = cfg.pool?.(), ok = e => !pool || pool.grp.has(e.o);
+    let out = [];
+    if (!tk.length) out = pool ? pool.rows.map(o => all.find(e => e.o === o)).filter(Boolean).map(e => ({e, h: pool.heads[pool.grp.get(e.o)]})) : cfg.empty(all);
+    else { const qn = ' ' + tk.join(' ') + ' '; let nk = null; try { nk = cfg.nick?.(qn); } catch {}
+      const natOf = t => { try { return cfg.natRe?.(t) || null; } catch { return null; } }, nats = tk.map(natOf);
+      for (const e of all) { if (!ok(e)) continue; let tier = nk && nk === e.key ? -1 : 0, why = '';
+        if (tier !== -1) for (let i = 0; i < tk.length; i++) { const r = hit(e, tk[i], nats[i]); if (!r) { tier = null; break; } if (r[0] > tier) tier = r[0]; if (r[1]) why = r[1]; }
+        if (tier != null && e.check && !e.check(tk)) tier = null;
+        if (tier != null) out.push({e, tier, why}); }
+      if (!out.length && cfg.near) { let n = null; try { n = cfg.near(qn); } catch {} const e = n && all.find(x => x.key === n.key); if (e && ok(e)) out.push({e, tier: 0, why: n.why}); }
+      out.sort((a, b) => (pool ? pool.grp.get(a.e.o) - pool.grp.get(b.e.o) : 0) || a.tier - b.tier || b.e.fame - a.e.fame); out = out.slice(0, 80).map(r => ({e: r.e, h: pool ? pool.heads[pool.grp.get(r.e.o)] : '', why: r.why})); }
+    rows = out.map(r => r.e); sel = tk.length && rows.length ? 0 : -1;
+    list.innerHTML = out.length ? out.map((r, i) => (r.h && (!i || out[i - 1].h !== r.h) ? `<h6>${esc(r.h)}</h6>` : '') + `<button type="button" role="option" data-i="${i}" aria-selected="${r.e.label === now}">${r.e.icon || ''}<span>${esc(r.e.label)}</span><small>${esc(r.why || r.e.meta)}</small></button>`).join('')
+      : `<p>${esc(pool?.none || cfg.none)}</p>`;
     list.hidden = false; el.setAttribute('aria-expanded', 'true'); list.scrollTop = 0; mark(); };
   const close = () => { list.hidden = true; el.setAttribute('aria-expanded', 'false'); typed = false; };
-  const pick = d => { close(); el.value = d.name; el.blur(); onPick(d); };
+  const pick = e => { close(); el.value = e.label; el.blur(); cfg.pick(e.o); };
   el.addEventListener('focus', () => { typed = false; el.select(); draw(''); });
   el.addEventListener('click', () => { if (list.hidden) { el.select(); draw(''); } });
   el.addEventListener('input', () => { typed = true; draw(el.value); });
   el.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (list.hidden) draw(typed ? el.value : ''); else { sel = Math.max(0, Math.min(rows.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); mark(); } }
     else if (e.key === 'Enter') { e.preventDefault(); const d = rows[sel] || (typed && rows.length === 1 ? rows[0] : null); if (!list.hidden && d) pick(d); }
-    else if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); el.value = cur(); el.blur(); } });
-  el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== el) { close(); el.value = cur(); } }, 140));
+    else if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); el.value = cfg.cur(); el.blur(); } });
+  el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== el) { close(); el.value = cfg.cur(); } }, 140));
   list.addEventListener('mousedown', e => e.preventDefault());
   list.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(rows[+b.dataset.i]); });
+  return {set: v => { el.value = v; }};
+}
+const yrsTxt = (a, b) => a === b ? String(a) : `${a} à ${b}`;
+const nickOf = (L, q) => { for (const [re, k] of L) if (re.test(q)) return k; return null; };
+const adjNat = t => { for (const [re, n] of ADJ) if (re.test(' ' + t + ' ')) return n; return null; };
+/* pilotes : écuries et saisons de chacun, pour chercher « ferrari 2008 » ou « français » */
+let DSE = null; const dSeasons = () => DSE ||= DSEAS.reduce((m, r) => { (m[r.driverId] ||= []).push(r); return m; }, {});
+const driverEntries = () => DRT.map(d => { const S = dSeasons()[d.driverId] || [], teams = [...new Map(S.slice().sort((a, b) => b.season - a.season).map(s => [s.team, s.team])).keys()];
+  return {o: d, key: d.driverId, label: d.name, icon: flag(d.nationality), meta: yrsTxt(d.first_season, d.last_season), nat: d.nationality, fame: (d.titles || 0) * 1e6 + d.wins * 1e3 + d.starts,
+    alt: [...teams.map(t => [t, t]), [fr(d.nationality), fr(d.nationality)]],
+    yr: y => { const s = S.find(x => x.season === y); return s ? `${s.team}, ${y}` : null; },
+    /* « ferrari 2008 » : l'écurie et l'année doivent aller ensemble */
+    check: tk => { const ys = tk.filter(t => /^(19|20)\d\d$/.test(t)).map(Number), ts = tk.filter(t => t.length >= 3 && !/^\d+$/.test(t) && teams.some(n => norm(n).split(/[\s-]+/).some(w => w.startsWith(t))) && !norm(d.name).split(/\s+/).some(w => w.startsWith(t)));
+      return !ys.length || !ts.length || S.some(x => ys.includes(x.season) && ts.every(t => norm(x.team).split(/[\s-]+/).some(w => w.startsWith(t)))); }}; });
+const driverEmpty = all => { const now = all.filter(e => e.o.last_season === Y1).sort((a, b) => (DSEAS.find(s => s.driverId === b.key && s.season === Y1)?.points || 0) - (DSEAS.find(s => s.driverId === a.key && s.season === Y1)?.points || 0));
+  const champ = all.filter(e => e.o.titles > 0).sort((a, b) => b.o.titles - a.o.titles || b.o.wins - a.o.wins);
+  return [...now.map(e => ({e, h: `En course en ${Y1}`, why: dSeasons()[e.key]?.find(x => x.season === Y1)?.team || ''})), ...champ.map(e => ({e, h: 'Champions du monde', why: e.o.titles > 1 ? `${e.o.titles} titres` : '1 titre'})), ...all.slice().sort((a, b) => azKey(a.label) < azKey(b.label) ? -1 : 1).map(e => ({e, h: (azKey(e.label)[0] || '').toUpperCase()}))]; };
+let DRW = null;
+function combo(id, cur, onPick, pool) {
+  let PE = null; const ents = () => PE ||= driverEntries();
+  return finder(id, {entries: ents, cur, pick: onPick, empty: driverEmpty, none: 'Aucun pilote ne correspond.', nick: q => nickOf(DNICK, q), natRe: adjNat,
+    pool: pool ? () => pool(DRW ||= [...DRT].sort((a, b) => b.wins - a.wins || b.starts - a.starts)) : null});
 }
 combo('pi', () => dStat[PILOT]?.name || '', d => go('pilote-' + slug(d.driverId)));
 const glyph = (f, o) => o === O.dsq ? 'q' : o !== O.classified ? 'x' : f === 1 ? 'w' : f <= 3 ? 'p' : f <= 10 ? 's' : 'c';
@@ -3734,10 +3783,16 @@ function drawTitleFight(y, top) {
 
 /* ---------- équipes ---------- */
 let TEAM = COT.slice().sort((a, b) => b.wins - a.wins)[0]?.constructorId;
-$('es').innerHTML = COT.slice().sort((a, b) => b.wins - a.wins || b.races - a.races).map(c => `<option value="${esc(c.constructorId)}">${esc(c.name)}</option>`).join('');
-$('es').onchange = () => go('equipe-' + slug($('es').value));
+/* écuries : nom, surnom, pays, pilotes passés par l'écurie, années */
+finder('es', {cur: () => cStat[TEAM]?.name || '', pick: c => go('equipe-' + slug(c.constructorId)), none: 'Aucune écurie ne correspond.', nick: q => nickOf(TNICK, q), natRe: adjNat,
+  entries: () => { const S = CSEAS.reduce((m, r) => { (m[r.constructorId] ||= new Set()).add(r.season); return m; }, {}), D = DSEAS.reduce((m, r) => { (m[r.constructorId] ||= new Map()).set(r.driverId, r.name); return m; }, {});
+    return COT.map(c => ({o: c, key: c.constructorId, label: c.name, icon: flag(c.nationality), meta: yrsTxt(c.first_season, c.last_season), nat: c.nationality, fame: (c.titles || 0) * 1e6 + c.wins * 1e3 + c.races,
+      alt: [[fr(c.nationality), fr(c.nationality)], ...[...(D[c.constructorId] || new Map()).values()].map(n => [last(n), 'avec ' + n])], yr: y => S[c.constructorId]?.has(y) ? `en ${y}` : null})); },
+  empty: all => { const now = CSEAS.filter(r => r.season === Y1).sort((a, b) => (a.position || 99) - (b.position || 99)).map(r => all.find(e => e.key === r.constructorId)).filter(Boolean);
+    return [...now.map(e => ({e, h: `En course en ${Y1}`})), ...all.filter(e => e.o.titles > 0).sort((a, b) => b.o.titles - a.o.titles || b.o.wins - a.o.wins).map(e => ({e, h: 'Champions du monde des constructeurs'})),
+      ...all.slice().sort((a, b) => a.nm < b.nm ? -1 : 1).map(e => ({e, h: e.nm[0].toUpperCase()}))]; }});
 function drawTeam() {
-  const c = cStat[TEAM]; if (!c) return; const col = tcol(TEAM), ti = tIdx[TEAM]; $('es').value = TEAM;
+  const c = cStat[TEAM]; if (!c) return; const col = tcol(TEAM), ti = tIdx[TEAM]; $('es').value = c.name;
   const ent = []; for (let k = 0; k < NE; k++) if (E.t[k] === ti && E.o[k] !== O.dns) ent.push(k);
   const best = bestRuns(ent, 5), b0 = best[0];
   const lede = (c.titles ? `<b>${c.titles}</b> titre${c.titles > 1 ? 's' : ''} constructeurs (${esc(String(c.title_years).replaceAll(',', ', '))}). ` : '')
@@ -3787,10 +3842,16 @@ function drawTeam() {
 /* ---------- circuits ---------- */
 const cRows = CIT.filter(c => c.races > 0);
 let CIRC = cRows.slice().sort((a, b) => b.races - a.races)[0]?.circuitId;
-$('cs').innerHTML = cRows.slice().sort((a, b) => b.races - a.races).map(c => `<option value="${esc(c.circuitId)}">${esc(c.circuitName || c.circuitId)}</option>`).join('');
-$('cs').onchange = () => go('circuit-' + slug($('cs').value));
+/* circuits : nom, ville, pays, surnom, années de course */
+finder('cs', {cur: () => cRows.find(x => x.circuitId === CIRC)?.circuitName || '', pick: c => go('circuit-' + slug(c.circuitId)), none: 'Aucun circuit ne correspond.', nick: q => nickOf(CNICK, q),
+  near: q => { const h = cityHint(q); return h ? {key: h.pick.c.id, why: 'près de ' + h.key.replace(/(^|\s)\S/g, m => m.toUpperCase())} : null; },
+  entries: () => { const Y = {}; R.forEach(r => (Y[CI[r.ci]?.id] ||= new Set()).add(r.season));
+    return cRows.map(c => ({o: c, key: c.circuitId, label: c.circuitName || c.circuitId, icon: flag(c.country), meta: c.city ? `${c.city}, ${yrsTxt(c.first_season, c.last_season)}` : yrsTxt(c.first_season, c.last_season), fame: c.races,
+      alt: [[c.city || '', c.city || ''], [PAYS[c.country] || c.country, PAYS[c.country] || c.country], [c.country, PAYS[c.country] || c.country]], yr: y => Y[c.circuitId]?.has(y) ? `en ${y}` : null})); },
+  empty: all => { const now = R.filter(r => r.season === Y1).sort((a, b) => a.round - b.round).map(r => all.find(e => e.key === CI[r.ci]?.id)).filter((e, i, A) => e && A.indexOf(e) === i);
+    return [...now.map(e => ({e, h: `Au calendrier ${Y1}`})), ...all.slice().sort((a, b) => a.nm < b.nm ? -1 : 1).map(e => ({e, h: e.nm[0].toUpperCase()}))]; }});
 function drawCircuit() {
-  const c = cRows.find(x => x.circuitId === CIRC); if (!c) return; $('cs').value = CIRC;
+  const c = cRows.find(x => x.circuitId === CIRC); if (!c) return; $('cs').value = c.circuitName || CIRC;
   $('ctk').innerHTML = `${flag(c.country)}${esc(c.city || '')}, ${esc(PAYS[c.country] || c.country || '')}, ${c.first_season === c.last_season ? c.first_season : c.first_season + ' à ' + c.last_season}`;
   const w = String(c.circuitName).split(' '); $('cth').innerHTML = w.length > 1 ? `${esc(w.slice(0, -1).join(' '))} <em>${esc(w.at(-1))}</em>` : `<em>${esc(w[0])}</em>`;
   $('cta').innerHTML = c.races === 1 ? `Un seul Grand Prix, en ${c.first_season}, ${pct(c.dnf_rate, 0)} d'abandons.`
