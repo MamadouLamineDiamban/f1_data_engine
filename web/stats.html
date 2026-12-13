@@ -530,7 +530,7 @@ tr.click{cursor:pointer;transition:color .15s}tr.click:hover{color:var(--yel)}
 .mp{position:relative;aspect-ratio:290/108;overflow:hidden;margin-inline:calc(50% - 50vw);background:color-mix(in srgb,var(--ink) 2.5%,transparent);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .mp.zm,.mp.xl{touch-action:none}.mp.drag{cursor:grabbing}.mp.drag .mpi button{pointer-events:none}
 .mp.xl{aspect-ratio:auto;height:min(86vh,940px)}
-body.ins-on .mp{margin-inline:0}
+
 .mpi{position:absolute;left:0;top:0;width:100%;aspect-ratio:290/108;transform-origin:0 0;transition:transform 1.9s cubic-bezier(.3,.7,.1,1)}
 .mpi svg{position:absolute;inset:0;width:100%;height:100%}
 .mpi .land{fill:color-mix(in srgb,var(--ink) 5%,transparent)}
@@ -552,12 +552,12 @@ body.ins-on .mp{margin-inline:0}
 .mpc{position:absolute;right:max(16px,calc(50vw - 710px));top:16px;display:grid;gap:2px}
 .mpc button{display:grid;place-items:center;width:34px;height:34px;font:400 18px/1 var(--f);color:var(--ink);background:color-mix(in srgb,var(--bg) 95%,transparent);transition:background .2s,color .2s}
 .mpc button:hover,.mpc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-body.ins-on .mps{left:16px}body.ins-on .mpc{right:16px}
+
 .chip.sq{padding:8px 12px;font-size:12px;letter-spacing:0}
 .mpl i{width:8px;height:8px;justify-self:center;border-radius:2px}
 .mpl .none{font-size:13px;color:var(--mut)}
 .mpl{position:absolute;left:max(16px,calc(50vw - 710px));bottom:16px;width:236px;list-style:none;padding:12px 16px;background:color-mix(in srgb,var(--bg) 95%,transparent)}
-body.ins-on .mpl{left:16px}
+
 .mpl button{display:grid;grid-template-columns:16px 22px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:4px 0;text-align:left;font-size:13.5px;transition:color .2s}
 .mpl em{font:500 11px var(--f);color:var(--mut)}
 .mpl .trk{width:22px;height:22px}.mpl .trk path{stroke-width:5}
@@ -751,8 +751,6 @@ body.ins-on .mpl{left:16px}
 .ck path.hot{fill:var(--pur);opacity:1}.ck path.sel{fill:var(--yel);opacity:1}.ck path.dim{opacity:.59}
 .ck path:hover{fill:var(--yel);opacity:1}
 .ck text{font:500 10px var(--lab);letter-spacing:0;fill:var(--mut)}
-@media(min-width:1280px){.wrap{transition:none}body.ins-on .wrap{margin-right:440px}}
-@media(min-width:1280px) and (max-width:1980px){body.ins-on .pn{grid-column:span 6}body.ins-on .pn.w{grid-column:span 12}body.ins-on .cols{grid-template-columns:minmax(0,1fr)}}
 
 @media(max-width:1180px){.wall{gap:64px 32px}.pn{grid-column:span 6}.pn.w{grid-column:span 12}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.mp{--k:.55}.mps{left:8px;top:8px;padding:6px 10px;font-size:11.5px}.mpc{right:8px;top:8px}.mpc button{width:30px;height:30px}.mp.xl{height:78vh}.gk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}.tk{width:232px}.ring{grid-template-columns:118px minmax(0,1fr);gap:16px}.wf{width:118px;height:118px}.gd .sl u:not(.k3){display:none}.sc{margin-left:32px}.wall{gap:48px 0}.pn{overflow-x:clip}.pn,.pn.w{grid-column:span 12}.head{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -833,8 +831,6 @@ body.playing .say .cx,body.playing .bar .fc,body.playing #rs{display:none!import
 .hwb:hover,.hwb[aria-pressed=true]{color:var(--acc)}
 @media(min-width:1181px){.pn:is([data-g=who],[data-g=map],[data-g=time]) .hwb{display:block}.pn:is([data-g=who],[data-g=map],[data-g=time]):not(.hw) :is(.how,.ft){display:none}
   .pn:is([data-g=who],[data-g=map],[data-g=time]) .say{margin-bottom:12px}}
-@media(min-width:1280px) and (max-width:1980px){body.ins-on .deck>.head,body.ins-on .deck .pn,body.ins-on .deck .pn[data-g]{grid-column:1/-1;grid-row:auto}body.ins-on .deck>.talk{grid-row:auto}body.ins-on .pn :is(.how,.ft){display:flex}body.ins-on .pn .how{display:block}body.ins-on .hwb{display:none}}
-@media(min-width:1280px){body.ins-on .pn[data-g=map] .mp{margin-inline:0}}
 @media(max-width:1180px){.deck{gap:40px 24px}.deck>.head,.deck .pn,.deck .pn[data-g]{grid-column:1/-1;grid-row:auto}.deck>.talk{grid-row:auto}.deck .big b{font-size:min(112px,calc(150cqw/var(--n,5)))}
   .pn[data-g=map] .mp{margin-inline:calc(-1*clamp(16px,3vw,40px))}}
 
@@ -1679,6 +1675,13 @@ b,strong{font-weight:600}
 @keyframes vtxi{from{opacity:0}}
 ::view-transition-old(ins),::view-transition-old(set),::view-transition-old(chat){display:block;animation:vtxo .11s cubic-bezier(.4,0,1,1) both}
 ::view-transition-new(ins),::view-transition-new(set),::view-transition-new(chat){animation:vtxi .17s cubic-bezier(0,0,.2,1) both}
+/* rangée des filtres toujours présente, hauteur fixe : ajouter ou retirer un filtre ne pousse pas la page */
+.filrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;height:40px;box-sizing:border-box}
+.filrow::-webkit-scrollbar{display:none}
+.filrow>*,.filrow .chip{flex:none}
+.filrow .k.all{color:var(--mut)}
+.filrow #cmp{margin-left:auto}
+.filrow:not([hidden]){animation:none}
 </style>
 </head>
 <body>
@@ -2467,8 +2470,9 @@ const RB = 440;
 function mbLayout() {
   const el = $('mbar'), row = el.querySelector('.mrow'), W = el.querySelector('canvas').clientWidth;
   el.classList.add('msr'); const rw = row.offsetWidth; el.classList.remove('msr');
-  /* pendant le rejeu, la disposition reste celle des totaux complets : pas de bascule d'une à deux lignes quand les chiffres grandissent */
-  const sm = W < 560, two = PLAY && MB.lw === W ? MB.two : W < RB + 28 + rw, pod = !sm && (two ? W - 428 >= 270 : true); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
+  /* à largeur égale, la barre ne repasse jamais d'une à deux lignes et retour quand les chiffres changent (filtre, rejeu) :
+     elle ne passe à deux lignes que si la rangée ne tient plus, la page ne bouge pas sous le fondu */
+  const sm = W < 560, fit = W < RB + 28 + rw, two = MB.lw === W ? (PLAY ? MB.two : MB.two || fit) : fit, pod = !sm && (two ? W - 428 >= 270 : true); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
   MB.pod = pod; MB.two = two; MB.lw = W; MB.rw = rw; MB.x0 = two ? 0 : Math.round((W - RB) / 3) * 3;
   row.style.left = '0px'; row.style.right = two ? '' : `${el.clientWidth - 24 - MB.x0 + 28}px`; mbPodAt();
 }
@@ -2575,7 +2579,8 @@ function drawChips() {
     if (rl) { h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${esc(capF(rl))}</span>${ICO.x}</button>`; continue; }
     if (s.length <= 4 && d !== 'y' || s.length === 1) s.forEach(k => { const ci = CMP && CMP.dim === d ? CMP.keys.indexOf(k) : -1; h += `<button class="chip fc" data-dim="${d}" data-key="${k}" title="Retirer ce filtre"><i style="--c:${ci >= 0 ? `var(--s${ci})` : 'var(--yel)'}"></i><span>${esc(D.lab(k))}</span>${ICO.x}</button>`; });
     else { s.sort((a, b) => a - b); const cont = D.dom && s.at(-1) - s[0] === s.length - 1 && d === 'y'; h += `<button class="chip fc" data-dim="${d}" title="Retirer ce filtre"><i></i><span>${cont ? `${s[0]} à ${s.at(-1)}` : `${s.length} ${esc(D.l)}`}</span>${ICO.x}</button>`; } }
-  $('chips').innerHTML = h; $('rs').hidden = !h && !RATE; $('filrow').hidden = !h && !RATE; $('filk').hidden = !h;
+  $('chips').innerHTML = h; $('rs').hidden = !h && !RATE; $('filrow').hidden = false;
+  const fk = $('filk'); fk.hidden = false; fk.classList.toggle('all', !h); fk.textContent = h ? 'Filtré sur' : `Toute l'histoire, de ${Y0} à ${Y1}`;
   const c = $('cmp'); c.hidden = !cmpAble(); c.textContent = 'Comparer côte à côte'; c.setAttribute('aria-pressed', CMPON);
 }
 let TALK = [], TKA = null, TKH = 0, TKD = 1, tkHover = false, tkDrag = null, tkMoved = false;
@@ -2669,6 +2674,8 @@ function toast(mes) {
 mbInit(); $('mbar').onclick = $('mg').onclick = e => { if (e.target.closest('.nmb')) return; const b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== MES) { MES = b.dataset.m; refresh(); } };
 if ($('jump')) $('jump').onclick = e => { const b = e.target.closest('button[data-j]'); if (b) $('s-' + b.dataset.j)?.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'}); };
 $('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.key != null ? FIL[b.dataset.dim].delete(+b.dataset.key) : FIL[b.dataset.dim].clear(); refresh(); };
+/* le bouton de comparaison vit dans la rangée des filtres : il n'ajoute pas de ligne quand il apparaît */
+$('filrow').append($('cmp'));
 $('cmp').onclick = () => { CMPON = !CMPON; refresh(); };
 $('rs').onclick = () => { stopPlay(); FK.forEach(d => FIL[d].clear()); RATE = false; refresh(); };
 $('lay').onclick = () => { buildWall(DEF); save(); refresh(); $('allb').hidden = false; };
@@ -2790,8 +2797,8 @@ function toView(s) {
   if (a[0] === 'l') return {t: 'l', dim: a[1], m: a[2], lo: +a[3], hi: +a[4]};
   return null;
 }
-/* largeur de la page modifiée par le détail : graphiques redessinés, dans le fondu en cours s'il y en a un */
-const reflow = () => { if (innerWidth < 1280) return; if (XF) XFR = true; else setTimeout(show, 40); };
+/* le détail se pose au-dessus de la page sans en changer la largeur : rien à redessiner */
+const reflow = () => {};
 function insOpen(v, push) { const was = INS.length > 0; if (push) INS.push(v); else INS = [v]; insDraw(); insEl.classList.add('on', 'fresh'); clearTimeout(insEl._t); insEl._t = setTimeout(() => insEl.classList.remove('fresh'), 800); document.body.classList.add('ins-on'); insEl.scrollTop = 0; if (!was) reflow(); }
 function insClose() { if (!INS.length) return; INS = []; insEl.classList.remove('on'); document.body.classList.remove('ins-on'); hideTip(); reflow(); }
 function insDraw() {
