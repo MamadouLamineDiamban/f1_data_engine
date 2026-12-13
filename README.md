@@ -11,9 +11,9 @@
 ![FastF1](https://img.shields.io/badge/FastF1-télémétrie-E10600)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-2EA44F)](LICENSE)
 
-### [Ouvrir le site](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/60a3cf744012104ff9045bd5484e970c55e1b365/web/stats.html)
+### [Ouvrir le site : jambar-f1.pages.dev](https://jambar-f1.pages.dev/)
 
-[English](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/60a3cf744012104ff9045bd5484e970c55e1b365/web/stats.html?lang=en), [العربية](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/60a3cf744012104ff9045bd5484e970c55e1b365/web/stats.html?lang=ar), [Español](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/60a3cf744012104ff9045bd5484e970c55e1b365/web/stats.html?lang=es), [Français](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/60a3cf744012104ff9045bd5484e970c55e1b365/web/stats.html?lang=fr), [Português](https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/60a3cf744012104ff9045bd5484e970c55e1b365/web/stats.html?lang=pt)
+[English](https://jambar-f1.pages.dev/?lang=en), [العربية](https://jambar-f1.pages.dev/?lang=ar), [Español](https://jambar-f1.pages.dev/?lang=es), [Français](https://jambar-f1.pages.dev/?lang=fr), [Português](https://jambar-f1.pages.dev/?lang=pt)
 
 ![JAMBAR F1 : barre des mesures en diodes, globe des circuits, fiches, circuit en 3D, records, duel](docs/jambar_f1_2026-12-13j.gif)
 
