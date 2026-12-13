@@ -1947,7 +1947,7 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
 ::view-transition-old(bnav){display:none}
 ::view-transition-new(bnav),::view-transition-group(bnav){animation:none}
 /* téléphone : sections plus rapprochées, frise des décennies plus large (noms entiers, défilement au doigt) */
-@media(max-width:760px){.sec{margin-top:40px}.bp{min-width:1000px}}
+@media(max-width:760px){.sec{margin-top:40px}}
 
 /* graphiques sur téléphone : légende de la moyenne sous le graphique, première année de l'axe calée sur le bord */
 .ordav{display:none}
@@ -1972,6 +1972,73 @@ html.vtp::view-transition-group(root){animation-duration:.5s}
 /* la barre des fiches (#fnav) apparaît ou disparaît dans le même fondu que la page, au lieu de surgir d'un coup */
 html.vtp::view-transition-old(fnav){display:block;animation:vtxo .33s cubic-bezier(.4,0,.2,1) both}
 html.vtp::view-transition-new(fnav){animation:vtxi .5s cubic-bezier(.4,0,.2,1) both}
+/* rangée des mesures sur téléphone : toutes visibles en grille (3 puis 2 et 2), au lieu d'une rangée coupée à défiler */
+@media(max-width:560px){
+ .mbar.sm{height:auto;min-height:98px}
+ .mbar.sm>.mlab{position:relative;top:auto;min-height:40px;white-space:normal}
+ .mbar.sm>.mrow{position:relative;top:auto;bottom:auto;right:auto!important;left:auto!important;margin:8px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;overflow:visible;padding:0}
+ .mbar.sm .mrow button{min-width:0;grid-column:span 3}
+ .mbar.sm .mrow button:nth-child(-n+3){grid-column:span 2}
+ .mbar.sm .mrow small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
+/* repères : jamais de défilement horizontal. Grand écran : les années passent à la ligne si elles ne tiennent pas ;
+   téléphone : frise verticale, l'année à gauche du fil, les faits à droite */
+ol.mls{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-columns:auto;overflow:visible;row-gap:26px}
+@media(max-width:760px){
+ ol.mls{display:block;margin:18px 0 0;padding:0}
+ ol.mls li{display:flex;flex-direction:column;gap:12px;position:relative;min-height:28px;padding:0 0 24px 86px;border-top:0;box-shadow:inset 1px 0 0 var(--hair)}
+ ol.mls li:last-child{padding-bottom:0;box-shadow:none}
+ ol.mls li::before{top:5px;left:-4px}
+ [dir=rtl] ol.mls li{padding:0 86px 24px 0;box-shadow:inset -1px 0 0 var(--hair)}
+ [dir=rtl] ol.mls li::before{left:auto;right:-4px}
+ [dir=rtl] ol.mls .my{left:auto;right:20px}
+ [dir=rtl] ol.mls li>button,[dir=rtl] ol.mls li>div{text-align:right}
+ ol.mls .my{position:absolute;left:20px;top:0;font-size:18px;line-height:1.1}
+}
+
+/* classement par décennie : jamais plus large que son panneau, les décennies passent en bandes si besoin */
+.bpw{overflow:visible}
+.bp{min-width:0}
+.bpw.bands .bp+.bp{margin-top:28px}
+
+/* tableaux trop larges pour leur colonne (classe posée par fitTable) : lignes en blocs, en-têtes en rangée de tris */
+.scroll.stk{overflow:visible}
+.scroll.stk table,.scroll.stk tbody{display:block;width:100%}
+.scroll.stk thead{display:block}
+.scroll.stk thead tr{display:flex;flex-wrap:wrap;gap:8px 16px;padding-bottom:10px;box-shadow:0 1px 0 var(--hair)}
+.scroll.stk thead th{padding:0;box-shadow:none;white-space:nowrap}
+.scroll.stk tbody tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px 14px;padding:12px 0;box-shadow:0 1px 0 var(--hair)}
+.scroll.stk td{padding:0;box-shadow:none;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.scroll.stk td:first-child{grid-column:1/-1;font-weight:600}
+.scroll.stk td:not(:first-child)::before{content:attr(data-l);display:block;margin-bottom:3px;font:400 8.5px var(--lab);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.scroll.stk tfoot{display:block}
+/* familles de records : à la ligne plutôt qu'en rangée à défiler */
+.rnav{flex-wrap:wrap;overflow:visible;row-gap:10px}
+/* barre des mesures collée en haut, sur téléphone : les sept mesures en grille de quatre colonnes */
+@media(max-width:760px){
+ .bar.stuck #mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 4px;overflow:visible;margin:0;padding:0}
+ .bar.stuck #mg .mq{min-width:0;padding:4px 6px;border-radius:10px}
+ .bar.stuck #mg .mq b{font-size:13.5px}
+ .bar.stuck #mg .mq small{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+/* mesures côte à côte : quand les sept colonnes ne tiennent pas, une seule colonne de chiffres, celle choisie dans la rangée des tris */
+.muw{overflow:visible;container-type:inline-size}
+@container (max-width:780px){
+ .mu{grid-template-columns:30px minmax(0,1fr) auto;min-width:0}
+ .mu .row.hd{display:flex;flex-wrap:wrap;gap:8px 14px;grid-column:1/-1;padding-bottom:10px;box-shadow:0 1px 0 var(--hair)}
+ .mu .row.hd>*{height:auto;box-shadow:none;padding:0}
+ .mu .row.hd>span{display:none}
+ .mu .muc:not(.on){display:none}
+ .mu .muc.on{min-width:84px}
+}
+/* rangée des mesures sur deux lignes (tablette, langues aux mots longs) : elle passe à la ligne au lieu de défiler */
+@media(min-width:561px){
+ .mbar.two{height:auto;min-height:142px}
+ .mbar.two>.mrow{position:relative;top:auto!important;bottom:auto;right:auto!important;left:auto!important;margin:54px 0 0;flex-wrap:wrap;overflow:visible;padding:0}
+ .mbar.wr .mrow button{flex:1 1 22%}
+}
+/* barre des fiches sur petit téléphone : espacement resserré pour tenir sur la largeur dans toutes les langues */
+@media(max-width:420px){.fnav{gap:0;justify-content:space-between}.fnav a{padding-left:6px;padding-right:6px;font-size:12.5px;letter-spacing:0}.fnav a:first-of-type{padding-left:0}.fnav a:last-of-type{padding-right:0}}
 </style>
 </head>
 <body>
@@ -2811,6 +2878,8 @@ function mbLayout() {
   const sm = W < 560, fit = W < RB + 28 + rw, two = MB.lw === W ? (PLAY ? MB.two : MB.two || fit) : fit, pod = !sm && (two ? W - 428 >= 270 : true); el.classList.toggle('sm', sm); el.classList.toggle('two', two); el.classList.toggle('pd', pod);
   MB.pod = pod; MB.two = two; MB.lw = W; MB.rw = rw; MB.x0 = two ? 0 : Math.round((W - RB) / 3) * 3;
   row.style.left = '0px'; row.style.right = two ? '' : `${el.clientWidth - 24 - MB.x0 + 28}px`; mbPodAt();
+  /* rangée trop large pour la carte : elle passe à la ligne en deux rangées équilibrées (4 puis 3) */
+  el.classList.toggle('wr', !sm && rw > el.clientWidth - 48);
 }
 function mbPodAt() {
   const el = $('mbar'), W = el.querySelector('canvas').clientWidth, pd = el.querySelector('.mpod'), l = MB.two ? MB.nw + 200 : MB.x0;
@@ -3300,19 +3369,24 @@ function drawMat(p) {
   p.say = __("Où et quand chacun a brillé : {0} par {1}",[esc(D.l.toLowerCase()),esc(DC.l.toLowerCase())]);
   p.ft.innerHTML = __("<span>Chaque case croise une ligne et une colonne : plus elle est pleine, plus le chiffre est fort. Touchez une case pour l'ouvrir.</span>");
 }
+/* le découpage en bandes dépend de la largeur : redessin quand elle change de palier (rotation, fenêtre) */
+addEventListener('resize', () => { clearTimeout(drawBump.t); drawBump.t = setTimeout(() => PANELS.forEach(p => { if (p.k === 'bump' && p.b?.isConnected && p.bpN !== Math.max(2, Math.floor(((p.b.clientWidth || 800) - 24) / 95))) { p.dirty = true; drawBump(p); } }), 200); });
 function drawBump(p) {
   const dim = entSel(p), D = DIM[dim], mk = p.m || MES, M = MEAS[mk], dom = DIM.x.dom, n = dom.length, N = 6, W = .37;
   const a = agg(dim, mk, {pin: p.pin, split: spOf('x'), ign: BIT[dim] | BIT.x}), cols = dom.map((_, c) => { const L = []; for (let k = 0; k < D.size; k++) { const x = value(a, M, k * n + c, false, 5); if (x != null && (M.avg || x)) L.push([x, k]); } return L.sort((u, w) => M.low ? u[0] - w[0] : w[0] - u[0]).slice(0, N); });
-  let g = '', h = '';
-  cols.forEach((L, c) => { const nx = c + 1 < n ? new Map(cols[c + 1].map(([, k], r) => [k, r])) : null, hi = L[0]?.[0]; L.forEach(([x, k], r) => { const col = D.col ? D.col(k) : 'var(--ink)', nm = D.lab(k), w = !hi ? 0 : M.low ? hi / x : x / hi;
-    if (nx?.has(k)) { const y1 = r + .5, y2 = nx.get(k) + .5, x1 = c + .5 + W, x2 = c + 1.5 - W, xm = (x1 + x2) / 2; g += `<path d="M${x1} ${y1}C${xm} ${y1} ${xm} ${y2} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2" data-k="${k}" vector-effect="non-scaling-stroke"/>`; }
-    h += __("<button class=\"{0}{1}\" data-k=\"{2}\" data-ins=\"s|{3}:{4},x:{5}||{6}\" data-t=\"<b>{7}, années {8}</b>{9} avec {10} {11}\" style=\"left:{12}%;top:{13}%;--c:{14};--w:{15}\"><span>{16}</span><b>{17}</b><u></u></button>",[FIL[dim].has(k) ? 'sel' : '',r ? '' : ' top',k,dim,k,dom[c],mk,esc(nm),dom[c],ordn(r + 1),fmtV(M, x, false),unit(M, false),(c + .5) / n * 100,(r + .5) / N * 100,col,Math.max(.04, Math.min(1, w)).toFixed(3),esc(dim === 'd' ? last(nm) : nm),fmtV(M, x, false)]); }); });
+  /* jamais de défilement horizontal : si les décennies ne tiennent pas côte à côte (≈ 95 px chacune), elles passent sur plusieurs bandes égales */
+  const fitN = Math.max(2, Math.floor(((p.b.clientWidth || 800) - 24) / 95)); p.bpN = fitN; const nb = Math.ceil(n / Math.min(n, fitN)), per = Math.ceil(n / nb);
+  const band = c0 => { const c1 = Math.min(n, c0 + per), m = c1 - c0; let g = '', h = '';
+    for (let c = c0; c < c1; c++) { const L = cols[c], nx = c + 1 < c1 ? new Map(cols[c + 1].map(([, k], r) => [k, r])) : null, hi = L[0]?.[0], cx = c - c0; L.forEach(([x, k], r) => { const col = D.col ? D.col(k) : 'var(--ink)', nm = D.lab(k), w = !hi ? 0 : M.low ? hi / x : x / hi;
+      if (nx?.has(k)) { const y1 = r + .5, y2 = nx.get(k) + .5, x1 = cx + .5 + W, x2 = cx + 1.5 - W, xm = (x1 + x2) / 2; g += `<path d="M${x1} ${y1}C${xm} ${y1} ${xm} ${y2} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2" data-k="${k}" vector-effect="non-scaling-stroke"/>`; }
+      h += __("<button class=\"{0}{1}\" data-k=\"{2}\" data-ins=\"s|{3}:{4},x:{5}||{6}\" data-t=\"<b>{7}, années {8}</b>{9} avec {10} {11}\" style=\"left:{12}%;top:{13}%;--c:{14};--w:{15}\"><span>{16}</span><b>{17}</b><u></u></button>",[FIL[dim].has(k) ? 'sel' : '',r ? '' : ' top',k,dim,k,dom[c],mk,esc(nm),dom[c],ordn(r + 1),fmtV(M, x, false),unit(M, false),(cx + .5) / m * 100,(r + .5) / N * 100,col,Math.max(.04, Math.min(1, w)).toFixed(3),esc(dim === 'd' ? last(nm) : nm),fmtV(M, x, false)]); }); }
+    return `<div class="bp" style="--n:${m}"><div class="bh">${dom.slice(c0, c1).map(d => `<span>${d}</span>`).join('')}</div><div class="bb">${rk}<svg viewBox="0 0 ${m} ${N}" preserveAspectRatio="none">${g}</svg>${h}</div></div>`; };
   const rk = Array.from({length: N}, (_, r) => `<em style="top:${(r + .5) / N * 100}%">${r + 1}</em>`).join('');
-  p.b.innerHTML = `<div class="bpw"><div class="bp" style="--n:${n}"><div class="bh">${dom.map(d => `<span>${d}</span>`).join('')}</div><div class="bb">${rk}<svg viewBox="0 0 ${n} ${N}" preserveAspectRatio="none">${g}</svg>${h}</div></div></div>`;
+  p.b.innerHTML = `<div class="bpw${nb > 1 ? ' bands' : ''}">${Array.from({length: nb}, (_, i) => band(i * per)).join('')}</div>`;
   { const lc = cols.findLast(L => L.length); p.say = lc ? __("{0} domine la dernière décennie, {1} la première",[B(D.lab(lc[0][1])),B(D.lab(cols.find(L => L.length)[0][1]))]) : __("Rien dans cette sélection"); }
   p.ft.innerHTML = '';
-  { const bb = p.b.querySelector('.bb'), hl = k => { bb.classList.toggle('hl', k != null); bb.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (k != null) bb.querySelectorAll(`[data-k="${k}"]`).forEach(x => x.classList.add('on')); };
-    bb.onpointerover = e => hl(e.target.closest('button')?.dataset.k); bb.onpointerleave = () => hl(null); }
+  { const bw = p.b.querySelector('.bpw'), hl = k => { bw.querySelectorAll('.bb').forEach(bb => bb.classList.toggle('hl', k != null)); bw.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (k != null) bw.querySelectorAll(`[data-k="${k}"]`).forEach(x => x.classList.add('on')); };
+    bw.onpointerover = e => hl(e.target.closest('button')?.dataset.k); bw.onpointerleave = () => hl(null); }
 }
 /* toutes les mesures courantes côte à côte : on compare d'un coup d'œil, un clic sur une colonne trie par elle */
 const MULTI = ['starts', 'wins', 'podiums', 'poles', 'fl', 'points', 'dnf'];
@@ -6318,7 +6392,7 @@ addEventListener('click', e => {
   try { startVT(() => xfRun(replay)); } catch { xfRun(replay); }
 }, true);
 function fadeSwap(v) {
-  const run = () => { paint(v); settle(v); }, ids = v === 'pilote' ? [PILOT] : v === 'duel' ? [D1, D2] : [];
+  const run = () => { paint(v); settle(v); fitTables(); }, ids = v === 'pilote' ? [PILOT] : v === 'duel' ? [D1, D2] : [];
   if (!document.startViewTransition || XF) return run();
   try { startVT(() => (ids.length ? photoReady(ids, 220).then(run, run) : run())); } catch { run(); }
 }
@@ -6333,9 +6407,15 @@ function swap(sync) {
   glide();
   /* nouvelle page : le fondu de la page suffit (.view.on) ; même page : fondu enchaîné */
   if (!changed && !sync && motionOK() && v !== 'mur' && painted.has(v)) return fadeSwap(v);
-  const done = () => { painted.add(v); if (!changed) settle(v); };
+  const done = () => { painted.add(v); if (!changed) settle(v); fitTables(); };
   if (sync) { paint(v); done(); } else requestAnimationFrame(() => { paint(v); done(); });
 }
+/* tableaux : jamais de défilement horizontal. Quand un tableau ne tient pas dans sa colonne, chaque ligne passe en bloc :
+   la première cellule en titre, les autres en paires « intitulé / valeur » (intitulé repris de l'en-tête) */
+function labelTable(t) { const hd = t.tHead?.rows[0]; if (!hd) return; const L = [...hd.cells].map(c => c.textContent.trim()); for (const r of t.tBodies[0]?.rows || []) [...r.cells].forEach((c, i) => { if (L[i] && c.dataset.l !== L[i]) c.dataset.l = L[i]; }); }
+function fitTable(sc) { const t = sc.querySelector('table'); if (!t || !sc.offsetParent) return; sc.classList.remove('stk'); if (t.scrollWidth > sc.clientWidth + 2) { labelTable(t); sc.classList.add('stk'); } }
+function fitTables() { document.querySelectorAll('.view.on .scroll').forEach(sc => { if (!sc.mo) { sc.mo = new MutationObserver(() => { sc.mo.takeRecords(); fitTable(sc); }); sc.mo.observe(sc, {childList: true, subtree: true}); } fitTable(sc); }); }
+{ let ft = 0, fw = innerWidth; addEventListener('resize', () => { if (innerWidth === fw) return; fw = innerWidth; clearTimeout(ft); ft = setTimeout(fitTables, 160); }); }
 /* l'adresse nomme toujours la fiche affichée (#pilote devient #pilote-hamilton) : elle se partage telle quelle */
 function canon(v) {
   const h = v === 'pilote' && PILOT ? 'pilote-' + slug(PILOT) : v === 'equipe' && TEAM ? 'equipe-' + slug(TEAM) : v === 'circuit' && CIRC ? 'circuit-' + slug(CIRC) : v === 'saison' && SEL_SEASON ? 'saison-' + SEL_SEASON : v === 'duel' && D1 && D2 ? `duel-${slug(D1)}-vs-${slug(D2)}` : null;
