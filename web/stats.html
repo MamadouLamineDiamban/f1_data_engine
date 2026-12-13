@@ -1928,15 +1928,38 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
 @media(max-width:760px){
  #nav{position:fixed;left:0;right:0;bottom:0;z-index:72;order:0;width:auto;min-height:0;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;align-items:stretch;background:var(--bg);box-shadow:inset 0 1px 0 var(--hair);overflow:visible}
  #nav .tab{flex:1 1 0;flex-direction:column;justify-content:center;gap:4px;min-height:50px;padding:4px 2px;font:500 11px/1.15 var(--f);text-align:center;white-space:normal;color:var(--mut)}
- #nav .tab::before,#nav .tab::after,.ng{display:none}
- #nav .tab .tbi{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ #nav .tab::before,#nav .tab::after,#nav .ngc{display:none}
+ /* repère de l'onglet actif : pastille derrière l'icône, qui glisse d'un onglet à l'autre */
+ #nav .ng{display:block;top:8px;bottom:auto;height:30px;border-radius:15px;background:color-mix(in srgb,var(--acc) 18%,transparent);z-index:0}
+ #nav .tab{position:relative;z-index:1}
+ #nav .tab .tbi{display:block;width:24px;height:24px;fill:currentColor}
+ #nav .tab .tbi .f,#nav .tab[aria-current] .tbi .o{display:none}
+ #nav .tab[aria-current] .tbi .f{display:inline}
  #nav .tab[aria-current]{color:var(--acc);font-weight:600}
  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
  body .ask{bottom:calc(76px + env(safe-area-inset-bottom))}
  .filrow{bottom:calc(76px + env(safe-area-inset-bottom))}
  .ack{bottom:calc(82px + env(safe-area-inset-bottom))}
 }
-@media(max-width:760px) and (max-height:520px){#nav .tab{flex-direction:row;gap:8px;min-height:38px}#nav .tab .tbi{width:20px;height:20px}body{padding-bottom:52px}body .ask{bottom:58px}}
+@media(max-width:760px) and (max-height:520px){#nav .tab{flex-direction:row;gap:8px;min-height:38px}#nav .tab .tbi{width:20px;height:20px}#nav .ng{top:9px;height:28px}body{padding-bottom:52px}body .ask{bottom:58px}}
+/* barre du bas : capturée à part pendant les changements de page, elle reste fixe au lieu de suivre le fondu de l'en-tête */
+@media(max-width:760px){#nav{view-transition-name:bnav}}
+::view-transition-old(bnav){display:none}
+::view-transition-new(bnav),::view-transition-group(bnav){animation:none}
+/* téléphone : sections plus rapprochées, frise des décennies plus large (noms entiers, défilement au doigt) */
+@media(max-width:760px){.sec{margin-top:40px}.bp{min-width:1000px}}
+
+/* graphiques sur téléphone : légende de la moyenne sous le graphique, première année de l'axe calée sur le bord */
+.ordav{display:none}
+@media(max-width:760px){
+ .ord .av span{display:none}
+ .ordav:not([hidden]){display:flex;align-items:center;gap:8px;margin:10px 0 0;font:500 12px/1.3 var(--f);color:var(--mut)}
+ .ordav::before{content:"";flex:0 0 16px;height:0;border-top:1.5px solid var(--acc)}
+ .pn .ax span:first-child{transform:none}
+ .pn .ax span:last-child{transform:translateX(-100%)}
+}
+/* listes à barres sur téléphone : le détail (années, victoires) passe sous le nom au lieu d'être coupé */
+@media(max-width:760px){.hb>span:has(small){white-space:normal;line-height:1.25}.hb>span small{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body>
@@ -1945,9 +1968,9 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
   <header class="top">
     <a class="logo in" href="#accueil" aria-label="Jambar F1, accueil"><svg class="jl" viewBox="-28.94 -0.5 292.07 98.5" aria-hidden="true"><g transform="skewX(-14)"><g class="jl-n"><path d="M28.5 5.5V26.5Q28.5 34.5 20.5 34.5H13.5Q5.5 34.5 5.5 26.5V22" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(38 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H36.5Q44.5 5.5 44.5 13.5V40M25 5.5V34" transform="translate(82 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H24.490000000000002Q31.5 5.5 31.5 12.51V12.49Q31.5 19.5 24.490000000000002 19.5H5.5M24.490000000000002 19.5H26.5Q34.5 19.5 34.5 27.5V26.5Q34.5 34.5 26.5 34.5H5.5" transform="translate(136 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V13.5Q5.5 5.5 13.5 5.5H26.5Q34.5 5.5 34.5 13.5V40M5.5 24H34.5" transform="translate(180 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M5.5 40V5.5H26.5Q34.5 5.5 34.5 13.5V14Q34.5 22 26.5 22H5.5M26.5 22Q34.5 22 34.5 30V40" transform="translate(224 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g><path class="jl-d" style="--i:0" d="M0 52H4V63H0Z"/><path class="jl-d" style="--i:1" d="M9 52H17V63H9Z"/><path class="jl-d" style="--i:2" d="M21 52H33V63H21Z"/><path class="jl-d" style="--i:3" d="M37 52H53V63H37Z"/><path class="jl-f" d="M57 52H239V63H216V69.5H235V80.5H216V92H205V63H57Z"/><g transform="translate(244 52)"><g class="jl-1"><path d="M0 11.5L8.5 5.5H14.5V40" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g></g><mask id="jlm" maskUnits="userSpaceOnUse" x="-40" y="40" width="340" height="60"><g fill="#fff"><path d="M0 52H4V63H0Z"/><path d="M9 52H17V63H9Z"/><path d="M21 52H33V63H21Z"/><path d="M37 52H53V63H37Z"/><path d="M57 52H239V63H216V69.5H235V80.5H216V92H205V63H57Z"/><g transform="translate(244 52)" fill="none" stroke="#fff"><path d="M0 11.5L8.5 5.5H14.5V40" transform="translate(0 0)" fill="none" stroke-width="11" stroke-linejoin="miter" stroke-linecap="butt"/></g></g></mask><g mask="url(#jlm)"><rect class="jl-s" x="-30" y="44" width="20" height="56" fill="#fff"/></g></g></svg><span class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></a>
     <nav id="nav" aria-label="Vues"><i class="ng" id="ng" aria-hidden="true"></i>
-      <a class="tab" href="#accueil"><svg class="tbi" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.5 10 4l6.5 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-4V17H4.5a1 1 0 0 1-1-1z"/></svg>Vue d'ensemble</a>
-      <a class="tab" href="#pilote" data-grp="1"><svg class="tbi" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="4" width="13" height="12" rx="2"/><circle cx="8" cy="9" r="2"/><path d="M5.8 13.5c.6-1.3 1.3-1.8 2.2-1.8s1.6.5 2.2 1.8M12 8h2.5M12 11h2.5"/></svg>Fiches</a>
-      <a class="tab" href="#records"><svg class="tbi" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4h7v4a3.5 3.5 0 0 1-7 0zM6.5 5.5H4a2.5 2.5 0 0 0 2.6 3M13.5 5.5H16a2.5 2.5 0 0 1-2.6 3M10 11.5V14M7 16.5h6"/></svg>Records</a>
+      <a class="tab" href="#accueil"><svg class="tbi" viewBox="0 -960 960 960" aria-hidden="true"><path class="o" d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm-40-82v-78q-33 0-56.5-23.5T360-320v-40L168-552q-3 18-5.5 36t-2.5 36q0 121 79.5 212T440-162Zm276-102q20-22 36-47.5t26.5-53q10.5-27.5 16-56.5t5.5-59q0-98-54.5-179T600-776v16q0 33-23.5 56.5T520-680h-80v80q0 17-11.5 28.5T400-560h-80v80h240q17 0 28.5 11.5T600-440v120h40q26 0 47 15.5t29 40.5Z"/><path class="f" d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm-40-82v-78q-33 0-56.5-23.5T360-320v-40L168-552q-3 18-5.5 36t-2.5 36q0 121 79.5 212T440-162Zm276-102q20-22 36-47.5t26.5-53q10.5-27.5 16-56.5t5.5-59q0-98-54.5-179T600-776v16q0 33-23.5 56.5T520-680h-80v80q0 17-11.5 28.5T400-560h-80v80h240q17 0 28.5 11.5T600-440v120h40q26 0 47 15.5t29 40.5Z"/></svg>Vue d'ensemble</a>
+      <a class="tab" href="#pilote" data-grp="1"><svg class="tbi" viewBox="0 -960 960 960" aria-hidden="true"><path class="o" d="M480-480Zm80 240q100 0 170-70t70-170q0-101-73.5-170.5T550-720q-48 0-93 11t-87 33l100 40q41 17 65.5 52.5T560-504q0 60-41.5 102T418-360H162q-2 24-2 54.5v65.5h400ZM176-440h240q27 0 45.5-18.5T480-504q0-19-10.5-34.5T440-562l-148-60q-42 37-71.5 84T176-440Zm384 280H160q-33 0-56.5-23.5T80-240v-90q0-98 37-183.5t100.5-149Q281-726 367-763t183-37q68 0 128 25t105 68.5Q828-663 854-605t26 125q0 66-25 124.5t-68.5 102Q743-210 684.5-185T560-160Z"/><path class="f" d="M579-182H96q-5 0-9-4t-4-9q0-47 1.5-82.5T89-341h314q69 0 117.5-49T569-510q0-51-28.5-92.5T464-664l-134-53q54-30 113.5-45.5T567-778q128 0 219 86.5T877-480q0 125-86.5 211.5T579-182ZM102-420q20-71 59-133.5T254-664l180 73q26 11 41 33t15 48q0 38-25.5 64T401-420H102Z"/></svg>Fiches</a>
+      <a class="tab" href="#records"><svg class="tbi" viewBox="0 -960 960 960" aria-hidden="true"><path class="o" d="M160-200h160v-320H160v320Zm240 0h160v-560H400v560Zm240 0h160v-240H640v240Zm-560 0v-320q0-33 23.5-56.5T160-600h160v-160q0-33 23.5-56.5T400-840h160q33 0 56.5 23.5T640-760v240h160q33 0 56.5 23.5T880-440v240q0 33-23.5 56.5T800-120H160q-33 0-56.5-23.5T80-200Z"/><path class="f" d="M120-120q-17 0-28.5-11.5T80-160v-400q0-17 11.5-28.5T120-600h140q17 0 28.5 11.5T300-560v400q0 17-11.5 28.5T260-120H120Zm290 0q-17 0-28.5-11.5T370-160v-640q0-17 11.5-28.5T410-840h140q17 0 28.5 11.5T590-800v640q0 17-11.5 28.5T550-120H410Zm290 0q-17 0-28.5-11.5T660-160v-320q0-17 11.5-28.5T700-520h140q17 0 28.5 11.5T880-480v320q0 17-11.5 28.5T840-120H700Z"/></svg>Records</a>
       <span class="tab off" id="raceLink" aria-disabled="true">Une course<small>Bientôt</small></span>
     </nav>
     <button class="tool" id="kb" aria-label="Chercher" title="Chercher (Ctrl K)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg><kbd>Ctrl K</kbd></button>
@@ -2105,7 +2128,7 @@ html:not([dir=rtl]) .ask.mini{flex-direction:row-reverse;padding:6px 6px 6px 24p
 <div class="boot" id="boot" role="status"><i></i><span>Chargement des données</span></div>
 <script>
 /* données : adresse figée par fichier sur githack (cache conservé entre versions), chemin relatif ailleurs ou après un échec */
-(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca","lang-en":"9555ed73d04167c04cde732d7ffc633852bcd563","lang-es":"9555ed73d04167c04cde732d7ffc633852bcd563","lang-pt":"9555ed73d04167c04cde732d7ffc633852bcd563","lang-ar":"9555ed73d04167c04cde732d7ffc633852bcd563"};
+(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca"};
   let rel = false; try { rel = +sessionStorage.getItem('jambar-relance') > 0; } catch (e) {}
   const cdn = !rel && /(^|\.)githack\.com$/.test(location.hostname);
   window.DATA_URL = f => cdn && V[f] ? `https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/${V[f]}/web/data/${f}.js` : `data/${f}.js`;
@@ -2560,7 +2583,7 @@ function leaders(p, dom) {
 function drawOrd(p) {
   const dim = p.k, D = DIM[dim], M = MEAS[p.m || MES], sp = splitOf(p), nS = sp ? sp.keys.length : 1, dom = D.dom, n = dom.length, rated = isRate(M);
   const a = agg(dim, p.m || MES, {pin: p.pin, split: sp}), st = p.st ||= {};
-  if (!p.b.firstChild) p.b.innerHTML = `<div class="ord"><span class="mx"></span><div class="cs">${dom.map(() => '<b><i></i><s></s></b>').join('')}<u class="zl"></u><u class="av"><span></span></u></div><div class="lbs"></div><svg viewBox="0 0 ${n} 100" preserveAspectRatio="none"></svg><div class="ax">${axisOf(dim, dom)}</div></div>`;
+  if (!p.b.firstChild) p.b.innerHTML = `<div class="ord"><span class="mx"></span><div class="cs">${dom.map(() => '<b><i></i><s></s></b>').join('')}<u class="zl"></u><u class="av"><span></span></u></div><div class="lbs"></div><svg viewBox="0 0 ${n} 100" preserveAspectRatio="none"></svg><div class="ax">${axisOf(dim, dom)}</div></div><p class="ordav" hidden></p>`;
   const box = p.b.firstChild, cols = box.querySelector('.cs').children, vals = dom.map(k => { const v = []; for (let s = 0; s < nS; s++) v.push(value(a, M, k * nS + s, rated, 1)); return v; });
   let lo = 0, hi = 0, best = -1; vals.forEach((v, i) => v.forEach(x => { if (x == null) return; if (x < lo) lo = x; if (x > hi) { hi = x; best = i; } }));
   const rg = hi - lo || 1, base = -lo / rg * 100, sel = FIL[dim], plain = nS === 1 && !M.avg && !rated && !M.dist && !M.signed;
@@ -2578,6 +2601,8 @@ function drawOrd(p) {
   /* la frise des saisons : la moyenne porte sur la partie en couleur, le meilleur pilote de chaque saison */
   if (lead) { let ls = 0, lc = 0; lead.forEach((l, i) => { if (l && (!sel.size || sel.has(dom[i]))) { ls += l.v; lc++; } });
     av.hidden = lc < 3; if (lc >= 3) { av.style.bottom = (base + ls / lc / rg * 100) + '%'; av.firstChild.textContent = __("le meilleur de la saison : {0} {1} en moyenne",[num(ls / lc, 1),unit(M, false)]); } }
+  /* sur téléphone, la légende de la moyenne passe sous le graphique au lieu de couvrir les colonnes */
+  const cap = box.nextElementSibling; if (cap) { cap.hidden = av.hidden; cap.textContent = av.hidden ? '' : av.firstChild.textContent; }
   /* quelques saisons nommées : celles où un pilote a le plus écrasé son année */
   let lh = '';
   if (lead) { const gap = Math.max(4, Math.ceil(104 / ((box.clientWidth || 1200) / n))), pk = [];
@@ -3983,7 +4008,7 @@ function drawRankLine(seasons) {
     g += __("<g data-ins=\"s|d:{0},y:{1}|f\" style=\"cursor:pointer\"><rect x=\"{2}\" y=\"{3}\" width=\"{4}\" height=\"{5}\" rx=\"2\" fill=\"{6}\" opacity=\"{7}\"><title>{8} : {9}, {10} pts, {11} victoire{12}{13}</title></rect>",[dIdx[PILOT],s.season,x.toFixed(1),(H - pb - h).toFixed(1),bw.toFixed(1),h.toFixed(1),ch ? 'var(--pur)' : tcol(s.constructorId),ch ? 1 : .85,s.season,ordn(s.position),pts(s.official_points ?? s.points),s.wins,s.wins > 1 ? 's' : '',s.team ? ', ' + s.team : ''])
       + (cw >= 22 || ch ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(H - pb - h - 6).toFixed(1)}" text-anchor="middle" class="${ch ? 'ch' : ''}">${ordn(s.position)}</text>` : '') + '</g>'; });
   const step = n > 14 ? 5 : n > 7 ? 2 : 1;
-  ss.forEach((s, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${(i * cw + cw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="yr">${s.season}</text>`; });
+  ss.forEach((s, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${(i === 0 ? i * cw : i === n - 1 ? (i + 1) * cw : i * cw + cw / 2).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" class="yr">${s.season}</text>`; });
   svg.innerHTML = g;
 }
 
@@ -4058,7 +4083,7 @@ function drawDuel() {
   const mx = Math.max(1, ...ss.map(([, p]) => Math.max(p.a, p.b))), step = Math.min(W / ss.length, 90), x0 = (W - step * ss.length) / 2, mid = H / 2;
   svg.innerHTML = `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--hair)"/>`
     + ss.map(([s, p], i) => { const x = x0 + (i + .5) * step, ha = p.a / mx * (mid - 26), hb = p.b / mx * (mid - 26);
-      return __("<g data-ins=\"s|y:{0},d:{1}|f\" style=\"cursor:pointer\"><rect x=\"{2}\" y=\"0\" width=\"{3}\" height=\"{4}\" fill=\"transparent\"><title>{5} : {6} à {7}</title></rect><line x1=\"{8}\" x2=\"{9}\" y1=\"{10}\" y2=\"{11}\" stroke=\"{12}\" stroke-width=\"1.5\"/><circle cx=\"{13}\" cy=\"{14}\" r=\"3.5\" fill=\"{15}\"/><line x1=\"{16}\" x2=\"{17}\" y1=\"{18}\" y2=\"{19}\" stroke=\"{20}\" stroke-width=\"1.5\"/><circle cx=\"{21}\" cy=\"{22}\" r=\"3.5\" fill=\"{23}\"/>{24}</g>",[s,i1,x - step / 2,step,H,s,p.a,p.b,x,x,mid,mid - ha,ca,x,mid - ha,ca,x,x,mid,mid + hb,cb,x,mid + hb,cb,ss.length < 14 ? `<text x="${x}" y="${mid - ha - 10}" text-anchor="middle">${s}</text><text x="${x + 9}" y="${mid - ha + 4}">${p.a}</text><text x="${x + 9}" y="${mid + hb + 4}">${p.b}</text>` : '']); }).join('');
+      return __("<g data-ins=\"s|y:{0},d:{1}|f\" style=\"cursor:pointer\"><rect x=\"{2}\" y=\"0\" width=\"{3}\" height=\"{4}\" fill=\"transparent\"><title>{5} : {6} à {7}</title></rect><line x1=\"{8}\" x2=\"{9}\" y1=\"{10}\" y2=\"{11}\" stroke=\"{12}\" stroke-width=\"1.5\"/><circle cx=\"{13}\" cy=\"{14}\" r=\"3.5\" fill=\"{15}\"/><line x1=\"{16}\" x2=\"{17}\" y1=\"{18}\" y2=\"{19}\" stroke=\"{20}\" stroke-width=\"1.5\"/><circle cx=\"{21}\" cy=\"{22}\" r=\"3.5\" fill=\"{23}\"/>{24}</g>",[s,i1,x - step / 2,step,H,s,p.a,p.b,x,x,mid,mid - ha,ca,x,mid - ha,ca,x,x,mid,mid + hb,cb,x,mid + hb,cb,ss.length < 14 ? `<text x="${x}" y="${mid - ha - 10}" text-anchor="middle">${s}</text><text x="${x > W - 26 ? x - 9 : x + 9}" y="${mid - ha + 4}"${x > W - 26 ? ' text-anchor="end"' : ''}>${p.a}</text><text x="${x > W - 26 ? x - 9 : x + 9}" y="${mid + hb + 4}"${x > W - 26 ? ' text-anchor="end"' : ''}>${p.b}</text>` : '']); }).join('');
 }
 /* duel, suite : carte d'identité, bilan sur les courses communes, saisons et courses ensemble */
 function drawDuelMore(i1, i2, na, nb, ca, cb, row) {
@@ -6207,6 +6232,7 @@ $('meta').textContent = __("{0} Grands Prix, {1} pilotes, {2} résultats, {3} sa
   $('note').innerHTML = '<div class="nbr"><a class="logo" href="#accueil" aria-label="' + __("Jambar F1, accueil",[]) + '">' + FOOTLOGO + '</a><p>' + __("Toute l'histoire de la F1, de {0} à {1}.",[Y0,Y1]) + '</p></div>'
     + __("<div class=\"nc\"><h4>Données</h4><p>{0}</p><small>Licence CC BY-NC-SA 4.0</small></div>",[ext('https://github.com/jolpica/jolpica-f1', 'Jolpica F1')])
     + __("<div class=\"nc\"><h4>Tracés des circuits</h4><p>{0}</p><small>© Tomislav Bacinger, licence MIT</small></div>",[ext('https://github.com/bacinger/f1-circuits', 'bacinger/f1-circuits')])
+    + __("<div class=\"nc\"><h4>Icônes</h4><p>{0}</p><small>© Google, licence Apache 2.0</small></div>",[ext('https://github.com/google/material-design-icons', 'Material Symbols')])
     + __("<div class=\"nc\"><h4>Photos</h4><p>{0}</p><small>Auteur et licence en lien sur chaque photo</small></div>",[ext('https://commons.wikimedia.org', 'Wikimedia Commons')])
     + __("<div class=\"nb\"><span>© 2026 Mamadou Lamine Diamban. Tous droits réservés.</span><button type=\"button\" id=\"nmb\" aria-expanded=\"false\" aria-controls=\"nm\">Sources et méthode</button></div>")
     + __("<p class=\"nm\" id=\"nm\" hidden>Chiffres recoupés avec les références officielles. Pole : première place sur la grille, comme dans les statistiques officielles. Meilleurs tours depuis 2004, arrêts au stand depuis 2012. Les points incluent les sprints. Une victoire partagée entre deux pilotes (années 1950) compte une fois pour l'écurie et pour le total. Les filtres de la vue d'ensemble valent aussi pour le duel. Fond de carte : Natural Earth. Site indépendant, sans lien avec la Formule 1 ni ses écuries.</p>");
@@ -6246,7 +6272,9 @@ function glide(jump) {
   for (const [nav, g] of [[$('nav'), $('ng')], [$('fnav'), $('fg')]]) { const c = nav.querySelector('[aria-current]');
     if (!c || nav.hidden) { g.style.opacity = 0; g.dataset.at = ''; const car = nav.querySelector('.ngc'); if (car) car.style.opacity = 0; continue; }
     const fresh = jump || !g.dataset.at; if (fresh) g.style.transition = 'none';
-    const inset = g.id === 'ng' && innerWidth > 760 ? 14 : 0; g.style.width = c.offsetWidth - 2 * inset + 'px'; g.style.transform = `translateX(${c.offsetLeft + inset}px)`; g.style.opacity = 1; g.dataset.at = '1';
+    const bot = g.id === 'ng' && innerWidth <= 760, inset = bot ? (c.offsetWidth - 60) / 2 : g.id === 'ng' ? 14 : 0; let gw = c.offsetWidth - 2 * inset, gx = c.offsetLeft + inset;
+    if (bot && innerHeight <= 520) { const rg = document.createRange(); rg.selectNodeContents(c); const rr = rg.getBoundingClientRect(); gw = rr.width + 28; gx = c.offsetLeft + rr.left - c.getBoundingClientRect().left - 14; }
+    g.style.width = gw + 'px'; g.style.transform = `translateX(${gx}px)`; g.style.opacity = 1; g.dataset.at = '1';
     if (g.id === 'ng') { let car = nav.querySelector('.ngc'); if (!car) { car = document.createElement('i'); car.className = 'ngc'; car.setAttribute('aria-hidden', 'true'); nav.append(car); }
       if (fresh) car.style.transition = 'none'; car.style.left = c.offsetLeft + c.offsetWidth - inset - 5 + 'px'; car.style.opacity = 1; if (fresh) { void car.offsetWidth; car.style.transition = ''; } }
     if (fresh) { void g.offsetWidth; g.style.transition = ''; } }
