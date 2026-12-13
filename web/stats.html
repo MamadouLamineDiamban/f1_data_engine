@@ -2039,6 +2039,10 @@ ol.mls{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(150px,1fr
 }
 /* barre des fiches sur petit téléphone : espacement resserré pour tenir sur la largeur dans toutes les langues */
 @media(max-width:420px){.fnav{gap:0;justify-content:space-between}.fnav a{padding-left:6px;padding-right:6px;font-size:12.5px;letter-spacing:0}.fnav a:first-of-type{padding-left:0}.fnav a:last-of-type{padding-right:0}}
+
+/* arrivée d'une page : fondu très bref à partir d'une opacité partielle, la page paraît aussitôt */
+@keyframes pgin{from{opacity:.35}}
+.view.on{animation:pgin .16s cubic-bezier(0,0,.2,1) both}
 </style>
 </head>
 <body>
@@ -6429,9 +6433,9 @@ $('shr').onclick = async () => { const url = location.href;
 function show() {
   const h = location.hash, nv = peek(h), move = shown !== null && h !== lastHash && nv !== shown; lastHash = h;
   if (XF) return swap(true);
-  /* changement d'onglet : fondu enchaîné plus long et plus doux que dans une fiche (classe vtp le temps de la transition) */
-  if (move && vtOK()) { const root = document.documentElement; root.classList.add('vtp');
-    try { const vt = startVT(() => xfRun(() => swap(true))); vt.finished.finally(() => root.classList.remove('vtp')); return; } catch { root.classList.remove('vtp'); } }
+  /* changement d'onglet : affichage immédiat, sans capture d'image (View Transition) qui retardait l'apparition de plus de 100 ms ;
+     la nouvelle page arrive par un fondu bref (.view.on), le repère des onglets glisse */
+  if (move) return swap(true);
   swap(false);
 }
 addEventListener('resize', () => glide(true));
