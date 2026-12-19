@@ -2353,7 +2353,16 @@ const soft = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i,
   return `hsl(${Math.round(h * 60)} ${Math.round(Math.min(sa, .62) * 62)}% ${Math.round(Math.min(.62, Math.max(.44, l)) * 100)}%)`; };
 const SOFT = Object.fromEntries(Object.entries(LIV).map(([k, v]) => [k, soft(v)]));
 let VIVID = true; try { VIVID = (JSON.parse(localStorage.getItem('jambar-reglages') || '{}').teams ?? 'vif') === 'vif'; } catch {}
-const tcol = id => (VIVID ? LIV[id] : SOFT[id]) || hue(id);
+/* thème clair : une couleur d'écurie trop claire pour le fond est assombrie, même teinte, jusqu'à un contraste de 3:1 (seuil WCAG des éléments graphiques) */
+const isLight = () => { let t = document.documentElement.dataset.theme; if (!t) try { t = JSON.parse(localStorage.getItem('jambar-reglages') || '{}').theme; } catch {}
+  return t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches); };
+const TDEEP = {}, deepCx = document.createElement('canvas').getContext('2d');
+const tdeep = c => { if (TDEEP[c]) return TDEEP[c]; deepCx.fillStyle = '#000'; deepCx.fillStyle = c; const hx = deepCx.fillStyle; if (hx[0] !== '#') return TDEEP[c] = c;
+  let [r, g, b] = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255); const lum = (r, g, b) => [r, g, b].reduce((s, v, i) => s + [.2126, .7152, .0722][i] * (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), 0);
+  const ok = (r, g, b) => (lum(.98, .98, .973) + .05) / (lum(r, g, b) + .05) >= 3.1; if (ok(r, g, b)) return TDEEP[c] = hx;
+  for (let k = .96; k > .3; k -= .03) { const [x, y, z] = [r, g, b].map(v => v * k); if (ok(x, y, z)) return TDEEP[c] = '#' + [x, y, z].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); }
+  return TDEEP[c] = hx; };
+const tcol = id => { const c = (VIVID ? LIV[id] : SOFT[id]) || hue(id); return isLight() ? tdeep(c) : c; };
 const NAT0 = {British: 'Royaume-Uni', German: 'Allemagne', Dutch: 'Pays-Bas', French: 'France', Brazilian: 'Brésil', Spanish: 'Espagne', Austrian: 'Autriche',
   Finnish: 'Finlande', Italian: 'Italie', Australian: 'Australie', Argentine: 'Argentine', Argentinian: 'Argentine', American: 'États-Unis', 'New Zealander': 'Nouvelle-Zélande',
   Canadian: 'Canada', Swedish: 'Suède', Belgian: 'Belgique', Swiss: 'Suisse', 'South African': 'Afrique du Sud', Mexican: 'Mexique', Monegasque: 'Monaco',
@@ -6668,7 +6677,7 @@ function ack(txt) { let el = $('ack'); if (!el) { el = Object.assign(document.cr
   el.textContent = txt; el.classList.add('on'); clearTimeout(ACKT); ACKT = setTimeout(() => el.classList.remove('on'), 1600); }
 /* couleur de la barre du navigateur sur téléphone : fond réel de la page, suivie quand le système change de thème */
 function themeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).backgroundColor; }
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => requestAnimationFrame(themeColor));
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { requestAnimationFrame(themeColor); if (SET.theme === 'auto') { PANELS.forEach(p => { p.dirty = true; }); refresh(); if (VIEW !== 'mur') show(); } });
 function applySet(redraw) {
   const r = document.documentElement, a = ACCS[SET.acc], c = isHex(SET.acc) ? SET.acc : null;
   r.dataset.theme = ['dark', 'light', 'auto'].includes(SET.theme) ? SET.theme : 'dark'; r.dataset.tone = TONES[SET.tone] ? SET.tone : 'noir'; r.dataset.contrast = SET.contrast === 'fort' ? 'fort' : 'normal'; r.toggleAttribute('data-calm', SET.motion === 'non');
