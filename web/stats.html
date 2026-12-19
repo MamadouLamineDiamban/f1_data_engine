@@ -2046,6 +2046,10 @@ ol.mls{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(150px,1fr
 
 /* suivi de la voiture : scène WebGL sous le dessin 2D, qui se fond pendant le passage d'une vue à l'autre */
 #t3gl{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;pointer-events:none;visibility:hidden}
+/* pied de site : la marque occupe la hauteur des deux rangées de sources */
+@media(min-width:761px){.note .nbr{grid-row:span 2}}
+/* scène 3D en cours de chargement */
+#t3cam[aria-busy]{opacity:.6;cursor:progress}
 </style>
 </head>
 <body>
@@ -4632,208 +4636,267 @@ const milesHTML = M => { const G = []; for (const m of M) { const g = G.at(-1); 
 /* photos des pilotes choisies et vérifiées à l'œil sur Wikimedia Commons : vignette, nom du fichier, cadrage horizontal (%) */
 const PHOTO_PICK = {"hamilton": ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg/500px-Lewis_Hamilton_2022_S%C3%A3o_Paulo_Grand_Prix_%2852498120773%29_%28cropped%29.jpg", "Lewis Hamilton 2022 São Paulo Grand Prix (52498120773) (cropped).jpg", 50], "max_verstappen": ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Max_Verstappen_2017_Malaysia_3_%28cropped%29.jpg/500px-Max_Verstappen_2017_Malaysia_3_%28cropped%29.jpg", "Max Verstappen 2017 Malaysia 3 (cropped).jpg", 50], "alonso": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Alonso%2C_2005_San_Marino_Grand_Prix_Podium.JPG/500px-Alonso%2C_2005_San_Marino_Grand_Prix_Podium.JPG", "Alonso, 2005 San Marino Grand Prix Podium.JPG", 50], "norris": ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_%28Lando_Norris%29.jpg/500px-2024-08-25_Motorsport%2C_Formel_1%2C_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_%28Lando_Norris%29.jpg", "2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3968 by Stepro (Lando Norris).jpg", 50], "hadjar": ["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Isack_Hadjar_2022.JPG/500px-Isack_Hadjar_2022.JPG", "Isack Hadjar 2022.JPG", 50], "hakkinen": ["https://upload.wikimedia.org/wikipedia/commons/0/0a/Mika_Hakkinen_DTM_Norisring_2009_%28cropped%29.jpg", "Mika Hakkinen DTM Norisring 2009 (cropped).jpg", 50], "antonelli": ["https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Kimi_Antonelli_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A7923%29_%28cropped%29.jpg/500px-Kimi_Antonelli_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A7923%29_%28cropped%29.jpg", "Kimi Antonelli at the Melbourne Walk during the 2026 Australian Grand Prix (028A7923) (cropped).jpg", 50], "bottas": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Valtteri_Bottas_2019_Formula_One_tests_Barcelona_%28cropped%29.jpg/500px-Valtteri_Bottas_2019_Formula_One_tests_Barcelona_%28cropped%29.jpg", "Valtteri Bottas 2019 Formula One tests Barcelona (cropped).jpg", 50], "leclerc": ["https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/2021_US_GP%2C_Leclerc.jpg/500px-2021_US_GP%2C_Leclerc.jpg", "2021 US GP, Leclerc.jpg", 50], "piastri": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/2026_Chinese_GP_-_Oscar_Piastri_%28cropped%29.jpg/500px-2026_Chinese_GP_-_Oscar_Piastri_%28cropped%29.jpg", "2026 Chinese GP - Oscar Piastri (cropped).jpg", 50], "russell": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/FIA_F1_Austria_2022_George_Russell_%282%29_%28cropped%29.jpg/500px-FIA_F1_Austria_2022_George_Russell_%282%29_%28cropped%29.jpg", "FIA F1 Austria 2022 George Russell (2) (cropped).jpg", 50], "perez": ["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/2019_Formula_One_tests_Barcelona%2C_P%C3%A9rez_%2847200017422%29.jpg/500px-2019_Formula_One_tests_Barcelona%2C_P%C3%A9rez_%2847200017422%29.jpg", "2019 Formula One tests Barcelona, Pérez (47200017422).jpg", 50], "sainz": ["https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/2019_Formula_One_tests_Barcelona%2C_Sainz_%2847251966861%29.jpg/500px-2019_Formula_One_tests_Barcelona%2C_Sainz_%2847251966861%29.jpg", "2019 Formula One tests Barcelona, Sainz (47251966861).jpg", 50], "gasly": ["https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Pierre_Gasly_-_2021_US_GP_driver_parade.jpg/500px-Pierre_Gasly_-_2021_US_GP_driver_parade.jpg", "Pierre Gasly - 2021 US GP driver parade.jpg", 50], "ocon": ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Esteban_Ocon_2017_Malaysia_1.jpg/500px-Esteban_Ocon_2017_Malaysia_1.jpg", "Esteban Ocon 2017 Malaysia 1.jpg", 50], "stroll": ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage.jpg/500px-2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage.jpg", "2025 Japan GP - Aston Martin - Lance Stroll - Fanzone Stage.jpg", 50], "albon": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/2019_Formula_One_tests_Barcelona%2C_Albon_%2847200030682%29.jpg/500px-2019_Formula_One_tests_Barcelona%2C_Albon_%2847200030682%29.jpg", "2019 Formula One tests Barcelona, Albon (47200030682).jpg", 50], "hulkenberg": ["https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Nico_Hulkenberg_2017_Malaysia.jpg/500px-Nico_Hulkenberg_2017_Malaysia.jpg", "Nico Hulkenberg 2017 Malaysia.jpg", 50], "tsunoda": ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Yuki_Tsunoda_2025.png/500px-Yuki_Tsunoda_2025.png", "Yuki Tsunoda 2025.png", 50], "lawson": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Liam_Lawson_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk%2C_Melbourne_%28028A7792%29_%28cropped%29.jpg/500px-Liam_Lawson_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk%2C_Melbourne_%28028A7792%29_%28cropped%29.jpg", "Liam Lawson at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7792) (cropped).jpg", 50], "bearman": ["https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/2025_Japan_GP_-_Haas_-_Oliver_Bearman_-_Thursday_%28cropped%29.jpg/500px-2025_Japan_GP_-_Haas_-_Oliver_Bearman_-_Thursday_%28cropped%29.jpg", "2025 Japan GP - Haas - Oliver Bearman - Thursday (cropped).jpg", 50], "colapinto": ["https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Franco_Colapinto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A8698%29_cropped.jpg/500px-Franco_Colapinto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A8698%29_cropped.jpg", "Franco Colapinto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8698) cropped.jpg", 50], "bortoleto": ["https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Gabriel_Bortoleto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A8581%29_cropped.jpg/500px-Gabriel_Bortoleto_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_%28028A8581%29_cropped.jpg", "Gabriel Bortoleto at the Melbourne Walk during the 2026 Australian Grand Prix (028A8581) cropped.jpg", 50], "arvid_lindblad": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Arvid_Lindblad_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk%2C_Melbourne_%28028A7834%29.jpg/500px-Arvid_Lindblad_at_the_Red_Bull_Fan_Zone_%E2%80%93_Crown_Riverwalk%2C_Melbourne_%28028A7834%29.jpg", "Arvid Lindblad at the Red Bull Fan Zone – Crown Riverwalk, Melbourne (028A7834).jpg", 50], "rafael_camara": ["https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Rafael_C%C3%A2mara_in_2022.jpg/500px-Rafael_C%C3%A2mara_in_2022.jpg", "Rafael Câmara in 2022.jpg", 50], "ryo_hirakawa": ["https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Ryo_Hirakawa_2024_WEC_Fuji_1.jpg/500px-Ryo_Hirakawa_2024_WEC_Fuji_1.jpg", "Ryo Hirakawa 2024 WEC Fuji 1.jpg", 50], "michael_schumacher": ["https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Michael_Schumacher-I%27m_the_man_%28cropped%29.jpg/500px-Michael_Schumacher-I%27m_the_man_%28cropped%29.jpg", "Michael Schumacher-I'm the man (cropped).jpg", 50], "fangio": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Juan_Manuel_Fangio.jpg/500px-Juan_Manuel_Fangio.jpg", "Juan Manuel Fangio.jpg", 50], "vettel": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Sebastian_Vettel_2010_Japan.jpg/500px-Sebastian_Vettel_2010_Japan.jpg", "Sebastian Vettel 2010 Japan.jpg", 50], "prost": ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Alain_Prost_in_1985_%28cropped%29.jpg/500px-Alain_Prost_in_1985_%28cropped%29.jpg", "Alain Prost in 1985 (cropped).jpg", 50], "senna": ["https://upload.wikimedia.org/wikipedia/commons/3/3b/Senna_1992_Monaco_cropped_2.jpg", "Senna 1992 Monaco cropped 2.jpg", 50], "stewart": ["https://upload.wikimedia.org/wikipedia/commons/4/48/Anefo_922-5524_Jackie_Stewart%2C_Prins_Bernhard_Zandvoort_21.06.1969_crop.jpg", "Anefo 922-5524 Jackie Stewart, Prins Bernhard Zandvoort 21.06.1969 crop.jpg", 50], "lauda": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Lauda_Frankfurt_1996_crop.JPG/500px-Lauda_Frankfurt_1996_crop.JPG", "Lauda Frankfurt 1996 crop.JPG", 50], "piquet": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Nelson_Angelo_Piquet.jpg/500px-Nelson_Angelo_Piquet.jpg", "Nelson Angelo Piquet.jpg", 50], "jack_brabham": ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Brabham_at_1964_Dutch_Grand_Prix_%28cropped%29.jpg/500px-Brabham_at_1964_Dutch_Grand_Prix_%28cropped%29.jpg", "Brabham at 1964 Dutch Grand Prix (cropped).jpg", 50], "clark": ["https://upload.wikimedia.org/wikipedia/commons/c/c2/Jim_Clark_2.jpg", "Jim Clark 2.jpg", 50], "hill": ["https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Graham_Hill_Bestanddeelnr_924-6564.jpg/500px-Graham_Hill_Bestanddeelnr_924-6564.jpg", "Graham Hill Bestanddeelnr 924-6564.jpg", 50], "emerson_fittipaldi": ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Emerson_Fittipaldi_2014_%28cropped%29.jpg/500px-Emerson_Fittipaldi_2014_%28cropped%29.jpg", "Emerson Fittipaldi 2014 (cropped).jpg", 50], "ascari": ["https://upload.wikimedia.org/wikipedia/commons/9/9c/1953-06-29_Monza_Alberto_Ascari_%28cropped%29.png", "1953-06-29 Monza Alberto Ascari (cropped).png", 50], "mansell": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Nigel_Mansell_-_Mexican_Grand_Prix_01_%28cropped%29.jpeg/500px-Nigel_Mansell_-_Mexican_Grand_Prix_01_%28cropped%29.jpeg", "Nigel Mansell - Mexican Grand Prix 01 (cropped).jpeg", 50], "rosberg": ["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Nico_Rosberg_2016_Malaysia_1.jpg/500px-Nico_Rosberg_2016_Malaysia_1.jpg", "Nico Rosberg 2016 Malaysia 1.jpg", 50], "damon_hill": ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Damon_Hill_in_the_paddock_before_the_1993_British_Grand_Prix_%2832873541593%29_%28cropped%29.jpg/500px-Damon_Hill_in_the_paddock_before_the_1993_British_Grand_Prix_%2832873541593%29_%28cropped%29.jpg", "Damon Hill in the paddock before the 1993 British Grand Prix (32873541593) (cropped).jpg", 50], "button": ["https://upload.wikimedia.org/wikipedia/commons/a/a6/Jenson_Button_2009.jpg", "Jenson Button 2009.jpg", 50], "jones": ["https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Alan_Jones_1980_%28cropped_v2%29.jpg/500px-Alan_Jones_1980_%28cropped_v2%29.jpg", "Alan Jones 1980 (cropped v2).jpg", 50], "mario_andretti": ["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Mario_Andretti_celebrating_at_1978_Dutch_Grand_Prix_%28cropped%29.jpg/500px-Mario_Andretti_celebrating_at_1978_Dutch_Grand_Prix_%28cropped%29.jpg", "Mario Andretti celebrating at 1978 Dutch Grand Prix (cropped).jpg", 50], "villeneuve": ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Jacques_Villeneuve_at_Mont-Tremblant_2010_01.jpg/500px-Jacques_Villeneuve_at_Mont-Tremblant_2010_01.jpg", "Jacques Villeneuve at Mont-Tremblant 2010 01.jpg", 50], "scheckter": ["https://upload.wikimedia.org/wikipedia/commons/d/dc/Jody_Scheckter_during_the_1979_Monaco_Grand_Prix.jpg", "Jody Scheckter during the 1979 Monaco Grand Prix.jpg", 50], "hunt": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/James_Hunt_Winner_dag.jpg/500px-James_Hunt_Winner_dag.jpg", "James Hunt Winner dag.jpg", 50], "raikkonen": ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Kimi_Raikkonen_2017_Malaysia_2.jpg/500px-Kimi_Raikkonen_2017_Malaysia_2.jpg", "Kimi Raikkonen 2017 Malaysia 2.jpg", 50], "hulme": ["https://upload.wikimedia.org/wikipedia/commons/9/97/Denis_Hulme_%281970%29.jpg", "Denis Hulme (1970).jpg", 50], "surtees": ["https://upload.wikimedia.org/wikipedia/commons/c/c3/John_Surtees.JPG", "John Surtees.JPG", 50], "rindt": ["https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Jochen_Rindt_1969_%28N-Ring%29.jpg/500px-Jochen_Rindt_1969_%28N-Ring%29.jpg", "Jochen Rindt 1969 (N-Ring).jpg", 50], "farina": ["https://upload.wikimedia.org/wikipedia/commons/f/fc/NinoFarina.jpg", "NinoFarina.jpg", 50], "keke_rosberg": ["https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Anefo_932-2378_Keke_Rosberg%2C_Zandvoort%2C_03-07-1982_-_Restoration.jpg/500px-Anefo_932-2378_Keke_Rosberg%2C_Zandvoort%2C_03-07-1982_-_Restoration.jpg", "Anefo 932-2378 Keke Rosberg, Zandvoort, 03-07-1982 - Restoration.jpg", 50], "hawthorn": ["https://upload.wikimedia.org/wikipedia/commons/6/61/Hawthorn_podium_Nurburgring_1957_%28cropped%29.jpg", "Hawthorn podium Nurburgring 1957 (cropped).jpg", 50], "phil_hill": ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Phil_Hill_-_El_Gr%C3%A1fico_2107_del_10_de_Febrero_de_1960_-_1000_km_Buenos_Aires_con_Cliff_Allison.jpg/500px-Phil_Hill_-_El_Gr%C3%A1fico_2107_del_10_de_Febrero_de_1960_-_1000_km_Buenos_Aires_con_Cliff_Allison.jpg", "Phil Hill - El Gráfico 2107 del 10 de Febrero de 1960 - 1000 km Buenos Aires con Cliff Allison.jpg", 50], "moss": ["https://upload.wikimedia.org/wikipedia/commons/d/dd/Stirling_Moss_-_2.jpg", "Stirling Moss - 2.jpg", 50], "coulthard": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/David_Coulthard_at_the_2025_Adelaide_Grand_Final_Parade_-_13.jpg/500px-David_Coulthard_at_the_2025_Adelaide_Grand_Final_Parade_-_13.jpg", "David Coulthard at the 2025 Adelaide Grand Final Parade - 13.jpg", 50], "reutemann": ["https://upload.wikimedia.org/wikipedia/commons/f/f4/Reutemann_and_Williams_at_1981_Dutch_Grand_Prix_additional_crop.jpg", "Reutemann and Williams at 1981 Dutch Grand Prix additional crop.jpg", 50], "barrichello": ["https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Barrichello_2002.jpg/500px-Barrichello_2002.jpg", "Barrichello 2002.jpg", 50], "massa": ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Felipe_Massa_2008_2-2.jpg/500px-Felipe_Massa_2008_2-2.jpg", "Felipe Massa 2008 2-2.jpg", 50], "berger": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Gerhard_Berger_1991USA_%28cropped%29.jpg/500px-Gerhard_Berger_1991USA_%28cropped%29.jpg", "Gerhard Berger 1991USA (cropped).jpg", 50], "peterson": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Peterson_at_1978_Dutch_Grand_Prix.jpg/500px-Peterson_at_1978_Dutch_Grand_Prix.jpg", "Peterson at 1978 Dutch Grand Prix.jpg", 50], "webber": ["https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Mark_Webber_2014_WEC_Fuji.jpg/500px-Mark_Webber_2014_WEC_Fuji.jpg", "Mark Webber 2014 WEC Fuji.jpg", 50], "ricciardo": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Daniel_Ricciardo_2016_Malaysia.jpg/500px-Daniel_Ricciardo_2016_Malaysia.jpg", "Daniel Ricciardo 2016 Malaysia.jpg", 50], "ickx": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Festival_automobile_international_2013_-_Photocall_-_Jacky_Ickx_-_003.jpg/500px-Festival_automobile_international_2013_-_Photocall_-_Jacky_Ickx_-_003.jpg", "Festival automobile international 2013 - Photocall - Jacky Ickx - 003.jpg", 50], "montoya": ["https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Juan_Pablo_Montoya_Bristol_2010.jpg/500px-Juan_Pablo_Montoya_Bristol_2010.jpg", "Juan Pablo Montoya Bristol 2010.jpg", 50], "arnoux": ["https://upload.wikimedia.org/wikipedia/commons/6/6f/Rene_Arnoux_WSR2008_HU.png", "Rene Arnoux WSR2008 HU.png", 50], "patrese": ["https://upload.wikimedia.org/wikipedia/commons/3/3e/Riccardo_Patrese_in_the_paddock_before_the_1993_British_Grand_Prix_%2833686653515%29_%28Cropped%29.jpg", "Riccardo Patrese in the paddock before the 1993 British Grand Prix (33686653515) (Cropped).jpg", 50], "laffite": ["https://upload.wikimedia.org/wikipedia/commons/c/cb/Jacques_Laffitte_en_1976.jpg", "Jacques Laffitte en 1976.jpg", 50], "ralf_schumacher": ["https://upload.wikimedia.org/wikipedia/commons/d/d5/Ralf_Schumacher_cropped.jpg", "Ralf Schumacher cropped.jpg", 50], "gilles_villeneuve": ["https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Gilles_Villeneuve_1979_Imola.jpg/500px-Gilles_Villeneuve_1979_Imola.jpg", "Gilles Villeneuve 1979 Imola.jpg", 50], "brooks": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Surtees_and_Brooks_at_1961_Dutch_Grand_Prix.jpg/500px-Surtees_and_Brooks_at_1961_Dutch_Grand_Prix.jpg", "Surtees and Brooks at 1961 Dutch Grand Prix.jpg", 50], "regazzoni": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Clay_Regazzoni_at_1974_Dutch_Grand_Prix.jpg/500px-Clay_Regazzoni_at_1974_Dutch_Grand_Prix.jpg", "Clay Regazzoni at 1974 Dutch Grand Prix.jpg", 50], "alboreto": ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/SCA_0029_MICHELE_ALBORETO_-_Ferrari_F_1-87_-_1987_neg._125_10x15_R_%28cropped%29.JPG/500px-SCA_0029_MICHELE_ALBORETO_-_Ferrari_F_1-87_-_1987_neg._125_10x15_R_%28cropped%29.JPG", "SCA 0029 MICHELE ALBORETO - Ferrari F 1-87 - 1987 neg. 125 10x15 R (cropped).JPG", 50], "watson": ["https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/John_Watson_%282346102684%29.jpg/500px-John_Watson_%282346102684%29.jpg", "John Watson (2346102684).jpg", 50], "mclaren": ["https://upload.wikimedia.org/wikipedia/commons/b/b9/Bruce_McLaren_en_1969.jpg", "Bruce McLaren en 1969.jpg", 50], "irvine": ["https://upload.wikimedia.org/wikipedia/commons/8/89/Eddie_Irvine_on_the_podium_at_the_1994_Le_Mans_%28cropped%29.jpg", "Eddie Irvine on the podium at the 1994 Le Mans (cropped).jpg", 50], "gurney": ["https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Dan_Gurney_%281970%29.jpg/500px-Dan_Gurney_%281970%29.jpg", "Dan Gurney (1970).jpg", 50], "fisichella": ["https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Giancarlo_Fisichella_2008.jpg/500px-Giancarlo_Fisichella_2008.jpg", "Giancarlo Fisichella 2008.jpg", 50], "frentzen": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Heinz-Harald_Frentzen_a_%28cropped%29.jpg/500px-Heinz-Harald_Frentzen_a_%28cropped%29.jpg", "Heinz-Harald Frentzen a (cropped).jpg", 50], "boutsen": ["https://upload.wikimedia.org/wikipedia/commons/2/20/Thierry_Boutsen_1993.jpg", "Thierry Boutsen 1993.jpg", 50], "pironi": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Pironi_celebrating_at_1982_Dutch_Grand_Prix_%28cropped%29.jpg/500px-Pironi_celebrating_at_1982_Dutch_Grand_Prix_%28cropped%29.jpg", "Pironi celebrating at 1982 Dutch Grand Prix (cropped).jpg", 50], "collins": ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Peter_Collins_270376.jpg/500px-Peter_Collins_270376.jpg", "Peter Collins 270376.jpg", 50], "herbert": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Johnny_Herbert_%285555824598%29.jpg/500px-Johnny_Herbert_%285555824598%29.jpg", "Johnny Herbert (5555824598).jpg", 50], "depailler": ["https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/PatrickDepailler-ar.jpg/500px-PatrickDepailler-ar.jpg", "PatrickDepailler-ar.jpg", 50], "gonzalez": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Jos%C3%A9_Froil%C3%A1n_Gonz%C3%A1lez._-_El_Gr%C3%A1fico_1574.jpg/500px-Jos%C3%A9_Froil%C3%A1n_Gonz%C3%A1lez._-_El_Gr%C3%A1fico_1574.jpg", "José Froilán González. - El Gráfico 1574.jpg", 50], "tambay": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Zandvoort_circuit_De_striptekenaar_Graton_in_de_pits%2C_NL-HlmNHA_54005237_-_Patrick_Tambay_%28cropped%29.JPG/500px-Zandvoort_circuit_De_striptekenaar_Graton_in_de_pits%2C_NL-HlmNHA_54005237_-_Patrick_Tambay_%28cropped%29.JPG", "Zandvoort circuit De striptekenaar Graton in de pits, NL-HlmNHA 54005237 - Patrick Tambay (cropped).JPG", 50], "angelis": ["https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Elio_De_Angelis_Lotus_1980_Monaco_GP.jpg/500px-Elio_De_Angelis_Lotus_1980_Monaco_GP.jpg", "Elio De Angelis Lotus 1980 Monaco GP.jpg", 50], "trintignant": ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Scene_at_Le_Mans_prior_to_the_disaster_%281536713%29.jpg/500px-Scene_at_Le_Mans_prior_to_the_disaster_%281536713%29.jpg", "Scene at Le Mans prior to the disaster (1536713).jpg", 50], "revson": ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Peter_Revson_1973_N%C3%BCrburgring_a_%28cropped%29.jpg/500px-Peter_Revson_1973_N%C3%BCrburgring_a_%28cropped%29.jpg", "Peter Revson 1973 Nürburgring a (cropped).jpg", 50], "rodriguez": ["https://upload.wikimedia.org/wikipedia/commons/6/68/Pedro_Rodr%C3%ADguez_1968_N%C3%BCrburgring-1_%28cropped%29.jpg", "Pedro Rodríguez 1968 Nürburgring-1 (cropped).jpg", 50], "siffert": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/1967-05-14_Targa_Florio_Collesano_Ferrari_330_P3_0846_Porsche_910-8_Siffert%2BHerrmann.jpg/500px-1967-05-14_Targa_Florio_Collesano_Ferrari_330_P3_0846_Porsche_910-8_Siffert%2BHerrmann.jpg", "1967-05-14 Targa Florio Collesano Ferrari 330 P3 0846 Porsche 910-8 Siffert+Herrmann.jpg", 50], "trips": ["https://upload.wikimedia.org/wikipedia/commons/f/f1/Wolfgang_von_Trips_in_1957.JPG", "Wolfgang von Trips in 1957.JPG", 50], "jabouille": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/JeanPierreJabouille1975_%28cropped%29.jpg/500px-JeanPierreJabouille1975_%28cropped%29.jpg", "JeanPierreJabouille1975 (cropped).jpg", 50], "vukovich": ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Bill_Vukovich_1949.jpg/500px-Bill_Vukovich_1949.jpg", "Bill Vukovich 1949.jpg", 50], "alesi": ["https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Jean_Alesi_-_Lucca_Comics_%26_Games_2018_01.jpg/500px-Jean_Alesi_-_Lucca_Comics_%26_Games_2018_01.jpg", "Jean Alesi - Lucca Comics & Games 2018 01.jpg", 50], "ginther": ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Richie_Ginther_and_Roger_Penske%2C_1964_%28cropped%29.jpg/500px-Richie_Ginther_and_Roger_Penske%2C_1964_%28cropped%29.jpg", "Richie Ginther and Roger Penske, 1964 (cropped).jpg", 50], "cevert": ["https://upload.wikimedia.org/wikipedia/commons/a/a5/Francois_Cevert_1973_cro.jpg", "Francois Cevert 1973 cro.jpg", 50], "kubica": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Robert_Kubica_2007-08-14.jpg/500px-Robert_Kubica_2007-08-14.jpg", "Robert Kubica 2007-08-14.jpg", 50], "trulli": ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Jarno_Trulli_2010_Malaysia.jpg/500px-Jarno_Trulli_2010_Malaysia.jpg", "Jarno Trulli 2010 Malaysia.jpg", 50], "mass": ["https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Mass_at_1982_Dutch_Grand_Prix.jpg/500px-Mass_at_1982_Dutch_Grand_Prix.jpg", "Mass at 1982 Dutch Grand Prix.jpg", 50], "beltoise": ["https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Jean_Pierre_Beltoise_te_Zandvoort_1968.jpg/500px-Jean_Pierre_Beltoise_te_Zandvoort_1968.jpg", "Jean Pierre Beltoise te Zandvoort 1968.jpg", 50], "bandini": ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Bandini1966N%C3%BCrburgring.jpg/500px-Bandini1966N%C3%BCrburgring.jpg", "Bandini1966Nürburgring.jpg", 50], "musso": ["https://upload.wikimedia.org/wikipedia/commons/7/73/1957ArgentineGP05_%28PortraitCropped%29.jpg", "1957ArgentineGP05 (PortraitCropped).jpg", 50], "pace": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Carlos_Pace_74_%28cropped%29.jpg/500px-Carlos_Pace_74_%28cropped%29.jpg", "Carlos Pace 74 (cropped).jpg", 50], "fagioli": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Luigi_Fagioli%2C_vainqueur_de_l%27Avusrennen_1935.jpg/500px-Luigi_Fagioli%2C_vainqueur_de_l%27Avusrennen_1935.jpg", "Luigi Fagioli, vainqueur de l'Avusrennen 1935.jpg", 50], "panis": ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Olivier_Panis_%28cropped%29.jpg/500px-Olivier_Panis_%28cropped%29.jpg", "Olivier Panis (cropped).jpg", 50], "taruffi": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Piero_Taruffi.jpg/500px-Piero_Taruffi.jpg", "Piero Taruffi.jpg", 50], "kovalainen": ["https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Heikki_Kovalainen_-_Duxford_%28cropped%29.jpg/500px-Heikki_Kovalainen_-_Duxford_%28cropped%29.jpg", "Heikki Kovalainen - Duxford (cropped).jpg", 50], "ireland": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Innes_Ireland.jpg/500px-Innes_Ireland.jpg", "Innes Ireland.jpg", 50], "nilsson": ["https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/1976-07-10_Gunnar_Nilsson_im_BMW_CSL_%28cropped%29.jpg/500px-1976-07-10_Gunnar_Nilsson_im_BMW_CSL_%28cropped%29.jpg", "1976-07-10 Gunnar Nilsson im BMW CSL (cropped).jpg", 50], "rathmann": ["https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Dick_Rathmann_USAC_circa_1957.jpg/500px-Dick_Rathmann_USAC_circa_1957.jpg", "Dick Rathmann USAC circa 1957.jpg", 50], "hanks": ["https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Sam_Hanks_1942.jpg/500px-Sam_Hanks_1942.jpg", "Sam Hanks 1942.jpg", 50], "bryan": ["https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Salih_Special_1957-58_Indy_500_Winner_-_Sam_Hanks_%26_Jimmy_Bryan.jpg/500px-Salih_Special_1957-58_Indy_500_Winner_-_Sam_Hanks_%26_Jimmy_Bryan.jpg", "Salih Special 1957-58 Indy 500 Winner - Sam Hanks & Jimmy Bryan.jpg", 50], "ward": ["https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Rodger_Ward_1950.jpg/500px-Rodger_Ward_1950.jpg", "Rodger Ward 1950.jpg", 50], "bonnier": ["https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Jo_Bonnier_at_Silverstone_in_the_1960s.jpg/500px-Jo_Bonnier_at_Silverstone_in_the_1960s.jpg", "Jo Bonnier at Silverstone in the 1960s.jpg", 50], "maldonado": ["https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Pastor_Maldonado_2015_Malaysia.jpg/500px-Pastor_Maldonado_2015_Malaysia.jpg", "Pastor Maldonado 2015 Malaysia.jpg", 50], "brambilla": ["https://upload.wikimedia.org/wikipedia/commons/1/15/Vittorio_brambilla.jpg", "Vittorio brambilla.jpg", 50], "gethin": ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Peter_Gethin%2C_Bestanddeelnr_924-6614_%28cropped%29.jpg/500px-Peter_Gethin%2C_Bestanddeelnr_924-6614_%28cropped%29.jpg", "Peter Gethin, Bestanddeelnr 924-6614 (cropped).jpg", 50], "baghetti": ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/1961_Syracuse_GP_-_Giancarlo_Baghetti_%28Ferrari_156_F1%29.jpg/500px-1961_Syracuse_GP_-_Giancarlo_Baghetti_%28Ferrari_156_F1%29.jpg", "1961 Syracuse GP - Giancarlo Baghetti (Ferrari 156 F1).jpg", 50], "scarfiotti": ["https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Training_voor_Grand_Prix_te_Zandvoort_begonnen._Scarfiotti_in_zijn_Ferrari_bij_d%2C_Bestanddeelnr_915-2838.jpg/500px-Training_voor_Grand_Prix_te_Zandvoort_begonnen._Scarfiotti_in_zijn_Ferrari_bij_d%2C_Bestanddeelnr_915-2838.jpg", "Training voor Grand Prix te Zandvoort begonnen. Scarfiotti in zijn Ferrari bij d, Bestanddeelnr 915-2838.jpg", 50], "parsons": ["https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Johnnie_Parsons_1946.jpg/500px-Johnnie_Parsons_1946.jpg", "Johnnie Parsons 1946.jpg", 50], "ruttman": ["https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Troy_Ruttman_1951.jpg/500px-Troy_Ruttman_1951.jpg", "Troy Ruttman 1951.jpg", 50], "sweikert": ["https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Salon_de_l%27auto_de_Gen%C3%A8ve_2014_-_20140305_-_Expo_Le_Mans_6.jpg/500px-Salon_de_l%27auto_de_Gen%C3%A8ve_2014_-_20140305_-_Expo_Le_Mans_6.jpg", "Salon de l'auto de Genève 2014 - 20140305 - Expo Le Mans 6.jpg", 50], "wallard": ["https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Leewallard.jpg/330px-Leewallard.jpg", "Leewallard.jpg", 50]};
 
-/* ---------- suivi de la voiture : scène WebGL (piste, abords, monoplace éclairée) ----------
+/* ---------- suivi de la voiture : scène three.js (ciel, ombres portées, matières, monoplace laquée) ----------
    Seule la trajectoire est mesurée. La chaussée est posée autour d'elle : la voiture serre l'intérieur
-   à la corde et s'écarte à l'entrée et à la sortie. Largeur, vibreurs, murs et talus sont figuratifs. */
+   à la corde et s'écarte à l'entrée et à la sortie. Largeur, vibreurs, murs, graviers et arbres sont figuratifs.
+   three.js (licence MIT, web/vendor) n'est chargé qu'à la première demande. */
 const T3GL = (() => {
-  const VS = `attribute vec3 aP,aN;attribute vec4 aC;uniform mat4 uVP,uM;uniform vec3 uEye,uSun;uniform vec4 uTint;uniform float uKz,uEmis,uSpec;varying vec4 vC;varying vec3 vV;
-void main(){vec4 w=uM*vec4(aP,1.);w.z*=uKz;vec3 n=normalize((uM*vec4(aN,0.)).xyz);vV=w.xyz-uEye;vec3 e=normalize(-vV);
-float df=max(dot(n,uSun),0.),sp=pow(max(dot(n,normalize(uSun+e)),0.),26.)*.22*aC.a*uSpec;vec3 b=mix(aC.rgb,uTint.rgb,uTint.a);
-vec3 l=b*(.72*(.6+.4*(.5+.5*n.z))+.42*df)+sp;vC=vec4(mix(l,b,uEmis),aC.a);gl_Position=uVP*w;}`;
-  const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform vec4 uFog;uniform float uAlpha;varying vec4 vC;varying vec3 vV;
-void main(){float f=length(vV)*uFog.a;gl_FragColor=vec4(mix(uFog.rgb,vC.rgb,exp(-f*f)),mix(1.,vC.a,uAlpha));}`;
-  const VT = `attribute vec3 aP;attribute vec2 aU;uniform mat4 uVP;uniform vec3 uEye;uniform float uKz;varying vec2 vU;varying vec3 vV;
-void main(){vec3 w=aP;w.z*=uKz;vV=w-uEye;vU=aU;gl_Position=uVP*vec4(w,1.);}`;
-  const FT = `#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform sampler2D uT;uniform vec4 uFog;varying vec2 vU;varying vec3 vV;
-void main(){float f=length(vV)*uFog.a;gl_FragColor=vec4(mix(uFog.rgb,texture2D(uT,vU).rgb,exp(-f*f)),1.);}`;
-
-  const HALF = 6.5, SUB = 4, SUN = (() => { const v = [-0.38, 0.46, 0.8], l = Math.hypot(...v); return v.map(a => a / l); })();
-  const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-  /* matrices 4x4 rangées par colonnes */
-  const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
-  const frameM = (X, Y, Z, o) => new Float32Array([X[0], X[1], X[2], 0, Y[0], Y[1], Y[2], 0, Z[0], Z[1], Z[2], 0, o[0], o[1], o[2], 1]);
-  const move = (x, y, z) => frameM([1, 0, 0], [0, 1, 0], [0, 0, 1], [x, y, z]);
-  const rotY = a => { const c = Math.cos(a), s = Math.sin(a); return frameM([c, 0, -s], [0, 1, 0], [s, 0, c], [0, 0, 0]); };
-  const rotZ = a => { const c = Math.cos(a), s = Math.sin(a); return frameM([c, s, 0], [-s, c, 0], [0, 0, 1], [0, 0, 0]); };
+  const HALF = 6.5, SUB = 4;
+  let T = null, pending = null;
+  const api = {ready: false, failed: false, make, load: () => pending ||= import('./vendor/three.module.min.js').then(m => { T = m; api.ready = true; }).catch(() => { api.failed = true; })};
+  const LIN = Float32Array.from({length: 256}, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+  const lin = v => LIN[v < 0 ? 0 : v > 255 ? 255 : v | 0];
   /* moyenne glissante sur un tableau bouclé, répétée pour approcher une gaussienne */
   const blur = (a, r, passes = 2) => { const n = a.length; let src = Float32Array.from(a);
     for (let p = 0; p < passes; p++) { const out = new Float32Array(n); let s = 0; for (let i = -r; i <= r; i++) s += src[(i + n * 8) % n];
       for (let i = 0; i < n; i++) { out[i] = s / (2 * r + 1); s += src[(i + r + 1) % n] - src[(i - r + n * 8) % n]; } src = out; } return src; };
   const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-  /* maillage : positions, normales, couleurs, triangles indexés ; tableaux typés agrandis par doublement */
-  const mesh = () => ({p: new Float32Array(3072), n: new Float32Array(3072), c: new Uint8Array(4096), ix: new Uint32Array(2048), k: 0, m: 0,
-    v(x, y, z, nx, ny, nz, col, a = 255) { const k = this.k; if (k * 3 + 3 > this.p.length) { const g = (o, T) => { const r = new T(o.length * 2); r.set(o); return r; }; this.p = g(this.p, Float32Array); this.n = g(this.n, Float32Array); this.c = g(this.c, Uint8Array); }
-      const i = k * 3, j = k * 4; this.p[i] = x; this.p[i + 1] = y; this.p[i + 2] = z; this.n[i] = nx; this.n[i + 1] = ny; this.n[i + 2] = nz; this.c[j] = col[0]; this.c[j + 1] = col[1]; this.c[j + 2] = col[2]; this.c[j + 3] = a; return this.k++; },
+  /* géométrie du tour : sections tous les 2,5 m, direction et altitude lissées, décalage de la chaussée */
+  function survey(t) {
+    const n = t.n, N = n * SUB, ds = t.r.len / N;
+    const cr = (a, s) => { const i = Math.floor(s) % n, f = s - Math.floor(s), p0 = a[(i + n - 1) % n], p1 = a[i], p2 = a[(i + 1) % n], p3 = a[(i + 2) % n];
+      return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); };
+    const zs = blur(t.z, 2, 2), X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N);
+    for (let k = 0; k < N; k++) { const s = k / SUB; X[k] = cr(t.x, s); Y[k] = cr(t.y, s); Z[k] = cr(zs, s); }
+    let TX = new Float32Array(N), TY = new Float32Array(N);
+    for (let k = 0; k < N; k++) { const a = (k + N - 2) % N, b = (k + 2) % N, dx = X[b] - X[a], dy = Y[b] - Y[a], l = Math.hypot(dx, dy) || 1; TX[k] = dx / l; TY[k] = dy / l; }
+    TX = blur(TX, 3, 2); TY = blur(TY, 3, 2); for (let k = 0; k < N; k++) { const l = Math.hypot(TX[k], TY[k]) || 1; TX[k] /= l; TY[k] /= l; }
+    const K = new Float32Array(N); for (let k = 0; k < N; k++) { const a = (k + N - 1) % N, b = (k + 1) % N; K[k] = (TX[a] * TY[b] - TY[a] * TX[b]) / (2 * ds); }
+    const Kn = blur(K, 6, 2), Kw = blur(K, 28, 2), Ks = blur(K, 2, 1);
+    /* la voiture à l'intérieur à la corde (o < 0 dans un gauche), à l'extérieur avant et après */
+    let O = new Float32Array(N); const IN = new Float32Array(N), OUT = new Float32Array(N);
+    for (let k = 0; k < N; k++) { IN[k] = Math.tanh(Kn[k] * 60); OUT[k] = Math.tanh(Kw[k] * 150) * (1 - Math.abs(IN[k])); O[k] = -3.6 * IN[k] + 3 * OUT[k]; }
+    O = blur(O, 4, 2);
+    /* autre portion de piste la plus proche de chaque côté : les abords s'arrêtent à mi-chemin */
+    const near = [new Float32Array(N).fill(1e9), new Float32Array(N).fill(1e9)];
+    for (let k = 0; k < N; k += SUB) { const lx = -TY[k], ly = TX[k], x0 = X[k], y0 = Y[k]; for (let j = 0; j < n; j++) { const dx = t.x[j] - x0; if (dx > 90 || dx < -90) continue; const dy = t.y[j] - y0; if (dy > 90 || dy < -90) continue;
+      const sep = Math.abs(j * SUB - k); if (Math.min(sep, N - sep) * ds < 25) continue; const lat = dx * lx + dy * ly, lon = dx * TX[k] + dy * TY[k]; if (Math.abs(lat) <= Math.abs(lon)) continue;
+      const s = lat > 0 ? 0 : 1; if (Math.abs(lat) < near[s][k]) near[s][k] = Math.abs(lat); } }
+    for (const a of near) { for (let k = 0; k < N; k++) if (k % SUB) a[k] = Math.min(a[k - k % SUB], a[(k - k % SUB + SUB) % N]);
+      for (let p = 0; p < 2; p++) for (let k = 0; k < N; k++) a[k] = Math.min(a[k], a[(k + 1) % N] + ds * 2, a[(k + N - 1) % N] + ds * 2); }
+    /* dégagement : plus large à l'extérieur des virages */
+    const V = [0, 1].map(s => blur(Float32Array.from(Kw, (kw, k) => 9 + ((s ? kw > 0 : kw < 0) ? 16 * Math.abs(Math.tanh(kw * 150)) : 0)), 6, 2));
+    /* bord de chaussée, fin des abords, mur ou non : par côté (0 = gauche, 1 = droite), distances signées depuis la trajectoire */
+    const E0 = [new Float32Array(N), new Float32Array(N)], E1 = [new Float32Array(N), new Float32Array(N)], WALL = [new Uint8Array(N), new Uint8Array(N)], KERB = [new Uint8Array(N), new Uint8Array(N)];
+    for (let k = 0; k < N; k++) for (let s = 0; s < 2; s++) { const sg = s ? -1 : 1, d0 = HALF + sg * O[k], full = d0 + V[s][k]; let L = full;
+      L = Math.min(L, near[s][k] / 2); if (sg * Ks[k] > 0) L = Math.min(L, 0.85 / Math.abs(Ks[k]));
+      E0[s][k] = sg * d0; E1[s][k] = sg * Math.max(d0, L); WALL[s][k] = L >= full - 0.01 ? 1 : 0;
+      KERB[s][k] = (Math.abs(IN[k]) > 0.45 && sg * IN[k] > 0) || (Math.abs(OUT[k]) > 0.4 && sg * OUT[k] < 0) ? 1 : 0; }
+    let z0 = 1e9; for (let k = 0; k < N; k++) z0 = Math.min(z0, Z[k]);
+    return {t, n, N, ds, cr, X, Y, Z, TX, TY, K: Ks, O, E0, E1, V, WALL, KERB, near, z0: z0 - 2};
+  }
+
+  /* maillage : positions, normales, couleurs (linéaires), coordonnées de texture, triangles indexés */
+  const mesh = () => ({p: new Float32Array(3072), n: new Float32Array(3072), c: new Float32Array(4096), u: new Float32Array(2048), ix: new Uint32Array(2048), k: 0, m: 0,
+    v(x, y, z, nx, ny, nz, col, a = 255, tu = 0, tv = 0) { const k = this.k; if (k * 3 + 3 > this.p.length) for (const key of ['p', 'n', 'c', 'u']) { const r = new Float32Array(this[key].length * 2); r.set(this[key]); this[key] = r; }
+      const i = k * 3, j = k * 4; this.p[i] = x; this.p[i + 1] = y; this.p[i + 2] = z; this.n[i] = nx; this.n[i + 1] = ny; this.n[i + 2] = nz; this.c[j] = lin(col[0]); this.c[j + 1] = lin(col[1]); this.c[j + 2] = lin(col[2]); this.c[j + 3] = a / 255; this.u[k * 2] = tu; this.u[k * 2 + 1] = tv; return this.k++; },
     tri(a, b, c) { if (this.m + 3 > this.ix.length) { const r = new Uint32Array(this.ix.length * 2); r.set(this.ix); this.ix = r; } this.ix[this.m++] = a; this.ix[this.m++] = b; this.ix[this.m++] = c; },
     quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); },
+    /* quadrilatère posé au sol : orienté vers le haut quel que soit l'ordre des sommets */
+    flat(a, b, c, d) { const p = this.p; if ((p[b * 3] - p[a * 3]) * (p[c * 3 + 1] - p[a * 3 + 1]) - (p[b * 3 + 1] - p[a * 3 + 1]) * (p[c * 3] - p[a * 3]) < 0) { this.tri(a, c, b); this.tri(a, d, c); } else { this.tri(a, b, c); this.tri(a, c, d); } },
     /* polygone plan : normale tournée du côté opposé au point `away` */
     poly(pts, col, away, a = 255) { const [A, B, C] = pts; let nx = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), ny = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), nz = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
-      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-      if (away) { let mx = 0, my = 0, mz = 0; for (const q of pts) { mx += q[0]; my += q[1]; mz += q[2]; } const m = pts.length; if (nx * (mx / m - away[0]) + ny * (my / m - away[1]) + nz * (mz / m - away[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; } }
-      const i0 = this.k; for (const q of pts) this.v(q[0], q[1], q[2], nx, ny, nz, col, a); for (let i = 1; i + 1 < pts.length; i++) this.tri(i0, i0 + i, i0 + i + 1); }});
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; let back = false;
+      if (away) { let mx = 0, my = 0, mz = 0; for (const q of pts) { mx += q[0]; my += q[1]; mz += q[2]; } const m = pts.length; if (nx * (mx / m - away[0]) + ny * (my / m - away[1]) + nz * (mz / m - away[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; back = true; } }
+      const i0 = this.k; for (const q of pts) this.v(q[0], q[1], q[2], nx, ny, nz, col, a, q[3] || 0, q[4] || 0); for (let i = 1; i + 1 < pts.length; i++) back ? this.tri(i0, i0 + i + 1, i0 + i) : this.tri(i0, i0 + i, i0 + i + 1); },
+    geo(alpha) { const g = new T.BufferGeometry(), k = this.k; g.setAttribute('position', new T.BufferAttribute(this.p.slice(0, k * 3), 3)); g.setAttribute('normal', new T.BufferAttribute(this.n.slice(0, k * 3), 3)); g.setAttribute('uv', new T.BufferAttribute(this.u.slice(0, k * 2), 2));
+      if (alpha) g.setAttribute('color', new T.BufferAttribute(this.c.slice(0, k * 4), 4)); else { const c = new Float32Array(k * 3); for (let i = 0; i < k; i++) { c[i * 3] = this.c[i * 4]; c[i * 3 + 1] = this.c[i * 4 + 1]; c[i * 3 + 2] = this.c[i * 4 + 2]; } g.setAttribute('color', new T.BufferAttribute(c, 3)); }
+      g.setIndex(new T.BufferAttribute(this.ix.slice(0, this.m), 1)); return g; }});
+
+  /* éclairage : plein jour en thème clair, heure bleue sous projecteurs en thème sombre */
+  const LOOK = {
+    day: {zen: [58, 116, 198], hor: [196, 216, 234], sun: [255, 243, 224], sunI: 3.4, disc: 1, cloud: [255, 255, 255], cover: 0.8, sky: [196, 216, 255], gnd: [112, 108, 92], hemiI: 1, az: 2.2, el: 0.8, fog: 0.0008, env: 0.3, exp: 1},
+    dusk: {zen: [10, 18, 38], hor: [52, 70, 104], sun: [226, 234, 255], sunI: 2.3, disc: 0, cloud: [70, 84, 116], cover: 0.5, sky: [110, 132, 180], gnd: [36, 40, 50], hemiI: 1.1, az: 2.2, el: 1.02, fog: 0.001, env: 0.3, exp: 1.05}};
+  const mulberry = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function make(cv) {
-    const opt = {antialias: true, alpha: false, depth: true, stencil: false};
-    let gl = null; try { gl = cv.getContext('webgl2', opt) || cv.getContext('webgl', opt); } catch (e) { gl = null; }
-    if (!gl) return null;
-    const gl2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
-    if (!gl2 && !gl.getExtension('OES_element_index_uint')) return null;
-    const prog = (vs, fs) => { const p = gl.createProgram(); for (const [ty, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null; gl.attachShader(p, s); }
-      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
-      const u = {}, a = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
-      for (let i = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES) - 1; i >= 0; i--) { const nm = gl.getActiveAttrib(p, i).name; a[nm] = gl.getAttribLocation(p, nm); } return {p, u, a}; };
-    const PM = prog(VS, FS), PT = prog(VT, FT); if (!PM || !PT) return null;
-    let dead = false; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; });
-    const up = m => { const o = {count: m.m}; if (!o.count) return o;
-      o.p = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.p); gl.bufferData(gl.ARRAY_BUFFER, m.p.subarray(0, m.k * 3), gl.STATIC_DRAW);
-      o.n = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.n); gl.bufferData(gl.ARRAY_BUFFER, m.n.subarray(0, m.k * 3), gl.STATIC_DRAW);
-      o.c = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o.c); gl.bufferData(gl.ARRAY_BUFFER, m.c.subarray(0, m.k * 4), gl.STATIC_DRAW);
-      o.i = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.ix.subarray(0, m.m), gl.STATIC_DRAW); return o; };
-    const drop = o => { if (!o) return; for (const k of ['p', 'n', 'c', 'i', 'u']) if (o[k]) gl.deleteBuffer(o[k]); };
-    const put = o => { if (!o || !o.count) return; const a = PM.a;
-      gl.bindBuffer(gl.ARRAY_BUFFER, o.p); gl.enableVertexAttribArray(a.aP); gl.vertexAttribPointer(a.aP, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, o.n); gl.enableVertexAttribArray(a.aN); gl.vertexAttribPointer(a.aN, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, o.c); gl.enableVertexAttribArray(a.aC); gl.vertexAttribPointer(a.aC, 4, gl.UNSIGNED_BYTE, true, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.i); gl.drawElements(gl.TRIANGLES, o.count, gl.UNSIGNED_INT, 0); };
+    if (!T) return null;
+    let R = null; try { R = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: false}); } catch (e) { return null; }
+    let dead = false; cv.addEventListener('webglcontextlost', () => { dead = true; });
+    /* rendu sans carte graphique (calcul par le processeur) : la scène démarre allégée */
+    const gl = R.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), soft = /swiftshader|llvmpipe|software|basic render/i.test(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '');
+    R.toneMapping = T.NeutralToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+    const aniso = Math.min(4, R.capabilities.getMaxAnisotropy()), col = c => new T.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, T.SRGBColorSpace);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 2, 0.5, 12000), root = new T.Group(), carG = new T.Group(); cam.up.set(0, 0, 1); carG.matrixAutoUpdate = false; scene.add(root, carG);
+    const sun = new T.DirectionalLight(0xffffff, 3), hemi = new T.HemisphereLight(0xffffff, 0x444444, 1); hemi.position.set(0, 0, 1); scene.add(sun, sun.target, hemi);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; { const c = sun.shadow.camera; c.left = c.bottom = -70; c.right = c.top = 70; c.near = 1; c.far = 320; c.updateProjectionMatrix(); }
+    scene.fog = new T.FogExp2(0xffffff, 0.001);
+    /* ciel : horizon clair, zénith profond, soleil */
+    const skyU = {uZen: {value: new T.Color()}, uHor: {value: new T.Color()}, uSun: {value: new T.Vector3(0, 0, 1)}, uSunCol: {value: new T.Color()}, uCloud: {value: new T.Color()}, uCover: {value: 0}};
+    const skyMat = new T.ShaderMaterial({uniforms: skyU, side: T.BackSide, depthWrite: false, depthTest: false, fog: false,
+      vertexShader: 'varying vec3 vD;\nvoid main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'uniform vec3 uZen,uHor,uSun,uSunCol,uCloud;uniform float uCover;varying vec3 vD;\n'
+        + 'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n'
+        + 'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);}\n'
+        + 'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}\n'
+        /* nuages : bruit en nappe à altitude constante, effacés vers l'horizon */
+        + 'void main(){vec3 d=normalize(vD);float h=d.z;vec3 c=mix(uHor,uZen,pow(clamp(h,0.,1.),.5));float s=max(dot(d,uSun),0.);c+=uSunCol*(pow(s,900.)*6.+pow(s,30.)*.18);\n'
+        + 'if(h>0.){vec2 q=d.xy/(h+.14)*1.25;float k=smoothstep(.5,.8,fbm(q))*smoothstep(.015,.22,h)*uCover;c=mix(c,uCloud*(.82+.18*fbm(q*2.+3.)),k);}\n'
+        + 'gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+    /* le ciel est calculé une seule fois par éclairage, dans une texture qui sert de fond et de source des reflets */
+    const skyScene = new T.Scene(), dome = new T.Mesh(new T.SphereGeometry(1, 32, 16), skyMat), skyRT = new T.WebGLCubeRenderTarget(512, {type: T.HalfFloatType}), skyCam = new T.CubeCamera(1, 500, skyRT); dome.scale.setScalar(100); skyScene.add(dome);
+    const pmrem = new T.PMREMGenerator(R); let envRT = null, sunDir = [0, 0, 1], plain = false, haze = 0;
 
-    let S = null, B = {}, tex = null, look = null, spin = 0, flap = 0, steer = 0;
+    /* textures calculées : grain fin et taches larges, raccordables */
+    const grain = (base, amp, blot, seed, extra) => { const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), r = mulberry(seed), g = 16, lo = Float32Array.from({length: g * g}, () => r() - 0.5), L = (a, b) => lo[(b % g) * g + a % g];
+      for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) { const fx = px / S * g, fy = py / S * g, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+        const low = (L(x0, y0) * (1 - tx) + L(x0 + 1, y0) * tx) * (1 - ty) + (L(x0, y0 + 1) * (1 - tx) + L(x0 + 1, y0 + 1) * tx) * ty, v = (r() - 0.5) * amp + low * blot, i = (py * S + px) * 4;
+        im.data[i] = base[0] + v; im.data[i + 1] = base[1] + v; im.data[i + 2] = base[2] + v; im.data[i + 3] = 255; }
+      x.putImageData(im, 0, 0); if (extra) extra(x, S); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso; return t; };
+    const TX = {road: grain([84, 86, 92], 24, 9, 11), grass: grain([70, 106, 54], 30, 36, 23), gravel: grain([186, 174, 152], 46, 20, 37),
+      wall: grain([186, 189, 194], 12, 16, 41, (x, S) => { x.fillStyle = 'rgba(40,44,52,.55)'; x.fillRect(0, 0, 3, S); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(0, 0, S, 10); })};
+    /* décor en matière mate (éclairage simple, peu coûteux) ; les matières à reflets sont réservées à la voiture */
+    const std = o => new T.MeshStandardMaterial({roughness: 0.9, metalness: 0, ...o}), lam = o => new T.MeshLambertMaterial(o);
+    const decal = (o, f) => ({transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f, vertexColors: true, ...o});
+    const M = {grass: lam({map: TX.grass, vertexColors: true}), road: lam({map: TX.road, vertexColors: true}), gravel: lam({map: TX.gravel, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1}),
+      kerb: lam({vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1}), wall: lam({map: TX.wall, vertexColors: true, side: T.DoubleSide}),
+      rubber: new T.MeshBasicMaterial(decal({}, -2)), blob: new T.MeshBasicMaterial({color: 0x0a120c, transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1}), paint: lam(decal({}, -3)), line: new T.MeshBasicMaterial(decal({toneMapped: false}, -4)),
+      steel: std({color: 0x4a4f5a, roughness: 0.5, metalness: 0.6}), tree: lam({vertexColors: true, flatShading: true}), board: new T.MeshBasicMaterial({toneMapped: false, side: T.DoubleSide}),
+      body: new T.MeshPhysicalMaterial({color: 0xcc0000, metalness: 0, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.15, envMapIntensity: 0.16, side: T.DoubleSide}), carbon: std({color: 0x17191d, metalness: 0.35, roughness: 0.5, side: T.DoubleSide}),
+      dark: std({color: 0x07080a, roughness: 0.85, side: T.DoubleSide}), helmet: new T.MeshPhysicalMaterial({color: 0xf2f2ee, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1}),
+      tyre: std({color: 0x0e0e10, roughness: 0.94}), cover: std({color: 0x1c1e23, metalness: 0.7, roughness: 0.38}), stripe: std({color: 0xffffff, roughness: 0.7}), lamp: std({color: 0x240406, emissive: 0xff1a12, emissiveIntensity: 0, roughness: 0.4})};
+    const flat = (g, m) => { if (m) g.applyMatrix4(m); return g.index ? g.toNonIndexed() : g; };
+    const merge = gs => { const g = new T.BufferGeometry(); for (const a of ['position', 'normal', 'color']) { if (!gs.every(x => x.getAttribute(a))) continue; const size = gs[0].getAttribute(a).itemSize, arr = new Float32Array(gs.reduce((s, x) => s + x.getAttribute(a).array.length, 0)); let o = 0; for (const x of gs) { arr.set(x.getAttribute(a).array, o); o += x.getAttribute(a).array.length; } g.setAttribute(a, new T.BufferAttribute(arr, size)); } return g; };
+    const tint = (g, c) => { const n = g.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = lin(c[0]); a[i * 3 + 1] = lin(c[1]); a[i * 3 + 2] = lin(c[2]); } g.setAttribute('color', new T.BufferAttribute(a, 3)); return g; };
+    const mt = (x, y, z) => new T.Matrix4().makeTranslation(x, y, z);
+    /* arbre : deux cônes et un tronc, axe vertical */
+    const treeGeo = merge([[new T.ConeGeometry(2.6, 4.6, 7, 1, true), 4.2, [30, 66, 40]], [new T.ConeGeometry(2, 4, 7, 1, true), 6.8, [34, 74, 44]], [new T.ConeGeometry(1.3, 3.6, 7, 1, true), 9.4, [40, 84, 48]], [new T.CylinderGeometry(0.26, 0.32, 2.4, 5, 1, true), 1.2, [66, 52, 40]]].map(([g, z, c]) => tint(flat(g, mt(0, 0, z).multiply(new T.Matrix4().makeRotationX(Math.PI / 2))), c)));
 
-    /* géométrie du tour : sections tous les 2,5 m, direction et altitude lissées, décalage de la chaussée */
-    function survey(t) {
-      const n = t.n, N = n * SUB, ds = t.r.len / N;
-      const cr = (a, s) => { const i = Math.floor(s) % n, f = s - Math.floor(s), p0 = a[(i + n - 1) % n], p1 = a[i], p2 = a[(i + 1) % n], p3 = a[(i + 2) % n];
-        return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); };
-      const zs = blur(t.z, 2, 2), X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N);
-      for (let k = 0; k < N; k++) { const s = k / SUB; X[k] = cr(t.x, s); Y[k] = cr(t.y, s); Z[k] = cr(zs, s); }
-      let TX = new Float32Array(N), TY = new Float32Array(N);
-      for (let k = 0; k < N; k++) { const a = (k + N - 2) % N, b = (k + 2) % N, dx = X[b] - X[a], dy = Y[b] - Y[a], l = Math.hypot(dx, dy) || 1; TX[k] = dx / l; TY[k] = dy / l; }
-      TX = blur(TX, 3, 2); TY = blur(TY, 3, 2); for (let k = 0; k < N; k++) { const l = Math.hypot(TX[k], TY[k]) || 1; TX[k] /= l; TY[k] /= l; }
-      const K = new Float32Array(N); for (let k = 0; k < N; k++) { const a = (k + N - 1) % N, b = (k + 1) % N; K[k] = (TX[a] * TY[b] - TY[a] * TX[b]) / (2 * ds); }
-      const Kn = blur(K, 6, 2), Kw = blur(K, 28, 2), Ks = blur(K, 2, 1);
-      /* la voiture à l'intérieur à la corde (o < 0 dans un gauche), à l'extérieur avant et après */
-      let O = new Float32Array(N); const IN = new Float32Array(N), OUT = new Float32Array(N);
-      for (let k = 0; k < N; k++) { IN[k] = Math.tanh(Kn[k] * 60); OUT[k] = Math.tanh(Kw[k] * 150) * (1 - Math.abs(IN[k])); O[k] = -3.6 * IN[k] + 3 * OUT[k]; }
-      O = blur(O, 4, 2);
-      /* autre portion de piste la plus proche de chaque côté : les abords s'arrêtent à mi-chemin */
-      const near = [new Float32Array(N).fill(1e9), new Float32Array(N).fill(1e9)];
-      for (let k = 0; k < N; k += SUB) { const lx = -TY[k], ly = TX[k], x0 = X[k], y0 = Y[k]; for (let j = 0; j < n; j++) { const dx = t.x[j] - x0; if (dx > 90 || dx < -90) continue; const dy = t.y[j] - y0; if (dy > 90 || dy < -90) continue;
-        const sep = Math.abs(j * SUB - k); if (Math.min(sep, N - sep) * ds < 25) continue; const lat = dx * lx + dy * ly, lon = dx * TX[k] + dy * TY[k]; if (Math.abs(lat) <= Math.abs(lon)) continue;
-        const s = lat > 0 ? 0 : 1; if (Math.abs(lat) < near[s][k]) near[s][k] = Math.abs(lat); } }
-      for (const a of near) { for (let k = 0; k < N; k++) if (k % SUB) a[k] = Math.min(a[k - k % SUB], a[(k - k % SUB + SUB) % N]);
-        for (let p = 0; p < 2; p++) for (let k = 0; k < N; k++) a[k] = Math.min(a[k], a[(k + 1) % N] + ds * 2, a[(k + N - 1) % N] + ds * 2); }
-      /* dégagement : plus large à l'extérieur des virages */
-      const V = [0, 1].map(s => blur(Float32Array.from(Kw, (kw, k) => 9 + ((s ? kw > 0 : kw < 0) ? 16 * Math.abs(Math.tanh(kw * 150)) : 0)), 6, 2));
-      /* bord de chaussée, fin des abords, mur ou non : par côté (0 = gauche, 1 = droite), distances signées depuis la trajectoire */
-      const E0 = [new Float32Array(N), new Float32Array(N)], E1 = [new Float32Array(N), new Float32Array(N)], WALL = [new Uint8Array(N), new Uint8Array(N)], KERB = [new Uint8Array(N), new Uint8Array(N)];
-      for (let k = 0; k < N; k++) for (let s = 0; s < 2; s++) { const sg = s ? -1 : 1, d0 = HALF + sg * O[k], full = d0 + V[s][k]; let L = full;
-        L = Math.min(L, near[s][k] / 2); if (sg * Ks[k] > 0) L = Math.min(L, 0.85 / Math.abs(Ks[k]));
-        E0[s][k] = sg * d0; E1[s][k] = sg * Math.max(d0, L); WALL[s][k] = L >= full - 0.01 ? 1 : 0;
-        KERB[s][k] = (Math.abs(IN[k]) > 0.45 && sg * IN[k] > 0) || (Math.abs(OUT[k]) > 0.4 && sg * OUT[k] < 0) ? 1 : 0; }
-      let z0 = 1e9; for (let k = 0; k < N; k++) z0 = Math.min(z0, Z[k]);
-      return {t, n, N, ds, cr, X, Y, Z, TX, TY, K: Ks, O, E0, E1, WALL, KERB, near, z0: z0 - 2};
+    const leafGeo = merge([[new T.IcosahedronGeometry(2.8, 1), 5.6, [50, 92, 46], [1, 1, 1.1]], [new T.IcosahedronGeometry(2.1, 0), 7.9, [60, 104, 50], [1.05, 0.95, 1]], [new T.IcosahedronGeometry(1.8, 0), 5.2, [44, 84, 44], [1.7, 1.1, 0.9]], [new T.CylinderGeometry(0.3, 0.38, 3.4, 5, 1, true), 1.7, [70, 56, 44], [1, 1, 1]]].map(([g, z, c, k]) => tint(flat(g, mt(0, 0, z).multiply(new T.Matrix4().makeScale(...k)).multiply(new T.Matrix4().makeRotationX(Math.PI / 2))), c)));
+    const blobGeo = new T.CircleGeometry(1, 12);
+    let S = null, look = null, lookKey = '', atlas = null, lineMesh = null, flapK = 0, steer = 0, spin = 0;
+    const car = {wheels: [], flap: null};
+
+    function light(lk) {
+      const key = (lk.dark ? 'dusk' : 'day'); if (key === lookKey) return; lookKey = key; const L = LOOK[key];
+      skyU.uZen.value.copy(col(L.zen)); skyU.uHor.value.copy(col(L.hor)); skyU.uSunCol.value.copy(col(L.sun)).multiplyScalar(L.disc); skyU.uCloud.value.copy(col(L.cloud)); skyU.uCover.value = L.cover;
+      sunDir = [Math.cos(L.el) * Math.cos(L.az), Math.cos(L.el) * Math.sin(L.az), Math.sin(L.el)]; skyU.uSun.value.set(...sunDir);
+      sun.color.copy(col(L.sun)); sun.intensity = L.sunI; hemi.color.copy(col(L.sky)); hemi.groundColor.copy(col(L.gnd)); hemi.intensity = L.hemiI;
+      scene.fog.color.copy(col(L.hor)); haze = L.fog; R.toneMappingExposure = L.exp; scene.environmentIntensity = L.env;
+      skyCam.update(R, skyScene); scene.background = skyRT.texture; const rt = pmrem.fromCubemap(skyRT.texture); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
     }
 
-    const tones = dark => dark
-      ? {road: [60, 63, 70], grass: [[27, 42, 33], [31, 48, 37]], bank: [24, 36, 29], wall: [[150, 156, 166], [126, 132, 144]], kerb: [[198, 50, 56], [232, 232, 230]], paint: [232, 234, 236], rubber: [16, 17, 20], post: [70, 74, 82], gravel: [[92, 88, 80], [86, 82, 75]], fog: 1 / 620}
-      : {road: [92, 96, 104], grass: [[142, 176, 138], [151, 185, 146]], bank: [128, 160, 124], wall: [[226, 229, 233], [203, 207, 214]], kerb: [[206, 58, 62], [246, 246, 244]], paint: [248, 249, 250], rubber: [44, 46, 52], post: [150, 154, 162], gravel: [[214, 208, 196], [206, 200, 188]], fog: 1 / 820};
-
-    function scene(t, lk) {
-      look = lk; S = survey(t); const {N, X, Y, Z, TX, TY, O, E0, E1, WALL, KERB, z0, ds} = S, C = tones(lk.dark);
-      for (const k in B) drop(B[k]); B = {};
-      const at = (k, a) => [X[k] - TY[k] * a, Y[k] + TX[k] * a];
+    function scene3(t, lk) {
+      look = lk; light(lk); S = survey(t); const {N, X, Y, Z, TX: HX, TY: HY, E0, E1, WALL, KERB, z0, ds} = S, W1 = [255, 255, 255];
+      for (const o of [...root.children]) { root.remove(o); if (o.isInstancedMesh) o.dispose(); else o.geometry.dispose(); } if (atlas) { atlas.dispose(); atlas = null; } lineMesh = null;
+      const at = (k, a) => [X[k] - HY[k] * a, Y[k] + HX[k] * a], put = (m, mat, o = {}) => { if (!m.m) return null; const me = new T.Mesh(m.geo(o.alpha), mat); me.receiveShadow = o.recv !== false; me.castShadow = !!o.cast; me.renderOrder = o.order || 0; me.frustumCulled = false; root.add(me); return me; };
       /* sol, abords tondus en bandes, talus */
-      const g = mesh(); { const R = 9000, c = C.grass[0], i = [[-R, -R], [R, -R], [R, R], [-R, R]].map(([x, y]) => g.v(x, y, z0, 0, 0, 1, c)); g.quad(...i); }
+      const g = mesh(), mow = [W1, [210, 230, 202]], bank = [206, 220, 200], run = (s, k) => { const h = Z[k] - z0, room = S.near[s][k] > 1e8 ? 1e9 : S.near[s][k] / 2 - HALF - 1.5; return (s ? -1 : 1) * Math.max(1, Math.min(h * 1.7, room)); };
+      { const Rr = 9000, i = [[-Rr, -Rr], [Rr, -Rr], [Rr, Rr], [-Rr, Rr]].map(([x, y]) => g.v(x, y, z0, 0, 0, 1, bank, 255, x / 7, y / 7)); g.flat(...i); }
       for (let s = 0; s < 2; s++) for (let k = 0; k < N; k++) { const j = (k + 1) % N, a0 = E0[s][k], a1 = E1[s][k], b0 = E0[s][j], b1 = E1[s][j]; if (Math.abs(a1 - a0) < 0.4 && Math.abs(b1 - b0) < 0.4) continue;
-        const c = C.grass[Math.floor(k / 3) & 1], p0 = at(k, a0), p1 = at(k, a1), q0 = at(j, b0), q1 = at(j, b1);
-        g.quad(g.v(p0[0], p0[1], Z[k] - 0.02, 0, 0, 1, c), g.v(q0[0], q0[1], Z[j] - 0.02, 0, 0, 1, c), g.v(q1[0], q1[1], Z[j] - 0.02, 0, 0, 1, c), g.v(p1[0], p1[1], Z[k] - 0.02, 0, 0, 1, c));
-        const sg = s ? -1 : 1, run = k2 => { const h = Z[k2] - z0, room = S.near[s][k2] > 1e8 ? 1e9 : S.near[s][k2] / 2 - HALF - 1.5; return sg * Math.max(1, Math.min(h * 1.7, room)); };
+        const c = mow[(k >> 2) & 1], p0 = at(k, a0), p1 = at(k, a1), q0 = at(j, b0), q1 = at(j, b1), v0 = k * ds / 7, v1 = v0 + ds / 7;
+        g.flat(g.v(p0[0], p0[1], Z[k] - 0.02, 0, 0, 1, c, 255, a0 / 7, v0), g.v(q0[0], q0[1], Z[j] - 0.02, 0, 0, 1, c, 255, b0 / 7, v1), g.v(q1[0], q1[1], Z[j] - 0.02, 0, 0, 1, c, 255, b1 / 7, v1), g.v(p1[0], p1[1], Z[k] - 0.02, 0, 0, 1, c, 255, a1 / 7, v0));
         /* pas de talus là où une autre portion passe tout près (pont, épingle serrée) */
         if (S.near[s][k] < 22 || S.near[s][j] < 22) continue;
-        const r0 = at(k, a1 + run(k)), r1 = at(j, b1 + run(j));
-        g.poly([[p1[0], p1[1], Z[k] - 0.02], [q1[0], q1[1], Z[j] - 0.02], [r1[0], r1[1], z0], [r0[0], r0[1], z0]], C.bank, [p0[0], p0[1], Z[k] - 30]); }
-      B.ground = up(g);
+        const r0 = at(k, a1 + run(s, k)), r1 = at(j, b1 + run(s, j));
+        g.poly([[p1[0], p1[1], Z[k] - 0.02, a1 / 7, v0], [q1[0], q1[1], Z[j] - 0.02, b1 / 7, v1], [r1[0], r1[1], z0, (b1 + run(s, j)) / 7, v1], [r0[0], r0[1], z0, (a1 + run(s, k)) / 7, v0]], bank, [p0[0], p0[1], Z[k] - 30]); }
+      put(g, M.grass);
       /* chaussée */
-      const r = mesh(); for (let k = 0; k < N; k++) { const a = at(k, E0[0][k]), b = at(k, E0[1][k]), d = Math.round((hash(k >> 2) - 0.5) * 7), c = C.road.map(v => v + d); r.v(a[0], a[1], Z[k], 0, 0, 1, c); r.v(b[0], b[1], Z[k], 0, 0, 1, c); }
-      for (let k = 0; k < N; k++) { const j = (k + 1) % N; r.quad(2 * k, 2 * j, 2 * j + 1, 2 * k + 1); }
-      B.road = up(r);
-      /* murs : panneaux de 10 m en deux tons, tournés vers la piste */
+      const r = mesh(); for (let k = 0; k < N; k++) { const a = at(k, E0[0][k]), b = at(k, E0[1][k]), d = 236 + Math.round(hash(k >> 3) * 19), c = [d, d, d]; r.v(a[0], a[1], Z[k], 0, 0, 1, c, 255, E0[0][k] / 5, k * ds / 5); r.v(b[0], b[1], Z[k], 0, 0, 1, c, 255, E0[1][k] / 5, k * ds / 5); }
+      for (let k = 0; k < N; k++) { const j = (k + 1) % N; if (j) r.flat(2 * k, 2 * j, 2 * j + 1, 2 * k + 1); else { const a = at(0, E0[0][0]), b = at(0, E0[1][0]), i0 = r.v(a[0], a[1], Z[0], 0, 0, 1, W1, 255, E0[0][0] / 5, N * ds / 5), i1 = r.v(b[0], b[1], Z[0], 0, 0, 1, W1, 255, E0[1][0] / 5, N * ds / 5); r.flat(2 * k, i0, i1, 2 * k + 1); } }
+      put(r, M.road);
+      /* murs : panneaux de 10 m, tournés vers la piste */
       const w = mesh(); for (let s = 0; s < 2; s++) { const sg = s ? -1 : 1; for (let k = 0; k < N; k++) { const j = (k + 1) % N; if (!WALL[s][k] || !WALL[s][j]) continue;
-        const p = at(k, E1[s][k]), q = at(j, E1[s][j]), c = C.wall[(k >> 2) & 1], nx = TY[k] * sg, ny = -TX[k] * sg, H = 1.05;
-        w.quad(w.v(p[0], p[1], Z[k] - 0.05, nx, ny, 0, c), w.v(q[0], q[1], Z[j] - 0.05, nx, ny, 0, c), w.v(q[0], q[1], Z[j] + H, nx, ny, 0, c), w.v(p[0], p[1], Z[k] + H, nx, ny, 0, c)); } }
-      /* numéros de virage : un panneau sur deux poteaux, à l'extérieur, face aux voitures qui arrivent */
-      const TH = t.c.length > 32 ? 1024 : t.c.length > 16 ? 512 : 256, cells = [], bt = {p: [], u: []}; for (const [i, l] of t.c) { const k = (i * SUB) % N, s = t.turn[i] > 0 ? 1 : 0, sg = s ? -1 : 1, lat = E0[s][k] + sg * 2.6, c = at(k, lat), z = Z[k], lx = -TY[k], ly = TX[k], cell = cells.length; cells.push(l);
-        const u0 = (cell % 8) / 8, v0 = Math.floor(cell / 8) * 128 / TH, du = 1 / 8, dv = 80 / TH, hw = 1.3;
-        const P4 = [[c[0] + lx * hw, c[1] + ly * hw, z + 3.05, u0, v0], [c[0] - lx * hw, c[1] - ly * hw, z + 3.05, u0 + du, v0], [c[0] - lx * hw, c[1] - ly * hw, z + 1.45, u0 + du, v0 + dv], [c[0] + lx * hw, c[1] + ly * hw, z + 1.45, u0, v0 + dv]];
-        for (const q of [0, 1, 2, 0, 2, 3]) { bt.p.push(P4[q][0], P4[q][1], P4[q][2]); bt.u.push(P4[q][3], P4[q][4]); }
-        for (const e of [-1, 1]) { const px = c[0] + lx * hw * 0.82 * e + TX[k] * 0.06, py = c[1] + ly * hw * 0.82 * e + TY[k] * 0.06, d = 0.05;
-          w.poly([[px - lx * d, py - ly * d, z], [px + lx * d, py + ly * d, z], [px + lx * d, py + ly * d, z + 3], [px - lx * d, py - ly * d, z + 3]], C.post, [px + TX[k], py + TY[k], z + 1]); } }
-      B.wall = up(w);
-      B.board = {count: bt.p.length / 3}; if (B.board.count) { B.board.p = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, B.board.p); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bt.p), gl.STATIC_DRAW); B.board.u = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, B.board.u); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bt.u), gl.STATIC_DRAW);
-        const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = TH; const c2 = cnv.getContext('2d'); c2.fillStyle = `rgb(${lk.ink})`; c2.fillRect(0, 0, 1024, TH); c2.fillStyle = `rgb(${lk.bg})`; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.font = `600 58px ${lk.font}`;
-        cells.forEach((l, i) => c2.fillText(l, (i % 8) * 128 + 64, Math.floor(i / 8) * 128 + 42));
-        if (tex) gl.deleteTexture(tex); tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cnv);
-        gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); }
-      /* vibreurs : blocs de 2,5 m, à la corde et en sortie */
-      const kb = mesh(); for (let s = 0; s < 2; s++) { const sg = s ? -1 : 1; for (let k = 0; k < N; k++) { const j = (k + 1) % N; if (!KERB[s][k]) continue;
-        const c = C.kerb[k & 1], p0 = at(k, E0[s][k]), p1 = at(k, E0[s][k] + sg * 1.3), q0 = at(j, E0[s][j]), q1 = at(j, E0[s][j] + sg * 1.3);
-        kb.quad(kb.v(p0[0], p0[1], Z[k] + 0.01, 0, 0, 1, c), kb.v(q0[0], q0[1], Z[j] + 0.01, 0, 0, 1, c), kb.v(q1[0], q1[1], Z[j] + 0.05, 0, 0, 1, c), kb.v(p1[0], p1[1], Z[k] + 0.05, 0, 0, 1, c)); } }
-      /* bacs à graviers : là où le dégagement s'élargit, à l'extérieur des virages */
-      for (let s = 0; s < 2; s++) { const sg = s ? -1 : 1, in0 = k => Math.abs(E0[s][k]) + 2.6, in1 = k => Math.abs(E1[s][k]) - 1.2; for (let k = 0; k < N; k++) { const j = (k + 1) % N; if (in1(k) - in0(k) < 2.5 || in1(j) - in0(j) < 2.5 || !WALL[s][k] || !WALL[s][j]) continue;
-        const c = C.gravel[(k >> 1) & 1], p0 = at(k, sg * in0(k)), p1 = at(k, sg * in1(k)), q0 = at(j, sg * in0(j)), q1 = at(j, sg * in1(j));
-        kb.quad(kb.v(p0[0], p0[1], Z[k] - 0.01, 0, 0, 1, c), kb.v(q0[0], q0[1], Z[j] - 0.01, 0, 0, 1, c), kb.v(q1[0], q1[1], Z[j] - 0.01, 0, 0, 1, c), kb.v(p1[0], p1[1], Z[k] - 0.01, 0, 0, 1, c)); } }
-      B.kerb = up(kb);
+        const p = at(k, E1[s][k]), q = at(j, E1[s][j]), c = (k >> 2) & 1 ? W1 : [224, 226, 232], nx = HY[k] * sg, ny = -HX[k] * sg, H = 1.1, u0 = (k % 4) / 4, u1 = u0 + 0.25;
+        w.quad(w.v(p[0], p[1], Z[k] - 0.05, nx, ny, 0, c, 255, u0, 0), w.v(q[0], q[1], Z[j] - 0.05, nx, ny, 0, c, 255, u1, 0), w.v(q[0], q[1], Z[j] + H, nx, ny, 0, c, 255, u1, 1), w.v(p[0], p[1], Z[k] + H, nx, ny, 0, c, 255, u0, 1)); } }
+      put(w, M.wall, {cast: true});
+      /* vibreurs à la corde et en sortie, bacs à graviers à l'extérieur des virages */
+      const kb = mesh(), gv = mesh(), KC = [[196, 44, 50], [240, 240, 238]];
+      for (let s = 0; s < 2; s++) { const sg = s ? -1 : 1, in0 = k => Math.abs(E0[s][k]) + 2.6, in1 = k => Math.abs(E1[s][k]) - 1.2; for (let k = 0; k < N; k++) { const j = (k + 1) % N;
+        if (KERB[s][k]) { const c = KC[k & 1], p0 = at(k, E0[s][k]), p1 = at(k, E0[s][k] + sg * 1.3), q0 = at(j, E0[s][j]), q1 = at(j, E0[s][j] + sg * 1.3);
+          kb.flat(kb.v(p0[0], p0[1], Z[k] + 0.01, 0, 0, 1, c), kb.v(q0[0], q0[1], Z[j] + 0.01, 0, 0, 1, c), kb.v(q1[0], q1[1], Z[j] + 0.06, 0, 0, 1, c), kb.v(p1[0], p1[1], Z[k] + 0.06, 0, 0, 1, c)); }
+        if (S.V[s][k] < 12.5 || S.V[s][j] < 12.5 || in1(k) - in0(k) < 2.5 || in1(j) - in0(j) < 2.5 || !WALL[s][k] || !WALL[s][j]) continue;
+        const p0 = at(k, sg * in0(k)), p1 = at(k, sg * in1(k)), q0 = at(j, sg * in0(j)), q1 = at(j, sg * in1(j)), v0 = k * ds / 4, v1 = v0 + ds / 4;
+        gv.flat(gv.v(p0[0], p0[1], Z[k] - 0.01, 0, 0, 1, W1, 255, in0(k) / 4, v0), gv.v(q0[0], q0[1], Z[j] - 0.01, 0, 0, 1, W1, 255, in0(j) / 4, v1), gv.v(q1[0], q1[1], Z[j] - 0.01, 0, 0, 1, W1, 255, in1(j) / 4, v1), gv.v(p1[0], p1[1], Z[k] - 0.01, 0, 0, 1, W1, 255, in1(k) / 4, v0)); } }
+      put(gv, M.gravel); put(kb, M.kerb);
       /* marquages posés sur la chaussée : gomme sur la trajectoire, lignes blanches de bord, ligne de départ */
-      const d = mesh(), strip = (la, lb, col, aa, ab, rel) => { const i0 = d.k; for (let k = 0; k < N; k++) { const base = rel ? E0[rel > 0 ? 0 : 1][k] : 0, a = at(k, base + la), b = at(k, base + lb); d.v(a[0], a[1], Z[k], 0, 0, 1, col, aa); d.v(b[0], b[1], Z[k], 0, 0, 1, col, ab); }
-        for (let k = 0; k < N; k++) { const j = (k + 1) % N; d.quad(i0 + 2 * k, i0 + 2 * j, i0 + 2 * j + 1, i0 + 2 * k + 1); } };
-      strip(-1.7, -0.7, C.rubber, 0, 38); strip(-0.7, 0.7, C.rubber, 38, 38); strip(0.7, 1.7, C.rubber, 38, 0);
-      strip(-0.12, -0.4, C.paint, 240, 240, 1); strip(0.12, 0.4, C.paint, 240, 240, -1);
-      { const a = at(0, E0[0][0]), b = at(0, E0[1][0]), f = [TX[0] * 0.6, TY[0] * 0.6]; d.poly([[a[0], a[1], Z[0]], [b[0], b[1], Z[0]], [b[0] + f[0], b[1] + f[1], Z[0]], [a[0] + f[0], a[1] + f[1], Z[0]]], C.paint, null, 245); }
-      B.decal = up(d);
-      B.shadow ||= (() => { const m = mesh(), k = [0, 0, 0], z = 0.015, x0 = -2.75, x1 = 2.8, y = 1.0, e = 0.5, ring = [[x0 - e, -y - e], [x1 + e, -y - e], [x1 + e, y + e], [x0 - e, y + e]], core = [[x0, -y], [x1, -y], [x1, y], [x0, y]];
-        const ci = core.map(q => m.v(q[0], q[1], z, 0, 0, 1, k, 120)), ri = ring.map(q => m.v(q[0], q[1], z, 0, 0, 1, k, 0)); m.quad(...ci); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.quad(ci[i], ci[j], ri[j], ri[i]); } return up(m); })();
-      car(lk.pal);
+      const strip = (m, la, lb, c, aa, ab, rel) => { const i0 = m.k; for (let k = 0; k < N; k++) { const base = rel ? E0[rel > 0 ? 0 : 1][k] : 0, a = at(k, base + la), b = at(k, base + lb); m.v(a[0], a[1], Z[k], 0, 0, 1, c, aa); m.v(b[0], b[1], Z[k], 0, 0, 1, c, ab); }
+        for (let k = 0; k < N; k++) { const j = (k + 1) % N; m.flat(i0 + 2 * k, i0 + 2 * j, i0 + 2 * j + 1, i0 + 2 * k + 1); } };
+      const rb = mesh(), RB = [14, 15, 18]; strip(rb, -1.9, -0.7, RB, 0, 96); strip(rb, -0.7, 0.7, RB, 96, 96); strip(rb, 0.7, 1.9, RB, 96, 0); put(rb, M.rubber, {alpha: true, order: 1, recv: false});
+      const pw = mesh(), PW = [244, 245, 246]; strip(pw, -0.12, -0.4, PW, 240, 240, 1); strip(pw, 0.12, 0.4, PW, 240, 240, -1);
+      { const a = at(0, E0[0][0]), b = at(0, E0[1][0]), f = [HX[0] * 0.6, HY[0] * 0.6]; pw.poly([[a[0], a[1], Z[0]], [b[0], b[1], Z[0]], [b[0] + f[0], b[1] + f[1], Z[0]], [a[0] + f[0], a[1] + f[1], Z[0]]], PW, [a[0], a[1], Z[0] - 9], 245); }
+      put(pw, M.paint, {alpha: true, order: 2});
+      /* numéros de virage sur panneaux, portique de départ */
+      const steel = [], TH = t.c.length > 32 ? 1024 : t.c.length > 16 ? 512 : 256, cells = [], bp = [], bu = [];
+      const beam = (a, b, th) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.hypot(dx, dy, dz), m = new T.Matrix4().lookAt(new T.Vector3(0, 0, 0), new T.Vector3(dx, dy, dz), new T.Vector3(dz > len * 0.9 ? 1 : 0, 0, dz > len * 0.9 ? 0 : 1)); m.setPosition((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); steel.push(flat(new T.BoxGeometry(th, th, len), m)); };
+      for (const [i, l] of t.c) { const k = (i * SUB) % N, s = t.turn[i] > 0 ? 1 : 0, sg = s ? -1 : 1, c = at(k, E0[s][k] + sg * 2.6), z = Z[k], lx = -HY[k], ly = HX[k], cell = cells.length; cells.push(l);
+        const u0 = (cell % 8) / 8, v0 = 1 - Math.floor(cell / 8) * 128 / TH, du = 1 / 8, dv = 80 / TH, hw = 1.3, P4 = [[c[0] + lx * hw, c[1] + ly * hw, z + 3.05, u0, v0], [c[0] - lx * hw, c[1] - ly * hw, z + 3.05, u0 + du, v0], [c[0] - lx * hw, c[1] - ly * hw, z + 1.45, u0 + du, v0 - dv], [c[0] + lx * hw, c[1] + ly * hw, z + 1.45, u0, v0 - dv]];
+        for (const q of [0, 1, 2, 0, 2, 3]) { bp.push(P4[q][0], P4[q][1], P4[q][2]); bu.push(P4[q][3], P4[q][4]); }
+        for (const e of [-1, 1]) { const px = c[0] + lx * hw * 0.82 * e + HX[k] * 0.07, py = c[1] + ly * hw * 0.82 * e + HY[k] * 0.07; beam([px, py, z], [px, py, z + 3], 0.09); } }
+      if (bp.length) { const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = TH; const c2 = cnv.getContext('2d'); c2.fillStyle = `rgb(${lk.ink})`; c2.fillRect(0, 0, 1024, TH); c2.fillStyle = `rgb(${lk.bg})`; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.font = `600 58px ${lk.font}`;
+        cells.forEach((l, i) => c2.fillText(l, (i % 8) * 128 + 64, Math.floor(i / 8) * 128 + 42)); atlas = new T.CanvasTexture(cnv); atlas.colorSpace = T.SRGBColorSpace; atlas.anisotropy = aniso; M.board.map = atlas; M.board.needsUpdate = true;
+        const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(new Float32Array(bp), 3)); bg.setAttribute('uv', new T.BufferAttribute(new Float32Array(bu), 2)); const bm = new T.Mesh(bg, M.board); bm.frustumCulled = false; bm.castShadow = true; root.add(bm); }
+      { const a = at(0, E0[0][0] + 2.2), b = at(0, E0[1][0] - 2.2), z = Z[0], Hg = 7.2; beam([a[0], a[1], z], [a[0], a[1], z + Hg], 0.3); beam([b[0], b[1], z], [b[0], b[1], z + Hg], 0.3); beam([a[0], a[1], z + Hg], [b[0], b[1], z + Hg], 0.45); beam([a[0], a[1], z + Hg - 1.1], [b[0], b[1], z + Hg - 1.1], 0.18);
+        for (let i = 1; i <= 5; i++) { const f = 0.5 + (i - 3) * 0.085, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f; beam([x, y, z + Hg - 0.95], [x, y, z + Hg - 0.3], 0.55); } }
+      if (steel.length) { const sm = new T.Mesh(merge(steel), M.steel); sm.castShadow = true; sm.frustumCulled = false; root.add(sm); }
+      /* arbres : derrière les murs, jamais sur les abords d'une autre portion ; leur ombre est une tache au sol, qui ne coûte rien à calculer */
+      { const rd = mulberry(t.n * 7919 + 13), cell = 48, grid = new Map(), key = (x, y) => Math.floor(x / cell) + ':' + Math.floor(y / cell); for (let k = 0; k < N; k += 2) { const q = key(X[k], Y[k]); (grid.get(q) || grid.set(q, []).get(q)).push(k); }
+        const spots = []; for (let s = 0; s < 2; s++) { const sg = s ? -1 : 1; for (let k = 0; k < N; k += 2) { if (rd() < 0.3) continue; const d = Math.abs(E1[s][k]) + (rd() < 0.4 ? 60 + rd() * 220 : 5 + rd() * rd() * 60), p = at(k, sg * d); let ok = true, best = 1e9, bk = k;
+          for (let gx = -1; gx <= 1 && ok; gx++) for (let gy = -1; gy <= 1 && ok; gy++) for (const j of grid.get(key(p[0] + gx * cell, p[1] + gy * cell)) || []) { const dx = p[0] - X[j], dy = p[1] - Y[j], dd = Math.hypot(dx, dy), side = dx * -HY[j] + dy * HX[j] > 0 ? 0 : 1; if (dd < Math.abs(E1[side][j]) + 4) { ok = false; break; } if (dd < best) { best = dd; bk = j; } }
+          if (!ok) continue; const side = (p[0] - X[bk]) * -HY[bk] + (p[1] - Y[bk]) * HX[bk] > 0 ? 0 : 1, drop = Math.max(0, Math.min(Z[bk] - z0, (best - Math.abs(E1[side][bk])) / 1.7)); spots.push([p[0], p[1], Z[bk] - drop - 0.1, 0.75 + rd() * 0.85, rd() * 6.283, 0.82 + rd() * 0.3, drop > Z[bk] - z0 - 0.01]); } }
+        for (const [geo, part] of [[treeGeo, spots.filter((q, i) => i % 5 < 2)], [leafGeo, spots.filter((q, i) => i % 5 >= 2)]]) { if (!part.length) continue; const im = new T.InstancedMesh(geo, M.tree, part.length), o = new T.Object3D(), c = new T.Color();
+          part.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(0, 0, q[4]); o.scale.set(q[3], q[3], q[3] * (0.9 + (i % 5) * 0.06)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setScalar(q[5])); });
+          im.frustumCulled = false; root.add(im); }
+        const low = spots.filter(q => q[6]); if (low.length) { const im = new T.InstancedMesh(blobGeo, M.blob, low.length), o = new T.Object3D(), hl = Math.hypot(sunDir[0], sunDir[1]) || 1, sx = -sunDir[0] / hl, sy = -sunDir[1] / hl, reach = hl / sunDir[2];
+          low.forEach((q, i) => { const k = q[3]; o.position.set(q[0] + sx * 3.4 * k * reach, q[1] + sy * 3.4 * k * reach, q[2] + 0.14); o.rotation.set(0, 0, Math.atan2(sy, sx)); o.scale.set(2.4 * k + 3 * k * reach, 2.6 * k, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.frustumCulled = false; im.renderOrder = 1; root.add(im); } }
+      M.body.color.copy(col(lk.pal.body)); M.stripe.color.copy(col(lk.pal.band)); if (!car.flap) buildCar();
+      /* programmes de dessin préparés avec la scène : la première image n'attend pas leur compilation */
+      R.compile(scene, cam);
     }
 
-    /* la monoplace : coque, volet mobile, roues qui tournent et braquent */
-    function car(pal) {
-      for (const k of ['body', 'flap', 'tyreF', 'tyreR', 'rimF', 'rimR', 'lamp']) { drop(B[k]); B[k] = null; }
-      const body = mesh(), fl = mesh();
-      for (const p of T3GL.model.parts) { if (p.k === 'tyre') continue; const m = p.flap ? fl : body, off = p.flap ? [-2.84, 0, 0.935] : [0, 0, 0], col = pal[p.k], gloss = p.k === 'body' || p.k === 'helmet' ? 255 : 60;
-        for (const f of p.faces) m.poly(f.map(q => [q[0] - off[0], q[1] - off[1], q[2] - off[2]]), col, p.c.map((v, i) => v - off[i]), gloss);
-        if (p.pit) body.poly(p.pit.map(q => [q[0], q[1], q[2] + 0.004]), pal.dark, [0, 0, -5], 0); }
-      for (const l of T3GL.model.lines) for (let i = 0; i + 1 < l.pts.length; i++) { const a = l.pts[i], b = l.pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], ln = Math.hypot(dx, dy, dz) || 1, h = l.w / 2;
-        let ux = -dy, uy = dx, uz = 0, ul = Math.hypot(ux, uy); if (ul < 1e-4) { ux = 1; uy = 0; ul = 1; } ux = ux / ul * h; uy = uy / ul * h; const vx = (dy * uz - dz * uy) / ln, vy = (dz * ux - dx * uz) / ln, vz = (dx * uy - dy * ux) / ln, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-        const cn = [[ux + vx, uy + vy, uz + vz], [ux - vx, uy - vy, uz - vz], [-ux - vx, -uy - vy, -uz - vz], [-ux + vx, -uy + vy, -uz + vz]];
-        for (let q = 0; q < 4; q++) { const c0 = cn[q], c1 = cn[(q + 1) % 4]; body.poly([[a[0] + c0[0], a[1] + c0[1], a[2] + c0[2]], [a[0] + c1[0], a[1] + c1[1], a[2] + c1[2]], [b[0] + c1[0], b[1] + c1[1], b[2] + c1[2]], [b[0] + c0[0], b[1] + c0[1], b[2] + c0[2]]], pal[l.k].map(v => Math.min(255, v * 1.25)), mid, 60); } }
-      B.body = up(body); B.flap = up(fl);
-      const wheel = (R, wd) => { const ty = mesh(), rim = mesh(), m = 28, h = wd / 2, ang = i => i / m * 6.2832;
-        for (let i = 0; i <= m; i++) { const c = Math.cos(ang(i)), s = Math.sin(ang(i)); ty.v(c * R, -h, s * R, c, 0, s, pal.tyre, 40); ty.v(c * R, h, s * R, c, 0, s, pal.tyre, 40); if (i) { const a = 2 * (i - 1); ty.quad(a, a + 2, a + 3, a + 1); } }
-        const disc = (mm, r0, r1, y, col, sectors) => { for (let i = 0; i < m; i++) { const a0 = ang(i), a1 = ang(i + 1), cc = sectors ? sectors[Math.floor(i / (m / 14)) % sectors.length] : col, sg = Math.sign(y);
-          mm.quad(mm.v(Math.cos(a0) * r0, y, Math.sin(a0) * r0, 0, sg, 0, cc, 40), mm.v(Math.cos(a1) * r0, y, Math.sin(a1) * r0, 0, sg, 0, cc, 40), mm.v(Math.cos(a1) * r1, y, Math.sin(a1) * r1, 0, sg, 0, cc, 40), mm.v(Math.cos(a0) * r1, y, Math.sin(a0) * r1, 0, sg, 0, cc, 40)); } };
-        for (const sg of [-1, 1]) { disc(ty, R * 0.82, R, sg * h, pal.tyre); disc(ty, R * 0.75, R * 0.82, sg * (h + 0.002), pal.band); disc(ty, R * 0.58, R * 0.75, sg * h, pal.tyre);
-          disc(rim, R * 0.17, R * 0.58, sg * (h - 0.012), null, [pal.rim, pal.rim.map(v => v * 0.52)]); disc(ty, 0, R * 0.17, sg * (h - 0.004), pal.body); }
-        return [up(ty), up(rim)]; };
-      [B.tyreF, B.rimF] = wheel(0.36, 0.34); [B.tyreR, B.rimR] = wheel(0.36, 0.42);
-      const lm = mesh(); lm.poly([[-2.512, -0.07, 0.22], [-2.512, 0.07, 0.22], [-2.512, 0.07, 0.36], [-2.512, -0.07, 0.36]], [255, 255, 255], [0, 0, 0.3], 0); B.lamp = up(lm);
+    /* la monoplace : coque et pontons en surfaces tendues sur des couples, ailerons, arceau, roues */
+    function buildCar() {
+      const parts = {body: [], carbon: [], dark: [], helmet: []}, add = (k, g, m) => parts[k].push(flat(g, m)), V3 = p => new T.Vector3(p[0], p[1], p[2]);
+      const box = (k, x0, x1, y0, y1, z0, z1, tilt = 0) => add(k, new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mt((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).multiply(new T.Matrix4().makeRotationY(tilt)));
+      const tube = (k, pts, rad, seg = 8) => add(k, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(V3), false, 'catmullrom', 0.35), Math.max(2, (pts.length - 1) * 7), rad, seg, false));
+      const loft = (k, rings, sub = 4) => { const n = rings.length, m = rings[0].length, Rg = [], cr = (a, b, c, d, f) => 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f);
+        for (let i = 0; i < n - 1; i++) for (let s = 0; s < sub; s++) { const f = s / sub, A = rings[Math.max(0, i - 1)], Bq = rings[i], C = rings[i + 1], D = rings[Math.min(n - 1, i + 2)]; Rg.push(Bq.map((q, j) => [0, 1, 2].map(a => cr(A[j][a], q[a], C[j][a], D[j][a], f)))); }
+        Rg.push(rings[n - 1]); const pos = [], idx = []; for (const ring of Rg) for (const q of ring) pos.push(q[0], q[1], q[2]);
+        for (let i = 0; i + 1 < Rg.length; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; idx.push(a, a + m, b, b, a + m, b + m); }
+        for (const ri of [0, Rg.length - 1]) { const c0 = pos.length / 3, ring = Rg[ri]; pos.push(...[0, 1, 2].map(a => ring.reduce((s, q) => s + q[a], 0) / m)); for (let j = 0; j < m; j++) idx.push(c0, ri * m + j, ri * m + (j + 1) % m); }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); g.computeVertexNormals(); add(k, g); };
+      /* couple de coque : fond large et plat, flancs, dessus étroit */
+      const hull = (x, w, wt, z0, zm, z1, m = 24) => Array.from({length: m}, (_, i) => { const th = i / m * 6.2832, c = Math.cos(th), s = Math.sin(th), pw = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+        return s >= 0 ? [x, (wt + (w - wt) * (1 - Math.pow(s, 1.6))) * pw(c, 0.55), zm + (z1 - zm) * s] : [x, w * pw(c, 0.38), zm + (zm - z0) * pw(s, 0.7)]; });
+      const pod = (x, yc, a, zc, b, m = 20) => Array.from({length: m}, (_, i) => { const th = i / m * 6.2832, pw = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e); return [x, yc + a * pw(Math.cos(th), 0.5), zc + b * pw(Math.sin(th), 0.5)]; });
+      loft('body', [[2.8, 0.05, 0.04, 0.19, 0.22, 0.25], [2.45, 0.09, 0.07, 0.17, 0.24, 0.3], [1.9, 0.16, 0.12, 0.15, 0.3, 0.4], [1.2, 0.25, 0.17, 0.11, 0.4, 0.56], [0.62, 0.31, 0.24, 0.09, 0.46, 0.64], [-0.34, 0.33, 0.25, 0.09, 0.46, 0.64],
+        [-0.62, 0.3, 0.13, 0.09, 0.56, 0.98], [-1.3, 0.25, 0.07, 0.1, 0.46, 0.82], [-2.0, 0.16, 0.05, 0.12, 0.32, 0.54], [-2.5, 0.09, 0.04, 0.14, 0.26, 0.36]].map(q => hull(...q)));
+      for (const s of [-1, 1]) { loft('body', [[0.5, 0.57, 0.26, 0.33, 0.21], [0, 0.58, 0.29, 0.32, 0.22], [-0.8, 0.53, 0.27, 0.28, 0.19], [-1.5, 0.4, 0.2, 0.24, 0.13], [-2.1, 0.27, 0.1, 0.2, 0.07]].map(q => pod(q[0], s * q[1], q[2], q[3], q[4])));
+        add('dark', new T.CircleGeometry(1, 20), mt(0.508, s * 0.57, 0.33).multiply(new T.Matrix4().makeRotationY(Math.PI / 2)).multiply(new T.Matrix4().makeScale(0.17, 0.21, 1)));
+        /* aileron avant : volets et dérive ; aileron arrière : dérive ; rétroviseur ; bras de suspension */
+        box('body', 2.2, 2.44, Math.min(s * 0.12, s * 0.95), Math.max(s * 0.12, s * 0.95), 0.125, 0.15, -0.16); box('body', 2.06, 2.27, Math.min(s * 0.16, s * 0.95), Math.max(s * 0.16, s * 0.95), 0.2, 0.222, -0.3);
+        box('body', 2.08, 2.82, Math.min(s * 0.95, s * 0.985), Math.max(s * 0.95, s * 0.985), 0.05, 0.32); box('body', -2.94, -2.3, Math.min(s * 0.49, s * 0.52), Math.max(s * 0.49, s * 0.52), 0.3, 0.99);
+        box('body', 0.4, 0.48, Math.min(s * 0.42, s * 0.58), Math.max(s * 0.42, s * 0.58), 0.65, 0.72); tube('carbon', [[0.44, s * 0.3, 0.6], [0.44, s * 0.46, 0.68]], 0.014, 5);
+        for (const [a, b] of [[[2.0, 0.13, 0.33], [1.68, 0.66, 0.44]], [[1.3, 0.22, 0.36], [1.68, 0.66, 0.44]], [[1.75, 0.16, 0.2], [1.68, 0.66, 0.24]], [[-1.5, 0.2, 0.4], [-1.92, 0.6, 0.44]], [[-2.2, 0.12, 0.34], [-1.92, 0.6, 0.42]], [[-1.92, 0.14, 0.2], [-1.92, 0.6, 0.24]]]) tube('carbon', [[a[0], s * a[1], a[2]], [b[0], s * b[1], b[2]]], 0.02, 5); }
+      /* fond plat, plan avant, plans arrière, mât, caméra, habitacle, casque */
+      box('carbon', -2.48, 1.28, -0.8, 0.8, 0.035, 0.075); box('carbon', -2.74, -2.3, -0.5, 0.5, 0.075, 0.26, 0.18); box('carbon', 2.34, 2.8, -0.985, 0.985, 0.06, 0.092);
+      box('carbon', -2.8, -2.42, -0.49, 0.49, 0.81, 0.86, -0.12); box('carbon', -2.66, -2.44, -0.49, 0.49, 0.42, 0.455); box('carbon', -2.62, -2.5, -0.03, 0.03, 0.34, 0.82); box('carbon', -0.68, -0.48, -0.05, 0.05, 0.985, 1.045);
+      add('dark', new T.CircleGeometry(1, 24), mt(0.12, 0, 0.648).multiply(new T.Matrix4().makeScale(0.44, 0.2, 1)));
+      add('helmet', new T.SphereGeometry(0.128, 20, 14), mt(-0.04, 0, 0.72).multiply(new T.Matrix4().makeScale(1.12, 1, 1))); box('dark', 0.03, 0.105, -0.09, 0.09, 0.71, 0.76);
+      tube('carbon', [[-0.42, -0.27, 0.66], [-0.3, -0.28, 0.82], [0.1, -0.24, 0.86], [0.34, -0.12, 0.86], [0.42, 0, 0.85], [0.34, 0.12, 0.86], [0.1, 0.24, 0.86], [-0.3, 0.28, 0.82], [-0.42, 0.27, 0.66]], 0.037); tube('carbon', [[0.74, 0, 0.6], [0.42, 0, 0.84]], 0.034);
+      for (const k in parts) { const me = new T.Mesh(merge(parts[k]), M[k]); me.castShadow = me.receiveShadow = true; carG.add(me); }
+      /* volet mobile de l'aileron arrière, pivot sur son bord arrière */
+      car.flap = new T.Mesh(new T.BoxGeometry(0.25, 0.98, 0.024).translate(0.125, 0, 0), M.body); car.flap.position.set(-2.92, 0, 0.925); car.flap.castShadow = true; carG.add(car.flap);
+      car.lamp = new T.Mesh(new T.BoxGeometry(0.03, 0.12, 0.11), M.lamp); car.lamp.position.set(-2.515, 0, 0.3); carG.add(car.lamp);
+      /* roues : pneu tourné autour de l'essieu, flasque, liseré de la gomme */
+      const wheel = (x, y, h) => { const steerG = new T.Group(), hub = new T.Group(), pr = [[0.2, -h], [0.326, -h], [0.352, -h + 0.035], [0.36, -h + 0.09], [0.36, h - 0.09], [0.352, h - 0.035], [0.326, h], [0.2, h]].map(q => new T.Vector2(q[0], q[1]));
+        const ty = new T.Mesh(new T.LatheGeometry(pr, 30), M.tyre); ty.castShadow = true; hub.add(ty);
+        for (const s of [-1, 1]) { const cv2 = new T.Mesh(new T.CircleGeometry(0.205, 24).rotateX(-s * Math.PI / 2), M.cover); cv2.position.y = s * (h - 0.012); const st = new T.Mesh(new T.RingGeometry(0.262, 0.284, 30).rotateX(-s * Math.PI / 2), M.stripe); st.position.y = s * (h + 0.003); hub.add(cv2, st); }
+        const mark = new T.Mesh(new T.BoxGeometry(0.1, 0.004, 0.03), M.stripe); mark.position.set(0.13, Math.sign(y) * (h - 0.008), 0); hub.add(mark);
+        steerG.position.set(x, y, 0.36); steerG.add(hub); carG.add(steerG); car.wheels.push({steerG, hub, mark, front: x > 0}); };
+      /* ombre de contact : tache sombre sous la voiture, en plus de l'ombre portée */
+      { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.filter = 'blur(7px)'; x.fillStyle = '#000'; x.fillRect(18, 16, 92, 32); const tx = new T.CanvasTexture(c);
+        const sh = new T.Mesh(new T.PlaneGeometry(7.4, 3.5), new T.MeshBasicMaterial({map: tx, color: 0, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5})); sh.position.set(0, 0, 0.012); sh.renderOrder = 4; carG.add(sh); }
+      wheel(1.68, 0.83, 0.17); wheel(1.68, -0.83, 0.17); wheel(-1.92, 0.8, 0.21); wheel(-1.92, -0.8, 0.21);
     }
 
     /* fil de la mesure affichée (vitesse, freinage, rapport ou relief) : tirets de 7,5 m sur la trajectoire */
     function line(cols) {
-      if (!S) return; drop(B.line); const {N, X, Y, Z, TX, TY} = S, m = mesh(), h = 0.2;
+      if (!S) return; if (lineMesh) { root.remove(lineMesh); lineMesh.geometry.dispose(); } const {N, X, Y, Z, TX: HX, TY: HY} = S, m = mesh(), h = 0.2, U = [0, 0, 1];
       for (let k = 0; k < N; k++) { if (k % SUB === SUB - 1) continue; const j = (k + 1) % N, c = cols[Math.floor(k / SUB)];
-        m.quad(m.v(X[k] - TY[k] * h, Y[k] + TX[k] * h, Z[k], 0, 0, 1, c, 235), m.v(X[j] - TY[j] * h, Y[j] + TX[j] * h, Z[j], 0, 0, 1, c, 235), m.v(X[j] + TY[j] * h, Y[j] - TX[j] * h, Z[j], 0, 0, 1, c, 235), m.v(X[k] + TY[k] * h, Y[k] - TX[k] * h, Z[k], 0, 0, 1, c, 235)); }
-      B.line = up(m);
+        m.flat(m.v(X[k] - HY[k] * h, Y[k] + HX[k] * h, Z[k], ...U, c, 235), m.v(X[j] - HY[j] * h, Y[j] + HX[j] * h, Z[j], ...U, c, 235), m.v(X[j] + HY[j] * h, Y[j] - HX[j] * h, Z[j], ...U, c, 235), m.v(X[k] + HY[k] * h, Y[k] - HX[k] * h, Z[k], ...U, c, 235)); }
+      lineMesh = new T.Mesh(m.geo(true), M.line); lineMesh.renderOrder = 3; lineMesh.frustumCulled = false; root.add(lineMesh);
     }
 
     /* où est la voiture au point s (en points de mesure) : position, cap lissé, pente, courbure */
@@ -4843,51 +4906,30 @@ void main(){float f=length(vV)*uFog.a;gl_FragColor=vec4(mix(uFog.rgb,texture2D(u
       const a = (k + N - 2) % N, b = (k + 3) % N, slope = (Z[b] - Z[a]) / (5 * ds);
       return {o: [cr(t.x, s), cr(t.y, s), Z[k] + (Z[j] - Z[k]) * f], h: [hx, hy], slope, k: K[k] + (K[j] - K[k]) * f};
     }
+    let lw = 0, lh = 0; function size(w, h, scale) { const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale)); if (cw !== lw || ch !== lh) { lw = cw; lh = ch; R.setSize(cw, ch, false); } }
 
-    function size(w, h, scale) { const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale)); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } }
-
-    /* une image : cam = {c, g, f} comme la vue d'ensemble (œil, point visé, focale en pixels pour une hauteur H) */
+    /* une image : cam = {c, g, f, cy} comme la vue d'ensemble (œil, point visé, focale en pixels pour une hauteur H, centre vertical) */
     function draw(st) {
-      if (dead || !S) return false; const {cam, W, H} = st, kz = st.kz, C = tones(look.dark);
-      let fx = cam.g[0] - cam.c[0], fy = cam.g[1] - cam.c[1], fz = cam.g[2] - cam.c[2]; const fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
-      let rx = fy, ry = -fx; const rl = Math.hypot(rx, ry) || 1; rx /= rl; ry /= rl; const ux = ry * fz, uy = -rx * fz, uz = rx * fy - ry * fx;
-      const near = 0.4, far = 9000, sx = 2 * cam.f / W, sy = 2 * cam.f / H, oy = 1 - 2 * st.cy, A = (far + near) / (far - near), Bz = -2 * far * near / (far - near), c = cam.c;
-      const row = (x, y, z, k = 0) => [x, y, z, -(x * c[0] + y * c[1] + z * c[2]) + k], R0 = row(rx * sx, ry * sx, 0), R1 = row(ux * sy + fx * oy, uy * sy + fy * oy, uz * sy + fz * oy), R2 = row(fx * A, fy * A, fz * A, Bz), R3 = row(fx, fy, fz);
-      const VP = new Float32Array(16); for (let i = 0; i < 4; i++) { VP[i * 4] = R0[i]; VP[i * 4 + 1] = R1[i]; VP[i * 4 + 2] = R2[i]; VP[i * 4 + 3] = R3[i]; }
-      /* le monde est étiré en hauteur par kz pendant le passage depuis la vue d'ensemble : la matrice l'absorbe côté œil */
-      const eye = [c[0], c[1], c[2]];
-      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(look.bg[0] / 255, look.bg[1] / 255, look.bg[2] / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
-      const u = PM.u; gl.useProgram(PM.p); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uSun, SUN); gl.uniform4f(u.uFog, look.bg[0] / 255, look.bg[1] / 255, look.bg[2] / 255, C.fog);
-      const set = (M, k, tint, emis = 0, alpha = 0, spec = 0) => { gl.uniformMatrix4fv(u.uM, false, M); gl.uniform1f(u.uKz, k); gl.uniform4fv(u.uTint, tint || [0, 0, 0, 0]); gl.uniform1f(u.uEmis, emis); gl.uniform1f(u.uAlpha, alpha); gl.uniform1f(u.uSpec, spec); };
-      gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL);
-      set(I4, kz); put(B.ground); put(B.road); put(B.wall);
-      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); put(B.kerb); gl.disable(gl.POLYGON_OFFSET_FILL);
-      /* la voiture */
-      const p = pose(st.s), v = st.v, dt = st.dt, hl = Math.hypot(1, p.slope * kz), F = [p.h[0] / hl, p.h[1] / hl, p.slope * kz / hl], L = [-p.h[1], p.h[0], 0], U = [F[1] * L[2] - F[2] * L[1], F[2] * L[0] - F[0] * L[2], F[0] * L[1] - F[1] * L[0]];
-      const M = frameM(F, L, U, [p.o[0], p.o[1], p.o[2] * kz]);
-      spin = (spin + v / 0.36 * dt) % 6.2832; flap += ((st.drs ? 1 : 0) - flap) * Math.min(1, dt * 9); steer += (Math.atan(3.6 * p.k) - steer) * Math.min(1, dt * 12);
-      set(M, 1, null, 0, 0, 1); put(B.body);
-      set(mul(M, mul(move(-2.84, 0, 0.935), rotY(-0.5 * flap))), 1, null, 0, 0, 1); put(B.flap);
-      const blurK = Math.max(0, Math.min(1, (v - 8) / 22)), mean = look.pal.rim.map(x => x * 0.76 / 255);
-      for (const [x, y, front] of [[1.68, 0.83, 1], [1.68, -0.83, 1], [-1.92, 0.8, 0], [-1.92, -0.8, 0]]) { const Mw = mul(M, mul(move(x, y, 0.36), mul(rotZ(front ? steer : 0), rotY(spin))));
-        set(Mw, 1, null, 0, 0, 1); put(front ? B.tyreF : B.tyreR); set(Mw, 1, [mean[0], mean[1], mean[2], blurK]); put(front ? B.rimF : B.rimR); }
-      set(M, 1, st.brake ? [1, 0.16, 0.14, 1] : [0.3, 0.05, 0.06, 1], 1); put(B.lamp);
-      /* marquages et ombre : posés sur la chaussée, sans écrire la profondeur */
-      gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2);
-      set(I4, kz, null, 0, 1); put(B.decal); put(B.line); set(M, 1, null, 0, 1); put(B.shadow);
-      gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.POLYGON_OFFSET_FILL);
-      for (const a of [PM.a.aN, PM.a.aC]) gl.disableVertexAttribArray(a);
-      if (B.board.count) { const q = PT; gl.useProgram(q.p); gl.uniformMatrix4fv(q.u.uVP, false, VP); gl.uniform3fv(q.u.uEye, eye); gl.uniform1f(q.u.uKz, kz); gl.uniform4f(q.u.uFog, look.bg[0] / 255, look.bg[1] / 255, look.bg[2] / 255, C.fog);
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(q.u.uT, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, B.board.p); gl.enableVertexAttribArray(q.a.aP); gl.vertexAttribPointer(q.a.aP, 3, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, B.board.u); gl.enableVertexAttribArray(q.a.aU); gl.vertexAttribPointer(q.a.aU, 2, gl.FLOAT, false, 0, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, B.board.count); gl.disableVertexAttribArray(q.a.aU); }
-      return true;
+      if (dead || !S) return false; const {cam: cm, W, H} = st, kz = st.kz;
+      cam.fov = 2 * Math.atan(H / (2 * cm.f)) * 180 / Math.PI; cam.aspect = W / H; cam.position.set(cm.c[0], cm.c[1], cm.c[2]); cam.lookAt(cm.g[0], cm.g[1], cm.g[2]); cam.setViewOffset(W, H, 0, (0.5 - cm.cy) * H, W, H);
+      root.scale.z = kz;
+      /* vue de loin, pendant la descente de la caméra : la brume ne s'installe qu'en arrivant derrière la voiture */
+      scene.fog.density = haze * st.mix * st.mix;
+      const p = pose(st.s), dt = st.dt, hl = Math.hypot(1, p.slope * kz), F = new T.Vector3(p.h[0] / hl, p.h[1] / hl, p.slope * kz / hl), L = new T.Vector3(-p.h[1], p.h[0], 0), U = new T.Vector3().crossVectors(F, L), o = [p.o[0], p.o[1], p.o[2] * kz];
+      carG.matrix.makeBasis(F, L, U).setPosition(o[0], o[1], o[2]); carG.matrixWorldNeedsUpdate = true;
+      spin = (spin + st.v / 0.36 * dt) % 6.2832; flapK += ((st.drs ? 1 : 0) - flapK) * Math.min(1, dt * 9); steer += (Math.atan(3.6 * p.k) - steer) * Math.min(1, dt * 12);
+      for (const w of car.wheels) { w.hub.rotation.y = spin; w.mark.visible = st.v < 9; if (w.front) w.steerG.rotation.z = steer; }
+      car.flap.rotation.y = -0.5 * flapK; M.lamp.emissiveIntensity = st.brake ? 3.2 : 0;
+      /* ombres : la lumière suit la voiture, calée sur la grille de la carte d'ombres pour qu'elles ne tremblent pas */
+      { const Lx = sunDir[0], Ly = sunDir[1], Lz = sunDir[2], rl = Math.hypot(Lz, Lx) || 1, rx = Lz / rl, rz = -Lx / rl, ux = Ly * rz, uy = Lz * rx - Lx * rz, uz = -Ly * rx, tex = 140 / 2048, fx = o[0] + p.h[0] * 35, fy = o[1] + p.h[1] * 35;
+        const a = Math.round((fx * rx + o[2] * rz) / tex) * tex, b = Math.round((fx * ux + fy * uy + o[2] * uz) / tex) * tex, d = fx * Lx + fy * Ly + o[2] * Lz, cx = rx * a + ux * b + Lx * d, cy = uy * b + Ly * d, cz = rz * a + uz * b + Lz * d;
+        sun.target.position.set(cx, cy, cz); sun.position.set(cx + Lx * 160, cy + Ly * 160, cz + Lz * 160); }
+      R.render(scene, cam); return true;
     }
-    return {scene, line, pose, size, draw, get dead() { return dead; }, get track() { return S?.t; }};
+    return {scene: scene3, line, pose, size, draw, /* machine lente : sans ombres portées ni filtrage fin des textures ; l'ombre de contact et les taches sous les arbres restent */
+      lite() { plain = true; sun.castShadow = false; for (const k in TX) { TX[k].anisotropy = 1; TX[k].needsUpdate = true; } }, get plain() { return plain; }, soft, get dead() { return dead; }, get track() { return S?.t; }};
   }
-  return {make, model: null};
+  return api;
 })();
 
 /* ---------- circuits en 3D : un vrai tour mesuré sur la voiture, à parcourir ---------- */
@@ -4988,7 +5030,6 @@ const T3 = (() => {
       ln([[-1.5, s * 0.2, 0.4], [-1.92, s * 0.58, 0.44]], 0.04); ln([[-2.2, s * 0.12, 0.34], [-1.92, s * 0.58, 0.42]], 0.04); ln([[-1.92, s * 0.14, 0.2], [-1.92, s * 0.58, 0.24]], 0.04); }
     return {parts, lines};
   })();
-  T3GL.model = CAR;
   const COMP = {SOFT: [226, 58, 58], MEDIUM: [240, 196, 48], HARD: [238, 238, 236], INTERMEDIATE: [60, 170, 92], WET: [52, 124, 214]};
   const LIGHT = (() => { const v = [-0.38, 0.46, 0.8], l = Math.hypot(...v); return v.map(a => a / l); })();
   const tone = (c, f) => f <= 1 ? `rgb(${Math.round(c[0] * f)},${Math.round(c[1] * f)},${Math.round(c[2] * f)})` : `rgb(${Math.round(c[0] + (255 - c[0]) * (f - 1) * 0.55)},${Math.round(c[1] + (255 - c[1]) * (f - 1) * 0.55)},${Math.round(c[2] + (255 - c[2]) * (f - 1) * 0.55)})`;
@@ -5028,14 +5069,14 @@ const T3 = (() => {
   let t = null, cd = null, lastCur = 0, cost = 0, mode = 'v', cur = 0, playing = false, board = false, reveal = 1, yaw = 0.2, pitch = 0.82, zoom = 1, W = 0, H = 0, raf = 0, lastT = 0, camNow = null, camFrom = null, camT0 = 0, P = [], G = [], hot = [], lastI = -1, intro = 0, og = [0, 0, 0];
   /* suivi de la voiture : scène WebGL si le navigateur le permet, sinon le dessin 2D */
   const glcv = $('t3gl'), curEl = $('t3cur'), clkEl = $('t3clk'); let GL = null, glTried = false, glKey = '', glLine = '', glq = 1, zk = 1, slowT = 0, slowN = 0, PW = 0, lastClk = '';
-  const glOK = () => { if (!glTried) { glTried = true; GL = glcv ? T3GL.make(glcv) : null; } if (GL && GL.dead) GL = null; return !!GL; };
+  const glOK = () => { if (!T3GL.ready) return false; if (!glTried) { glTried = true; GL = glcv ? T3GL.make(glcv) : null; if (GL && GL.soft) { glq = 0.6; GL.lite(); } } if (GL && GL.dead) GL = null; return !!GL; };
   const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
   function glSync() {
     const C = colours(), key = t.id + '|' + C.bg + '|' + C.ink + '|' + C.lab;
     if (key !== glKey) { glKey = key; glLine = ''; const bg = rgb(C.bg); GL.scene(t, {bg, ink: rgb(C.ink), dark: lum(bg) < 0.42, font: C.lab, pal: palOf(t)}); }
     const ramp = mode === 'g' ? C.r8 : mode === 'b' ? [C.brk, C.drs, C.idle] : C.r5, lk = key + mode + ramp.join();
     if (lk !== glLine) { glLine = lk; const rr = ramp.map(rgb); GL.line(t.cls[mode].map(c => rr[c])); }
-    const dpr = Math.min(2, devicePixelRatio || 1); GL.size(W, H, Math.max(0.6, Math.min(dpr, Math.sqrt(2.6e6 / (W * H))) * glq));
+    const dpr = Math.min(2, devicePixelRatio || 1); GL.size(W, H, Math.max(0.5, Math.min(dpr, Math.sqrt(2.6e6 / (W * H))) * glq));
   }
   const need = () => { if (!raf && t && !sec.hidden) raf = requestAnimationFrame(frame); };
   const wrap = s => { const n = t.n; s = ((s % n) + n) % n; return s >= 0 && s < n ? s : 0; };
@@ -5076,19 +5117,21 @@ const T3 = (() => {
       if (!cd || !board || jumped) cd = h; else { const k = 1 - Math.exp(-dt * (GL ? 5.5 : 4.5)); let x = cd[0] + (h[0] - cd[0]) * k, y = cd[1] + (h[1] - cd[1]) * k; const l = Math.hypot(x, y) || 1; cd = [x / l, y / l]; if (Math.hypot(h[0] - cd[0], h[1] - cd[1]) > 0.002) again = true; } }
     { const k = Math.max(0, Math.min(1, (1 - zoom) / 0.4)), want = [sp(t.x, cur) * k, sp(t.y, cur) * k, t.dz * t.kz / 2 * (1 - k) + sp(t.z, cur) * t.kz * k], e = Math.min(1, dt * 5 || 1); let far = 0;
       for (let a = 0; a < 3; a++) { far = Math.max(far, Math.abs(want[a] - og[a])); og[a] += (want[a] - og[a]) * e; } if (far > 1 && !board) again = true; }
-    /* avec la scène WebGL, le relief revient à l'échelle réelle pendant que la caméra descend vers la voiture */
+    /* la scène 3D est toujours à l'échelle réelle ; dans la vue dessinée, le relief y revient pendant que la caméra descend vers la voiture */
     let mixK = 1;
     if (camFrom) { const k = Math.min(1, (now - camT0) / 900); mixK = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; }
     zk = useG ? (board ? t.kz + (1 - t.kz) * mixK : 1 + (t.kz - 1) * mixK) : t.kz;
     let cam = camera(), fade = 1;
     if (camFrom) { const k = Math.min(1, (now - camT0) / 900), e = mixK; cam = {c: cam.c.map((v, i) => camFrom.c[i] + (v - camFrom.c[i]) * e), g: cam.g.map((v, i) => camFrom.g[i] + (v - camFrom.g[i]) * e), f: camFrom.f + (cam.f - camFrom.f) * e, cy: camFrom.cy + (cam.cy - camFrom.cy) * e}; fade = Math.max(0, Math.min(1, (k - 0.25) / 0.55)); if (k < 1) again = true; else camFrom = null; }
     camNow = cam; const t0 = performance.now(), steady = useG && board && !camFrom;
-    if (useG) { GL.draw({cam, W, H, cy: cam.cy, kz: zk, s: cur, v: at(t.v, cur) / 3.6, brake: t.b[Math.floor(cur) % t.n], drs: t.d[Math.floor(cur) % t.n], dt});
-      /* trop lent sur cette machine : la scène est calculée avec moins de pixels */
-      if (playing && steady) { slowT += now - (frame.prev || now); if (++slowN >= 45) { if (slowT / slowN > 24 && glq > 0.62) glq *= 0.8; slowT = slowN = 0; } } }
+    if (useG) { GL.draw({cam, W, H, cy: cam.cy, kz: 1, s: cur, v: at(t.v, cur) / 3.6, brake: t.b[Math.floor(cur) % t.n], drs: t.d[Math.floor(cur) % t.n], dt, mix: board ? mixK : 1 - mixK});
+      /* trop lent sur cette machine : moins de pixels d'abord, puis sans ombres portées, puis encore moins de pixels */
+      if (playing && steady) { slowT += now - (frame.prev || now); if (++slowN >= 45 || (slowT > 800 && slowN > 3)) { if (slowT / slowN > 24) { if (glq > 0.75) glq *= 0.8; else if (!GL.plain) GL.lite(); else if (glq > 0.5) glq *= 0.8; } slowT = slowN = 0; } } }
     frame.prev = now;
     if (steady) { P = []; hot = []; } else draw(basis(cam));
-    { const op = useG ? String(board ? 1 - fade : fade) : '1', vis = useG ? 'visible' : 'hidden'; if (cv.style.opacity !== op) cv.style.opacity = op; if (glcv && glcv.style.visibility !== vis) glcv.style.visibility = vis; }
+    /* fondu enchaîné entre la vue d'ensemble dessinée et la scène : chacune s'efface sur le fond de la page */
+    { const op = useG ? String(board ? 1 - fade : fade) : '1', gop = String(board ? fade : 1 - fade), vis = useG ? 'visible' : 'hidden'; if (cv.style.opacity !== op) cv.style.opacity = op;
+      if (glcv) { if (glcv.style.visibility !== vis) glcv.style.visibility = vis; if (glcv.style.opacity !== gop) glcv.style.opacity = gop; } }
     hud(); cost = performance.now() - t0;
     if (again) raf = requestAnimationFrame(frame);
   }
@@ -5161,7 +5204,10 @@ const T3 = (() => {
     $('t3key').innerHTML = leg.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join(''); $('t3key').classList.toggle('tight', mode === 'g' || mode === 'z');
   }
   const jump = (i, stop = true) => { cur = ((i % t.n) + t.n) % t.n; if (stop && playing) { playing = false; ui(); } need(); };
-  const setCam = b => { if (b === board) return; camFrom = camNow; camT0 = performance.now(); lastT = camT0; board = b; ui(); need(); };
+  /* la scène 3D arrive à la demande : le premier clic attend son chargement, puis la vue bascule ; sans elle, la vue à bord dessinée en 2D prend le relais */
+  const setCam = b => { if (b === board) return;
+    if (b && !T3GL.ready && !T3GL.failed) { const btn = $('t3cam'), id = t.id; if (btn.getAttribute('aria-busy')) return; btn.setAttribute('aria-busy', 'true'); T3GL.load().then(() => { btn.removeAttribute('aria-busy'); if (t && t.id === id && !board) setCam(true); }); return; }
+    camFrom = camNow; camT0 = performance.now(); lastT = camT0; board = b; ui(); need(); };
 
   /* profil du tour : vitesse, freinages, relief, virages */
   function profile() {
@@ -5207,7 +5253,7 @@ const T3 = (() => {
   $('t3play').onclick = () => { playing = !playing; intro = 0; reveal = 1; lastT = performance.now(); ui(); need(); };
   $('t3cam').onclick = () => setCam(!board);
   /* la scène se prépare dès que le pointeur arrive sur le bouton : le clic n'attend plus sa construction */
-  for (const ev of ['pointerenter', 'focus']) $('t3cam').addEventListener(ev, () => { if (t && W && H && !board && glOK()) glSync(); });
+  for (const ev of ['pointerenter', 'focus']) $('t3cam').addEventListener(ev, () => T3GL.load().then(() => { if (t && W && H && !board && glOK()) glSync(); }));
   $('t3m').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; ui(); need(); };
   $('t3q').onclick = () => { const on = $('t3how').hidden; $('t3how').hidden = !on; $('t3q').setAttribute('aria-pressed', on); };
   $('t3f').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; ui(); if (b.dataset.i != null) { if (board) setCam(false); jump(+b.dataset.i); } need(); };
@@ -5230,15 +5276,16 @@ const T3 = (() => {
     sec.classList.remove('wait');
     const nt = load(id); sec.hidden = !nt; if (!nt) { t = null; return; }
     if (t !== nt) { t = nt; cur = 0; playing = false; board = false; camFrom = null; yaw = 0.2; pitch = 0.82; zoom = 1; reveal = 1; intro = 0; lastI = -1; og = [0, 0, t.dz * t.kz / 2]; zk = t.kz; lastClk = '';
+      if (!navigator.connection?.saveData) (window.requestIdleCallback || setTimeout)(() => T3GL.load(), {timeout: 2500});
       seen = false; if (motionOK() && !navigator.webdriver) { reveal = 0; requestAnimationFrame(() => { const r = cv.getBoundingClientRect(); if (r.height && r.top < innerHeight - r.height * 0.35 && r.bottom > r.height * 0.35) start(); }); } }
     const r = t.r, di = r.drv != null ? dIdx[r.drv] : null, who = di != null ? `<a href="#pilote-${slug(r.drv)}">${esc(r.name)}</a>` : esc(r.name);
     $('t3t').innerHTML = __("Un tour mesuré sur la voiture : <em>{0}</em> en {1}",[esc(r.name),lapT(r.t)]);
     $('t3src').innerHTML = __("{0}, {1}, {2} du week-end {3}, {4}",[who,esc(r.team || ''),r.best ? __("le tour le plus rapide") : __("un des tours les plus rapides"),r.year,r.ses.startsWith('essais') ? __("pendant les {0}",[esc(__(r.ses))]) : __("en {0}",[esc(__(r.ses))])]) + (TYRE[r.tyre] ? `, ${TYRE[r.tyre]}` : '') + '.';
-    $('t3how').innerHTML = __("{0}Position, altitude, vitesse, rapport, frein et aileron arrière ont été relevés sur la voiture pendant ce tour, puis ramenés à un point tous les 10 mètres. Les numéros sont ceux des virages du circuit en {1}. Le quadrillage au sol fait 200 m de côté.",[r.best ? __("C'est le tour le plus rapide du week-end, toutes séances confondues. ") : '',r.year]) + (t.kz > 1 ? __(" Le relief est amplifié {0} fois pour rester visible.",[t.kz]) : '') + __(" En suivant la voiture, seule la trajectoire est mesurée. Largeur de piste, vibreurs, murs et graviers sont figuratifs, et le relief est à sa taille réelle.") + (r.wet ? __(" Ce tour a été fait sur piste mouillée, faute de tour mesuré sur le sec.") : '');
+    $('t3how').innerHTML = __("{0}Position, altitude, vitesse, rapport, frein et aileron arrière ont été relevés sur la voiture pendant ce tour, puis ramenés à un point tous les 10 mètres. Les numéros sont ceux des virages du circuit en {1}. Le quadrillage au sol fait 200 m de côté.",[r.best ? __("C'est le tour le plus rapide du week-end, toutes séances confondues. ") : '',r.year]) + (t.kz > 1 ? __(" Le relief est amplifié {0} fois pour rester visible.",[t.kz]) : '') + __(" En suivant la voiture, seule la trajectoire est mesurée. Largeur de piste, vibreurs, murs, graviers et arbres sont figuratifs, et le relief est à sa taille réelle.") + (r.wet ? __(" Ce tour a été fait sur piste mouillée, faute de tour mesuré sur le sec.") : '');
     $('t3tot').textContent = lapT(r.t).replace(/\d\d$/, '');
     ui(); facts(); size(); profile(); hud(); need();
   }
-  return {show, get state() { return {id: t?.id, cost, cur, mode, playing, board, gl: !!GL && board, glq, zk, reveal, yaw, pitch, zoom, n: t?.n, W, H}; }, jump: i => jump(i), car: drawCar, load, colours, pal: palOf, P: () => P, hot: () => hot, intro: () => { seen = false; reveal = 0; start(); }};
+  return {show, get state() { return {id: t?.id, cost, cur, mode, playing, board, gl: !!GL && board, ready: T3GL.ready, glq, zk, reveal, yaw, pitch, zoom, n: t?.n, W, H}; }, jump: i => jump(i), car: drawCar, load, colours, pal: palOf, P: () => P, hot: () => hot, intro: () => { seen = false; reveal = 0; start(); }};
 })();
 
 window.__t3 = T3; window.__t3gl = T3GL;
@@ -6614,6 +6661,7 @@ $('meta').textContent = __("{0} Grands Prix, {1} pilotes, {2} résultats, {3} sa
     + __("<div class=\"nc\"><h4>Données</h4><p>{0}</p><small>Licence CC BY-NC-SA 4.0</small></div>",[ext('https://github.com/jolpica/jolpica-f1', 'Jolpica F1')])
     + __("<div class=\"nc\"><h4>Tracés des circuits</h4><p>{0}</p><small>© Tomislav Bacinger, licence MIT</small></div>",[ext('https://github.com/bacinger/f1-circuits', 'bacinger/f1-circuits')])
     + __("<div class=\"nc\"><h4>Icônes</h4><p>{0}</p><small>© Google, licence Apache 2.0</small></div>",[ext('https://github.com/google/material-design-icons', 'Material Symbols')])
+    + __("<div class=\"nc\"><h4>Scène 3D</h4><p>{0}</p><small>© three.js authors, licence MIT</small></div>",[ext('https://threejs.org', 'three.js')])
     + __("<div class=\"nc\"><h4>Photos</h4><p>{0}</p><small>Auteur et licence en lien sur chaque photo</small></div>",[ext('https://commons.wikimedia.org', 'Wikimedia Commons')])
     + __("<div class=\"nb\"><span>© 2026 Mamadou Lamine Diamban. Tous droits réservés.</span><button type=\"button\" id=\"nmb\" aria-expanded=\"false\" aria-controls=\"nm\">Sources et méthode</button></div>")
     + __("<p class=\"nm\" id=\"nm\" hidden>Chiffres recoupés avec les références officielles. Pole : première place sur la grille, comme dans les statistiques officielles. Meilleurs tours depuis 2004, arrêts au stand depuis 2012. Les points incluent les sprints. Une victoire partagée entre deux pilotes (années 1950) compte une fois pour l'écurie et pour le total. Les filtres de la vue d'ensemble valent aussi pour le duel. Fond de carte : Natural Earth. Site indépendant, sans lien avec la Formule 1 ni ses écuries.</p>");
