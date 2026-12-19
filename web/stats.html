@@ -19,7 +19,7 @@
 :root{color-scheme:dark;
   --bg:light-dark(#FAFAF8,#0D0D0E);--pan:light-dark(#FFFFFF,#17181A);--ink:light-dark(#111214,#F5F5F3);--mut:light-dark(#303235,#CDCFD3);
   --hair:color-mix(in srgb,var(--ink) 17%,transparent);--soft:color-mix(in srgb,var(--ink) 8%,transparent);
-  --acc:light-dark(#0A66A6,#38A4EC);--red:light-dark(#B3362E,#DE6A62);--pur:light-dark(#77590A,#E6CC7E);--grn:light-dark(#4C6B22,#A9C97C);--yel:color-mix(in srgb,var(--acc) 60%,var(--ink));--blu:light-dark(#3D6A9E,#7FA3CF);--amb:light-dark(#8A6A1F,#C8B48A);
+  --acc:light-dark(#0A66A6,#38A4EC);--red:light-dark(#B3362E,#DE6A62);--pur:light-dark(#77590A,#EED074);--grn:light-dark(#4C6B22,#A9C97C);--yel:color-mix(in srgb,var(--acc) 60%,var(--ink));--blu:light-dark(#3D6A9E,#7FA3CF);--amb:light-dark(#8A6A1F,#C8B48A);
   --s0:var(--acc);--s1:var(--pur);--s2:var(--blu);--s3:var(--grn);--paper:var(--bg);
   --f:'Saira','Inter',system-ui,sans-serif;--lab:'Saira','Inter',system-ui,sans-serif;--fd:'Saira','Inter',system-ui,sans-serif;--ts:.94;--fst:110%;
   --spring:cubic-bezier(.22,1,.36,1)}
@@ -2082,6 +2082,10 @@ h1[tabindex="-1"]:focus{outline:none}
 :root{--w3:300;--w4:400;--w5:500}
 :root[data-theme=light]{--w3:380;--w4:470;--w5:560;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
 @media(prefers-color-scheme:light){:root[data-theme=auto]{--w3:380;--w4:470;--w5:560;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}}
+:root[data-theme=dark] .mbar{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+:root[data-theme=dark] .mrow button{background:transparent;border-radius:0}
+:root[data-theme=dark] .mrow button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:none}
+@media(prefers-color-scheme:dark){:root[data-theme=auto] .mbar{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}:root[data-theme=auto] .mrow button{background:transparent;border-radius:0}:root[data-theme=auto] .mrow button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:none}}
 </style>
 </head>
 <body>
