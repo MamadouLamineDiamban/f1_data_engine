@@ -1598,7 +1598,7 @@ b,strong{font-weight:600}
 #cfn{font-size:12.5px}
 /* duel : carte d'identité et photos face à face */
 .dph{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0 6px}
-.dph .pho{width:auto;max-width:170px}.dph .pho:last-child{justify-self:end}
+.dph .pho{width:min(170px,100%);max-width:none}.dph .pho:last-child{justify-self:end}
 .dph .pho:first-child figcaption{text-align:left}
 .dids{display:grid}
 .did{display:grid;grid-template-columns:1fr minmax(110px,auto) 1fr;gap:14px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--hair);font-size:13.5px}
@@ -2070,6 +2070,15 @@ h1[tabindex="-1"]:focus{outline:none}
 .pal.k .pbox{animation:none}
 /* fond de la palette : voile opaque plutôt qu'un flou plein écran, coûteux à recalculer */
 .pal{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* repère des onglets : un trait par barre qui glisse d'un onglet à l'autre (remplace le trait propre à chaque onglet) */
+.tabs button::after{display:none}
+.tbr{position:absolute;left:0;top:0;z-index:1;width:1px;height:2px;background:var(--acc);transform-origin:0 0;pointer-events:none;opacity:0;transition:transform .26s var(--spring)}
+.tbr.now{transition:none}
+/* « Suivre la voiture » pendant le chargement de la scène 3D : un anneau à la place du libellé, la largeur du bouton ne change pas */
+#t3cam{position:relative}
+#t3cam[aria-busy]{opacity:1;color:transparent}
+#t3cam[aria-busy]::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;box-sizing:border-box;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);border-top-color:var(--ink);animation:t3spin .7s linear infinite}
+@keyframes t3spin{to{transform:rotate(1turn)}}
 </style>
 </head>
 <body>
@@ -2240,7 +2249,7 @@ h1[tabindex="-1"]:focus{outline:none}
 <div class="boot" id="boot" role="status"><i></i><span>Chargement des données</span></div>
 <script>
 /* données : adresse figée par fichier sur githack (cache conservé entre versions), chemin relatif ailleurs ou après un échec */
-(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca"};
+(() => { const V = {"stats":"95d5a6f77a60942b3430403c4e90bd8b5ec09caf","f1db":"735f06c8f938fcd02ed61cc8c4eabd0495bd0ba6","geo":"abdd90e2bea99c6de920cec82eb094b4c31b82b2","flags":"ee969faa58573368a84ab6517b244a6188daf9e4","tracks3d":"9a93e44148a3cd1f1b8c287666caf50a46feafca","lang-en":"467a1e2b1ccbc4cb8725c68bf713568b9c990f07","lang-es":"467a1e2b1ccbc4cb8725c68bf713568b9c990f07","lang-pt":"467a1e2b1ccbc4cb8725c68bf713568b9c990f07","lang-ar":"467a1e2b1ccbc4cb8725c68bf713568b9c990f07"};
   let rel = false; try { rel = +sessionStorage.getItem('jambar-relance') > 0; } catch (e) {}
   const cdn = !rel && /(^|\.)githack\.com$/.test(location.hostname);
   window.DATA_URL = f => cdn && V[f] ? `https://rawcdn.githack.com/MamadouLamineDiamban/f1_data_engine/${V[f]}/web/data/${f}.js` : `data/${f}.js`;
@@ -6835,6 +6844,33 @@ if (/[?&]photos\b/.test(location.search)) photoCheck();
   const lap = () => { if (busy || document.hidden || still()) return; busy = true; L.classList.add('lap'); clearTimeout(tm); tm = setTimeout(end, 1400); };
   tm = setTimeout(end, still() ? 0 : 2300);
   L.addEventListener('pointerenter', lap); addEventListener('hashchange', lap); setInterval(lap, 18000);
+}
+
+/* onglets : un seul repère par barre, qui glisse vers l'onglet choisi ; flèches gauche et droite (Début, Fin) pour changer d'onglet au clavier */
+{ const bars = new Map(), sized = new WeakSet(), RTL = () => document.documentElement.dir === 'rtl';
+  const ro = new ResizeObserver(es => { for (const e of es) { const nav = e.target.closest('.tabs'); if (nav) place(nav, true); } });
+  function place(nav, now) {
+    let bar = bars.get(nav); if (!bar || !bar.isConnected) { bar = Object.assign(document.createElement('i'), {className: 'tbr'}); bar.setAttribute('aria-hidden', 'true'); nav.prepend(bar); bars.set(nav, bar); now = true; }
+    const on = nav.querySelector('button[aria-pressed=true]'); for (const b of nav.querySelectorAll('button')) if (!sized.has(b)) { sized.add(b); ro.observe(b); }
+    const box = bar.offsetParent; if (!on || !on.offsetWidth || !box) { bar.style.opacity = '0'; return; }
+    const r = on.getBoundingClientRect(), p = box.getBoundingClientRect(), cs = getComputedStyle(on), pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight);
+    const x = r.left - p.left - box.clientLeft + box.scrollLeft + pl, y = r.bottom - p.top - box.clientTop + box.scrollTop - 2, w = Math.max(1, r.width - pl - pr);
+    if (now || bar.style.opacity !== '1') bar.classList.add('now');
+    bar.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scaleX(${w.toFixed(1)})`; bar.style.opacity = '1';
+    if (bar.classList.contains('now')) { void bar.offsetWidth; bar.classList.remove('now'); }
+  }
+  const due = new Set(); let raf = 0;
+  new MutationObserver(ms => { for (const m of ms) { const nav = m.target.closest?.('.tabs'); if (nav) due.add(nav); }
+    if (due.size && !raf) raf = requestAnimationFrame(() => { raf = 0; for (const nav of due) if (nav.isConnected) place(nav); due.clear(); }); })
+    .observe(document.body, {subtree: true, attributes: true, attributeFilter: ['aria-pressed']});
+  document.querySelectorAll('.tabs').forEach(nav => place(nav, true));
+  addEventListener('resize', () => bars.forEach((b, nav) => nav.isConnected ? place(nav, true) : bars.delete(nav)));
+  addEventListener('keydown', e => {
+    const b = e.target.closest?.('.tabs button'); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+    const list = [...b.closest('.tabs').querySelectorAll('button')].filter(x => x.offsetWidth && !x.disabled), i = list.indexOf(b); if (i < 0) return;
+    const fwd = RTL() ? 'ArrowLeft' : 'ArrowRight', back = RTL() ? 'ArrowRight' : 'ArrowLeft';
+    const j = e.key === fwd ? (i + 1) % list.length : e.key === back ? (i - 1 + list.length) % list.length : e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : -1;
+    if (j < 0) return; e.preventDefault(); list[j].focus(); list[j].click(); });
 }
 
 </script>
